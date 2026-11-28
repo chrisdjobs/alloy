@@ -8,8 +8,8 @@ accents, one identity on every platform.
 
 ## Status
 
-Early development, but usable end to end on Android and Linux: pick a folder,
-scan it, browse the library and play. The product definition is in
+The v1 scope is complete and usable end to end on Android and Linux: pick a
+folder, scan it, browse the library and play. The product definition is in
 [`docs/spec.md`](docs/spec.md); what is still missing is listed under Features.
 
 ## Features
@@ -21,8 +21,8 @@ scan it, browse the library and play. The product definition is in
   session); media_kit + MPRIS on Linux. Play, pause, seek, next/previous,
   shuffle and three repeat modes.
 - **Player** — mini-player over the navigation bar and a now-playing panel that
-  expands from it with a tap or a drag: cover, waveform seek bar, queue
-  controls and a gradient derived from the cover's dominant color.
+  expands from it with a tap or a drag: cover, waveform seek bar, embedded
+  lyrics, queue controls and a gradient derived from the cover's dominant color.
 - **Adaptive shell** — bottom navigation when compact, sidebar when wide; the
   panel expands inside the shell and settles drags with a spring.
 - **Home and Discover** — recently added tracks, albums, generated mixes,
@@ -31,8 +31,8 @@ scan it, browse the library and play. The product definition is in
   history is recorded.
 - **Personalization** — accent color, icon pack, language (English, Spanish)
   and gradient presets generated in code from one JSON preset.
-- **Not built yet** — favorites, lyrics and metadata enrichment; the UI marks
-  them as coming soon or TBD.
+- **Not built yet** — favorites and metadata enrichment; the UI marks them as
+  coming soon or TBD.
 
 ## Requirements
 

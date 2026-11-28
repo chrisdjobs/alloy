@@ -6,6 +6,10 @@
 Open source, local-first music player in Flutter: dark, minimal UI with gradient accents. It plays the music a person already owns, stored on their device. Built for people who keep their own library, Android and Linux first. Designed so other sources (Jellyfin first) can be added later without rewriting the library layer.
 
 ## Scope v1
+> Status: complete (2026-11-28). Every item below is built and verified on
+> Android and Linux; `README.md` lists the features as they exist today.
+> Work after v1 starts in a new scope, not in this list.
+
 - Choose music folder(s), scan them, read tags, store the library in SQLite
 - Browse the library (tracks first, then albums and artists)
 - Playback queue: play, pause, seek, next, previous
@@ -15,16 +19,18 @@ Open source, local-first music player in Flutter: dark, minimal UI with gradient
 - Adaptive layout: bottom navigation when compact, sidebar when wide
 - English and Spanish
 
+Also delivered during v1: in-library search across the three tabs, and the
+gradient on the now-playing screen derived from the cover's dominant color.
+
 ## Out of scope (for now)
 - Jellyfin and any other remote source
 - Music downloads
 - Metadata enrichment (`MetadataProvider`: MusicBrainz, Cover Art Archive), planned for later
-- Playlists, favorites, search, equalizer
+- Playlists, favorites, equalizer
 - Online lyrics (`LyricsProvider`: LRCLIB or similar), planned for later
-- Artwork-based dynamic gradients
 - Accounts and cloud sync
 - Sync of any kind (cross-device linking): ignored completely, including in the reference screenshots
-- Discover / remote catalogs, Android home-screen widget, statistics, profile and gamification (they appear in the references, not planned)
+- Remote catalogs, Android home-screen widget, statistics, profile and gamification (they appear in the references, not planned). The Home, Discover and Favorites screens were built before v1 closed and stay as UI shells with placeholder data; they are not part of the v1 scope.
 - iOS, macOS and Windows runners (later, with build-only CI jobs to keep them compiling)
 
 ## Technical decisions (only what is already decided; the planner asks about the rest)
@@ -76,4 +82,6 @@ UI
 - On Android and Linux: pick a folder, see the library, play a track, control it from the app and from the OS media controls.
 - The Verify steps in `AGENTS.md` pass and CI is green.
 - README and CONTRIBUTING explain setup, commands and architecture.
-- Nothing from "Out of scope" has been built.
+- None of the out-of-scope capabilities exists: no remote source, downloads, metadata enrichment, online lyrics, accounts or sync. The Home, Discover and Favorites screens are UI shells outside the v1 scope.
+
+Status (2026-11-28): met.

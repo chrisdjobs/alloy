@@ -10,7 +10,7 @@ file before the first pull request saves review time.
 - Android and Linux are first-class. iOS, macOS and Windows are not tested yet:
   do not block them, but do not spend time on them either.
 - Out of scope: Jellyfin and other remote sources, downloads, metadata
-  enrichment, online lyrics, playlists, favorites, search, equalizer, sync and
+  enrichment, online lyrics, playlists, favorites, equalizer, sync and
   accounts. Do not add them without an issue that changes the spec first.
 
 ## Workflow
