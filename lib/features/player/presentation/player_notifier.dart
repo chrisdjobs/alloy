@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/result.dart';
+import 'package:alloy/features/library/domain/play_recorder.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
@@ -18,12 +19,32 @@ final playbackEngineProvider = Provider<PlaybackEngine>((ref) {
   );
 });
 
+/// Records counted plays; bootstrap overrides it with the library repository.
+///
+/// The no-op default keeps tests and previews working without a database.
+final playRecorderProvider = Provider<PlayRecorder>(
+  (ref) => const NoopPlayRecorder(),
+);
+
 /// Exposes playback state and actions to the UI.
 @Riverpod(keepAlive: true)
 class PlayerNotifier extends _$PlayerNotifier {
+  /// Track whose listening time is being counted.
+  String? _countedTrackId;
+
+  /// Real time the counted track has played since it started or was seeked.
+  final _listening = Stopwatch();
+
+  /// Whether the counted track already recorded its play.
+  bool _playRecorded = false;
+
+  /// Last position seen, used to spot seeks.
+  Duration? _lastPosition;
+
   @override
   Future<PlaybackState> build() async {
     final engine = ref.watch(playbackEngineProvider);
+    final recorder = ref.watch(playRecorderProvider);
     var ready = false;
     var disposed = false;
     var latest = engine.currentState;
@@ -35,14 +56,54 @@ class PlayerNotifier extends _$PlayerNotifier {
       if (ready && !disposed) state = AsyncData(next);
     }
 
+    void playbackChanged(PlaybackState next) {
+      if (next.playing) {
+        if (!_listening.isRunning) _listening.start();
+      } else {
+        // A seek while paused must not count as listening; the next position
+        // event starts a fresh baseline.
+        _listening.stop();
+        _lastPosition = null;
+      }
+    }
+
+    void trackChanged(Track? track) {
+      if (track?.id == _countedTrackId) return;
+      _countedTrackId = track?.id;
+      _playRecorded = false;
+      _listening.reset();
+      _lastPosition = null;
+    }
+
+    void positionChanged(Duration position) {
+      final previous = _lastPosition;
+      _lastPosition = position;
+      if (previous == null) return;
+      final moved = position - previous;
+      // Moving backwards or jumping far ahead is a seek, not listening.
+      if (moved < Duration.zero || moved > playSeekTolerance) {
+        _listening.reset();
+        return;
+      }
+      if (_playRecorded || _countedTrackId == null) return;
+      if (_listening.elapsed < playCountThreshold) return;
+      _playRecorded = true;
+      unawaited(recorder.recordPlay(_countedTrackId!));
+    }
+
     final subscriptions = <StreamSubscription<Object?>>[
-      engine.stateStream.listen(publish),
-      engine.positionStream.listen(
-        (position) => publish(latest.copyWith(position: position)),
-      ),
-      engine.currentTrackStream.listen(
-        (track) => publish(latest.copyWith(track: track)),
-      ),
+      engine.stateStream.listen((next) {
+        playbackChanged(next);
+        publish(next);
+      }),
+      engine.currentTrackStream.listen((track) {
+        trackChanged(track);
+        publish(latest.copyWith(track: track));
+      }),
+      engine.positionStream.listen((position) {
+        positionChanged(position);
+        publish(latest.copyWith(position: position));
+      }),
     ];
 
     ref.onDispose(() {

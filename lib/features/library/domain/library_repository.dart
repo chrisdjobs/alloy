@@ -2,13 +2,14 @@ import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
+import 'package:alloy/features/library/domain/play_recorder.dart';
 import 'package:alloy/features/library/domain/track.dart';
 
 /// Library-facing view of the music sources.
 ///
 /// The UI reads tracks as a stream and asks for scans; it never talks to a
 /// source or to the database directly.
-abstract interface class LibraryRepository {
+abstract interface class LibraryRepository implements PlayRecorder {
   /// Emits the stored tracks on subscribe and after every change.
   Stream<List<Track>> tracksStream();
 
@@ -30,12 +31,6 @@ abstract interface class LibraryRepository {
   ///
   /// Falls back to [scanFolder] when no folder has been chosen yet.
   Future<Result<void>> triggerScan();
-
-  /// Records one counted play of [trackId].
-  ///
-  /// The player calls this once a track has been listened to for the play
-  /// threshold, never on every play/pause or skip.
-  Future<void> recordPlay(String trackId);
 
   /// Plays of every track since [from], keyed by track id.
   Future<Map<String, int>> playCounts(DateTime from);

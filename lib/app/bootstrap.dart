@@ -94,6 +94,7 @@ Future<void> bootstrap() async {
     ProviderScope(
       overrides: [
         playbackEngineProvider.overrideWithValue(engine),
+        playRecorderProvider.overrideWithValue(libraryRepository),
         artworkRepositoryProvider.overrideWithValue(artworkRepository),
         libraryRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {
