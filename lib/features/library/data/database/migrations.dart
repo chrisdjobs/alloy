@@ -12,7 +12,10 @@ import 'package:drift/drift.dart';
 /// - 3: `tracks.lyrics`, the lyrics tag of the file. Stored so the player can
 ///   read them on demand instead of holding them in every `Track`; existing
 ///   libraries fill the column on the next rescan.
-/// - 4+: reserved for future browsing.
+/// - 4: `play_history`, one row per counted play. Rows are written once a
+///   track has been listened to for the play threshold, never on every
+///   play/pause, so the Home statistics reflect real listening.
+/// - 5+: reserved for future browsing.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -30,6 +33,20 @@ MigrationStrategy buildMigrationStrategy() {
       if (from < 3) {
         await migrator.database.customStatement(
           'ALTER TABLE tracks ADD COLUMN lyrics TEXT',
+        );
+      }
+      if (from < 4) {
+        await migrator.database.customStatement(
+          'CREATE TABLE play_history ( '
+          'id TEXT NOT NULL PRIMARY KEY, '
+          'track_id TEXT NOT NULL REFERENCES tracks (id), '
+          'played_at INTEGER NOT NULL DEFAULT (unixepoch()))',
+        );
+        await migrator.database.customStatement(
+          'CREATE INDEX play_history_track_id_idx ON play_history (track_id)',
+        );
+        await migrator.database.customStatement(
+          'CREATE INDEX play_history_played_at_idx ON play_history (played_at)',
         );
       }
     },

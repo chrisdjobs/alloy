@@ -1,0 +1,16 @@
+import 'tracks.drift';
+
+-- One row per counted play.
+--
+-- A play is written once the track has been listened to for the play
+-- threshold, not on every play/pause or skip, so the counts reflect real
+-- listening. `played_at` drives the Home activity chart and the week/month
+-- windows of "Most played".
+CREATE TABLE play_history (
+    id TEXT NOT NULL PRIMARY KEY,
+    track_id TEXT NOT NULL REFERENCES tracks (id),
+    played_at DATETIME NOT NULL DEFAULT (unixepoch())
+) AS PlayHistoryRow;
+
+CREATE INDEX play_history_track_id_idx ON play_history (track_id);
+CREATE INDEX play_history_played_at_idx ON play_history (played_at);
