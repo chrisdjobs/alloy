@@ -180,15 +180,22 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
           ],
         );
 
+        final onHome = current == AppTab.home;
         final shell = AnimatedBuilder(
           animation: _panelController,
           builder: (context, child) {
             final t = _panelController.value;
             return PopScope(
-              // Back closes the panel before it leaves the shell.
-              canPop: t <= 0,
+              // Back closes the panel first; from any other top-level section
+              // it returns to Home instead of leaving the app.
+              canPop: t <= 0 && onHome,
               onPopInvokedWithResult: (didPop, _) {
-                if (!didPop) _panelActions.collapse();
+                if (didPop) return;
+                if (t > 0) {
+                  _panelActions.collapse();
+                  return;
+                }
+                if (!onHome) _select(AppTab.home);
               },
               child: Stack(
                 fit: StackFit.expand,
@@ -295,6 +302,36 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
       ),
     );
   }
+}
+
+/// Wraps a branch route so the system back closes the now-playing panel first.
+///
+/// The shell's own [PopScope] only sees pops that reach the shell page, but
+/// `go_router` pops a branch's sub-routes before that, so every branch route
+/// needs its own guard. While the panel is open the pop is vetoed and the
+/// panel collapses; once it is closed the pop proceeds as usual.
+///
+/// The panel animation drives the rebuilds, so [PopScope.canPop] never works
+/// from a stale value while the panel opens or closes.
+Widget panelScope({required Widget child}) {
+  return Consumer(
+    builder: (context, ref, _) {
+      final panel = ref.watch(playerPanelProvider);
+      final controller = panel.controller;
+      if (controller == null) return child;
+      return AnimatedBuilder(
+        animation: controller,
+        child: child,
+        builder: (context, child) => PopScope(
+          canPop: controller.value <= 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) panel.collapse();
+          },
+          child: child!,
+        ),
+      );
+    },
+  );
 }
 
 String _labelOf(AppTab tab, BuildContext context) {

@@ -9,8 +9,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Vertical cover-derived gradient behind the now-playing screen.
 ///
-/// It cross-fades when the track changes. Without a cover the accent is
-/// darkened with the same contrast rule, so text stays readable.
+/// The background switches with the track so the panel stays solid while the
+/// next cover loads. Without a cover the accent is darkened with the same
+/// contrast rule, so text stays readable.
 class CoverGradient extends ConsumerWidget {
   /// Renders the gradient for [artworkRef]'s dominant color.
   const new({required this.artworkRef, super.key});
@@ -35,13 +36,9 @@ class CoverGradient extends ConsumerWidget {
         ? Color(CoverColors.backdropFor(AppColors.accent.toARGB32()))
         : Color(visual.backdropColorArgb);
 
-    return AnimatedSwitcher(
-      duration: AppDurations.gradientFade,
-      child: DecoratedBox(
-        key: ValueKey(color),
-        decoration: BoxDecoration(gradient: AppGradients.coverFade(color)),
-        child: const SizedBox.expand(),
-      ),
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: AppGradients.coverFade(color)),
+      child: const SizedBox.expand(),
     );
   }
 }

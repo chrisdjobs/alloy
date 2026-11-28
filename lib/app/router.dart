@@ -8,6 +8,7 @@ import 'package:alloy/features/home/presentation/home_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
+import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/settings/presentation/appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
@@ -33,93 +34,11 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => Consumer(
-                  builder: (context, ref, _) => HomeScreen(
-                    tracks: ref.watch(libraryProvider),
-                    repository: ref.watch(libraryRepositoryProvider),
-                    onPlay: (tracks, index) {
-                      unawaited(
-                        ref
-                            .read(playerProvider.notifier)
-                            .loadQueueAndPlay(tracks, index),
-                      );
-                    },
-                    onShuffleAll: (tracks) {
-                      unawaited(
-                        ref.read(playerProvider.notifier).shuffleAll(tracks),
-                      );
-                    },
-                    onOpenFavorites: () => context.push('/home/favorites'),
-                    onChooseFolder: () {
-                      unawaited(
-                        ref.read(libraryProvider.notifier).scanFolder(),
-                      );
-                    },
-                    onRetry: () => ref.invalidate(libraryProvider),
-                  ),
-                ),
-                routes: [
-                  GoRoute(
-                    path: 'favorites',
-                    builder: (context, state) => const FavoritesScreen(),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/discover',
-                builder: (context, state) => Consumer(
-                  builder: (context, ref, _) => DiscoverScreen(
-                    tracks: ref.watch(libraryProvider),
-                    playback: ref.watch(playerProvider).value,
-                    onPlay: (tracks, index) {
-                      unawaited(
-                        ref
-                            .read(playerProvider.notifier)
-                            .loadQueueAndPlay(tracks, index),
-                      );
-                    },
-                    onTogglePlayPause: () {
-                      unawaited(
-                        ref.read(playerProvider.notifier).togglePlayPause(),
-                      );
-                    },
-                    onSeek: (position) {
-                      unawaited(
-                        ref.read(playerProvider.notifier).seek(position),
-                      );
-                    },
-                    onChooseFolder: () {
-                      unawaited(
-                        ref.read(libraryProvider.notifier).scanFolder(),
-                      );
-                    },
-                    onRetry: () => ref.invalidate(libraryProvider),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/library',
-                builder: (context, state) => Consumer(
-                  builder: (context, ref, _) {
-                    final currentTrackId = ref.watch(
-                      playerProvider.select((state) => state.value?.track?.id),
-                    );
-                    final isPlaying = ref.watch(
-                      playerProvider.select(
-                        (state) => state.value?.playing ?? false,
-                      ),
-                    );
-                    return LibraryScreen(
-                      currentTrackId: currentTrackId,
-                      isPlaying: isPlaying,
+                builder: (context, state) => panelScope(
+                  child: Consumer(
+                    builder: (context, ref, _) => HomeScreen(
+                      tracks: ref.watch(libraryProvider),
+                      repository: ref.watch(libraryRepositoryProvider),
                       onPlay: (tracks, index) {
                         unawaited(
                           ref
@@ -132,8 +51,110 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           ref.read(playerProvider.notifier).shuffleAll(tracks),
                         );
                       },
-                    );
-                  },
+                      onOpenFavorites: () => context.push('/home/favorites'),
+                      onChooseFolder: () {
+                        unawaited(
+                          ref.read(libraryProvider.notifier).scanFolder(),
+                        );
+                      },
+                      onRetry: () => ref.invalidate(libraryProvider),
+                    ),
+                  ),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'favorites',
+                    builder: (context, state) =>
+                        panelScope(child: const FavoritesScreen()),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/discover',
+                builder: (context, state) => panelScope(
+                  child: Consumer(
+                    builder: (context, ref, _) => DiscoverScreen(
+                      tracks: ref.watch(libraryProvider),
+                      playback: ref.watch(playerProvider).value,
+                      onPlay: (tracks, index) {
+                        unawaited(
+                          ref
+                              .read(playerProvider.notifier)
+                              .loadQueueAndPlay(tracks, index),
+                        );
+                      },
+                      onTogglePlayPause: () {
+                        unawaited(
+                          ref.read(playerProvider.notifier).togglePlayPause(),
+                        );
+                      },
+                      onSeek: (position) {
+                        unawaited(
+                          ref.read(playerProvider.notifier).seek(position),
+                        );
+                      },
+                      onChooseFolder: () {
+                        unawaited(
+                          ref.read(libraryProvider.notifier).scanFolder(),
+                        );
+                      },
+                      onRetry: () => ref.invalidate(libraryProvider),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/library',
+                builder: (context, state) => panelScope(
+                  child: Consumer(
+                    builder: (context, ref, _) {
+                      final currentTrackId = ref.watch(
+                        playerProvider.select(
+                          (state) => state.value?.track?.id,
+                        ),
+                      );
+                      final isPlaying = ref.watch(
+                        playerProvider.select(
+                          (state) => state.value?.playing ?? false,
+                        ),
+                      );
+                      return LibraryScreen(
+                        currentTrackId: currentTrackId,
+                        isPlaying: isPlaying,
+                        closePanelIfOpen: () {
+                          final panel = ref.read(playerPanelProvider);
+                          final controller = panel.controller;
+                          if (controller == null || controller.value <= 0) {
+                            return false;
+                          }
+                          panel.collapse();
+                          return true;
+                        },
+                        onPlay: (tracks, index) {
+                          unawaited(
+                            ref
+                                .read(playerProvider.notifier)
+                                .loadQueueAndPlay(tracks, index),
+                          );
+                        },
+                        onShuffleAll: (tracks) {
+                          unawaited(
+                            ref
+                                .read(playerProvider.notifier)
+                                .shuffleAll(tracks),
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -142,40 +163,47 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
             routes: [
               GoRoute(
                 path: '/settings',
-                builder: (context, state) => Consumer(
-                  builder: (context, ref, _) =>
-                      SettingsScreen(tracks: ref.watch(libraryProvider)),
+                builder: (context, state) => panelScope(
+                  child: Consumer(
+                    builder: (context, ref, _) =>
+                        SettingsScreen(tracks: ref.watch(libraryProvider)),
+                  ),
                 ),
                 routes: [
                   GoRoute(
                     path: 'appearance',
-                    builder: (context, state) => const AppearanceScreen(),
+                    builder: (context, state) =>
+                        panelScope(child: const AppearanceScreen()),
                     routes: [
                       GoRoute(
                         path: 'general',
-                        builder: (context, state) => const GeneralScreen(),
+                        builder: (context, state) =>
+                            panelScope(child: const GeneralScreen()),
                       ),
                     ],
                   ),
                   GoRoute(
                     path: 'language',
-                    builder: (context, state) => const LanguageScreen(),
+                    builder: (context, state) =>
+                        panelScope(child: const LanguageScreen()),
                   ),
                   GoRoute(
                     path: 'storage',
-                    builder: (context, state) => Consumer(
-                      builder: (context, ref, _) => MusicStorageScreen(
-                        tracks: ref.watch(libraryProvider),
-                        onChooseFolder: () {
-                          unawaited(
-                            ref.read(libraryProvider.notifier).scanFolder(),
-                          );
-                        },
-                        onRescan: () {
-                          unawaited(
-                            ref.read(libraryProvider.notifier).triggerScan(),
-                          );
-                        },
+                    builder: (context, state) => panelScope(
+                      child: Consumer(
+                        builder: (context, ref, _) => MusicStorageScreen(
+                          tracks: ref.watch(libraryProvider),
+                          onChooseFolder: () {
+                            unawaited(
+                              ref.read(libraryProvider.notifier).scanFolder(),
+                            );
+                          },
+                          onRescan: () {
+                            unawaited(
+                              ref.read(libraryProvider.notifier).triggerScan(),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),

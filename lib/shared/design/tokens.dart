@@ -250,9 +250,6 @@ abstract final class AppSizing {
 
 /// Motion durations shared by the app.
 abstract final class AppDurations {
-  /// Cross-fade of the cover-derived gradient when the track changes.
-  static const Duration gradientFade = Duration(milliseconds: 350);
-
   /// Highlight change of the bottom bar.
   static const Duration navPill = Duration(milliseconds: 180);
 

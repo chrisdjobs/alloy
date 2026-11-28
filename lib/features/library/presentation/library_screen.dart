@@ -32,6 +32,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
     required this.onShuffleAll,
     this.currentTrackId,
     this.isPlaying = false,
+    this.closePanelIfOpen,
     super.key,
   });
 
@@ -46,6 +47,12 @@ class LibraryScreen extends ConsumerStatefulWidget {
 
   /// Whether the loaded track is playing.
   final bool isPlaying;
+
+  /// Closes the now-playing panel when it is open and reports whether it did.
+  ///
+  /// Injected by the router so back closes the panel before leaving an
+  /// artist or album detail, without importing the player's presentation.
+  final bool Function()? closePanelIfOpen;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -104,6 +111,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     if (artist != null) {
       return _DetailScope(
         onBack: _clearSelection,
+        closePanelIfOpen: widget.closePanelIfOpen,
         child: ArtistScreen(
           artist: artist,
           tracks: library,
@@ -120,6 +128,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     if (album != null) {
       return _DetailScope(
         onBack: _clearSelection,
+        closePanelIfOpen: widget.closePanelIfOpen,
         child: AlbumScreen(
           album: album,
           tracks: library,
@@ -275,18 +284,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
 }
 
 /// Turns the system back gesture into leaving a detail before the branch.
+///
+/// While the now-playing panel is open the same gesture closes the panel
+/// first and keeps the detail. The panel is reached through the callback the
+/// router injects, so this feature never imports the player's presentation.
 class _DetailScope extends StatelessWidget {
-  const new({required this.onBack, required this.child});
+  const new({required this.onBack, required this.child, this.closePanelIfOpen});
 
   final VoidCallback onBack;
   final Widget child;
+
+  /// Closes the now-playing panel when it is open; true when it did.
+  final bool Function()? closePanelIfOpen;
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) onBack();
+        if (didPop) return;
+        if (closePanelIfOpen?.call() ?? false) return;
+        onBack();
       },
       child: child,
     );
