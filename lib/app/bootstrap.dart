@@ -58,6 +58,7 @@ Future<void> bootstrap() async {
     files: const DartIoLocalAudioFiles(),
   );
   final libraryRepository = LibraryRepositoryImpl(
+    database: database,
     source: source,
     folderPicker: const FilePickerFolderPicker(),
     permission: platform.isAndroid

@@ -5,21 +5,27 @@ import 'package:alloy/core/platform/audio_permission.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
 import 'package:alloy/core/platform/folder_store.dart';
 import 'package:alloy/core/result.dart';
+import 'package:alloy/features/library/data/database/app_database.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:drift/drift.dart';
 
 /// [LibraryRepository] backed by one [MusicSource] and the platform pickers.
 final class LibraryRepositoryImpl implements LibraryRepository {
   /// Creates the repository.
   new({
+    required this.database,
     required this.source,
     required this.folderPicker,
     required this.permission,
     required this.folderStore,
   });
+
+  /// Local database that stores the library and its play history.
+  final AppDatabase database;
 
   /// Source that scans and stores tracks.
   final MusicSource source;
@@ -83,6 +89,48 @@ final class LibraryRepositoryImpl implements LibraryRepository {
 
   /// Releases the progress stream.
   Future<void> dispose() => _scanProgress.close();
+
+  @override
+  Future<void> recordPlay(String trackId) async {
+    await database
+        .into(database.playHistory)
+        .insert(
+          PlayHistoryCompanion.insert(
+            id: '$trackId:${DateTime.now().microsecondsSinceEpoch}',
+            trackId: trackId,
+          ),
+        );
+  }
+
+  @override
+  Future<Map<String, int>> playCounts(DateTime from) async {
+    final rows = await (database.select(
+      database.playHistory,
+    )..where((row) => row.playedAt.isBiggerOrEqualValue(from))).get();
+    final counts = <String, int>{};
+    for (final row in rows) {
+      counts.update(row.trackId, (count) => count + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
+
+  @override
+  Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async {
+    final rows =
+        await (database.select(database.playHistory)..where(
+              (row) =>
+                  row.playedAt.isBiggerOrEqualValue(from) &
+                  row.playedAt.isSmallerThanValue(to),
+            ))
+            .get();
+    final counts = <DateTime, int>{};
+    for (final row in rows) {
+      final local = row.playedAt.toLocal();
+      final day = DateTime(local.year, local.month, local.day);
+      counts.update(day, (count) => count + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
 
   Future<Result<void>> _scan(String folder) async {
     if (_scanning) {

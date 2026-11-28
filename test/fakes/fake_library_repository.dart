@@ -67,6 +67,27 @@ final class FakeLibraryRepository implements LibraryRepository {
     return triggerScanResult;
   }
 
+  /// Plays recorded through [recordPlay], keyed by track id.
+  final Map<String, int> recordedPlays = {};
+
+  /// Value returned by [playCounts].
+  Map<String, int> playCountsResult = const {};
+
+  /// Value returned by [dailyPlays].
+  Map<DateTime, int> dailyPlaysResult = const {};
+
+  @override
+  Future<void> recordPlay(String trackId) async {
+    recordedPlays.update(trackId, (count) => count + 1, ifAbsent: () => 1);
+  }
+
+  @override
+  Future<Map<String, int>> playCounts(DateTime from) async => playCountsResult;
+
+  @override
+  Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async =>
+      dailyPlaysResult;
+
   /// Replaces the current tracks and emits them to subscribers.
   void emitTracks(List<Track> next) {
     tracks = List.unmodifiable(next);

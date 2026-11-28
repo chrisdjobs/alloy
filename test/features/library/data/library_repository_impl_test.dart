@@ -28,6 +28,7 @@ void main() {
     picker = FakeFolderPicker();
     permission = FakeAudioPermission();
     repository = LibraryRepositoryImpl(
+      database: database,
       source: LocalMusicSource(database: database, files: files),
       folderPicker: picker,
       permission: permission,

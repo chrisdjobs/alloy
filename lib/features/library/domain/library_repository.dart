@@ -30,4 +30,16 @@ abstract interface class LibraryRepository {
   ///
   /// Falls back to [scanFolder] when no folder has been chosen yet.
   Future<Result<void>> triggerScan();
+
+  /// Records one counted play of [trackId].
+  ///
+  /// The player calls this once a track has been listened to for the play
+  /// threshold, never on every play/pause or skip.
+  Future<void> recordPlay(String trackId);
+
+  /// Plays of every track since [from], keyed by track id.
+  Future<Map<String, int>> playCounts(DateTime from);
+
+  /// Plays per local day between [from] and [to], keyed by midnight of the day.
+  Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to);
 }

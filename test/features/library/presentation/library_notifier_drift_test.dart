@@ -25,6 +25,7 @@ void main() {
     files = FakeLocalAudioFiles();
     picker = FakeFolderPicker()..folder = '/music';
     repository = LibraryRepositoryImpl(
+      database: database,
       source: LocalMusicSource(database: database, files: files),
       folderPicker: picker,
       permission: FakeAudioPermission(),
