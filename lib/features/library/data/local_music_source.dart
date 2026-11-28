@@ -107,6 +107,7 @@ final class LocalMusicSource implements MusicSource {
       sampleRateHz: row.sampleRateHz,
       bitrateKbps: row.bitrateKbps,
       format: row.format,
+      lyrics: row.lyrics,
       dateAdded: row.dateAdded,
     );
   }

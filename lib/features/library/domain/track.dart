@@ -26,6 +26,9 @@ abstract class Track with _$Track {
     int? bitrateKbps,
     String? format,
 
+    /// Lyrics embedded in the file tags, read on demand by the player.
+    String? lyrics,
+
     /// When the source added the track; drives the Home "recently added" list.
     DateTime? dateAdded,
   }) = _Track;
