@@ -32,6 +32,9 @@ abstract interface class LibraryRepository implements PlayRecorder {
   /// Falls back to [scanFolder] when no folder has been chosen yet.
   Future<Result<void>> triggerScan();
 
+  /// Emits whenever a play is recorded, so history views can reload.
+  Stream<void> get playHistoryChanges;
+
   /// Plays of every track since [from], keyed by track id.
   Future<Map<String, int>> playCounts(DateTime from);
 

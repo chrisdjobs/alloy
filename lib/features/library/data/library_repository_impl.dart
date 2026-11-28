@@ -40,6 +40,7 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   final FolderStore folderStore;
 
   final _scanProgress = StreamController<ScanProgress>.broadcast();
+  final _playHistoryChanges = StreamController<void>.broadcast();
   String? _lastFolder;
   bool _scanning = false;
 
@@ -87,8 +88,14 @@ final class LibraryRepositoryImpl implements LibraryRepository {
     return result;
   }
 
-  /// Releases the progress stream.
-  Future<void> dispose() => _scanProgress.close();
+  /// Releases the progress and play-history streams.
+  Future<void> dispose() async {
+    await _scanProgress.close();
+    await _playHistoryChanges.close();
+  }
+
+  @override
+  Stream<void> get playHistoryChanges => _playHistoryChanges.stream;
 
   @override
   Future<void> recordPlay(String trackId) async {
@@ -100,6 +107,7 @@ final class LibraryRepositoryImpl implements LibraryRepository {
             trackId: trackId,
           ),
         );
+    if (!_playHistoryChanges.isClosed) _playHistoryChanges.add(null);
   }
 
   @override

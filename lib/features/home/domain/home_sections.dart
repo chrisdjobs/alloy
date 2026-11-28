@@ -144,11 +144,37 @@ final class LyricsBreakdown {
   int get total => synced + textOnly + none;
 }
 
-/// Scaffold mixes: derived from [tracks] until the play history exists.
+/// Plays read from the library for the selected Home period.
+final class HomePlayHistory {
+  /// Creates the snapshot.
+  const new({required this.counts, required this.daily});
+
+  /// Empty history, used until the first query lands.
+  static const empty = HomePlayHistory(
+    counts: <String, int>{},
+    daily: <DateTime, int>{},
+  );
+
+  /// Plays of every track, keyed by track id.
+  final Map<String, int> counts;
+
+  /// Plays per local day, keyed by midnight of the day.
+  final Map<DateTime, int> daily;
+}
+
+/// LRC timestamp such as `[00:12.34]`, the same pattern the player detects.
+final _syncedLyrics = RegExp(r'\[\d{2}:\d{2}\.\d{2,3}\]');
+
+/// Mixes built from the real play history of the selected period.
 ///
-/// "On rotation" keeps every other track, "Deep cuts" walks the library
-/// backwards, so both look plausible without inventing metadata.
-List<HomeMix> mixesForYou(List<Track> tracks, {int limit = 10}) {
+/// "On rotation" only lists tracks with plays and "Deep cuts" only tracks
+/// without any. A mix without tracks is left out, so a quiet week never shows
+/// a selection that pretends to be listened to.
+List<HomeMix> mixesForYou(
+  List<Track> tracks,
+  Map<String, int> playCounts, {
+  int limit = 10,
+}) {
   if (tracks.isEmpty) return const [];
 
   HomeMix? build(HomeMixKind kind, Iterable<Track> source) {
@@ -161,42 +187,65 @@ List<HomeMix> mixesForYou(List<Track> tracks, {int limit = 10}) {
     );
   }
 
+  final indexed = tracks.indexed.toList(growable: false);
+  final played =
+      [
+        for (final entry in indexed)
+          if ((playCounts[entry.$2.id] ?? 0) > 0) entry,
+      ]..sort(
+        (left, right) =>
+            _byPlayCount(left, right, playCounts, descending: true),
+      );
+  final unplayed = [
+    for (final (_, track) in indexed)
+      if ((playCounts[track.id] ?? 0) == 0) track,
+  ];
+
   final onRotation = build(HomeMixKind.onRotation, [
-    for (var i = 0; i < tracks.length; i += 2) tracks[i],
+    for (final (_, track) in played) track,
   ]);
-  final deepCuts = build(HomeMixKind.deepCuts, tracks.reversed);
+  final deepCuts = build(HomeMixKind.deepCuts, unplayed);
 
   return [?onRotation, ?deepCuts];
 }
 
-/// Scaffold ranking: library order with placeholder play counts.
+/// Ranks the tracks with at least one play inside the selected period.
 ///
-/// Replace with the play-history query once the data layer records plays.
+/// Tracks without plays are left out instead of showing a fake zero row.
 List<MostPlayedEntry> mostPlayed(
   List<Track> tracks,
-  HomePeriod period, {
+  Map<String, int> playCounts, {
   int limit = 5,
 }) {
-  final ranked = tracks.take(limit).toList(growable: false);
-  final scale = period == HomePeriod.week ? 2 : 9;
-  return [
-    for (var i = 0; i < ranked.length; i++)
-      MostPlayedEntry(track: ranked[i], playCount: (ranked.length - i) * scale),
-  ];
+  final ranked = <MostPlayedEntry>[
+    for (final track in tracks)
+      if ((playCounts[track.id] ?? 0) > 0)
+        MostPlayedEntry(track: track, playCount: playCounts[track.id]!),
+  ]..sort((left, right) => right.playCount.compareTo(left.playCount));
+  return ranked.take(limit).toList(growable: false);
 }
 
-/// Scaffold activity: one bar per day with deterministic placeholder plays.
-List<ActivityPoint> activityPoints(HomePeriod period, {DateTime? now}) {
+/// One bar per day of [period], filled with the real plays of that day.
+List<ActivityPoint> activityPoints(
+  HomePeriod period,
+  Map<DateTime, int> playsByDay, {
+  DateTime? now,
+}) {
   final today = now ?? DateTime.now();
-  final start = DateTime(today.year, today.month, today.day);
   final days = period == HomePeriod.week ? 7 : 30;
   return [
     for (var offset = days - 1; offset >= 0; offset--)
-      ActivityPoint(
-        date: start.subtract(Duration(days: offset)),
-        plays: _placeholderPlays(start.subtract(Duration(days: offset))),
-      ),
+      _activityPoint(today, offset, playsByDay),
   ];
+}
+
+ActivityPoint _activityPoint(
+  DateTime today,
+  int offset,
+  Map<DateTime, int> playsByDay,
+) {
+  final date = DateTime(today.year, today.month, today.day - offset);
+  return ActivityPoint(date: date, plays: playsByDay[date] ?? 0);
 }
 
 /// Library totals: real counts and length, no play history needed.
@@ -220,15 +269,35 @@ HomeStatistics homeStatistics(List<Track> tracks) {
   );
 }
 
-int _placeholderPlays(DateTime day) => (day.day * 7 + day.month * 3) % 9;
-
-/// Scaffold lyrics counts.
+/// Average length of the tracks that reported one.
 ///
-/// Lyrics detection does not exist yet, so fixed small fractions of the
-/// library stand in for synced and text-only lyrics.
+/// The activity summary estimates listening time with it; a library without
+/// lengths falls back to zero instead of inventing a duration.
+Duration averageTrackLength(List<Track> tracks) {
+  var total = Duration.zero;
+  var counted = 0;
+  for (final track in tracks) {
+    final length = track.duration;
+    if (length == null) continue;
+    total += length;
+    counted++;
+  }
+  return counted == 0 ? Duration.zero : total ~/ counted;
+}
+
+/// Lyrics availability read from the lyrics stored during the scan.
 LyricsBreakdown lyricsBreakdown(List<Track> tracks) {
-  final synced = (tracks.length * 6 / 100).round();
-  final textOnly = (tracks.length * 5 / 100).round();
+  var synced = 0;
+  var textOnly = 0;
+  for (final track in tracks) {
+    final lyrics = track.lyrics;
+    if (lyrics == null || lyrics.trim().isEmpty) continue;
+    if (_syncedLyrics.hasMatch(lyrics)) {
+      synced++;
+    } else {
+      textOnly++;
+    }
+  }
   return LyricsBreakdown(
     synced: synced,
     textOnly: textOnly,
@@ -236,11 +305,11 @@ LyricsBreakdown lyricsBreakdown(List<Track> tracks) {
   );
 }
 
-/// Scaffold summary of [points].
-///
-/// Converts the placeholder play counts to time with a fixed average track
-/// length until the play history records real listening time.
-ActivitySummary activitySummary(List<ActivityPoint> points) {
+/// Headline figures of [points], with time estimated from [averageTrack].
+ActivitySummary activitySummary(
+  List<ActivityPoint> points,
+  Duration averageTrack,
+) {
   if (points.isEmpty) {
     return const ActivitySummary(
       today: Duration.zero,
@@ -248,7 +317,6 @@ ActivitySummary activitySummary(List<ActivityPoint> points) {
       streakDays: 0,
     );
   }
-  const averageTrack = Duration(minutes: 3);
   final weekPoints = points.length <= 7
       ? points
       : points.sublist(points.length - 7);
@@ -258,7 +326,8 @@ ActivitySummary activitySummary(List<ActivityPoint> points) {
   }
   return ActivitySummary(
     today: averageTrack * points.last.plays,
-    thisWeek: averageTrack * weekPoints.fold(0, (sum, p) => sum + p.plays),
+    thisWeek:
+        averageTrack * weekPoints.fold(0, (sum, point) => sum + point.plays),
     streakDays: streak,
   );
 }
@@ -306,6 +375,20 @@ List<HomeAlbum> libraryAlbums(List<Track> tracks) {
             left.title.toLowerCase().compareTo(right.title.toLowerCase()),
       );
   return albums;
+}
+
+int _byPlayCount(
+  (int, Track) left,
+  (int, Track) right,
+  Map<String, int> playCounts, {
+  required bool descending,
+}) {
+  final leftPlays = playCounts[left.$2.id] ?? 0;
+  final rightPlays = playCounts[right.$2.id] ?? 0;
+  final diff = descending
+      ? rightPlays.compareTo(leftPlays)
+      : leftPlays.compareTo(rightPlays);
+  return diff != 0 ? diff : left.$1.compareTo(right.$1);
 }
 
 ArtworkRef? _firstArtwork(List<Track> tracks) {

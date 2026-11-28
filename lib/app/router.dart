@@ -36,6 +36,7 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                 builder: (context, state) => Consumer(
                   builder: (context, ref, _) => HomeScreen(
                     tracks: ref.watch(libraryProvider),
+                    repository: ref.watch(libraryRepositoryProvider),
                     onPlay: (tracks, index) {
                       unawaited(
                         ref

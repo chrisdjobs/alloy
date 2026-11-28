@@ -70,6 +70,11 @@ final class FakeLibraryRepository implements LibraryRepository {
   /// Plays recorded through [recordPlay], keyed by track id.
   final Map<String, int> recordedPlays = {};
 
+  final _playHistoryChanges = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get playHistoryChanges => _playHistoryChanges.stream;
+
   /// Value returned by [playCounts].
   Map<String, int> playCountsResult = const {};
 
@@ -79,6 +84,7 @@ final class FakeLibraryRepository implements LibraryRepository {
   @override
   Future<void> recordPlay(String trackId) async {
     recordedPlays.update(trackId, (count) => count + 1, ifAbsent: () => 1);
+    _playHistoryChanges.add(null);
   }
 
   @override
@@ -106,5 +112,6 @@ final class FakeLibraryRepository implements LibraryRepository {
     disposed = true;
     await _tracks.close();
     await _progress.close();
+    await _playHistoryChanges.close();
   }
 }

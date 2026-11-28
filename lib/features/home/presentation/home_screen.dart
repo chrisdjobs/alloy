@@ -1,11 +1,13 @@
 import 'package:alloy/features/home/domain/home_sections.dart';
 import 'package:alloy/features/home/presentation/home_callbacks.dart';
+import 'package:alloy/features/home/presentation/home_play_history.dart';
 import 'package:alloy/features/home/presentation/widgets/activity_chart.dart';
 import 'package:alloy/features/home/presentation/widgets/home_header.dart';
 import 'package:alloy/features/home/presentation/widgets/media_carousel.dart';
 import 'package:alloy/features/home/presentation/widgets/mix_carousel.dart';
 import 'package:alloy/features/home/presentation/widgets/most_played_list.dart';
 import 'package:alloy/features/home/presentation/widgets/statistics_card.dart';
+import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -17,12 +19,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Home: accent glow, quick actions, mixes, recent music and statistics.
 ///
-/// The library stream and the playback callbacks come from the router, so this
-/// feature only imports the library's domain.
-class HomeScreen extends StatefulWidget {
+/// The library stream, the play history and the playback callbacks come from
+/// the router, so this feature only imports the library's domain.
+class HomeScreen extends ConsumerStatefulWidget {
   /// Creates the home screen.
   const new({
     required this.tracks,
+    required this.repository,
     required this.onPlay,
     required this.onShuffleAll,
     required this.onOpenFavorites,
@@ -33,6 +36,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Library tracks and their load state.
   final AsyncValue<List<Track>> tracks;
+
+  /// Source of the play history behind the mixes and statistics.
+  final LibraryRepository repository;
 
   /// Opens a track from a carousel.
   final PlayTracksCallback onPlay;
@@ -50,10 +56,10 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onRetry;
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   final GlobalKey _recentKey = GlobalKey();
   HomePeriod _period = HomePeriod.week;
 
@@ -72,16 +78,24 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = AppLocalizations.of(context);
     final value = widget.tracks.value;
     final tracks = value != null && value.isNotEmpty ? value : null;
+    final history =
+        ref.watch(homePlayHistoryProvider(widget.repository, _period)).value ??
+        HomePlayHistory.empty;
     final recent = tracks == null
         ? const <Track>[]
         : recentlyAddedTracks(tracks);
     final albums = tracks == null ? const <HomeAlbum>[] : libraryAlbums(tracks);
-    final mixes = tracks == null ? const <HomeMix>[] : mixesForYou(tracks);
+    final mixes = tracks == null
+        ? const <HomeMix>[]
+        : mixesForYou(tracks, history.counts);
     final played = tracks == null
         ? const <MostPlayedEntry>[]
-        : mostPlayed(tracks, _period, limit: tracks.length);
-    final activity = activityPoints(_period);
-    final summary = activitySummary(activity);
+        : mostPlayed(tracks, history.counts, limit: tracks.length);
+    final activity = activityPoints(_period, history.daily);
+    final summary = activitySummary(
+      activity,
+      tracks == null ? Duration.zero : averageTrackLength(tracks),
+    );
     final statistics = tracks == null ? null : homeStatistics(tracks);
     final lyrics = tracks == null ? null : lyricsBreakdown(tracks);
 
@@ -122,11 +136,13 @@ class _HomeScreenState extends State<HomeScreen> {
             NoTracksState(onChooseFolder: widget.onChooseFolder),
           ],
           AsyncValue(hasValue: true) => [
-            SectionHeader(title: l10n.mixesForYou),
-            MixCarousel(
-              mixes: mixes,
-              onPlay: (mix) => widget.onPlay(mix.tracks, 0),
-            ),
+            if (mixes.isNotEmpty) ...[
+              SectionHeader(title: l10n.mixesForYou),
+              MixCarousel(
+                mixes: mixes,
+                onPlay: (mix) => widget.onPlay(mix.tracks, 0),
+              ),
+            ],
             SectionHeader(key: _recentKey, title: l10n.recentlyAdded),
             TrackCarousel(tracks: recent, onPlay: widget.onPlay),
             if (albums.isNotEmpty) ...[
