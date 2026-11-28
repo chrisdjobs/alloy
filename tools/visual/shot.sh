@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Screenshot the app running on the Android emulator.
 #
-#   tool/visual/shot.sh <name>   writes build/screenshots/<name>.png
-#   tool/visual/shot.sh reset    restores the default display metrics
+#   tools/visual/shot.sh <name>   writes build/screenshots/<name>.png
+#   tools/visual/shot.sh reset    restores the default display metrics
 #
 # Visual review is Android in portrait only; there is no wide preset.
 set -euo pipefail
@@ -16,7 +16,7 @@ usage() {
 }
 
 if ! adb devices | awk 'NR > 1 { print $1 }' | grep -qx "$SERIAL"; then
-  echo "device $SERIAL is not connected; run tool/visual/loop.sh start" >&2
+  echo "device $SERIAL is not connected; run tools/visual/loop.sh start" >&2
   exit 1
 fi
 

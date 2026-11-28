@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keep one flutter run session alive for visual work.
 #
-#   tool/visual/loop.sh start|stop|reload|restart|status
+#   tools/visual/loop.sh start|stop|reload|restart|status
 #
 # start boots the AVD when the device is missing, launches flutter run detached
 # with a pid file, and waits until the app is installed. reload is a hot
@@ -102,7 +102,7 @@ stop() {
 signal_run() {
   local pid
   if ! pid="$(running_pid)"; then
-    echo "not running; start it with tool/visual/loop.sh start" >&2
+    echo "not running; start it with tools/visual/loop.sh start" >&2
     exit 1
   fi
   kill "-$1" "$pid"
