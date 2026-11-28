@@ -31,8 +31,10 @@ folder, scan it, browse the library and play. The product definition is in
   history is recorded.
 - **Personalization** — accent color, icon pack, language (English, Spanish)
   and gradient presets generated in code from one JSON preset.
-- **Not built yet** — favorites and metadata enrichment; the UI marks them as
-  coming soon or TBD.
+- **Not built yet** — the v2 roadmap (favorites, playlists, equalizer, library
+  statistics, online lyrics, metadata enrichment) and the backlog behind it
+  (Jellyfin, downloads, home-screen widget); see the roadmap in
+  [`docs/spec.md`](docs/spec.md).
 
 ## Requirements
 

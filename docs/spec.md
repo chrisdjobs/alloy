@@ -22,16 +22,26 @@ Open source, local-first music player in Flutter: dark, minimal UI with gradient
 Also delivered during v1: in-library search across the three tabs, and the
 gradient on the now-playing screen derived from the cover's dominant color.
 
-## Out of scope (for now)
+## Roadmap v2 (planned, not in v1)
+- Playlists
+- Favorites (the screen already exists as a placeholder)
+- Equalizer
+- Library statistics (most played, activity chart, streaks); Home and Discover
+  already show placeholders for these
+- Online lyrics (`LyricsProvider`: LRCLIB or similar)
+- Metadata enrichment (`MetadataProvider`: MusicBrainz, Cover Art Archive)
+
+## Backlog (wanted, no version assigned)
 - Jellyfin and any other remote source
 - Music downloads
-- Metadata enrichment (`MetadataProvider`: MusicBrainz, Cover Art Archive), planned for later
-- Playlists, favorites, equalizer
-- Online lyrics (`LyricsProvider`: LRCLIB or similar), planned for later
+- Android home-screen widget
+- Richer dynamic gradients (animated, multiple colors, complex transitions); v1 already ships a basic cover-derived gradient
+- Remote catalogs, profile and gamification
+- iOS, macOS and Windows runners (later, with build-only CI jobs to keep them compiling)
+
+## Out of scope (never)
 - Accounts and cloud sync
 - Sync of any kind (cross-device linking): ignored completely, including in the reference screenshots
-- Remote catalogs, Android home-screen widget, statistics, profile and gamification (they appear in the references, not planned). The Home, Discover and Favorites screens were built before v1 closed and stay as UI shells with placeholder data; they are not part of the v1 scope.
-- iOS, macOS and Windows runners (later, with build-only CI jobs to keep them compiling)
 
 ## Technical decisions (only what is already decided; the planner asks about the rest)
 - Stack / framework + version: Flutter, latest stable at project start
@@ -82,6 +92,6 @@ UI
 - On Android and Linux: pick a folder, see the library, play a track, control it from the app and from the OS media controls.
 - The Verify steps in `AGENTS.md` pass and CI is green.
 - README and CONTRIBUTING explain setup, commands and architecture.
-- None of the out-of-scope capabilities exists: no remote source, downloads, metadata enrichment, online lyrics, accounts or sync. The Home, Discover and Favorites screens are UI shells outside the v1 scope.
+- Nothing from "Out of scope (never)" exists: no accounts and no sync of any kind. Roadmap v2 and backlog items are wanted but are not v1 blockers.
 
 Status (2026-11-28): met.

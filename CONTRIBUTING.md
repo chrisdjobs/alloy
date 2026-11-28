@@ -8,10 +8,12 @@ file before the first pull request saves review time.
 - Read [`docs/spec.md`](docs/spec.md) (what the project is) and
   [`AGENTS.md`](AGENTS.md) (architecture rules and conventions).
 - Android and Linux are first-class. iOS, macOS and Windows are not tested yet:
-  do not block them, but do not spend time on them either.
-- Out of scope: Jellyfin and other remote sources, downloads, metadata
-  enrichment, online lyrics, playlists, favorites, equalizer, sync and
-  accounts. Do not add them without an issue that changes the spec first.
+  do not block them, you can work on them and test them by yourself,
+  since I'm able to test only on android and linux.
+- Out of scope (never): accounts and cloud sync, and sync of any kind. Do not
+  add them without an issue that changes the spec first.
+- Roadmap v2 and the backlog in [`docs/spec.md`](docs/spec.md) are wanted but
+  not scheduled; a focused PR for one of them is welcome.
 
 ## Workflow
 
