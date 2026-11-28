@@ -53,8 +53,9 @@ class StatisticsCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              // The chevron marks the row that will open the lyrics screen
-              // once lyrics exist; until then it is decoration only.
+              // Decoration from the reference design: there is no lyrics
+              // screen yet, but the breakdown below already counts the real
+              // lyrics stored during the scan.
               Row(
                 children: [
                   Expanded(
