@@ -80,8 +80,15 @@ class PlayerNotifier extends _$PlayerNotifier {
       _lastPosition = position;
       if (previous == null) return;
       final moved = position - previous;
-      // Moving backwards or jumping far ahead is a seek, not listening.
-      if (moved < Duration.zero || moved > playSeekTolerance) {
+      if (moved < Duration.zero) {
+        _listening.reset();
+        // Wrapping back to the top (repeat one, or a seek to the start) starts
+        // the track again, so it can be counted once more.
+        if (position < playSeekTolerance) _playRecorded = false;
+        return;
+      }
+      // Jumping far ahead is a seek, not listening.
+      if (moved > playSeekTolerance) {
         _listening.reset();
         return;
       }
