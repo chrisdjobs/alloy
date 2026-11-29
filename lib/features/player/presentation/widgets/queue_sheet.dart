@@ -97,14 +97,14 @@ class QueueSheet extends ConsumerWidget {
   }
 }
 
-class _QueueList extends StatelessWidget {
+class _QueueList extends ConsumerWidget {
   const new({required this.state, required this.scrollController});
 
   final PlaybackState state;
   final ScrollController scrollController;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return ListView.builder(
       controller: scrollController,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
@@ -116,6 +116,7 @@ class _QueueList extends StatelessWidget {
           track: track,
           current: current,
           playing: current && state.playing,
+          onTap: () => ref.read(playerProvider.notifier).playQueueItem(index),
         );
       },
     );
@@ -127,68 +128,73 @@ class _QueueRow extends StatelessWidget {
     required this.track,
     required this.current,
     required this.playing,
+    required this.onTap,
   });
 
   final Track track;
   final bool current;
   final bool playing;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final duration = track.duration;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.page,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          ArtworkImage(artworkRef: track.artworkRef),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  track.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.trackTitle.copyWith(
-                    color: current ? accent : AppColors.textPrimary,
-                  ),
-                ),
-                if (track.artist != null)
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.page,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            ArtworkImage(artworkRef: track.artworkRef),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    track.artist!,
+                    track.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.trackArtist.copyWith(
-                      color: AppColors.textSecondary,
+                    style: AppTextStyles.trackTitle.copyWith(
+                      color: current ? accent : AppColors.textPrimary,
                     ),
                   ),
-              ],
-            ),
-          ),
-          if (current) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Icon(
-              playing ? context.icons.pause : context.icons.play,
-              color: accent,
-              size: AppSpacing.lg,
-            ),
-          ] else if (duration != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              formatTrackDuration(duration),
-              style: AppTextStyles.trackArtist.copyWith(
-                color: AppColors.textMuted,
+                  if (track.artist != null)
+                    Text(
+                      track.artist!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.trackArtist.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                ],
               ),
             ),
+            if (current) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Icon(
+                playing ? context.icons.pause : context.icons.play,
+                color: accent,
+                size: AppSpacing.lg,
+              ),
+            ] else if (duration != null) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                formatTrackDuration(duration),
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
