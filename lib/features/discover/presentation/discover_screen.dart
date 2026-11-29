@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:alloy/core/utils/duration_format.dart';
+import 'package:alloy/features/discover/domain/discover_filters.dart';
+import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -8,6 +11,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
+import 'package:alloy/shared/widgets/app_choice_chip.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
 import 'package:alloy/shared/widgets/no_tracks_state.dart';
 import 'package:alloy/shared/widgets/retry_message.dart';
@@ -20,17 +24,23 @@ typedef PlayTracksCallback = void Function(List<Track> tracks, int index);
 
 /// Discover: a deck of the library's own tracks, one card at a time.
 ///
-/// There is no remote catalog, so the deck deals shuffled local tracks. The
-/// reference's history filters (new, forgotten, second go) need play counts
-/// and are left out.
+/// There is no remote catalog, so the deck deals local tracks picked by the
+/// active filter. Every card previews only [discoverPreviewLength] seconds
+/// taken from the middle of the track, so the intro and the outro never play;
+/// "Dive in" leaves the preview and plays the whole track.
 class DiscoverScreen extends StatefulWidget {
   /// Creates the discover screen.
   const new({
     required this.tracks,
     required this.playback,
+    required this.repository,
     required this.onPlay,
     required this.onTogglePlayPause,
+    required this.onNext,
+    required this.onPrevious,
     required this.onSeek,
+    required this.onSave,
+    required this.onDiveIn,
     required this.onChooseFolder,
     required this.onRetry,
     super.key,
@@ -42,14 +52,29 @@ class DiscoverScreen extends StatefulWidget {
   /// Current playback, used to show the live position of the dealt track.
   final PlaybackState? playback;
 
+  /// Source of the play and skip history behind the filters.
+  final LibraryRepository repository;
+
   /// Loads the deck and plays it at a position.
   final PlayTracksCallback onPlay;
 
   /// Toggles play/pause of the loaded track.
   final VoidCallback onTogglePlayPause;
 
+  /// Advances the player to the next track of the loaded deck.
+  final VoidCallback onNext;
+
+  /// Returns the player to the previous track of the loaded deck.
+  final VoidCallback onPrevious;
+
   /// Seeks inside the loaded track.
   final ValueChanged<Duration> onSeek;
+
+  /// Opens the favorites placeholder; saving is not built yet.
+  final VoidCallback onSave;
+
+  /// Leaves the preview and plays the loaded track from its start.
+  final VoidCallback onDiveIn;
 
   /// Opens the folder picker for the empty state.
   final VoidCallback onChooseFolder;
@@ -62,15 +87,32 @@ class DiscoverScreen extends StatefulWidget {
 }
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
+  DiscoverFilter _filter = DiscoverFilter.newTracks;
   List<Track> _deck = const [];
   List<Track>? _source;
+  Set<String> _matchingIds = const {};
   var _index = 0;
+  var _loading = false;
+
+  /// Last filter request; older asynchronous results are dropped.
+  var _filterRequest = 0;
+
+  /// Track whose preview seek was already requested.
+  String? _previewAppliedFor;
+
+  /// Track playing in full instead of its preview.
+  String? _divingInId;
+
+  /// Guards the automatic advance so a burst of position events advances once.
+  var _advancing = false;
+
+  Track? get _current => _deck.isEmpty ? null : _deck[_index];
 
   @override
   void initState() {
     super.initState();
     _source = widget.tracks.value;
-    _deal();
+    unawaited(_applyFilter());
   }
 
   @override
@@ -79,32 +121,212 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final tracks = widget.tracks.value;
     if (!identical(tracks, _source)) {
       _source = tracks;
+      // Play counts and skips also update the library stream, and re-dealing
+      // then would swap the card under the listener. Only a deck without
+      // cards, such as the one of a fresh install, is dealt again.
+      if (_deck.isEmpty) unawaited(_applyFilter());
+    }
+    _syncPreview();
+  }
+
+  /// Reads the ids that match [_filter] and deals a new deck.
+  Future<void> _applyFilter() async {
+    final request = ++_filterRequest;
+    final source = _source;
+    _loading = true;
+    // The library has not emitted yet, so the deck keeps its spinner.
+    if (source == null) return;
+
+    final now = DateTime.now();
+    final Set<String> ids;
+    switch (_filter) {
+      case DiscoverFilter.newTracks:
+        ids = newTrackIds(source, now: now);
+      case DiscoverFilter.forgotten:
+        final played = await widget.repository.playedTrackIds(
+          now.subtract(discoverForgottenWindow),
+        );
+        ids = forgottenTrackIds(source, played);
+      case DiscoverFilter.secondGo:
+        final window = secondGoWindow(now: now);
+        ids = await widget.repository.abandonedTrackIds(window.from, window.to);
+    }
+
+    if (!mounted || request != _filterRequest) return;
+    setState(() {
+      _matchingIds = ids;
+      _loading = false;
       _deal();
+    });
+  }
+
+  /// Rebuilds the deck from the tracks that match the active filter.
+  void _deal() {
+    _index = 0;
+    _previewAppliedFor = null;
+    _divingInId = null;
+    _advancing = false;
+    final source = _source;
+    if (source == null) {
+      _deck = const [];
+      return;
+    }
+    _deck = [
+      for (final track in source)
+        if (_matchingIds.contains(track.id)) track,
+    ]..shuffle();
+  }
+
+  void _selectFilter(DiscoverFilter filter) {
+    if (_filter == filter) return;
+    setState(() {
+      _filter = filter;
+      _loading = true;
+      _deck = const [];
+      _matchingIds = const {};
+      _index = 0;
+      _previewAppliedFor = null;
+      _divingInId = null;
+      _advancing = false;
+    });
+    unawaited(_applyFilter());
+  }
+
+  /// Whether the player queue is this deck, at the same position.
+  ///
+  /// The screen owns the queue only after loading the deck itself; when the
+  /// listener plays something else, the card must not seek inside it.
+  bool _ownsQueue(PlaybackState? playback) {
+    final queueIndex = playback?.queueIndex;
+    return playback != null &&
+        queueIndex != null &&
+        queueIndex >= 0 &&
+        queueIndex < _deck.length &&
+        playback.queueLength == _deck.length &&
+        playback.track?.id == _deck[queueIndex].id;
+  }
+
+  /// Applies the preview seek and advances when the preview is over.
+  void _syncPreview() {
+    final playback = widget.playback;
+    final current = _current;
+    if (playback == null || current == null) return;
+
+    final owned = _ownsQueue(playback);
+    if (owned && playback.queueIndex != _index) {
+      _index = playback.queueIndex!;
+      _previewAppliedFor = null;
+      _divingInId = null;
+      _advancing = false;
+    }
+
+    final track = _current;
+    if (!owned || track == null || playback.track?.id != track.id) return;
+    if (!playback.playing || _divingInId == track.id) return;
+
+    final start = discoverPreviewStart(playback.duration ?? track.duration);
+    if (_previewAppliedFor != track.id) {
+      _previewAppliedFor = track.id;
+      if (start > Duration.zero) widget.onSeek(start);
+      return;
+    }
+    if (_advancing) return;
+    final length = discoverPreviewEnd(playback.duration ?? track.duration);
+    if (playback.position - start < length) return;
+    _advancing = true;
+    _advance(forward: true);
+  }
+
+  void _toggle() {
+    final current = _current;
+    if (current == null) return;
+    if (widget.playback?.track?.id == current.id) {
+      widget.onTogglePlayPause();
+    } else {
+      _startDeck();
     }
   }
 
-  void _deal() {
-    final tracks = _source;
-    _index = 0;
-    _deck = tracks == null ? const [] : ([...tracks]..shuffle());
-  }
-
-  void _pass() {
-    if (_deck.isEmpty) return;
-    setState(() => _index = (_index + 1) % _deck.length);
-  }
-
-  void _reshuffle() {
+  void _startDeck() {
     setState(() {
-      _deck = [..._deck]..shuffle();
-      _index = 0;
+      _previewAppliedFor = null;
+      _divingInId = null;
+      _advancing = false;
     });
+    widget.onPlay(_deck, _index);
+  }
+
+  void _pass() => _advance(forward: true);
+
+  void _back() => _advance(forward: false);
+
+  void _advance({required bool forward}) {
+    if (_deck.isEmpty) return;
+    _recordSkipIfAbandoned();
+    final owned = _ownsQueue(widget.playback);
+    final atEdge = forward ? _index >= _deck.length - 1 : _index <= 0;
+
+    if (owned && !atEdge) {
+      if (forward) {
+        widget.onNext();
+      } else {
+        widget.onPrevious();
+      }
+      return;
+    }
+
+    final next = forward
+        ? (_index + 1) % _deck.length
+        : (_index - 1 + _deck.length) % _deck.length;
+    if (owned) {
+      // The queue cannot wrap on its own, so reload it from the other side.
+      widget.onPlay(_deck, next);
+      return;
+    }
+    setState(() {
+      _index = next;
+      _previewAppliedFor = null;
+      _divingInId = null;
+      _advancing = false;
+    });
+  }
+
+  /// Records a skip when the card is left before its preview completes.
+  ///
+  /// A preview listened to the end already counts as a play in the player, so
+  /// only an early exit is a skip. Diving in means the listener chose the
+  /// whole track, which is not a skip either.
+  void _recordSkipIfAbandoned() {
+    final current = _current;
+    final playback = widget.playback;
+    if (current == null || playback == null) return;
+    if (!_ownsQueue(playback)) return;
+    if (playback.track?.id != current.id) return;
+    if (_divingInId == current.id) return;
+    final start = discoverPreviewStart(playback.duration ?? current.duration);
+    final length = discoverPreviewEnd(playback.duration ?? current.duration);
+    if (playback.position - start >= length) return;
+    unawaited(widget.repository.recordSkip(current.id));
+  }
+
+  void _diveIn() {
+    final current = _current;
+    if (current == null) return;
+    setState(() => _divingInId = current.id);
+    if (widget.playback?.track?.id == current.id) {
+      widget.onDiveIn();
+    } else {
+      widget.onPlay(_deck, _index);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final current = _deck.isEmpty ? null : _deck[_index];
+    final current = _current;
+    final tracks = widget.tracks;
+    final library = tracks.value;
+    final showFilters = library != null && library.isNotEmpty;
 
     return SafeArea(
       child: Column(
@@ -127,8 +349,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 ),
             ],
           ),
+          if (showFilters)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: _FilterChips(selected: _filter, onSelected: _selectFilter),
+            ),
           Expanded(
-            child: switch (widget.tracks) {
+            child: switch (tracks) {
               AsyncValue(hasError: true) => RetryMessage(
                 message: l10n.error,
                 actionLabel: l10n.retry,
@@ -137,19 +364,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               AsyncValue(:final value?) when value.isEmpty => NoTracksState(
                 onChooseFolder: widget.onChooseFolder,
               ),
-              _ when current == null => const Center(
+              _ when _loading && _deck.isEmpty => const Center(
                 child: CircularProgressIndicator(),
               ),
-              _ => _Deck(
-                track: current,
-                position: _positionOf(current),
-                playing: _isPlaying(current),
-                loaded: widget.playback?.track?.id == current.id,
-                onSeek: widget.onSeek,
-                onPlayPause: () => _toggle(current),
-                onPass: _pass,
-                onReshuffle: _reshuffle,
-              ),
+              _ when current == null => const _EmptyFilter(),
+              _ => _buildDeck(l10n, current),
             },
           ),
         ],
@@ -157,50 +376,120 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     );
   }
 
-  Duration _positionOf(Track track) {
+  Widget _buildDeck(AppLocalizations l10n, Track track) {
     final playback = widget.playback;
-    return playback?.track?.id == track.id ? playback!.position : Duration.zero;
-  }
+    final loaded = playback?.track?.id == track.id;
+    final divingIn = _divingInId == track.id;
+    final duration = playback?.duration ?? track.duration;
+    final start = discoverPreviewStart(duration);
+    final previewEnd = discoverPreviewEnd(duration);
 
-  bool _isPlaying(Track track) {
-    final playback = widget.playback;
-    return playback?.track?.id == track.id && playback!.playing;
-  }
-
-  void _toggle(Track track) {
-    if (widget.playback?.track?.id == track.id) {
-      widget.onTogglePlayPause();
+    final Duration position;
+    final Duration total;
+    if (divingIn) {
+      position = loaded ? playback!.position : Duration.zero;
+      total = duration ?? Duration.zero;
     } else {
-      widget.onPlay(_deck, _index);
+      position = loaded
+          ? _clampDuration(
+              playback!.position - start,
+              Duration.zero,
+              previewEnd,
+            )
+          : Duration.zero;
+      total = previewEnd;
     }
+
+    return _Deck(
+      track: track,
+      position: position,
+      total: total,
+      seekable: loaded && total > Duration.zero,
+      playing: loaded && (playback?.playing ?? false),
+      onSeek: (value) => widget.onSeek(divingIn ? value : start + value),
+      onPlayPause: _toggle,
+      onBack: _back,
+      onPass: _pass,
+      onSave: widget.onSave,
+      onDiveIn: _diveIn,
+    );
   }
+}
+
+Duration _clampDuration(Duration value, Duration min, Duration max) {
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
+}
+
+/// Row of chips that picks the tracks dealt by the deck.
+class _FilterChips extends StatelessWidget {
+  const new({required this.selected, required this.onSelected});
+
+  final DiscoverFilter selected;
+  final ValueChanged<DiscoverFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Row(
+        children: [
+          for (final (index, filter) in DiscoverFilter.values.indexed) ...[
+            if (index > 0) const SizedBox(width: AppSpacing.sm),
+            AppChoiceChip(
+              label: _filterLabel(l10n, filter),
+              selected: selected == filter,
+              onTap: () => onSelected(filter),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _filterLabel(AppLocalizations l10n, DiscoverFilter filter) {
+  return switch (filter) {
+    DiscoverFilter.newTracks => l10n.discoverNew,
+    DiscoverFilter.forgotten => l10n.discoverForgotten,
+    DiscoverFilter.secondGo => l10n.discoverSecondGo,
+  };
 }
 
 class _Deck extends StatelessWidget {
   const new({
     required this.track,
     required this.position,
+    required this.total,
+    required this.seekable,
     required this.playing,
-    required this.loaded,
     required this.onSeek,
     required this.onPlayPause,
+    required this.onBack,
     required this.onPass,
-    required this.onReshuffle,
+    required this.onSave,
+    required this.onDiveIn,
   });
 
   final Track track;
   final Duration position;
+  final Duration total;
+  final bool seekable;
   final bool playing;
-  final bool loaded;
   final ValueChanged<Duration> onSeek;
   final VoidCallback onPlayPause;
+  final VoidCallback onBack;
   final VoidCallback onPass;
-  final VoidCallback onReshuffle;
+  final VoidCallback onSave;
+  final VoidCallback onDiveIn;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final duration = track.duration;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -244,7 +533,7 @@ class _Deck extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           SeekBar(
             position: position,
-            duration: loaded ? duration : null,
+            duration: seekable ? total : null,
             seed: track.id.hashCode,
             onSeek: onSeek,
           ),
@@ -252,32 +541,73 @@ class _Deck extends StatelessWidget {
             children: [
               Text(formatTrackDuration(position), style: _timeStyle),
               const Spacer(),
-              Text(_durationLabel(l10n, duration), style: _timeStyle),
+              Text(_durationLabel(l10n, total), style: _timeStyle),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _DeckAction(
-                label: l10n.discoverReshuffle,
-                icon: context.icons.shuffle,
-                onTap: onReshuffle,
+              Expanded(
+                child: _DeckAction(
+                  label: l10n.discoverBack,
+                  icon: context.icons.back,
+                  onTap: onBack,
+                ),
               ),
-              _DeckAction(
-                label: playing ? l10n.pause : l10n.play,
-                icon: playing ? context.icons.pause : context.icons.play,
-                emphasized: true,
-                onTap: onPlayPause,
+              Expanded(
+                child: _DeckAction(
+                  label: l10n.discoverPass,
+                  icon: context.icons.pass,
+                  onTap: onPass,
+                ),
               ),
-              _DeckAction(
-                label: l10n.discoverPass,
-                icon: context.icons.pass,
-                onTap: onPass,
+              Expanded(
+                child: _DeckAction(
+                  label: playing ? l10n.pause : l10n.play,
+                  icon: playing ? context.icons.pause : context.icons.play,
+                  emphasized: true,
+                  onTap: onPlayPause,
+                ),
+              ),
+              Expanded(
+                child: _DeckAction(
+                  label: l10n.discoverSave,
+                  icon: context.icons.favorite,
+                  enabled: false,
+                  onTap: onSave,
+                ),
+              ),
+              Expanded(
+                child: _DeckAction(
+                  label: l10n.discoverDiveIn,
+                  icon: context.icons.forward,
+                  onTap: onDiveIn,
+                ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Empty deck of the active filter, with the chips still in reach.
+class _EmptyFilter extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Text(
+          l10n.discoverEmptyFilter,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+        ),
       ),
     );
   }
@@ -289,12 +619,14 @@ class _DeckAction extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.emphasized = false,
+    this.enabled = true,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback onTap;
   final bool emphasized;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -302,12 +634,16 @@ class _DeckAction extends StatelessWidget {
     final size = emphasized
         ? AppSizing.discoverPlayButton
         : AppSizing.discoverActionButton;
+    final foreground = emphasized
+        ? AppColors.onAccent
+        : (enabled ? AppColors.textSecondary : AppColors.textMuted);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
           button: true,
+          enabled: enabled,
           label: label,
           child: Material(
             color: emphasized ? accent : AppColors.surface,
@@ -321,9 +657,7 @@ class _DeckAction extends StatelessWidget {
                   child: Icon(
                     icon,
                     size: emphasized ? 30 : 22,
-                    color: emphasized
-                        ? AppColors.onAccent
-                        : AppColors.textSecondary,
+                    color: foreground,
                   ),
                 ),
               ),
@@ -334,8 +668,11 @@ class _DeckAction extends StatelessWidget {
         Text(
           label,
           maxLines: 1,
+          textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
+          style: AppTextStyles.label.copyWith(
+            color: enabled ? AppColors.textSecondary : AppColors.textMuted,
+          ),
         ),
       ],
     );
@@ -346,8 +683,7 @@ final TextStyle _timeStyle = AppTextStyles.playerMeta.copyWith(
   color: AppColors.textSecondary,
 );
 
-/// Duration line of the deck card, e.g. "of 3:20".
-String _durationLabel(AppLocalizations l10n, Duration? duration) {
-  final formatted = formatTrackDuration(duration);
-  return l10n.ofDuration(formatted);
+/// Duration line of the deck card, e.g. "of 0:30".
+String _durationLabel(AppLocalizations l10n, Duration duration) {
+  return l10n.ofDuration(formatTrackDuration(duration));
 }

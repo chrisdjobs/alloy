@@ -573,12 +573,6 @@ abstract class AppLocalizations {
   /// **'Pass'**
   String get discoverPass;
 
-  /// Discover action that deals a new deck of tracks
-  ///
-  /// In en, this message translates to:
-  /// **'Reshuffle'**
-  String get discoverReshuffle;
-
   /// Discover action that saves the current track to favorites; not built yet
   ///
   /// In en, this message translates to:
@@ -614,6 +608,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorites are coming soon'**
   String get saveComingSoon;
+
+  /// Empty state of the Discover deck when the selected filter has no tracks
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks in this filter'**
+  String get discoverEmptyFilter;
 
   /// Total length under the discover waveform
   ///

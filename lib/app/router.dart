@@ -14,8 +14,10 @@ import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
 import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
+import 'package:alloy/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds the app router with one branch per top-level destination.
 ///
@@ -77,33 +79,45 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                 path: '/discover',
                 builder: (context, state) => panelScope(
                   child: Consumer(
-                    builder: (context, ref, _) => DiscoverScreen(
-                      tracks: ref.watch(libraryProvider),
-                      playback: ref.watch(playerProvider).value,
-                      onPlay: (tracks, index) {
-                        unawaited(
-                          ref
-                              .read(playerProvider.notifier)
-                              .loadQueueAndPlay(tracks, index),
-                        );
-                      },
-                      onTogglePlayPause: () {
-                        unawaited(
-                          ref.read(playerProvider.notifier).togglePlayPause(),
-                        );
-                      },
-                      onSeek: (position) {
-                        unawaited(
-                          ref.read(playerProvider.notifier).seek(position),
-                        );
-                      },
-                      onChooseFolder: () {
-                        unawaited(
-                          ref.read(libraryProvider.notifier).scanFolder(),
-                        );
-                      },
-                      onRetry: () => ref.invalidate(libraryProvider),
-                    ),
+                    builder: (context, ref, _) {
+                      final player = ref.read(playerProvider.notifier);
+                      return DiscoverScreen(
+                        tracks: ref.watch(libraryProvider),
+                        playback: ref.watch(playerProvider).value,
+                        repository: ref.watch(libraryRepositoryProvider),
+                        onPlay: (tracks, index) {
+                          unawaited(player.loadQueueAndPlay(tracks, index));
+                        },
+                        onTogglePlayPause: () {
+                          unawaited(player.togglePlayPause());
+                        },
+                        onNext: () => unawaited(player.next()),
+                        onPrevious: () => unawaited(player.previous()),
+                        onSeek: (position) => unawaited(player.seek(position)),
+                        onSave: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                AppLocalizations.of(context).saveComingSoon,
+                              ),
+                            ),
+                          );
+                        },
+                        onDiveIn: () {
+                          unawaited(player.seek(Duration.zero));
+                          if (!(ref.read(playerProvider).value?.playing ??
+                              false)) {
+                            unawaited(player.togglePlayPause());
+                          }
+                        },
+                        onChooseFolder: () {
+                          unawaited(
+                            ref.read(libraryProvider.notifier).scanFolder(),
+                          );
+                        },
+                        onRetry: () => ref.invalidate(libraryProvider),
+                      );
+                    },
                   ),
                 ),
               ),

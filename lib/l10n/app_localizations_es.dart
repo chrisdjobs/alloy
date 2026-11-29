@@ -278,13 +278,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discoverPass => 'Pasar';
 
   @override
-  String get discoverReshuffle => 'Reordenar';
-
-  @override
   String get discoverSave => 'Guardar';
 
   @override
-  String get discoverDiveIn => 'Escuchar completa';
+  String get discoverDiveIn => 'Completa';
 
   @override
   String get discoverNew => 'Nuevas';
@@ -297,6 +294,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saveComingSoon => 'Los favoritos llegarán pronto';
+
+  @override
+  String get discoverEmptyFilter => 'No hay pistas en este filtro';
 
   @override
   String ofDuration(String duration) {

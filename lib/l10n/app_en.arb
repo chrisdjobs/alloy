@@ -363,10 +363,6 @@
   "@discoverPass": {
     "description": "Discover action that skips the current card"
   },
-  "discoverReshuffle": "Reshuffle",
-  "@discoverReshuffle": {
-    "description": "Discover action that deals a new deck of tracks"
-  },
   "discoverSave": "Save",
   "@discoverSave": {
     "description": "Discover action that saves the current track to favorites; not built yet"
@@ -390,6 +386,10 @@
   "saveComingSoon": "Favorites are coming soon",
   "@saveComingSoon": {
     "description": "Toast shown when tapping Save in Discover before favorites are built"
+  },
+  "discoverEmptyFilter": "No tracks in this filter",
+  "@discoverEmptyFilter": {
+    "description": "Empty state of the Discover deck when the selected filter has no tracks"
   },
   "ofDuration": "of {duration}",
   "@ofDuration": {
