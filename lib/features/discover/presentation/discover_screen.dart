@@ -293,6 +293,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       _previewAppliedFor = null;
       _divingInId = null;
       _advancing = false;
+      // Starting the deck from its card means previews again, even when the
+      // card was left playing in full before the queue was replaced elsewhere.
+      _fullTrackMode = false;
     });
     widget.onPlay(_deck, _index);
   }
