@@ -87,6 +87,9 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
   }
 
   void _select(AppTab tab) {
+    // The wide layout keeps the rail reachable while the panel is open, so
+    // Discover could be entered with the now-playing panel covering it.
+    if (tab == AppTab.discover) _panelActions.collapse();
     // Branch index and tab index share the `AppTab` order (see the router).
     final index = AppTab.values.indexOf(tab);
     widget.navigationShell.goBranch(
@@ -289,7 +292,10 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            MiniPlayer(onOpen: _panelActions.expand),
+            // Discover controls the same deck on its own, so the mini-player
+            // there would only duplicate the card and take room from it.
+            if (current != AppTab.discover)
+              MiniPlayer(onOpen: _panelActions.expand),
             if (!wide)
               _AlloyBottomBar(
                 tabs: order,
