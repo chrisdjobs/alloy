@@ -1,0 +1,8 @@
+-- Key/value rows of the restored playback session.
+--
+-- It lives in its own database so the player schema evolves independently of
+-- the library and the visual settings.
+CREATE TABLE playback_entries (
+    entry_key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+) AS PlaybackEntry;

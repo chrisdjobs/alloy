@@ -27,17 +27,24 @@ abstract final class SettingsCodec {
   static const localeKey = 'locale';
 
   /// Rebuilds the settings stored in [entries].
+  ///
+  /// Missing or unknown rows fall back to the values of a default
+  /// [AppSettings], so the model stays the single source of truth for them.
   static AppSettings decode(Map<String, String> entries) {
+    const defaults = AppSettings();
     return AppSettings(
-      accentArgb: int.tryParse(entries[accentArgbKey] ?? ''),
-      accentFromIcon: entries[accentFromIconKey] == 'true',
-      appIconId: _decodeText(entries[appIconIdKey]) ?? 'default',
+      accentArgb:
+          int.tryParse(entries[accentArgbKey] ?? '') ?? defaults.accentArgb,
+      accentFromIcon:
+          _decodeBool(entries[accentFromIconKey]) ?? defaults.accentFromIcon,
+      appIconId: _decodeText(entries[appIconIdKey]) ?? defaults.appIconId,
       iconPack:
           _decodeEnum(entries[iconPackKey], AppIconPack.values) ??
-          AppIconPack.lucide,
-      navOrder: _decodeNavOrder(entries[navOrderKey]),
-      startTab: _decodeEnum(entries[startTabKey], AppTab.values) ?? AppTab.home,
-      localeCode: _decodeText(entries[localeKey]),
+          defaults.iconPack,
+      navOrder: _decodeNavOrder(entries[navOrderKey]) ?? defaults.navOrder,
+      startTab:
+          _decodeEnum(entries[startTabKey], AppTab.values) ?? defaults.startTab,
+      localeCode: _decodeText(entries[localeKey]) ?? defaults.localeCode,
     );
   }
 
@@ -57,9 +64,10 @@ abstract final class SettingsCodec {
     };
   }
 
-  static List<AppTab> _decodeNavOrder(String? value) {
+  static List<AppTab>? _decodeNavOrder(String? value) {
+    if (value == null) return null;
     final ordered = <AppTab>[];
-    for (final name in value?.split(',') ?? const <String>[]) {
+    for (final name in value.split(',')) {
       final tab = _decodeEnum(name, AppTab.values);
       if (tab != null && !ordered.contains(tab)) ordered.add(tab);
     }
@@ -68,6 +76,14 @@ abstract final class SettingsCodec {
       if (!ordered.contains(tab)) ordered.add(tab);
     }
     return ordered;
+  }
+
+  static bool? _decodeBool(String? value) {
+    return switch (value) {
+      'true' => true,
+      'false' => false,
+      _ => null,
+    };
   }
 
   static String? _decodeText(String? value) {

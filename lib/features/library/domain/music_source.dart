@@ -20,6 +20,9 @@ abstract interface class MusicSource {
   /// Emits the stored tracks on subscribe and after every change.
   Stream<List<Track>> listTracks();
 
+  /// Returns the tracks with [ids] that still exist, in the requested order.
+  Future<List<Track>> tracksByIds(List<String> ids);
+
   /// Turns [track] into the URI the playback engine opens.
   Uri resolveUri(Track track);
 }

@@ -84,4 +84,9 @@ Visual polish targets Android on the emulator in portrait. Linux and the wide (s
 - Do not commit unless asked. When asked, use Conventional Commits.
 
 ## Lessons (add a rule here every time the agent fails the same way twice)
-- (empty)
+- Defaults live in the domain model only (`@Default` in freezed). A codec or
+  mapper must fall back to a `const` model instance (`?? defaults.field`);
+  never re-declare the default value, and never pass an always-non-null
+  expression such as `row == 'true'`. That silently overrides the model
+  default, so changing the model has no effect at runtime (happened with
+  `AppSettings.accentFromIcon`).

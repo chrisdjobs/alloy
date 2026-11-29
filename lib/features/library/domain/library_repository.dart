@@ -5,11 +5,30 @@ import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/play_recorder.dart';
 import 'package:alloy/features/library/domain/track.dart';
 
+/// Reads stored tracks by id.
+///
+/// It is the narrow dependency the player needs to restore a saved queue,
+/// without pulling the whole library interface into the player feature.
+abstract interface class TrackLookup {
+  /// Returns the tracks with [ids] that still exist, in the requested order.
+  Future<List<Track>> tracksByIds(List<String> ids);
+}
+
+/// [TrackLookup] that never finds a track; used when no library is wired.
+final class NoopTrackLookup implements TrackLookup {
+  /// Creates the lookup.
+  const new();
+
+  @override
+  Future<List<Track>> tracksByIds(List<String> ids) async => const [];
+}
+
 /// Library-facing view of the music sources.
 ///
 /// The UI reads tracks as a stream and asks for scans; it never talks to a
 /// source or to the database directly.
-abstract interface class LibraryRepository implements PlayRecorder {
+abstract interface class LibraryRepository
+    implements PlayRecorder, TrackLookup {
   /// Emits the stored tracks on subscribe and after every change.
   Stream<List<Track>> tracksStream();
 

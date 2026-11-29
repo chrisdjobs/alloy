@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:alloy/app/router.dart';
 import 'package:alloy/app/theme.dart';
 import 'package:alloy/core/artwork/artwork_providers.dart';
+import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
+import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
+import 'package:alloy/core/platform/dart_io_artwork_file_exporter.dart';
 import 'package:alloy/core/platform/dart_io_artwork_store.dart';
 import 'package:alloy/core/platform/dart_io_folder_store.dart';
 import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
@@ -26,6 +29,8 @@ import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/player/data/android_playback_engine.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
+import 'package:alloy/features/player/data/database/playback_database.dart';
+import 'package:alloy/features/player/data/drift_playback_repository.dart';
 import 'package:alloy/features/player/data/linux_playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -73,8 +78,14 @@ Future<void> bootstrap() async {
       reader: const DartIoLocalCoverReader(),
     ).coverBytes,
   );
+  final artworkExporter = DartIoArtworkFileExporter();
 
-  final engine = await _createEngine(platform, resolveUri: source.resolveUri);
+  final engine = await _createEngine(
+    platform,
+    resolveUri: source.resolveUri,
+    artworkRepository: artworkRepository,
+    artworkExporter: artworkExporter,
+  );
 
   final settingsDatabase = SettingsDatabase();
   final settingsRepository = DriftSettingsRepository(
@@ -90,11 +101,30 @@ Future<void> bootstrap() async {
     );
   }
 
+  final playbackDatabase = PlaybackDatabase();
+  final playbackRepository = DriftPlaybackRepository(
+    database: playbackDatabase,
+  );
+  try {
+    await playbackRepository.load();
+  } on Exception catch (error, stackTrace) {
+    Logger.error(
+      'Could not load the playback session, starting empty',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
   runApp(
     ProviderScope(
       overrides: [
         playbackEngineProvider.overrideWithValue(engine),
         playRecorderProvider.overrideWithValue(libraryRepository),
+        playbackRepositoryProvider.overrideWith((ref) {
+          ref.onDispose(() => unawaited(playbackDatabase.close()));
+          return playbackRepository;
+        }),
+        trackLookupProvider.overrideWithValue(libraryRepository),
         artworkRepositoryProvider.overrideWithValue(artworkRepository),
         libraryRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {
@@ -120,12 +150,11 @@ Future<void> bootstrap() async {
           return AppGradientPresets.byId(settings.appIconId) ??
               AppGradientPresets.active;
         }),
+        // The app always opens on Home: restoring the last visited tab would
+        // land the user in an arbitrary screen and make the back button leave
+        // the app from there instead of returning to Home first.
         routerProvider.overrideWithValue(
-          createAppRouter(
-            initialLocation: _initialLocation(
-              settingsRepository.current.startTab,
-            ),
-          ),
+          createAppRouter(initialLocation: '/home'),
         ),
       ],
       child: const AlloyApp(),
@@ -147,16 +176,6 @@ Future<void> _syncAppIcon(AppIconSwitcher switcher, String id) async {
   }
 }
 
-/// Route the app opens on for [tab].
-String _initialLocation(AppTab tab) {
-  return switch (tab) {
-    AppTab.home => '/home',
-    AppTab.discover => '/discover',
-    AppTab.library => '/library',
-    AppTab.me => '/settings',
-  };
-}
-
 /// Builds the playback engine that matches [platform].
 ///
 /// If the platform media session cannot start, playback still works without
@@ -164,18 +183,28 @@ String _initialLocation(AppTab tab) {
 Future<PlaybackEngine> _createEngine(
   PlatformInfo platform, {
   required TrackUriResolver resolveUri,
+  required ArtworkRepository artworkRepository,
+  required ArtworkFileExporter artworkExporter,
 }) async {
   try {
     return switch (platform.platform) {
       AppPlatform.android => await AndroidPlaybackEngine.connect(
         resolveUri: resolveUri,
+        artworkRepository: artworkRepository,
+        artworkExporter: artworkExporter,
       ),
       AppPlatform.linux => await LinuxPlaybackEngine.connect(
         resolveUri: resolveUri,
+        artworkRepository: artworkRepository,
+        artworkExporter: artworkExporter,
       ),
       // Other platforms are not tested yet; start without a media session
       // instead of blocking them.
-      AppPlatform.other => _sessionLessEngine(resolveUri),
+      AppPlatform.other => _sessionLessEngine(
+        resolveUri,
+        artworkRepository,
+        artworkExporter,
+      ),
     };
   } on Exception catch (error, stackTrace) {
     Logger.error(
@@ -183,13 +212,21 @@ Future<PlaybackEngine> _createEngine(
       error: error,
       stackTrace: stackTrace,
     );
-    return _sessionLessEngine(resolveUri);
+    return _sessionLessEngine(resolveUri, artworkRepository, artworkExporter);
   }
 }
 
-PlaybackEngine _sessionLessEngine(TrackUriResolver resolveUri) {
+PlaybackEngine _sessionLessEngine(
+  TrackUriResolver resolveUri,
+  ArtworkRepository artworkRepository,
+  ArtworkFileExporter artworkExporter,
+) {
   return AudioServicePlaybackEngine(
-    handler: AlloyAudioHandler(resolveUri: resolveUri),
+    handler: AlloyAudioHandler(
+      resolveUri: resolveUri,
+      artworkRepository: artworkRepository,
+      artworkExporter: artworkExporter,
+    ),
   );
 }
 

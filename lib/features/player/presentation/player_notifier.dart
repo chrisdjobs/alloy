@@ -3,9 +3,12 @@ import 'dart:math';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/result.dart';
+import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/play_recorder.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
+import 'package:alloy/features/player/domain/playback_repository.dart';
+import 'package:alloy/features/player/domain/playback_session.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -26,6 +29,21 @@ final playRecorderProvider = Provider<PlayRecorder>(
   (ref) => const NoopPlayRecorder(),
 );
 
+/// Persists the playback session; bootstrap overrides it with the Drift one.
+///
+/// The in-memory default keeps tests and previews working without a database.
+final playbackRepositoryProvider = Provider<PlaybackRepository>(
+  (ref) => InMemoryPlaybackRepository(),
+);
+
+/// Looks up stored tracks when restoring the saved queue.
+///
+/// Bootstrap overrides it with the library; the empty default keeps tests and
+/// previews working without a database.
+final trackLookupProvider = Provider<TrackLookup>(
+  (ref) => const NoopTrackLookup(),
+);
+
 /// Exposes playback state and actions to the UI.
 @Riverpod(keepAlive: true)
 class PlayerNotifier extends _$PlayerNotifier {
@@ -41,10 +59,21 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// Last position seen, used to spot seeks.
   Duration? _lastPosition;
 
+  /// Whether the saved session is being loaded; writes are held until it ends.
+  bool _restoring = false;
+
+  /// Whether a session write is in flight.
+  bool _persisting = false;
+
+  /// Whether another write was requested while one was in flight.
+  bool _persistAgain = false;
+
   @override
   Future<PlaybackState> build() async {
     final engine = ref.watch(playbackEngineProvider);
     final recorder = ref.watch(playRecorderProvider);
+    final sessions = ref.watch(playbackRepositoryProvider);
+    final library = ref.watch(trackLookupProvider);
     var ready = false;
     var disposed = false;
     var latest = engine.currentState;
@@ -102,10 +131,13 @@ class PlayerNotifier extends _$PlayerNotifier {
       engine.stateStream.listen((next) {
         playbackChanged(next);
         publish(next);
+        // Pausing or stopping is a good moment to keep the position.
+        if (!next.playing) unawaited(_persist(engine, sessions));
       }),
       engine.currentTrackStream.listen((track) {
         trackChanged(track);
         publish(latest.copyWith(track: track));
+        unawaited(_persist(engine, sessions));
       }),
       engine.positionStream.listen((position) {
         positionChanged(position);
@@ -113,12 +145,29 @@ class PlayerNotifier extends _$PlayerNotifier {
       }),
     ];
 
+    final saveTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (disposed) return;
+      if (engine.currentState.playing) {
+        unawaited(_persistPosition(engine, sessions));
+      }
+    });
+
     ref.onDispose(() {
       disposed = true;
+      saveTimer.cancel();
       for (final subscription in subscriptions) {
         unawaited(subscription.cancel());
       }
     });
+
+    // Restore before the first state is exposed so the mini-player never
+    // flashes an empty queue on launch.
+    if (engine.currentState.queue.isEmpty) {
+      await _restore(engine, sessions.current, library);
+      // The engine is the source of truth; the last stream event may not have
+      // reached `latest` yet when the seek completes.
+      latest = engine.currentState;
+    }
 
     ready = true;
     return latest;
@@ -132,6 +181,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     _report(loaded);
     if (loaded.isErr) return;
     _report(await engine.play());
+    await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
   /// Loads [tracks] in shuffle mode, starting at a random track.
@@ -146,6 +196,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     if (loaded.isErr) return;
     _report(await engine.setShuffle(true));
     _report(await engine.play());
+    await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
   /// Pauses when playing, resumes otherwise.
@@ -154,6 +205,9 @@ class PlayerNotifier extends _$PlayerNotifier {
     if (current == null) return;
     final engine = ref.read(playbackEngineProvider);
     _report(await (current.playing ? engine.pause() : engine.play()));
+    if (current.playing) {
+      await _persist(engine, ref.read(playbackRepositoryProvider));
+    }
   }
 
   /// Skips to the next track.
@@ -168,22 +222,145 @@ class PlayerNotifier extends _$PlayerNotifier {
 
   /// Seeks inside the current track.
   Future<void> seek(Duration position) async {
-    _report(await ref.read(playbackEngineProvider).seek(position));
+    final engine = ref.read(playbackEngineProvider);
+    _report(await engine.seek(position));
+    await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
   /// Enables or disables shuffle for the queue.
   Future<void> setShuffle(bool enabled) async {
-    _report(await ref.read(playbackEngineProvider).setShuffle(enabled));
+    final engine = ref.read(playbackEngineProvider);
+    _report(await engine.setShuffle(enabled));
+    await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
   /// Changes how the queue repeats.
   Future<void> setRepeatMode(RepeatMode mode) async {
-    _report(await ref.read(playbackEngineProvider).setRepeatMode(mode));
+    final engine = ref.read(playbackEngineProvider);
+    _report(await engine.setRepeatMode(mode));
+    await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
   /// Stops playback.
   Future<void> stop() async {
-    _report(await ref.read(playbackEngineProvider).stop());
+    final engine = ref.read(playbackEngineProvider);
+    _report(await engine.stop());
+    await _persist(engine, ref.read(playbackRepositoryProvider));
+  }
+
+  /// Loads the saved session into a fresh engine without starting playback.
+  Future<void> _restore(
+    PlaybackEngine engine,
+    PlaybackSession session,
+    TrackLookup library,
+  ) async {
+    if (session.trackIds.isEmpty) return;
+    final tracks = await library.tracksByIds(session.trackIds);
+    if (tracks.isEmpty) return;
+    final index = _restoredIndex(
+      session.trackIds,
+      tracks,
+      session.queueIndex ?? 0,
+    );
+
+    _restoring = true;
+    try {
+      final loaded = await engine.loadQueue(tracks, initialIndex: index);
+      final failure = loaded.failureOrNull;
+      if (failure != null) {
+        Logger.error(
+          failure.message ?? 'Could not restore the playback queue',
+          error: failure.cause,
+          stackTrace: failure.stackTrace,
+        );
+        return;
+      }
+      await engine.setShuffle(session.shuffle);
+      await engine.setRepeatMode(session.repeatMode);
+      if (session.positionMs > 0) {
+        await engine.seek(Duration(milliseconds: session.positionMs));
+      }
+    } finally {
+      _restoring = false;
+    }
+  }
+
+  /// Index of the saved track in [tracks], skipping ids that no longer exist.
+  static int _restoredIndex(
+    List<String> ids,
+    List<Track> tracks,
+    int savedIndex,
+  ) {
+    final surviving = {for (final track in tracks) track.id};
+    var index = 0;
+    for (var i = 0; i < savedIndex && i < ids.length; i++) {
+      if (surviving.contains(ids[i])) index++;
+    }
+    return index.clamp(0, tracks.length - 1);
+  }
+
+  /// Saves only how far the current track has played.
+  ///
+  /// The periodic checkpoint uses it so a large queue is not rewritten every
+  /// few seconds; structural changes still go through [_persist].
+  Future<void> _persistPosition(
+    PlaybackEngine engine,
+    PlaybackRepository sessions,
+  ) async {
+    if (_restoring) return;
+    final current = engine.currentState;
+    if (current.queue.isEmpty) return;
+    final failure = (await sessions.savePosition(
+      current.position.inMilliseconds,
+    )).failureOrNull;
+    if (failure == null) return;
+    Logger.error(
+      failure.message ?? 'Could not save the playback position',
+      error: failure.cause,
+      stackTrace: failure.stackTrace,
+    );
+  }
+
+  /// Saves the engine snapshot, coalescing bursts of events into one write.
+  Future<void> _persist(
+    PlaybackEngine engine,
+    PlaybackRepository sessions,
+  ) async {
+    if (_restoring) return;
+    if (_persisting) {
+      _persistAgain = true;
+      return;
+    }
+    _persisting = true;
+    try {
+      do {
+        _persistAgain = false;
+        final current = engine.currentState;
+        // An empty engine has nothing worth remembering; keeping the saved
+        // session also covers the window before restore finishes.
+        if (current.queue.isEmpty) break;
+        final session = PlaybackSession(
+          trackIds: [for (final track in current.queue) track.id],
+          queueIndex: current.queueIndex,
+          positionMs: current.position.inMilliseconds,
+          shuffle: current.shuffle,
+          repeatMode: current.repeatMode,
+        );
+        // Startup emits a burst of state events that all describe the session
+        // just restored; skipping equal snapshots avoids rewriting the queue.
+        if (session == sessions.current) break;
+        final failure = (await sessions.save(session)).failureOrNull;
+        if (failure == null) continue;
+        Logger.error(
+          failure.message ?? 'Could not save the playback session',
+          error: failure.cause,
+          stackTrace: failure.stackTrace,
+        );
+        break;
+      } while (_persistAgain);
+    } finally {
+      _persisting = false;
+    }
   }
 
   void _report(Result<void> result) {

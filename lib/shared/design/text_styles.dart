@@ -35,9 +35,9 @@ abstract final class AppTextStyles {
 
   /// Lyrics text on the now-playing screen.
   static const TextStyle lyrics = TextStyle(
-    fontSize: 18,
-    height: 1.6,
-    fontWeight: FontWeight.w400,
+    fontSize: 24,
+    height: 1.4,
+    fontWeight: FontWeight.w700,
   );
 
   /// Title of a track in a list row.

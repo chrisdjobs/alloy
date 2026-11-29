@@ -41,7 +41,6 @@ gradient on the now-playing screen derived from the cover's dominant color.
 
 ## Out of scope (never)
 - Accounts and cloud sync
-- Sync of any kind (cross-device linking): ignored completely, including in the reference screenshots
 
 ## Technical decisions (only what is already decided; the planner asks about the rest)
 - Stack / framework + version: Flutter, latest stable at project start

@@ -1,3 +1,9 @@
+import 'dart:math' as math;
+
+import 'package:alloy/core/artwork/artwork_ref.dart';
+import 'package:alloy/core/artwork/artwork_visual.dart';
+import 'package:alloy/core/logger.dart';
+import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:audio_service/audio_service.dart';
@@ -9,28 +15,43 @@ import 'package:just_audio/just_audio.dart';
 final class AlloyAudioHandler extends BaseAudioHandler
     with QueueHandler, SeekHandler {
   /// Creates a handler whose player opens tracks through [resolveUri].
-  new({required this.resolveUri}) {
+  new({
+    required this.resolveUri,
+    required this.artworkRepository,
+    required this.artworkExporter,
+  }) {
     player
       ..playerStateStream.listen(_broadcastState)
       ..currentIndexStream.listen(_broadcastCurrentItem);
   }
 
+  /// Covers resolved at the same time, so a large queue never spikes I/O.
+  static const int _artworkConcurrency = 8;
+
   /// Turns a track into the URI the player should open.
   final TrackUriResolver resolveUri;
+
+  /// Resolves the cover the media notification shows.
+  final ArtworkRepository artworkRepository;
+
+  /// Writes covers to a file the system media session can read.
+  final ArtworkFileExporter artworkExporter;
 
   /// Player that does the actual decoding.
   final AudioPlayer player = AudioPlayer();
 
   /// Replaces the queue and preloads the track at [initialIndex].
   Future<void> setPlaylist(List<Track> tracks, {int initialIndex = 0}) async {
+    final artworkUris = await _artworkUrisFor(tracks);
     queue.add([
-      for (final track in tracks)
+      for (var i = 0; i < tracks.length; i++)
         MediaItem(
-          id: track.id,
-          title: track.title,
-          artist: track.artist,
-          album: track.album,
-          duration: track.duration,
+          id: tracks[i].id,
+          title: tracks[i].title,
+          artist: tracks[i].artist,
+          album: tracks[i].album,
+          duration: tracks[i].duration,
+          artUri: artworkUris[i],
         ),
     ]);
     await player.setAudioSources([
@@ -88,6 +109,43 @@ final class AlloyAudioHandler extends BaseAudioHandler
   @override
   Future<void> skipToQueueItem(int index) =>
       player.seek(Duration.zero, index: index);
+
+  /// Resolves the notification cover of every track, in queue order.
+  ///
+  /// The media session reads artwork from a file, so each cover is exported
+  /// once to the cache. Work is capped at [_artworkConcurrency] covers at a
+  /// time so a long queue never spikes disk I/O.
+  Future<List<Uri?>> _artworkUrisFor(List<Track> tracks) async {
+    final uris = List<Uri?>.filled(tracks.length, null);
+    for (var start = 0; start < tracks.length; start += _artworkConcurrency) {
+      final end = math.min(start + _artworkConcurrency, tracks.length);
+      await Future.wait([
+        for (var i = start; i < end; i++)
+          _artworkUri(tracks[i].artworkRef).then((uri) => uris[i] = uri),
+      ]);
+    }
+    return uris;
+  }
+
+  /// Exports [ref]'s cover to a file the media session can read.
+  ///
+  /// Returns null when the track has no cover or the export fails; the
+  /// notification then shows the metadata without artwork.
+  Future<Uri?> _artworkUri(ArtworkRef? ref) async {
+    if (ref == null) return null;
+    try {
+      final visual = await artworkRepository.visualFor(ref, ArtworkSize.small);
+      if (visual == null) return null;
+      return await artworkExporter.export(ref.hash, visual.cover);
+    } on Object catch (error, stackTrace) {
+      Logger.error(
+        'Could not export the notification artwork',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
 
   void _broadcastState(PlayerState state) {
     playbackState.add(

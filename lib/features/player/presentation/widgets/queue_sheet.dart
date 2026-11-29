@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Height of the queue sheet as a fraction of the screen.
-const double _sheetHeightFactor = 0.75;
+const double _sheetHeightFactor = 0.85;
 
 /// Shows the playback queue over the now-playing screen.
 Future<void> showQueueSheet(BuildContext context) {
@@ -22,9 +22,13 @@ Future<void> showQueueSheet(BuildContext context) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
     ),
-    builder: (context) => const FractionallySizedBox(
-      heightFactor: _sheetHeightFactor,
-      child: QueueSheet(),
+    builder: (context) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: _sheetHeightFactor,
+      maxChildSize: _sheetHeightFactor,
+      snap: true,
+      builder: (context, scrollController) =>
+          QueueSheet(scrollController: scrollController),
     ),
   );
 }
@@ -32,7 +36,10 @@ Future<void> showQueueSheet(BuildContext context) {
 /// Tracks loaded in the player, with the current one highlighted.
 class QueueSheet extends ConsumerWidget {
   /// Creates the sheet.
-  const new({super.key});
+  const new({required this.scrollController, super.key});
+
+  /// Scroll controller shared with the draggable sheet.
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,7 +76,10 @@ class QueueSheet extends ConsumerWidget {
               AsyncData(:final value) =>
                 value.queue.isEmpty
                     ? const _EmptyQueue()
-                    : _QueueList(state: value),
+                    : _QueueList(
+                        state: value,
+                        scrollController: scrollController,
+                      ),
               AsyncError() => Center(
                 child: Text(
                   l10n.error,
@@ -88,13 +98,15 @@ class QueueSheet extends ConsumerWidget {
 }
 
 class _QueueList extends StatelessWidget {
-  const new({required this.state});
+  const new({required this.state, required this.scrollController});
 
   final PlaybackState state;
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      controller: scrollController,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       itemCount: state.queue.length,
       itemBuilder: (context, index) {

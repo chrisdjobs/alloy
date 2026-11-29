@@ -48,6 +48,9 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   Stream<List<Track>> tracksStream() => source.listTracks();
 
   @override
+  Future<List<Track>> tracksByIds(List<String> ids) => source.tracksByIds(ids);
+
+  @override
   Stream<List<Artist>> artistsStream() => tracksStream().map(artistsFromTracks);
 
   @override

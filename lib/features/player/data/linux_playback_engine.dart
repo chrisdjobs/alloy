@@ -1,3 +1,5 @@
+import 'package:alloy/core/artwork/artwork_visual.dart';
+import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
@@ -17,9 +19,15 @@ final class LinuxPlaybackEngine extends AudioServicePlaybackEngine {
   /// interface, so this only needs to start the service.
   static Future<LinuxPlaybackEngine> connect({
     required TrackUriResolver resolveUri,
+    required ArtworkRepository artworkRepository,
+    required ArtworkFileExporter artworkExporter,
   }) async {
     final handler = await AudioService.init(
-      builder: () => AlloyAudioHandler(resolveUri: resolveUri),
+      builder: () => AlloyAudioHandler(
+        resolveUri: resolveUri,
+        artworkRepository: artworkRepository,
+        artworkExporter: artworkExporter,
+      ),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.dynamjobs.alloy.channel.audio',
         androidNotificationChannelName: 'Alloy',

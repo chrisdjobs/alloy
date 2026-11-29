@@ -72,6 +72,25 @@ final class LocalMusicSource implements MusicSource {
   }
 
   @override
+  Future<List<Track>> tracksByIds(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    // SQLite caps the variables of one statement; large queues are read in
+    // chunks and reassembled in the requested order.
+    const chunkSize = 500;
+    final byId = <String, Track>{};
+    for (var start = 0; start < ids.length; start += chunkSize) {
+      final chunk = ids.sublist(start, min(start + chunkSize, ids.length));
+      final query = database.select(database.tracks)
+        ..where((row) => row.id.isIn(chunk));
+      final rows = await query.get();
+      for (final row in rows) {
+        byId[row.id] = _toTrack(row);
+      }
+    }
+    return [for (final id in ids) ?byId[id]];
+  }
+
+  @override
   Uri resolveUri(Track track) => Uri.file(track.sourceItemId);
 
   TracksCompanion _toCompanion(LocalAudioTags tags) {

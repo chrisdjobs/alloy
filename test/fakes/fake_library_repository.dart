@@ -47,6 +47,12 @@ final class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<List<Track>> tracksByIds(List<String> ids) async {
+    final byId = {for (final track in tracks) track.id: track};
+    return [for (final id in ids) ?byId[id]];
+  }
+
+  @override
   Stream<List<Artist>> artistsStream() => tracksStream().map(artistsFromTracks);
 
   @override
