@@ -261,9 +261,14 @@ class PlayerNotifier extends _$PlayerNotifier {
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
-  /// Skips to the next track.
+  /// Skips to the next track, starting it when playback was paused.
   Future<void> next() async {
-    _report(await ref.read(playbackEngineProvider).skipNext());
+    final wasPlaying = state.value?.playing ?? false;
+    final engine = ref.read(playbackEngineProvider);
+    final skipped = await engine.skipNext();
+    _report(skipped);
+    if (skipped.isErr || wasPlaying) return;
+    _report(await engine.play());
   }
 
   /// Skips to the previous track.
