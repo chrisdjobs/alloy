@@ -615,12 +615,6 @@ abstract class AppLocalizations {
   /// **'No tracks in this filter'**
   String get discoverEmptyFilter;
 
-  /// Total length under the discover waveform
-  ///
-  /// In en, this message translates to:
-  /// **'of {duration}'**
-  String ofDuration(String duration);
-
   /// Home section with generated track mixes
   ///
   /// In en, this message translates to:

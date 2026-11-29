@@ -391,15 +391,6 @@
   "@discoverEmptyFilter": {
     "description": "Empty state of the Discover deck when the selected filter has no tracks"
   },
-  "ofDuration": "of {duration}",
-  "@ofDuration": {
-    "description": "Total length under the discover waveform",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "mixesForYou": "Mixes for you",
   "@mixesForYou": {
     "description": "Home section with generated track mixes"

@@ -299,11 +299,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discoverEmptyFilter => 'No hay pistas en este filtro';
 
   @override
-  String ofDuration(String duration) {
-    return 'de $duration';
-  }
-
-  @override
   String get mixesForYou => 'Mezclas para ti';
 
   @override

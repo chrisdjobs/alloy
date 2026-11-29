@@ -541,7 +541,7 @@ class _Deck extends StatelessWidget {
             children: [
               Text(formatTrackDuration(position), style: _timeStyle),
               const Spacer(),
-              Text(_durationLabel(l10n, total), style: _timeStyle),
+              Text(formatTrackDuration(total), style: _timeStyle),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -682,8 +682,3 @@ class _DeckAction extends StatelessWidget {
 final TextStyle _timeStyle = AppTextStyles.playerMeta.copyWith(
   color: AppColors.textSecondary,
 );
-
-/// Duration line of the deck card, e.g. "of 0:30".
-String _durationLabel(AppLocalizations l10n, Duration duration) {
-  return l10n.ofDuration(formatTrackDuration(duration));
-}
