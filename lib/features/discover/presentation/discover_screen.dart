@@ -20,7 +20,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Plays [tracks] starting at [index].
-typedef PlayTracksCallback = void Function(List<Track> tracks, int index);
+typedef PlayTracksCallback = Future<void> Function(
+  List<Track> tracks,
+  int index,
+);
 
 /// Discover: a deck of the library's own tracks, one card at a time.
 ///
@@ -39,6 +42,7 @@ class DiscoverScreen extends StatefulWidget {
     required this.onNext,
     required this.onPrevious,
     required this.onSeek,
+    required this.onPause,
     required this.onSave,
     required this.onDiveIn,
     required this.onOpenNowPlaying,
@@ -65,7 +69,7 @@ class DiscoverScreen extends StatefulWidget {
   final PlayTracksCallback onPlay;
 
   /// Toggles play/pause of the loaded track.
-  final VoidCallback onTogglePlayPause;
+  final Future<void> Function() onTogglePlayPause;
 
   /// Advances the player to the next track of the loaded deck.
   final VoidCallback onNext;
@@ -74,7 +78,10 @@ class DiscoverScreen extends StatefulWidget {
   final VoidCallback onPrevious;
 
   /// Seeks inside the loaded track.
-  final ValueChanged<Duration> onSeek;
+  final Future<void> Function(Duration position) onSeek;
+
+  /// Pauses the loaded track; unlike [onTogglePlayPause] it never resumes.
+  final Future<void> Function() onPause;
 
   /// Opens the favorites placeholder; saving is not built yet.
   final VoidCallback onSave;
@@ -139,6 +146,21 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   /// Whether a preview sync is already waiting for the end of the frame.
   var _syncScheduled = false;
 
+  /// Playback the mini-player held before Discover took over the queue.
+  PlaybackState? _previousPlayback;
+
+  /// Whether Discover has loaded its deck into the shared player.
+  var _tookOver = false;
+
+  /// Whether the screen is the active branch (its tickers are enabled).
+  var _active = false;
+
+  /// Guards a late leave from acting after the screen was entered again.
+  var _activation = 0;
+
+  /// Whether opening the screen still has to start the deck on its own.
+  var _autoPlayPending = false;
+
   Track? get _current => _deck.isEmpty ? null : _deck[_index];
 
   @override
@@ -146,6 +168,57 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     super.initState();
     _source = widget.tracks.value;
     unawaited(_applyFilter());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Every branch stays mounted; the shell enables tickers only for the
+    // active one, so this is what tells Discover it was entered or left.
+    final active = TickerMode.valuesOf(context).enabled;
+    if (active == _active) return;
+    _active = active;
+    if (active) {
+      _enter();
+    } else {
+      unawaited(_leave());
+    }
+  }
+
+  /// Captures the queue to come back to and auto-plays when configured.
+  void _enter() {
+    _activation++;
+    _autoPlayPending = widget.playOnOpening;
+    // The player still holds the mini-player queue unless Discover left its
+    // own deck loaded (leaving with the restore switch off).
+    if (!_tookOver) _previousPlayback = widget.playback;
+    _tryAutoPlay();
+  }
+
+  /// Pauses Discover on leaving and brings the previous queue back.
+  Future<void> _leave() async {
+    _autoPlayPending = false;
+    if (!_tookOver) return;
+    final activation = ++_activation;
+    final previous = _previousPlayback;
+    final restore =
+        widget.backToMusicOnLeaving &&
+        previous != null &&
+        previous.queue.isNotEmpty;
+    // Pause first so the deck never sounds while the queue is replaced.
+    await widget.onPause();
+    if (activation != _activation) return;
+    if (!restore) return;
+    await widget.onRestorePrevious(previous);
+    if (activation != _activation) return;
+    _tookOver = false;
+  }
+
+  /// Starts the deck on its own once it is dealt and the switch allows it.
+  void _tryAutoPlay() {
+    if (!_autoPlayPending || !_active || _deck.isEmpty) return;
+    _autoPlayPending = false;
+    _startDeck();
   }
 
   @override
@@ -211,6 +284,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       _loading = false;
       _deal();
     });
+    _tryAutoPlay();
   }
 
   /// Rebuilds the deck from the tracks that match the active filter.
@@ -288,7 +362,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       // to report it so the middle of the track is what plays.
       if (known == null) return;
       _previewAppliedFor = track.id;
-      if (start > Duration.zero) widget.onSeek(start);
+      if (start > Duration.zero) unawaited(widget.onSeek(start));
       return;
     }
     if (_advancing) return;
@@ -302,13 +376,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final current = _current;
     if (current == null) return;
     if (widget.playback?.track?.id == current.id) {
-      widget.onTogglePlayPause();
+      unawaited(widget.onTogglePlayPause());
     } else {
       _startDeck();
     }
   }
 
   void _startDeck() {
+    _tookOver = true;
+    _autoPlayPending = false;
     setState(() {
       _previewAppliedFor = null;
       _divingInId = null;
@@ -317,7 +393,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       // card was left playing in full before the queue was replaced elsewhere.
       _fullTrackMode = false;
     });
-    widget.onPlay(_deck, _index);
+    unawaited(widget.onPlay(_deck, _index));
   }
 
   void _pass() => _advance(forward: true);
@@ -348,7 +424,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         : (_index - 1 + _deck.length) % _deck.length;
     if (owned) {
       // The queue cannot wrap on its own, so reload it from the other side.
-      widget.onPlay(_deck, next);
+      unawaited(widget.onPlay(_deck, next));
       return;
     }
     setState(() {
@@ -384,12 +460,25 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       _divingInId = current.id;
       _fullTrackMode = true;
     });
+    _tookOver = true;
     if (widget.playback?.track?.id == current.id) {
       widget.onDiveIn();
     } else {
-      widget.onPlay(_deck, _index);
+      unawaited(widget.onPlay(_deck, _index));
     }
     widget.onOpenNowPlaying();
+  }
+
+  void _openOptions(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => _DiscoverOptionsDialog(
+        playOnOpening: widget.playOnOpening,
+        backToMusicOnLeaving: widget.backToMusicOnLeaving,
+        onPlayOnOpeningChanged: widget.onPlayOnOpeningChanged,
+        onBackToMusicOnLeavingChanged: widget.onBackToMusicOnLeavingChanged,
+      ),
+    );
   }
 
   @override
@@ -419,6 +508,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     ),
                   ),
                 ),
+              IconButton(
+                onPressed: () => _openOptions(context),
+                tooltip: l10n.moreOptions,
+                icon: Icon(context.icons.more),
+              ),
             ],
           ),
           if (showFilters)
@@ -478,7 +572,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       total: total,
       seekable: loaded && total > Duration.zero,
       playing: loaded && (playback?.playing ?? false),
-      onSeek: (value) => widget.onSeek(divingIn ? value : start + value),
+      onSeek: (value) =>
+          unawaited(widget.onSeek(divingIn ? value : start + value)),
       onPlayPause: _toggle,
       onBack: _back,
       onPass: _pass,
@@ -754,3 +849,66 @@ class _DeckAction extends StatelessWidget {
 final TextStyle _timeStyle = AppTextStyles.playerMeta.copyWith(
   color: AppColors.textSecondary,
 );
+
+/// Discover options: the switches that control its playback.
+class _DiscoverOptionsDialog extends StatefulWidget {
+  const new({
+    required this.playOnOpening,
+    required this.backToMusicOnLeaving,
+    required this.onPlayOnOpeningChanged,
+    required this.onBackToMusicOnLeavingChanged,
+  });
+
+  final bool playOnOpening;
+  final bool backToMusicOnLeaving;
+  final ValueChanged<bool> onPlayOnOpeningChanged;
+  final ValueChanged<bool> onBackToMusicOnLeavingChanged;
+
+  @override
+  State<_DiscoverOptionsDialog> createState() => _DiscoverOptionsDialogState();
+}
+
+class _DiscoverOptionsDialogState extends State<_DiscoverOptionsDialog> {
+  late bool _playOnOpening = widget.playOnOpening;
+  late bool _backToMusicOnLeaving = widget.backToMusicOnLeaving;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return AlertDialog(
+      title: Text(l10n.discoverTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SwitchListTile(
+            value: _playOnOpening,
+            onChanged: (enabled) {
+              setState(() => _playOnOpening = enabled);
+              widget.onPlayOnOpeningChanged(enabled);
+            },
+            title: Text(l10n.discoverPlayOnOpening),
+            subtitle: Text(l10n.discoverPlayOnOpeningSubtitle),
+            contentPadding: EdgeInsets.zero,
+          ),
+          SwitchListTile(
+            value: _backToMusicOnLeaving,
+            onChanged: (enabled) {
+              setState(() => _backToMusicOnLeaving = enabled);
+              widget.onBackToMusicOnLeavingChanged(enabled);
+            },
+            title: Text(l10n.discoverBackToMusicOnLeaving),
+            subtitle: Text(l10n.discoverBackToMusicOnLeavingSubtitle),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.close),
+        ),
+      ],
+    );
+  }
+}

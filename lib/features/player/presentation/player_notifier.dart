@@ -237,6 +237,13 @@ class PlayerNotifier extends _$PlayerNotifier {
     }
   }
 
+  /// Pauses playback; unlike [togglePlayPause] it never resumes.
+  Future<void> pause() async {
+    final engine = ref.read(playbackEngineProvider);
+    _report(await engine.pause());
+    await _persist(engine, ref.read(playbackRepositoryProvider));
+  }
+
   /// Skips to the next track.
   Future<void> next() async {
     _report(await ref.read(playbackEngineProvider).skipNext());

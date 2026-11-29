@@ -90,15 +90,12 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                         tracks: ref.watch(libraryProvider),
                         playback: ref.watch(playerProvider).value,
                         repository: ref.watch(libraryRepositoryProvider),
-                        onPlay: (tracks, index) {
-                          unawaited(player.loadQueueAndPlay(tracks, index));
-                        },
-                        onTogglePlayPause: () {
-                          unawaited(player.togglePlayPause());
-                        },
+                        onPlay: player.loadQueueAndPlay,
+                        onTogglePlayPause: player.togglePlayPause,
                         onNext: () => unawaited(player.next()),
                         onPrevious: () => unawaited(player.previous()),
-                        onSeek: (position) => unawaited(player.seek(position)),
+                        onSeek: player.seek,
+                        onPause: player.pause,
                         onSave: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
