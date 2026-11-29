@@ -52,9 +52,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     with SingleTickerProviderStateMixin {
   late final AnimationController _panelController;
   late final PlayerPanelController _panelActions;
-  final GlobalKey _barKey = GlobalKey();
 
-  var _barHeight = 0.0;
   var _panelTravel = 0.0;
   var _dragStartY = 0.0;
   var _dragStartT = 0.0;
@@ -151,14 +149,6 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     );
   }
 
-  void _syncBarHeight() {
-    if (!mounted) return;
-    final height = _barKey.currentContext?.size?.height ?? 0;
-    if (height > 0 && (height - _barHeight).abs() > 0.5) {
-      setState(() => _barHeight = height);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final order = ref.watch(
@@ -174,7 +164,6 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= shellBreakpoint;
         _panelTravel = constraints.maxHeight;
-        WidgetsBinding.instance.addPostFrameCallback((_) => _syncBarHeight());
 
         final base = Column(
           children: [
@@ -190,7 +179,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                       child: widget.navigationShell,
                     ),
             ),
-            SizedBox(height: _barHeight),
+            _bar(wide: wide, order: order, current: current, glow: glow),
           ],
         );
 
@@ -215,12 +204,6 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                 fit: StackFit.expand,
                 children: [
                   child!,
-                  _barLayer(
-                    wide: wide,
-                    order: order,
-                    current: current,
-                    glow: glow,
-                  ),
                   if (t > 0)
                     Positioned.fill(
                       child: Transform.translate(
@@ -284,53 +267,45 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     );
   }
 
-  /// Bottom bar layer: mini-player plus navigation bar on compact layouts.
+  /// Bottom bar: mini-player plus navigation bar on compact layouts.
   ///
-  /// It sits behind the panel, which covers it completely while open. The
-  /// mini-player folds away over the same fade as the branch change, so it
-  /// leaves with the screen instead of vanishing before it.
-  Widget _barLayer({
+  /// It is a column child, so the space it takes is always its real height
+  /// and the fold animates the screen along with it. The panel paints over it
+  /// as the last stack child.
+  Widget _bar({
     required bool wide,
     required List<AppTab> order,
     required AppTab current,
     required List<RadialGradient> glow,
   }) {
-    return Positioned(
-      left: 0,
-      right: 0,
-      bottom: 0,
-      child: KeyedSubtree(
-        key: _barKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Discover controls the same deck on its own, so the mini-player
-            // there would only duplicate the card and take room from it.
-            // Fading and shrinking it with the branch fade keeps the bar from
-            // jumping while the reserved space collapses with it.
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(end: current == AppTab.discover ? 0.0 : 1.0),
-              duration: AppDurations.branchFade,
-              curve: Curves.easeInOut,
-              builder: (context, fold, child) => ClipRect(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  heightFactor: fold,
-                  child: Opacity(opacity: fold, child: child),
-                ),
-              ),
-              child: MiniPlayer(onOpen: _panelActions.expand),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Discover controls the same deck on its own, so the mini-player
+        // there would only duplicate the card and take room from it.
+        // Fading and shrinking it with the branch fade keeps the bar from
+        // jumping while the reserved space collapses with it.
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: current == AppTab.discover ? 0.0 : 1.0),
+          duration: AppDurations.branchFade,
+          curve: Curves.easeInOut,
+          builder: (context, fold, child) => ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: fold,
+              child: Opacity(opacity: fold, child: child),
             ),
-            if (!wide)
-              _AlloyBottomBar(
-                tabs: order,
-                current: current,
-                onSelected: _select,
-                glow: glow,
-              ),
-          ],
+          ),
+          child: MiniPlayer(onOpen: _panelActions.expand),
         ),
-      ),
+        if (!wide)
+          _AlloyBottomBar(
+            tabs: order,
+            current: current,
+            onSelected: _select,
+            glow: glow,
+          ),
+      ],
     );
   }
 }
