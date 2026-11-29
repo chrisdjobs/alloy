@@ -105,14 +105,19 @@ class _QueueList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ListView.builder(
-      controller: scrollController,
+    return ReorderableListView.builder(
+      scrollController: scrollController,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       itemCount: state.queue.length,
+      buildDefaultDragHandles: false,
+      onReorderItem: (oldIndex, newIndex) =>
+          ref.read(playerProvider.notifier).reorderQueue(oldIndex, newIndex),
       itemBuilder: (context, index) {
         final track = state.queue[index];
         final current = index == state.queueIndex;
         return _QueueRow(
+          key: ValueKey(track.id),
+          index: index,
           track: track,
           current: current,
           playing: current && state.playing,
@@ -125,12 +130,15 @@ class _QueueList extends ConsumerWidget {
 
 class _QueueRow extends StatelessWidget {
   const new({
+    required this.index,
     required this.track,
     required this.current,
     required this.playing,
     required this.onTap,
+    super.key,
   });
 
+  final int index;
   final Track track;
   final bool current;
   final bool playing;
@@ -193,6 +201,15 @@ class _QueueRow extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(width: AppSpacing.sm),
+            ReorderableDragStartListener(
+              index: index,
+              child: Icon(
+                context.icons.dragHandle,
+                color: AppColors.textMuted,
+                size: AppSpacing.lg,
+              ),
+            ),
           ],
         ),
       ),

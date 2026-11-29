@@ -36,6 +36,7 @@ final class AppIconSet {
     required this.mixes,
     required this.favorite,
     required this.sort,
+    required this.dragHandle,
     required this.calendar,
     required this.duration,
     required this.back,
@@ -129,6 +130,9 @@ final class AppIconSet {
 
   /// Orders a list.
   final IconData sort;
+
+  /// Reorders a list item by dragging it.
+  final IconData dragHandle;
 
   /// A calendar day, used by the date filters.
   final IconData calendar;
@@ -244,6 +248,9 @@ abstract final class AppIcons {
   /// Orders a list (Lucide).
   static const IconData sort = LucideIcons.arrowDownWideNarrow;
 
+  /// Reorders a list item by dragging it (Lucide).
+  static const IconData dragHandle = LucideIcons.gripHorizontal;
+
   /// A calendar day (Lucide).
   static const IconData calendar = LucideIcons.calendarDays;
 
@@ -298,6 +305,7 @@ abstract final class AppIcons {
     mixes: AppIcons.mixes,
     favorite: AppIcons.favorite,
     sort: AppIcons.sort,
+    dragHandle: AppIcons.dragHandle,
     calendar: AppIcons.calendar,
     duration: AppIcons.duration,
     back: AppIcons.back,
@@ -338,6 +346,7 @@ abstract final class AppIcons {
     mixes: Icons.layers_outlined,
     favorite: Icons.favorite_border_rounded,
     sort: Icons.sort_rounded,
+    dragHandle: Icons.drag_indicator_rounded,
     calendar: Icons.calendar_today_rounded,
     duration: Icons.schedule_rounded,
     back: Icons.arrow_back_rounded,
