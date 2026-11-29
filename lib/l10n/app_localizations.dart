@@ -561,6 +561,12 @@ abstract class AppLocalizations {
   /// **'Recently added'**
   String get recentlyAdded;
 
+  /// Discover action that goes to the previous track
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get discoverBack;
+
   /// Discover action that skips the current card
   ///
   /// In en, this message translates to:
@@ -572,6 +578,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reshuffle'**
   String get discoverReshuffle;
+
+  /// Discover action that saves the current track to favorites; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get discoverSave;
+
+  /// Discover action that plays the whole track instead of the 30 second preview
+  ///
+  /// In en, this message translates to:
+  /// **'Dive in'**
+  String get discoverDiveIn;
+
+  /// Discover filter for tracks added in the last 30 days
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get discoverNew;
+
+  /// Discover filter for tracks without plays in the last six months
+  ///
+  /// In en, this message translates to:
+  /// **'Forgotten'**
+  String get discoverForgotten;
+
+  /// Discover filter for tracks skipped around two months ago and never played since
+  ///
+  /// In en, this message translates to:
+  /// **'Second go'**
+  String get discoverSecondGo;
+
+  /// Toast shown when tapping Save in Discover before favorites are built
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites are coming soon'**
+  String get saveComingSoon;
 
   /// Total length under the discover waveform
   ///

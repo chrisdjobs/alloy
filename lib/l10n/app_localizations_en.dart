@@ -272,10 +272,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentlyAdded => 'Recently added';
 
   @override
+  String get discoverBack => 'Back';
+
+  @override
   String get discoverPass => 'Pass';
 
   @override
   String get discoverReshuffle => 'Reshuffle';
+
+  @override
+  String get discoverSave => 'Save';
+
+  @override
+  String get discoverDiveIn => 'Dive in';
+
+  @override
+  String get discoverNew => 'New';
+
+  @override
+  String get discoverForgotten => 'Forgotten';
+
+  @override
+  String get discoverSecondGo => 'Second go';
+
+  @override
+  String get saveComingSoon => 'Favorites are coming soon';
 
   @override
   String ofDuration(String duration) {

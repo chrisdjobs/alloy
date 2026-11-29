@@ -355,6 +355,10 @@
   "@recentlyAdded": {
     "description": "Home section and shortcut for the newest tracks"
   },
+  "discoverBack": "Back",
+  "@discoverBack": {
+    "description": "Discover action that goes to the previous track"
+  },
   "discoverPass": "Pass",
   "@discoverPass": {
     "description": "Discover action that skips the current card"
@@ -362,6 +366,30 @@
   "discoverReshuffle": "Reshuffle",
   "@discoverReshuffle": {
     "description": "Discover action that deals a new deck of tracks"
+  },
+  "discoverSave": "Save",
+  "@discoverSave": {
+    "description": "Discover action that saves the current track to favorites; not built yet"
+  },
+  "discoverDiveIn": "Dive in",
+  "@discoverDiveIn": {
+    "description": "Discover action that plays the whole track instead of the 30 second preview"
+  },
+  "discoverNew": "New",
+  "@discoverNew": {
+    "description": "Discover filter for tracks added in the last 30 days"
+  },
+  "discoverForgotten": "Forgotten",
+  "@discoverForgotten": {
+    "description": "Discover filter for tracks without plays in the last six months"
+  },
+  "discoverSecondGo": "Second go",
+  "@discoverSecondGo": {
+    "description": "Discover filter for tracks skipped around two months ago and never played since"
+  },
+  "saveComingSoon": "Favorites are coming soon",
+  "@saveComingSoon": {
+    "description": "Toast shown when tapping Save in Discover before favorites are built"
   },
   "ofDuration": "of {duration}",
   "@ofDuration": {
