@@ -275,8 +275,9 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
 
   /// Bottom bar layer: mini-player plus navigation bar on compact layouts.
   ///
-  /// It sits behind the panel, which covers it completely while open. Nothing
-  /// fades or slides here: the panel is the only thing that moves.
+  /// It sits behind the panel, which covers it completely while open. The
+  /// mini-player folds away over the same fade as the branch change, so it
+  /// leaves with the screen instead of vanishing before it.
   Widget _barLayer({
     required bool wide,
     required List<AppTab> order,
@@ -294,8 +295,21 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
           children: [
             // Discover controls the same deck on its own, so the mini-player
             // there would only duplicate the card and take room from it.
-            if (current != AppTab.discover)
-              MiniPlayer(onOpen: _panelActions.expand),
+            // Fading and shrinking it with the branch fade keeps the bar from
+            // jumping while the reserved space collapses with it.
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: current == AppTab.discover ? 0.0 : 1.0),
+              duration: AppDurations.branchFade,
+              curve: Curves.easeInOut,
+              builder: (context, fold, child) => ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: fold,
+                  child: Opacity(opacity: fold, child: child),
+                ),
+              ),
+              child: MiniPlayer(onOpen: _panelActions.expand),
+            ),
             if (!wide)
               _AlloyBottomBar(
                 tabs: order,
