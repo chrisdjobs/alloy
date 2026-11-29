@@ -158,6 +158,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   /// Guards a late leave from acting after the screen was entered again.
   var _activation = 0;
 
+  /// Pending reaction to a ticker change; only the last one runs.
+  var _tickerRequest = 0;
+
   /// Whether opening the screen still has to start the deck on its own.
   var _autoPlayPending = false;
 
@@ -178,11 +181,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final active = TickerMode.valuesOf(context).enabled;
     if (active == _active) return;
     _active = active;
-    if (active) {
-      _enter();
-    } else {
-      unawaited(_leave());
-    }
+    // Entering and leaving write to the shared player, and its state streams
+    // emit synchronously: Riverpod rejects that write while the tree is being
+    // built. React at the end of the frame instead.
+    final request = ++_tickerRequest;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || request != _tickerRequest) return;
+      if (active) {
+        _enter();
+      } else {
+        unawaited(_leave());
+      }
+    });
   }
 
   /// Captures the queue to come back to and auto-plays when configured.
