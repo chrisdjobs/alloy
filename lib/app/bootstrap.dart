@@ -33,6 +33,7 @@ import 'package:alloy/features/player/data/database/playback_database.dart';
 import 'package:alloy/features/player/data/drift_playback_repository.dart';
 import 'package:alloy/features/player/data/linux_playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
+import 'package:alloy/features/player/domain/playback_restore.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/settings/data/database/settings_database.dart';
 import 'package:alloy/features/settings/data/drift_settings_repository.dart';
@@ -110,6 +111,30 @@ Future<void> bootstrap() async {
   } on Exception catch (error, stackTrace) {
     Logger.error(
       'Could not load the playback session, starting empty',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
+  // Restore before `runApp` so the player already holds the saved queue when
+  // the first frame renders: the mini-player shows the last track right after
+  // the splash instead of appearing once an asynchronous restore finishes.
+  try {
+    final failure = (await restorePlaybackSession(
+      engine: engine,
+      session: playbackRepository.current,
+      library: libraryRepository,
+    )).failureOrNull;
+    if (failure != null) {
+      Logger.error(
+        failure.message ?? 'Could not restore the playback queue',
+        error: failure.cause,
+        stackTrace: failure.stackTrace,
+      );
+    }
+  } on Exception catch (error, stackTrace) {
+    Logger.error(
+      'Could not restore the playback session, starting empty',
       error: error,
       stackTrace: stackTrace,
     );

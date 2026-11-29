@@ -8,6 +8,7 @@ import 'package:alloy/features/library/domain/play_recorder.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_repository.dart';
+import 'package:alloy/features/player/domain/playback_restore.dart';
 import 'package:alloy/features/player/domain/playback_session.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +70,7 @@ class PlayerNotifier extends _$PlayerNotifier {
   bool _persistAgain = false;
 
   @override
-  Future<PlaybackState> build() async {
+  FutureOr<PlaybackState> build() {
     final engine = ref.watch(playbackEngineProvider);
     final recorder = ref.watch(playRecorderProvider);
     final sessions = ref.watch(playbackRepositoryProvider);
@@ -160,14 +161,19 @@ class PlayerNotifier extends _$PlayerNotifier {
       }
     });
 
-    // Restore before the first state is exposed so the mini-player never
-    // flashes an empty queue on launch.
-    if (engine.currentState.queue.isEmpty) {
+    // Bootstrap restores the saved session before `runApp`, so a normal launch
+    // already has the queue loaded and the mini-player can render on the first
+    // frame. A fresh engine (first launch or a failed preload) still restores
+    // asynchronously before exposing the first state.
+    Future<PlaybackState> restoreThenExpose() async {
       await _restore(engine, sessions.current, library);
+      ready = true;
       // The engine is the source of truth; the last stream event may not have
       // reached `latest` yet when the seek completes.
-      latest = engine.currentState;
+      return engine.currentState;
     }
+
+    if (engine.currentState.queue.isEmpty) return restoreThenExpose();
 
     ready = true;
     return latest;
@@ -254,49 +260,22 @@ class PlayerNotifier extends _$PlayerNotifier {
     PlaybackSession session,
     TrackLookup library,
   ) async {
-    if (session.trackIds.isEmpty) return;
-    final tracks = await library.tracksByIds(session.trackIds);
-    if (tracks.isEmpty) return;
-    final index = _restoredIndex(
-      session.trackIds,
-      tracks,
-      session.queueIndex ?? 0,
-    );
-
     _restoring = true;
     try {
-      final loaded = await engine.loadQueue(tracks, initialIndex: index);
-      final failure = loaded.failureOrNull;
-      if (failure != null) {
-        Logger.error(
-          failure.message ?? 'Could not restore the playback queue',
-          error: failure.cause,
-          stackTrace: failure.stackTrace,
-        );
-        return;
-      }
-      await engine.setShuffle(session.shuffle);
-      await engine.setRepeatMode(session.repeatMode);
-      if (session.positionMs > 0) {
-        await engine.seek(Duration(milliseconds: session.positionMs));
-      }
+      final failure = (await restorePlaybackSession(
+        engine: engine,
+        session: session,
+        library: library,
+      )).failureOrNull;
+      if (failure == null) return;
+      Logger.error(
+        failure.message ?? 'Could not restore the playback queue',
+        error: failure.cause,
+        stackTrace: failure.stackTrace,
+      );
     } finally {
       _restoring = false;
     }
-  }
-
-  /// Index of the saved track in [tracks], skipping ids that no longer exist.
-  static int _restoredIndex(
-    List<String> ids,
-    List<Track> tracks,
-    int savedIndex,
-  ) {
-    final surviving = {for (final track in tracks) track.id};
-    var index = 0;
-    for (var i = 0; i < savedIndex && i < ids.length; i++) {
-      if (surviving.contains(ids[i])) index++;
-    }
-    return index.clamp(0, tracks.length - 1);
   }
 
   /// Saves only how far the current track has played.
