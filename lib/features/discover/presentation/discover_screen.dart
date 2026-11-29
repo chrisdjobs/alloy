@@ -470,9 +470,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   void _openOptions(BuildContext context) {
-    showDialog<void>(
+    showModalBottomSheet<void>(
       context: context,
-      builder: (context) => _DiscoverOptionsDialog(
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
+      ),
+      builder: (context) => _DiscoverOptionsSheet(
         playOnOpening: widget.playOnOpening,
         backToMusicOnLeaving: widget.backToMusicOnLeaving,
         onPlayOnOpeningChanged: widget.onPlayOnOpeningChanged,
@@ -851,7 +856,7 @@ final TextStyle _timeStyle = AppTextStyles.playerMeta.copyWith(
 );
 
 /// Discover options: the switches that control its playback.
-class _DiscoverOptionsDialog extends StatefulWidget {
+class _DiscoverOptionsSheet extends StatefulWidget {
   const new({
     required this.playOnOpening,
     required this.backToMusicOnLeaving,
@@ -865,50 +870,91 @@ class _DiscoverOptionsDialog extends StatefulWidget {
   final ValueChanged<bool> onBackToMusicOnLeavingChanged;
 
   @override
-  State<_DiscoverOptionsDialog> createState() => _DiscoverOptionsDialogState();
+  State<_DiscoverOptionsSheet> createState() => _DiscoverOptionsSheetState();
 }
 
-class _DiscoverOptionsDialogState extends State<_DiscoverOptionsDialog> {
+class _DiscoverOptionsSheetState extends State<_DiscoverOptionsSheet> {
   late bool _playOnOpening = widget.playOnOpening;
   late bool _backToMusicOnLeaving = widget.backToMusicOnLeaving;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
 
-    return AlertDialog(
-      title: Text(l10n.discoverTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SwitchListTile(
-            value: _playOnOpening,
-            onChanged: (enabled) {
-              setState(() => _playOnOpening = enabled);
-              widget.onPlayOnOpeningChanged(enabled);
-            },
-            title: Text(l10n.discoverPlayOnOpening),
-            subtitle: Text(l10n.discoverPlayOnOpeningSubtitle),
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            value: _backToMusicOnLeaving,
-            onChanged: (enabled) {
-              setState(() => _backToMusicOnLeaving = enabled);
-              widget.onBackToMusicOnLeavingChanged(enabled);
-            },
-            title: Text(l10n.discoverBackToMusicOnLeaving),
-            subtitle: Text(l10n.discoverBackToMusicOnLeavingSubtitle),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.close),
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          AppSpacing.md,
+          AppSpacing.page,
+          AppSpacing.xl,
         ),
-      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: AppSizing.sheetHandleWidth,
+                height: AppSizing.sheetHandleHeight,
+                decoration: const BoxDecoration(
+                  color: AppColors.outline,
+                  borderRadius: AppRadii.pill,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.discoverTitle, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.xl),
+            SwitchListTile(
+              value: _playOnOpening,
+              onChanged: (enabled) {
+                setState(() => _playOnOpening = enabled);
+                widget.onPlayOnOpeningChanged(enabled);
+              },
+              title: Text(
+                l10n.discoverPlayOnOpening,
+                style: AppTextStyles.trackTitle,
+              ),
+              subtitle: Text(
+                l10n.discoverPlayOnOpeningSubtitle,
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: AppColors.onAccent,
+              activeTrackColor: accent,
+              inactiveThumbColor: AppColors.textMuted,
+              inactiveTrackColor: AppColors.outline,
+            ),
+            SwitchListTile(
+              value: _backToMusicOnLeaving,
+              onChanged: (enabled) {
+                setState(() => _backToMusicOnLeaving = enabled);
+                widget.onBackToMusicOnLeavingChanged(enabled);
+              },
+              title: Text(
+                l10n.discoverBackToMusicOnLeaving,
+                style: AppTextStyles.trackTitle,
+              ),
+              subtitle: Text(
+                l10n.discoverBackToMusicOnLeavingSubtitle,
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: AppColors.onAccent,
+              activeTrackColor: accent,
+              inactiveThumbColor: AppColors.textMuted,
+              inactiveTrackColor: AppColors.outline,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
