@@ -13,6 +13,7 @@ import 'package:alloy/features/settings/presentation/appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
 import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
+import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,10 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                   child: Consumer(
                     builder: (context, ref, _) {
                       final player = ref.read(playerProvider.notifier);
+                      final settings = ref.watch(settingsProvider);
+                      final settingsNotifier = ref.read(
+                        settingsProvider.notifier,
+                      );
                       return DiscoverScreen(
                         tracks: ref.watch(libraryProvider),
                         playback: ref.watch(playerProvider).value,
@@ -118,6 +123,28 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           );
                         },
                         onRetry: () => ref.invalidate(libraryProvider),
+                        playOnOpening: settings.discoverPlayOnOpening,
+                        backToMusicOnLeaving:
+                            settings.discoverBackToMusicOnLeaving,
+                        onPlayOnOpeningChanged: (enabled) => unawaited(
+                          settingsNotifier.setDiscoverPlayOnOpening(enabled),
+                        ),
+                        onBackToMusicOnLeavingChanged: (enabled) => unawaited(
+                          settingsNotifier.setDiscoverBackToMusicOnLeaving(
+                            enabled,
+                          ),
+                        ),
+                        onRestorePrevious: (previous) async {
+                          if (previous == null || previous.queue.isEmpty) {
+                            return;
+                          }
+                          await player.loadQueueAndSeek(
+                            previous.queue,
+                            previous.queueIndex ?? 0,
+                            previous.position,
+                            playing: previous.playing,
+                          );
+                        },
                       );
                     },
                   ),

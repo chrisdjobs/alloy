@@ -190,6 +190,27 @@ class PlayerNotifier extends _$PlayerNotifier {
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
+  /// Loads [tracks] at [index] without starting playback, seeks to [position]
+  /// and resumes only when [playing] is true.
+  ///
+  /// Discover uses it to bring the previous queue back on leaving without its
+  /// own deck sounding for a moment.
+  Future<void> loadQueueAndSeek(
+    List<Track> tracks,
+    int index,
+    Duration position, {
+    required bool playing,
+  }) async {
+    if (tracks.isEmpty) return;
+    final engine = ref.read(playbackEngineProvider);
+    final loaded = await engine.loadQueue(tracks, initialIndex: index);
+    _report(loaded);
+    if (loaded.isErr) return;
+    _report(await engine.seek(position));
+    if (playing) _report(await engine.play());
+    await _persist(engine, ref.read(playbackRepositoryProvider));
+  }
+
   /// Loads [tracks] in shuffle mode, starting at a random track.
   Future<void> shuffleAll(List<Track> tracks) async {
     if (tracks.isEmpty) return;

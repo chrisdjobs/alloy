@@ -44,6 +44,11 @@ class DiscoverScreen extends StatefulWidget {
     required this.onOpenNowPlaying,
     required this.onChooseFolder,
     required this.onRetry,
+    required this.playOnOpening,
+    required this.backToMusicOnLeaving,
+    required this.onPlayOnOpeningChanged,
+    required this.onBackToMusicOnLeavingChanged,
+    required this.onRestorePrevious,
     super.key,
   });
 
@@ -85,6 +90,21 @@ class DiscoverScreen extends StatefulWidget {
 
   /// Reloads the library after a failure.
   final VoidCallback onRetry;
+
+  /// Whether the deck starts previewing as soon as the screen opens.
+  final bool playOnOpening;
+
+  /// Whether leaving the screen restores the queue that was playing before.
+  final bool backToMusicOnLeaving;
+
+  /// Changes [playOnOpening]; the router wires it to the settings notifier.
+  final ValueChanged<bool> onPlayOnOpeningChanged;
+
+  /// Changes [backToMusicOnLeaving]; the router wires it to the settings.
+  final ValueChanged<bool> onBackToMusicOnLeavingChanged;
+
+  /// Restores the queue that was playing before Discover took over.
+  final Future<void> Function(PlaybackState? previous) onRestorePrevious;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
