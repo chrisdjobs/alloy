@@ -107,6 +107,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   /// Track playing in full instead of its preview.
   String? _divingInId;
 
+  /// Whether the deck plays whole tracks, not their 30 second preview.
+  ///
+  /// Dive in turns it on and Pass or Back turns it off: the listener asked
+  /// for whole tracks, so skipping there must not jump to the middle.
+  var _fullTrackMode = false;
+
   /// Guards the automatic advance so a burst of position events advances once.
   var _advancing = false;
 
@@ -193,6 +199,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     _previewAppliedFor = null;
     _divingInId = null;
     _advancing = false;
+    _fullTrackMode = false;
     final source = _source;
     if (source == null) {
       _deck = const [];
@@ -251,6 +258,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
     final track = _current;
     if (!owned || track == null || playback.track?.id != track.id) return;
+    if (_fullTrackMode) return;
     if (!playback.playing || _divingInId == track.id) return;
 
     final known = playback.duration ?? track.duration;
@@ -295,7 +303,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   void _advance({required bool forward}) {
     if (_deck.isEmpty) return;
-    _recordSkipIfAbandoned();
+    // Leaving a whole track for the next card is not skipping a preview, and
+    // the card after this one goes back to its 30 second preview.
+    final wasFullTrack = _fullTrackMode;
+    _fullTrackMode = false;
+    if (!wasFullTrack) _recordSkipIfAbandoned();
     final owned = _ownsQueue(widget.playback);
     final atEdge = forward ? _index >= _deck.length - 1 : _index <= 0;
 
@@ -345,7 +357,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   void _diveIn() {
     final current = _current;
     if (current == null) return;
-    setState(() => _divingInId = current.id);
+    setState(() {
+      _divingInId = current.id;
+      _fullTrackMode = true;
+    });
     if (widget.playback?.track?.id == current.id) {
       widget.onDiveIn();
     } else {
@@ -413,7 +428,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Widget _buildDeck(AppLocalizations l10n, Track track) {
     final playback = widget.playback;
     final loaded = playback?.track?.id == track.id;
-    final divingIn = _divingInId == track.id;
+    final divingIn = _fullTrackMode || _divingInId == track.id;
     final duration = playback?.duration ?? track.duration;
     final start = discoverPreviewStart(duration);
     final previewEnd = discoverPreviewEnd(duration);
