@@ -299,6 +299,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discoverEmptyFilter => 'No hay pistas en este filtro';
 
   @override
+  String get discoverPlayOnOpening => 'Reproducir al abrir';
+
+  @override
+  String get discoverPlayOnOpeningSubtitle =>
+      'La previsualización empieza al abrir Descubrir. Apagado: espera a reproducir.';
+
+  @override
+  String get discoverBackToMusicOnLeaving => 'Volver a tu música al salir';
+
+  @override
+  String get discoverBackToMusicOnLeavingSubtitle =>
+      'Tu cola vuelve donde estaba al salir de Descubrir. Apagado: lo que sonaba en Descubrir sigue sonando.';
+
+  @override
   String get mixesForYou => 'Mezclas para ti';
 
   @override

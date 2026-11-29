@@ -391,6 +391,22 @@
   "@discoverEmptyFilter": {
     "description": "Empty state of the Discover deck when the selected filter has no tracks"
   },
+  "discoverPlayOnOpening": "Play on opening",
+  "@discoverPlayOnOpening": {
+    "description": "Discover setting that starts the preview as soon as the screen opens"
+  },
+  "discoverPlayOnOpeningSubtitle": "Previews start as soon as you open Discover. Off: they wait for play.",
+  "@discoverPlayOnOpeningSubtitle": {
+    "description": "Explanation under the play-on-opening switch"
+  },
+  "discoverBackToMusicOnLeaving": "Back to your music on leaving",
+  "@discoverBackToMusicOnLeaving": {
+    "description": "Discover setting that restores the previous queue when leaving the screen"
+  },
+  "discoverBackToMusicOnLeavingSubtitle": "Your queue comes back where it was when you leave Discover. Off: what Discover was playing keeps playing.",
+  "@discoverBackToMusicOnLeavingSubtitle": {
+    "description": "Explanation under the back-to-your-music switch"
+  },
   "mixesForYou": "Mixes for you",
   "@mixesForYou": {
     "description": "Home section with generated track mixes"

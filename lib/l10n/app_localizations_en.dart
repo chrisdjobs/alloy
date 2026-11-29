@@ -299,6 +299,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverEmptyFilter => 'No tracks in this filter';
 
   @override
+  String get discoverPlayOnOpening => 'Play on opening';
+
+  @override
+  String get discoverPlayOnOpeningSubtitle =>
+      'Previews start as soon as you open Discover. Off: they wait for play.';
+
+  @override
+  String get discoverBackToMusicOnLeaving => 'Back to your music on leaving';
+
+  @override
+  String get discoverBackToMusicOnLeavingSubtitle =>
+      'Your queue comes back where it was when you leave Discover. Off: what Discover was playing keeps playing.';
+
+  @override
   String get mixesForYou => 'Mixes for you';
 
   @override

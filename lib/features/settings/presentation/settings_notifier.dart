@@ -90,4 +90,14 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<void> setLocale(String? code) {
     return replace(state.copyWith(localeCode: code));
   }
+
+  /// Whether Discover starts previewing as soon as it opens.
+  Future<void> setDiscoverPlayOnOpening(bool enabled) {
+    return replace(state.copyWith(discoverPlayOnOpening: enabled));
+  }
+
+  /// Whether leaving Discover restores the queue that was playing before.
+  Future<void> setDiscoverBackToMusicOnLeaving(bool enabled) {
+    return replace(state.copyWith(discoverBackToMusicOnLeaving: enabled));
+  }
 }

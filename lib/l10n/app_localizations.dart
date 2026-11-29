@@ -615,6 +615,30 @@ abstract class AppLocalizations {
   /// **'No tracks in this filter'**
   String get discoverEmptyFilter;
 
+  /// Discover setting that starts the preview as soon as the screen opens
+  ///
+  /// In en, this message translates to:
+  /// **'Play on opening'**
+  String get discoverPlayOnOpening;
+
+  /// Explanation under the play-on-opening switch
+  ///
+  /// In en, this message translates to:
+  /// **'Previews start as soon as you open Discover. Off: they wait for play.'**
+  String get discoverPlayOnOpeningSubtitle;
+
+  /// Discover setting that restores the previous queue when leaving the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Back to your music on leaving'**
+  String get discoverBackToMusicOnLeaving;
+
+  /// Explanation under the back-to-your-music switch
+  ///
+  /// In en, this message translates to:
+  /// **'Your queue comes back where it was when you leave Discover. Off: what Discover was playing keeps playing.'**
+  String get discoverBackToMusicOnLeavingSubtitle;
+
   /// Home section with generated track mixes
   ///
   /// In en, this message translates to:

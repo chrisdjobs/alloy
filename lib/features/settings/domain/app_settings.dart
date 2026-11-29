@@ -57,5 +57,11 @@ abstract class AppSettings with _$AppSettings {
 
     /// Language override; null follows the system locale.
     String? localeCode,
+
+    /// Whether Discover starts previewing as soon as it opens.
+    @Default(false) bool discoverPlayOnOpening,
+
+    /// Whether leaving Discover restores the queue that was playing before.
+    @Default(true) bool discoverBackToMusicOnLeaving,
   }) = _AppSettings;
 }

@@ -26,6 +26,13 @@ abstract final class SettingsCodec {
   /// Row holding the language override.
   static const localeKey = 'locale';
 
+  /// Row holding whether Discover auto-plays when it opens.
+  static const discoverPlayOnOpeningKey = 'discover_play_on_opening';
+
+  /// Row holding whether leaving Discover restores the previous queue.
+  static const discoverBackToMusicOnLeavingKey =
+      'discover_back_to_music_on_leaving';
+
   /// Rebuilds the settings stored in [entries].
   ///
   /// Missing or unknown rows fall back to the values of a default
@@ -45,6 +52,12 @@ abstract final class SettingsCodec {
       startTab:
           _decodeEnum(entries[startTabKey], AppTab.values) ?? defaults.startTab,
       localeCode: _decodeText(entries[localeKey]) ?? defaults.localeCode,
+      discoverPlayOnOpening:
+          _decodeBool(entries[discoverPlayOnOpeningKey]) ??
+          defaults.discoverPlayOnOpening,
+      discoverBackToMusicOnLeaving:
+          _decodeBool(entries[discoverBackToMusicOnLeavingKey]) ??
+          defaults.discoverBackToMusicOnLeaving,
     );
   }
 
@@ -61,6 +74,12 @@ abstract final class SettingsCodec {
       navOrderKey: settings.navOrder.map((tab) => tab.name).join(','),
       startTabKey: settings.startTab.name,
       if (locale != null && locale.isNotEmpty) localeKey: locale,
+      discoverPlayOnOpeningKey: settings.discoverPlayOnOpening
+          ? 'true'
+          : 'false',
+      discoverBackToMusicOnLeavingKey: settings.discoverBackToMusicOnLeaving
+          ? 'true'
+          : 'false',
     };
   }
 
