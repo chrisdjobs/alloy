@@ -1,6 +1,5 @@
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/track.dart';
-import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
@@ -44,7 +43,19 @@ class QueueSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final playback = ref.watch(playerProvider);
+    // Only what the list paints: the position ticks several times a second and
+    // must not rebuild the sheet (and the reorder animation) with them.
+    final view = ref.watch(
+      playerProvider.select(
+        (playback) => (
+          loading: playback is AsyncLoading,
+          failed: playback is AsyncError,
+          queue: playback.value?.queue ?? const <Track>[],
+          index: playback.value?.queueIndex,
+          playing: playback.value?.playing ?? false,
+        ),
+      ),
+    );
 
     return SafeArea(
       top: false,
@@ -72,24 +83,28 @@ class QueueSheet extends ConsumerWidget {
             child: Text(l10n.queue, style: AppTextStyles.title),
           ),
           Expanded(
-            child: switch (playback) {
-              AsyncData(:final value) =>
-                value.queue.isEmpty
-                    ? const _EmptyQueue()
-                    : _QueueList(
-                        state: value,
-                        scrollController: scrollController,
-                      ),
-              AsyncError() => Center(
-                child: Text(
-                  l10n.error,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
+            child: () {
+              if (view.failed) {
+                return Center(
+                  child: Text(
+                    l10n.error,
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ),
-              _ => const Center(child: CircularProgressIndicator()),
-            },
+                );
+              }
+              if (view.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (view.queue.isEmpty) return const _EmptyQueue();
+              return _QueueList(
+                queue: view.queue,
+                index: view.index,
+                playing: view.playing,
+                scrollController: scrollController,
+              );
+            }(),
           ),
         ],
       ),
@@ -98,9 +113,16 @@ class QueueSheet extends ConsumerWidget {
 }
 
 class _QueueList extends ConsumerWidget {
-  const new({required this.state, required this.scrollController});
+  const new({
+    required this.queue,
+    required this.index,
+    required this.playing,
+    required this.scrollController,
+  });
 
-  final PlaybackState state;
+  final List<Track> queue;
+  final int? index;
+  final bool playing;
   final ScrollController scrollController;
 
   @override
@@ -108,24 +130,35 @@ class _QueueList extends ConsumerWidget {
     return ReorderableListView.builder(
       scrollController: scrollController,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      itemCount: state.queue.length,
+      itemCount: queue.length,
       buildDefaultDragHandles: false,
+      proxyDecorator: _rowProxy,
       onReorderItem: (oldIndex, newIndex) =>
           ref.read(playerProvider.notifier).reorderQueue(oldIndex, newIndex),
-      itemBuilder: (context, index) {
-        final track = state.queue[index];
-        final current = index == state.queueIndex;
+      itemBuilder: (context, position) {
+        final track = queue[position];
+        final current = position == index;
         return _QueueRow(
           key: ValueKey(track.id),
-          index: index,
+          index: position,
           track: track,
           current: current,
-          playing: current && state.playing,
-          onTap: () => ref.read(playerProvider.notifier).playQueueItem(index),
+          playing: current && playing,
+          onTap: () =>
+              ref.read(playerProvider.notifier).playQueueItem(position),
         );
       },
     );
   }
+}
+
+/// Keeps the dragged row looking like itself.
+///
+/// The default decorator wraps it in an elevated [Material] with a surface
+/// colour, so the row flashes lighter while it is dragged and hides the rows
+/// it flies over. A transparent [Material] keeps the ink and the exact look.
+Widget _rowProxy(Widget child, int index, Animation<double> animation) {
+  return Material(type: MaterialType.transparency, child: child);
 }
 
 class _QueueRow extends StatelessWidget {

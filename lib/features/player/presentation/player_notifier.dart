@@ -11,6 +11,7 @@ import 'package:alloy/features/player/domain/playback_repository.dart';
 import 'package:alloy/features/player/domain/playback_restore.dart';
 import 'package:alloy/features/player/domain/playback_session.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -76,22 +77,62 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// so its result is dropped instead of reported as an error.
   var _loadRequest = 0;
 
+  /// Whether a queue move is in flight.
+  ///
+  /// `moveAudioSource` broadcasts the new sequence before the platform moves
+  /// the current index, so for a frame the engine reports the index the track
+  /// had in the old order. While a move is in flight the optimistic order
+  /// wins, which keeps the highlight on the same row instead of flashing a
+  /// neighbour. Cleared when the engine confirms the move (or by
+  /// [_reorderTimeout] if that confirmation never arrives).
+  var _reordering = false;
+
+  /// Safety net that drops [_reordering] if the engine never confirms.
+  Timer? _reorderTimeout;
+
+  /// Last snapshot handed to the UI.
+  PlaybackState? _latest;
+
+  /// Whether [build] finished, so events may be written to [state].
+  var _ready = false;
+
+  /// Whether the notifier was disposed.
+  var _disposed = false;
+
+  /// Publishes [next], folding events that arrive while [build] still runs.
+  void _publish(PlaybackState next) {
+    _latest = next;
+    if (_ready && !_disposed) state = AsyncData(next);
+  }
+
+  /// Whether [next] shows the queue, index and track currently on screen.
+  bool _orderMatches(PlaybackState next) {
+    final latest = _latest;
+    if (latest == null) return true;
+    return next.queueIndex == latest.queueIndex &&
+        next.track?.id == latest.track?.id &&
+        listEquals(next.queue, latest.queue);
+  }
+
+  /// Keeps the order on screen while the engine is mid-move.
+  PlaybackState _keepOrder(PlaybackState next) {
+    final latest = _latest!;
+    return next.copyWith(
+      queue: latest.queue,
+      queueIndex: latest.queueIndex,
+      track: latest.track,
+    );
+  }
+
   @override
   FutureOr<PlaybackState> build() {
     final engine = ref.watch(playbackEngineProvider);
     final recorder = ref.watch(playRecorderProvider);
     final sessions = ref.watch(playbackRepositoryProvider);
     final library = ref.watch(trackLookupProvider);
-    var ready = false;
-    var disposed = false;
-    var latest = engine.currentState;
-
-    // Events emitted while build is still running are folded into `latest`
-    // instead of being written to `state`, which is not initialized yet.
-    void publish(PlaybackState next) {
-      latest = next;
-      if (ready && !disposed) state = AsyncData(next);
-    }
+    _ready = false;
+    _disposed = false;
+    _publish(engine.currentState);
 
     void playbackChanged(PlaybackState next) {
       if (next.playing) {
@@ -138,30 +179,42 @@ class PlayerNotifier extends _$PlayerNotifier {
     final subscriptions = <StreamSubscription<Object?>>[
       engine.stateStream.listen((next) {
         playbackChanged(next);
-        publish(next);
+        var state = next;
+        if (_reordering) {
+          if (_orderMatches(next)) {
+            // The engine caught up with the move; its snapshot wins from here.
+            _reorderTimeout?.cancel();
+            _reordering = false;
+          } else {
+            state = _keepOrder(next);
+          }
+        }
+        _publish(state);
         // Pausing or stopping is a good moment to keep the position.
-        if (!next.playing) unawaited(_persist(engine, sessions));
+        if (!state.playing) unawaited(_persist(engine, sessions));
       }),
       engine.currentTrackStream.listen((track) {
+        if (_reordering) return;
         trackChanged(track);
-        publish(latest.copyWith(track: track));
+        _publish(_latest!.copyWith(track: track));
         unawaited(_persist(engine, sessions));
       }),
       engine.positionStream.listen((position) {
         positionChanged(position);
-        publish(latest.copyWith(position: position));
+        _publish(_latest!.copyWith(position: position));
       }),
     ];
 
     final saveTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (disposed) return;
+      if (_disposed) return;
       if (engine.currentState.playing) {
         unawaited(_persistPosition(engine, sessions));
       }
     });
 
     ref.onDispose(() {
-      disposed = true;
+      _disposed = true;
+      _reorderTimeout?.cancel();
       saveTimer.cancel();
       for (final subscription in subscriptions) {
         unawaited(subscription.cancel());
@@ -174,16 +227,16 @@ class PlayerNotifier extends _$PlayerNotifier {
     // asynchronously before exposing the first state.
     Future<PlaybackState> restoreThenExpose() async {
       await _restore(engine, sessions.current, library);
-      ready = true;
+      _ready = true;
       // The engine is the source of truth; the last stream event may not have
-      // reached `latest` yet when the seek completes.
+      // reached the latest snapshot yet when the seek completes.
       return engine.currentState;
     }
 
     if (engine.currentState.queue.isEmpty) return restoreThenExpose();
 
-    ready = true;
-    return latest;
+    _ready = true;
+    return _latest!;
   }
 
   /// Loads [tracks] and starts playing the one at [index].
@@ -321,15 +374,32 @@ class PlayerNotifier extends _$PlayerNotifier {
         : movedIndex;
     // Optimistic update: the ReorderableListView rebuilds with the new order
     // on the drop frame instead of snapping back to the old snapshot.
-    state = AsyncData(
-      current.copyWith(queue: reordered, queueIndex: resolvedIndex),
-    );
+    _publish(current.copyWith(queue: reordered, queueIndex: resolvedIndex));
     final engine = ref.read(playbackEngineProvider);
+    _reordering = true;
+    _reorderTimeout?.cancel();
+    _reorderTimeout = Timer(
+      const Duration(milliseconds: 500),
+      () => _reordering = false,
+    );
     final result = await engine.reorderQueue(oldIndex, newIndex);
     if (result.isErr) {
+      _reorderTimeout?.cancel();
+      _reordering = false;
       _report(result);
-      state = AsyncData(engine.currentState);
+      _publish(engine.currentState);
       return;
+    }
+    final moved = engine.currentState;
+    if (_orderMatches(moved)) {
+      // The platform already applied the move: its snapshot is authoritative.
+      _reorderTimeout?.cancel();
+      _reordering = false;
+      _publish(moved);
+    } else {
+      // Still catching up; the listener publishes the engine snapshot as soon
+      // as it lands on the moved index.
+      _publish(_keepOrder(moved));
     }
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
