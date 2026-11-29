@@ -100,6 +100,28 @@ final class FakeLibraryRepository implements LibraryRepository {
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async =>
       dailyPlaysResult;
 
+  /// Skips recorded through [recordSkip], keyed by track id.
+  final Map<String, int> recordedSkips = {};
+
+  /// Value returned by [playedTrackIds].
+  Set<String> playedTrackIdsResult = const {};
+
+  /// Value returned by [abandonedTrackIds].
+  Set<String> abandonedTrackIdsResult = const {};
+
+  @override
+  Future<void> recordSkip(String trackId) async {
+    recordedSkips.update(trackId, (count) => count + 1, ifAbsent: () => 1);
+  }
+
+  @override
+  Future<Set<String>> playedTrackIds(DateTime from) async =>
+      playedTrackIdsResult;
+
+  @override
+  Future<Set<String>> abandonedTrackIds(DateTime from, DateTime to) async =>
+      abandonedTrackIdsResult;
+
   /// Replaces the current tracks and emits them to subscribers.
   void emitTracks(List<Track> next) {
     tracks = List.unmodifiable(next);

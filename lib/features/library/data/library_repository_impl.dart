@@ -143,6 +143,52 @@ final class LibraryRepositoryImpl implements LibraryRepository {
     return counts;
   }
 
+  @override
+  Future<void> recordSkip(String trackId) async {
+    await database
+        .into(database.skips)
+        .insert(
+          SkipsCompanion.insert(
+            id: '$trackId:${DateTime.now().microsecondsSinceEpoch}',
+            trackId: trackId,
+          ),
+        );
+  }
+
+  @override
+  Future<Set<String>> playedTrackIds(DateTime from) async {
+    final rows =
+        await (database.selectOnly(database.playHistory)
+              ..addColumns([database.playHistory.trackId])
+              ..where(database.playHistory.playedAt.isBiggerOrEqualValue(from)))
+            .get();
+    return {for (final row in rows) row.read(database.playHistory.trackId)!};
+  }
+
+  @override
+  Future<Set<String>> abandonedTrackIds(DateTime from, DateTime to) async {
+    // A skip only counts as abandoned while no play follows it, so the
+    // condition is a NOT EXISTS over the play history of the same track.
+    final playedAfter = database.selectOnly(database.playHistory)
+      ..addColumns([database.playHistory.id])
+      ..where(
+        database.playHistory.trackId.equalsExp(database.skips.trackId) &
+            database.playHistory.playedAt.isBiggerThan(
+              database.skips.skippedAt,
+            ),
+      );
+    final rows =
+        await (database.selectOnly(database.skips)
+              ..addColumns([database.skips.trackId])
+              ..where(
+                database.skips.skippedAt.isBiggerOrEqualValue(from) &
+                    database.skips.skippedAt.isSmallerThanValue(to) &
+                    notExistsQuery(playedAfter),
+              ))
+            .get();
+    return {for (final row in rows) row.read(database.skips.trackId)!};
+  }
+
   Future<Result<void>> _scan(String folder) async {
     if (_scanning) {
       return const Err(

@@ -59,4 +59,19 @@ abstract interface class LibraryRepository
 
   /// Plays per local day between [from] and [to], keyed by midnight of the day.
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to);
+
+  /// Records one skip of [trackId].
+  ///
+  /// A skip is a track left before the play threshold. Discover uses it to
+  /// find tracks that were abandoned months ago and never heard again.
+  Future<void> recordSkip(String trackId);
+
+  /// Ids of the tracks with at least one counted play since [from].
+  Future<Set<String>> playedTrackIds(DateTime from);
+
+  /// Ids of the tracks skipped between [from] and [to] that have no play
+  /// recorded after their skip.
+  ///
+  /// These are the tracks a listener dropped and never returned to.
+  Future<Set<String>> abandonedTrackIds(DateTime from, DateTime to);
 }
