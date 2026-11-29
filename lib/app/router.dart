@@ -110,6 +110,8 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                             unawaited(player.togglePlayPause());
                           }
                         },
+                        onOpenNowPlaying: () =>
+                            ref.read(playerPanelProvider).expand(),
                         onChooseFolder: () {
                           unawaited(
                             ref.read(libraryProvider.notifier).scanFolder(),

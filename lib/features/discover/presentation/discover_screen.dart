@@ -41,6 +41,7 @@ class DiscoverScreen extends StatefulWidget {
     required this.onSeek,
     required this.onSave,
     required this.onDiveIn,
+    required this.onOpenNowPlaying,
     required this.onChooseFolder,
     required this.onRetry,
     super.key,
@@ -76,6 +77,9 @@ class DiscoverScreen extends StatefulWidget {
   /// Leaves the preview and plays the loaded track from its start.
   final VoidCallback onDiveIn;
 
+  /// Opens the now-playing panel over the deck.
+  final VoidCallback onOpenNowPlaying;
+
   /// Opens the folder picker for the empty state.
   final VoidCallback onChooseFolder;
 
@@ -106,6 +110,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   /// Guards the automatic advance so a burst of position events advances once.
   var _advancing = false;
 
+  /// Whether a preview sync is already waiting for the end of the frame.
+  var _syncScheduled = false;
+
   Track? get _current => _deck.isEmpty ? null : _deck[_index];
 
   @override
@@ -124,9 +131,29 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       // Play counts and skips also update the library stream, and re-dealing
       // then would swap the card under the listener. Only a deck without
       // cards, such as the one of a fresh install, is dealt again.
-      if (_deck.isEmpty) unawaited(_applyFilter());
+      if (_deck.isEmpty) {
+        _loading = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_applyFilter());
+        });
+      }
     }
-    _syncPreview();
+    _schedulePreviewSync();
+  }
+
+  /// Runs [_syncPreview] once the frame is over.
+  ///
+  /// The playback state arrives on every position tick, so syncing straight
+  /// from `didUpdateWidget` would call the player while the tree is being
+  /// built. Seeking then emits another state, which rebuilds the tree again
+  /// and locks the screen.
+  void _schedulePreviewSync() {
+    if (_syncScheduled) return;
+    _syncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncScheduled = false;
+      if (mounted) _syncPreview();
+    });
   }
 
   /// Reads the ids that match [_filter] and deals a new deck.
@@ -214,24 +241,30 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
     final owned = _ownsQueue(playback);
     if (owned && playback.queueIndex != _index) {
-      _index = playback.queueIndex!;
-      _previewAppliedFor = null;
-      _divingInId = null;
-      _advancing = false;
+      setState(() {
+        _index = playback.queueIndex!;
+        _previewAppliedFor = null;
+        _divingInId = null;
+        _advancing = false;
+      });
     }
 
     final track = _current;
     if (!owned || track == null || playback.track?.id != track.id) return;
     if (!playback.playing || _divingInId == track.id) return;
 
-    final start = discoverPreviewStart(playback.duration ?? track.duration);
+    final known = playback.duration ?? track.duration;
+    final start = discoverPreviewStart(known);
     if (_previewAppliedFor != track.id) {
+      // Without a length the preview would start at zero; wait for the player
+      // to report it so the middle of the track is what plays.
+      if (known == null) return;
       _previewAppliedFor = track.id;
       if (start > Duration.zero) widget.onSeek(start);
       return;
     }
     if (_advancing) return;
-    final length = discoverPreviewEnd(playback.duration ?? track.duration);
+    final length = discoverPreviewEnd(known);
     if (playback.position - start < length) return;
     _advancing = true;
     _advance(forward: true);
@@ -318,6 +351,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     } else {
       widget.onPlay(_deck, _index);
     }
+    widget.onOpenNowPlaying();
   }
 
   @override
