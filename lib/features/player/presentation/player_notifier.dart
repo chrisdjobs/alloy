@@ -276,6 +276,25 @@ class PlayerNotifier extends _$PlayerNotifier {
     _report(await ref.read(playbackEngineProvider).skipPrevious());
   }
 
+  /// Jumps to [index] in the queue and starts it.
+  ///
+  /// Tapping the track that is already playing pauses it instead.
+  Future<void> playQueueItem(int index) async {
+    final current = state.value;
+    if (current == null || index < 0 || index >= current.queue.length) return;
+    final engine = ref.read(playbackEngineProvider);
+    if (index == current.queueIndex && current.playing) {
+      _report(await engine.pause());
+      await _persist(engine, ref.read(playbackRepositoryProvider));
+      return;
+    }
+    final skipped = await engine.skipToQueueItem(index);
+    _report(skipped);
+    if (skipped.isErr) return;
+    _report(await engine.play());
+    await _persist(engine, ref.read(playbackRepositoryProvider));
+  }
+
   /// Seeks inside the current track.
   Future<void> seek(Duration position) async {
     final engine = ref.read(playbackEngineProvider);

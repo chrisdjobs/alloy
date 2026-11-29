@@ -32,6 +32,9 @@ final class FakePlaybackEngine implements PlaybackEngine {
   /// Number of [skipNext] calls.
   int skipNextCalls = 0;
 
+  /// Indices received by [skipToQueueItem], in order.
+  final List<int> skippedTo = [];
+
   /// Number of [skipPrevious] calls.
   int skipPreviousCalls = 0;
 
@@ -136,6 +139,16 @@ final class FakePlaybackEngine implements PlaybackEngine {
 
     skipNextCalls++;
     _moveTo((_state.queueIndex ?? 0) + 1);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> skipToQueueItem(int index) async {
+    final failure = _takeFailure();
+    if (failure != null) return failure;
+
+    skippedTo.add(index);
+    _moveTo(index);
     return const Ok<void>(null);
   }
 

@@ -70,6 +70,10 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   Future<Result<void>> skipNext() => _guard(handler.skipToNext);
 
   @override
+  Future<Result<void>> skipToQueueItem(int index) =>
+      _guard(() => handler.skipToQueueItem(index));
+
+  @override
   Future<Result<void>> skipPrevious() => _guard(handler.skipToPrevious);
 
   @override

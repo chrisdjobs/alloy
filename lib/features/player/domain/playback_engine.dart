@@ -39,6 +39,9 @@ abstract interface class PlaybackEngine {
   /// Skips to the next track in the queue.
   Future<Result<void>> skipNext();
 
+  /// Jumps to the queue item at [index] without changing play/pause.
+  Future<Result<void>> skipToQueueItem(int index);
+
   /// Skips to the previous track in the queue.
   Future<Result<void>> skipPrevious();
 
