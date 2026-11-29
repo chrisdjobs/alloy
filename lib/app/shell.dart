@@ -178,7 +178,18 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
 
         final base = Column(
           children: [
-            Expanded(child: widget.navigationShell),
+            // The compact bar reserves the system bottom inset with the
+            // navigation bar's own SafeArea. A screen that adds it again
+            // leaves a black band between its content and the mini-player.
+            Expanded(
+              child: wide
+                  ? widget.navigationShell
+                  : MediaQuery.removePadding(
+                      context: context,
+                      removeBottom: true,
+                      child: widget.navigationShell,
+                    ),
+            ),
             SizedBox(height: _barHeight),
           ],
         );
