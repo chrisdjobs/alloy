@@ -40,9 +40,17 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// Player that does the actual decoding.
   final AudioPlayer player = AudioPlayer();
 
+  /// Sequence of playlist loads; a newer one supersedes the one in flight.
+  ///
+  /// Exporting the covers is asynchronous, so a stale queue could otherwise
+  /// replace the session queue after the newer one was already published.
+  var _playlistRequest = 0;
+
   /// Replaces the queue and preloads the track at [initialIndex].
   Future<void> setPlaylist(List<Track> tracks, {int initialIndex = 0}) async {
+    final request = ++_playlistRequest;
     final artworkUris = await _artworkUrisFor(tracks);
+    if (request != _playlistRequest) return;
     queue.add([
       for (var i = 0; i < tracks.length; i++)
         MediaItem(
@@ -58,6 +66,7 @@ final class AlloyAudioHandler extends BaseAudioHandler
       for (final track in tracks)
         AudioSource.uri(resolveUri(track), tag: track.id),
     ], initialIndex: initialIndex);
+    if (request != _playlistRequest) return;
     mediaItem.add(queue.value[initialIndex]);
   }
 

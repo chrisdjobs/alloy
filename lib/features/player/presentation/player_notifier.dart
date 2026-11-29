@@ -69,6 +69,13 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// Whether another write was requested while one was in flight.
   bool _persistAgain = false;
 
+  /// Sequence of queue loads; a newer load supersedes the one in flight.
+  ///
+  /// Loading another queue interrupts the previous `setAudioSources`, which
+  /// throws an interruption in the older call. That interruption is expected,
+  /// so its result is dropped instead of reported as an error.
+  var _loadRequest = 0;
+
   @override
   FutureOr<PlaybackState> build() {
     final engine = ref.watch(playbackEngineProvider);
@@ -183,10 +190,14 @@ class PlayerNotifier extends _$PlayerNotifier {
   Future<void> loadQueueAndPlay(List<Track> tracks, int index) async {
     if (tracks.isEmpty) return;
     final engine = ref.read(playbackEngineProvider);
+    final request = ++_loadRequest;
     final loaded = await engine.loadQueue(tracks, initialIndex: index);
+    if (request != _loadRequest) return;
     _report(loaded);
     if (loaded.isErr) return;
-    _report(await engine.play());
+    // play() completes when playback stops, so awaiting it would hold the
+    // session write until the listener pauses.
+    unawaited(engine.play().then(_report));
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
@@ -203,11 +214,17 @@ class PlayerNotifier extends _$PlayerNotifier {
   }) async {
     if (tracks.isEmpty) return;
     final engine = ref.read(playbackEngineProvider);
+    final request = ++_loadRequest;
     final loaded = await engine.loadQueue(tracks, initialIndex: index);
+    if (request != _loadRequest) return;
     _report(loaded);
     if (loaded.isErr) return;
-    _report(await engine.seek(position));
-    if (playing) _report(await engine.play());
+    final sought = await engine.seek(position);
+    if (request != _loadRequest) return;
+    _report(sought);
+    if (sought.isErr) return;
+    // Issued after the seek, so the restored track never sounds from zero.
+    if (playing) unawaited(engine.play().then(_report));
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
