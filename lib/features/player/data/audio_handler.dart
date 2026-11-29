@@ -70,6 +70,26 @@ final class AlloyAudioHandler extends BaseAudioHandler
     mediaItem.add(queue.value[initialIndex]);
   }
 
+  /// Moves the queue item at [oldIndex] to [newIndex] without reloading.
+  ///
+  /// Reorders the media session queue and the player sequence together, so the
+  /// notification order and the playback order never diverge.
+  Future<void> moveQueueItem(int oldIndex, int newIndex) async {
+    final items = List<MediaItem>.of(queue.value);
+    if (oldIndex < 0 || oldIndex >= items.length) return;
+    if (newIndex < 0 || newIndex >= items.length) return;
+    if (oldIndex == newIndex) return;
+    final previous = List<MediaItem>.of(items);
+    items.insert(newIndex, items.removeAt(oldIndex));
+    await updateQueue(items);
+    try {
+      await player.moveAudioSource(oldIndex, newIndex);
+    } on Object {
+      await updateQueue(previous);
+      rethrow;
+    }
+  }
+
   /// Releases the platform player.
   Future<void> dispose() => player.dispose();
 

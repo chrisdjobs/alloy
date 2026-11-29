@@ -21,6 +21,9 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   final AlloyAudioHandler handler;
   List<Track> _queue = const [];
 
+  /// Serializes queue reorders so the player and the track list stay in sync.
+  Future<void> _queueOp = Future<void>.value();
+
   AudioPlayer get _player => handler.player;
 
   @override
@@ -51,6 +54,32 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
     return _guard(
       () => handler.setPlaylist(_queue, initialIndex: initialIndex),
     );
+  }
+
+  @override
+  Future<Result<void>> reorderQueue(int oldIndex, int newIndex) {
+    final operation = _queueOp.then((_) => _reorderQueue(oldIndex, newIndex));
+    _queueOp = operation.then<void>((_) {}, onError: (_) {});
+    return operation;
+  }
+
+  Future<Result<void>> _reorderQueue(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= _queue.length) {
+      return const Err(Failure.unknown(message: 'Queue index out of range'));
+    }
+    if (newIndex < 0 || newIndex >= _queue.length) {
+      return const Err(Failure.unknown(message: 'Queue index out of range'));
+    }
+    if (oldIndex == newIndex) return const Ok<void>(null);
+    final previous = _queue;
+    final reordered = List<Track>.of(_queue);
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
+    _queue = List.unmodifiable(reordered);
+    final result = await _guard(
+      () => handler.moveQueueItem(oldIndex, newIndex),
+    );
+    if (result.isErr) _queue = previous;
+    return result;
   }
 
   @override

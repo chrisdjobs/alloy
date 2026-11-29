@@ -24,6 +24,9 @@ abstract interface class PlaybackEngine {
   /// Loads [tracks] and positions the queue at [initialIndex].
   Future<Result<void>> loadQueue(List<Track> tracks, {int initialIndex = 0});
 
+  /// Moves the queue item at [oldIndex] to [newIndex] without reloading.
+  Future<Result<void>> reorderQueue(int oldIndex, int newIndex);
+
   /// Starts or resumes playback.
   Future<Result<void>> play();
 

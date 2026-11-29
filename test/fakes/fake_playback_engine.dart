@@ -78,12 +78,48 @@ final class FakePlaybackEngine implements PlaybackEngine {
         processingState: PlaybackProcessingState.ready,
         queueIndex: initialIndex,
         queueLength: tracks.length,
+        queue: tracks,
         track: track,
         duration: track.duration,
         position: Duration.zero,
       ),
     );
     _tracks.add(track);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> reorderQueue(int oldIndex, int newIndex) async {
+    final failure = _takeFailure();
+    if (failure != null) return failure;
+    if (oldIndex < 0 || oldIndex >= queue.length) {
+      return const Ok<void>(null);
+    }
+    if (newIndex < 0 || newIndex >= queue.length) {
+      return const Ok<void>(null);
+    }
+    if (oldIndex == newIndex) return const Ok<void>(null);
+
+    final reordered = List<Track>.of(queue);
+    final currentIndex = _state.queueIndex;
+    final currentTrack =
+        currentIndex == null ||
+            currentIndex < 0 ||
+            currentIndex >= reordered.length
+        ? null
+        : reordered[currentIndex];
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
+    queue = List.unmodifiable(reordered);
+    final movedIndex = currentTrack == null
+        ? currentIndex
+        : reordered.indexWhere((track) => identical(track, currentTrack));
+    _emit(
+      _state.copyWith(
+        queue: reordered,
+        queueIndex: movedIndex,
+        track: currentTrack ?? _state.track,
+      ),
+    );
     return const Ok<void>(null);
   }
 

@@ -297,12 +297,12 @@ class PlayerNotifier extends _$PlayerNotifier {
 
   /// Moves the queue item at [oldIndex] to [newIndex].
   ///
-  /// The current track keeps playing. Uses the same latest-wins guard as
-  /// [loadQueueAndPlay], so a fast drag never leaves a stale queue behind.
+  /// The list updates on the drop frame so it never snaps back; the engine
+  /// then moves the source in place, so playback is not reloaded or restarted.
   Future<void> reorderQueue(int oldIndex, int newIndex) async {
     final current = state.value;
     if (current == null) return;
-    final queue = List<Track>.of(current.queue);
+    final queue = current.queue;
     if (oldIndex < 0 || oldIndex >= queue.length) return;
     if (newIndex < 0 || newIndex >= queue.length) return;
     if (oldIndex == newIndex) return;
@@ -311,20 +311,26 @@ class PlayerNotifier extends _$PlayerNotifier {
         currentIndex == null || currentIndex < 0 || currentIndex >= queue.length
         ? null
         : queue[currentIndex];
-    queue.insert(newIndex, queue.removeAt(oldIndex));
+    final reordered = List<Track>.of(queue);
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
     final movedIndex = currentTrack == null
-        ? 0
-        : queue.indexWhere((track) => identical(track, currentTrack));
-    final engine = ref.read(playbackEngineProvider);
-    final request = ++_loadRequest;
-    final loaded = await engine.loadQueue(
-      queue,
-      initialIndex: movedIndex < 0 ? 0 : movedIndex,
+        ? currentIndex
+        : reordered.indexWhere((track) => identical(track, currentTrack));
+    final resolvedIndex = movedIndex == null || movedIndex < 0
+        ? currentIndex
+        : movedIndex;
+    // Optimistic update: the ReorderableListView rebuilds with the new order
+    // on the drop frame instead of snapping back to the old snapshot.
+    state = AsyncData(
+      current.copyWith(queue: reordered, queueIndex: resolvedIndex),
     );
-    if (request != _loadRequest) return;
-    _report(loaded);
-    if (loaded.isErr) return;
-    if (current.playing) unawaited(engine.play().then(_report));
+    final engine = ref.read(playbackEngineProvider);
+    final result = await engine.reorderQueue(oldIndex, newIndex);
+    if (result.isErr) {
+      _report(result);
+      state = AsyncData(engine.currentState);
+      return;
+    }
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
