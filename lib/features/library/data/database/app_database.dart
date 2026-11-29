@@ -15,6 +15,7 @@ part 'app_database.g.dart';
     'tables/artists.drift',
     'tables/albums.drift',
     'tables/play_history.drift',
+    'tables/skips.drift',
   },
 )
 final class AppDatabase extends _$AppDatabase {
@@ -25,7 +26,7 @@ final class AppDatabase extends _$AppDatabase {
   new withExecutor(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => buildMigrationStrategy();

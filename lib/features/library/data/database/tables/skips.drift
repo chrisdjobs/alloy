@@ -1,0 +1,16 @@
+import 'tracks.drift';
+
+-- One row per skip.
+--
+-- A skip is written when the listener leaves a track before the play
+-- threshold, so the Discover "Second go" filter can find tracks that were
+-- abandoned and never heard since. `skipped_at` stores the moment of the
+-- skip, not the position inside the track.
+CREATE TABLE skips (
+    id TEXT NOT NULL PRIMARY KEY,
+    track_id TEXT NOT NULL REFERENCES tracks (id),
+    skipped_at DATETIME NOT NULL DEFAULT (unixepoch())
+) AS SkipRow;
+
+CREATE INDEX skips_track_id_idx ON skips (track_id);
+CREATE INDEX skips_skipped_at_idx ON skips (skipped_at);

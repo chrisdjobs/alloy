@@ -15,7 +15,10 @@ import 'package:drift/drift.dart';
 /// - 4: `play_history`, one row per counted play. Rows are written once a
 ///   track has been listened to for the play threshold, never on every
 ///   play/pause, so the Home statistics reflect real listening.
-/// - 5+: reserved for future browsing.
+/// - 5: `skips`, one row per track left before the play threshold. Feeds the
+///   Discover "Second go" filter, which needs to know when a track was
+///   abandoned and that it was never played again.
+/// - 6+: reserved for future browsing.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -47,6 +50,20 @@ MigrationStrategy buildMigrationStrategy() {
         );
         await migrator.database.customStatement(
           'CREATE INDEX play_history_played_at_idx ON play_history (played_at)',
+        );
+      }
+      if (from < 5) {
+        await migrator.database.customStatement(
+          'CREATE TABLE skips ( '
+          'id TEXT NOT NULL PRIMARY KEY, '
+          'track_id TEXT NOT NULL REFERENCES tracks (id), '
+          'skipped_at INTEGER NOT NULL DEFAULT (unixepoch()))',
+        );
+        await migrator.database.customStatement(
+          'CREATE INDEX skips_track_id_idx ON skips (track_id)',
+        );
+        await migrator.database.customStatement(
+          'CREATE INDEX skips_skipped_at_idx ON skips (skipped_at)',
         );
       }
     },
