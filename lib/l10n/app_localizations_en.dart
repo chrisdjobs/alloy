@@ -178,6 +178,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacySummary =>
+      'No accounts or telemetry. Everything stays on this device.';
+
+  @override
+  String get privacyDataSection => 'Your data';
+
+  @override
+  String get privacyLocalBody =>
+      'Alloy has no accounts, no telemetry and no tracking. Your library, playlists and settings live only on this device.';
+
+  @override
+  String get privacyOfflineBody =>
+      'The app works fully offline. Nothing is uploaded and there are no analytics services.';
+
+  @override
+  String get privacyLicensesSection => 'Open source';
+
+  @override
+  String get openSourceLicenses => 'Open source licenses';
+
+  @override
+  String get openSourceLicensesHint => 'Fonts and other bundled software';
+
+  @override
+  String get audioTitle => 'Audio';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String get developerSection => 'Developer';
+
+  @override
+  String get logsTitle => 'Logs';
+
+  @override
   String get comingSoon => 'Coming soon';
 
   @override

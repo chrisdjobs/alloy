@@ -45,6 +45,11 @@ final class AppIconSet {
     required this.check,
     required this.appearance,
     required this.language,
+    required this.privacy,
+    required this.audio,
+    required this.about,
+    required this.licenses,
+    required this.logs,
     required this.pass,
     required this.add,
     required this.edit,
@@ -162,6 +167,21 @@ final class AppIconSet {
 
   /// Language settings.
   final IconData language;
+
+  /// Privacy settings.
+  final IconData privacy;
+
+  /// Audio settings.
+  final IconData audio;
+
+  /// About the app.
+  final IconData about;
+
+  /// Open source licenses.
+  final IconData licenses;
+
+  /// Developer logs.
+  final IconData logs;
 
   /// Passes the current discovery card.
   final IconData pass;
@@ -296,6 +316,21 @@ abstract final class AppIcons {
   /// Language settings (Lucide).
   static const IconData language = LucideIcons.languages;
 
+  /// Privacy settings (Lucide).
+  static const IconData privacy = LucideIcons.shield;
+
+  /// Audio settings (Lucide).
+  static const IconData audio = LucideIcons.headphones;
+
+  /// About the app (Lucide).
+  static const IconData about = LucideIcons.info;
+
+  /// Open source licenses (Lucide).
+  static const IconData licenses = LucideIcons.scrollText;
+
+  /// Developer logs (Lucide).
+  static const IconData logs = LucideIcons.fileText;
+
   /// Passes the current discovery card (Lucide).
   static const IconData pass = LucideIcons.x;
 
@@ -350,6 +385,11 @@ abstract final class AppIcons {
     check: AppIcons.check,
     appearance: AppIcons.appearance,
     language: AppIcons.language,
+    privacy: AppIcons.privacy,
+    audio: AppIcons.audio,
+    about: AppIcons.about,
+    licenses: AppIcons.licenses,
+    logs: AppIcons.logs,
     pass: AppIcons.pass,
     add: AppIcons.add,
     edit: AppIcons.edit,
@@ -396,6 +436,11 @@ abstract final class AppIcons {
     check: Icons.check_rounded,
     appearance: Icons.palette_outlined,
     language: Icons.translate_rounded,
+    privacy: Icons.shield_outlined,
+    audio: Icons.headset_rounded,
+    about: Icons.info_outline_rounded,
+    licenses: Icons.description_outlined,
+    logs: Icons.article_outlined,
     pass: Icons.close_rounded,
     add: Icons.add_rounded,
     edit: Icons.edit_outlined,

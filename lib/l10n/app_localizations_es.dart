@@ -178,6 +178,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsTitle => 'Ajustes';
 
   @override
+  String get privacyTitle => 'Privacidad';
+
+  @override
+  String get privacySummary =>
+      'Sin cuentas ni telemetría. Todo se queda en este dispositivo.';
+
+  @override
+  String get privacyDataSection => 'Tus datos';
+
+  @override
+  String get privacyLocalBody =>
+      'Alloy no tiene cuentas, telemetría ni rastreo. Tu biblioteca, tus listas y tus ajustes viven solo en este dispositivo.';
+
+  @override
+  String get privacyOfflineBody =>
+      'La app funciona completamente sin conexión. No se sube nada y no hay servicios de analítica.';
+
+  @override
+  String get privacyLicensesSection => 'Código abierto';
+
+  @override
+  String get openSourceLicenses => 'Licencias de código abierto';
+
+  @override
+  String get openSourceLicensesHint => 'Fuentes y otro software incluido';
+
+  @override
+  String get audioTitle => 'Audio';
+
+  @override
+  String get aboutTitle => 'Acerca de';
+
+  @override
+  String get developerSection => 'Desarrollador';
+
+  @override
+  String get logsTitle => 'Registros';
+
+  @override
   String get comingSoon => 'Próximamente';
 
   @override

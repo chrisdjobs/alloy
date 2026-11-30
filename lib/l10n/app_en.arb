@@ -216,6 +216,54 @@
   "@settingsTitle": {
     "description": "Top-level settings destination and screen title"
   },
+  "privacyTitle": "Privacy",
+  "@privacyTitle": {
+    "description": "Settings screen with the privacy statement"
+  },
+  "privacySummary": "No accounts or telemetry. Everything stays on this device.",
+  "@privacySummary": {
+    "description": "Subtitle of the privacy row in the settings hub"
+  },
+  "privacyDataSection": "Your data",
+  "@privacyDataSection": {
+    "description": "Section of the privacy screen about the data kept on the device"
+  },
+  "privacyLocalBody": "Alloy has no accounts, no telemetry and no tracking. Your library, playlists and settings live only on this device.",
+  "@privacyLocalBody": {
+    "description": "Privacy statement: everything is stored locally"
+  },
+  "privacyOfflineBody": "The app works fully offline. Nothing is uploaded and there are no analytics services.",
+  "@privacyOfflineBody": {
+    "description": "Privacy statement: the app does not send data anywhere"
+  },
+  "privacyLicensesSection": "Open source",
+  "@privacyLicensesSection": {
+    "description": "Section of the privacy screen with the bundled software licenses"
+  },
+  "openSourceLicenses": "Open source licenses",
+  "@openSourceLicenses": {
+    "description": "Row that opens the licenses page with the fonts and other bundled software"
+  },
+  "openSourceLicensesHint": "Fonts and other bundled software",
+  "@openSourceLicensesHint": {
+    "description": "Subtitle of the open source licenses row"
+  },
+  "audioTitle": "Audio",
+  "@audioTitle": {
+    "description": "Settings screen with the playback and equalizer options; not built yet"
+  },
+  "aboutTitle": "About",
+  "@aboutTitle": {
+    "description": "Settings screen with the app version and credits; not built yet"
+  },
+  "developerSection": "Developer",
+  "@developerSection": {
+    "description": "Settings section with the tools for development"
+  },
+  "logsTitle": "Logs",
+  "@logsTitle": {
+    "description": "Settings screen with the app logs; not built yet"
+  },
   "comingSoon": "Coming soon",
   "@comingSoon": {
     "description": "Caption of a destination that is designed but not built yet"

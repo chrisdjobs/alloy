@@ -69,12 +69,37 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/settings/language'),
           ),
           SettingsRow(
+            icon: context.icons.audio,
+            title: l10n.audioTitle,
+            subtitle: l10n.comingSoon,
+            onTap: () => context.push('/settings/audio'),
+          ),
+          SettingsRow(
             icon: context.icons.folder,
             title: l10n.musicAndStorageTitle,
             subtitle: l10n.musicFoldersSummary(
               l10n.trackCount(library?.length ?? 0),
             ),
             onTap: () => context.push('/settings/storage'),
+          ),
+          SettingsRow(
+            icon: context.icons.privacy,
+            title: l10n.privacyTitle,
+            subtitle: l10n.privacySummary,
+            onTap: () => context.push('/settings/privacy'),
+          ),
+          SettingsRow(
+            icon: context.icons.about,
+            title: l10n.aboutTitle,
+            subtitle: l10n.comingSoon,
+            onTap: () => context.push('/settings/about'),
+          ),
+          SettingsSection(title: l10n.developerSection),
+          SettingsRow(
+            icon: context.icons.logs,
+            title: l10n.logsTitle,
+            subtitle: l10n.comingSoon,
+            onTap: () => context.push('/settings/logs'),
           ),
         ],
       ),

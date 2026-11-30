@@ -381,6 +381,78 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
+  /// Settings screen with the privacy statement
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitle;
+
+  /// Subtitle of the privacy row in the settings hub
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts or telemetry. Everything stays on this device.'**
+  String get privacySummary;
+
+  /// Section of the privacy screen about the data kept on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get privacyDataSection;
+
+  /// Privacy statement: everything is stored locally
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy has no accounts, no telemetry and no tracking. Your library, playlists and settings live only on this device.'**
+  String get privacyLocalBody;
+
+  /// Privacy statement: the app does not send data anywhere
+  ///
+  /// In en, this message translates to:
+  /// **'The app works fully offline. Nothing is uploaded and there are no analytics services.'**
+  String get privacyOfflineBody;
+
+  /// Section of the privacy screen with the bundled software licenses
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get privacyLicensesSection;
+
+  /// Row that opens the licenses page with the fonts and other bundled software
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get openSourceLicenses;
+
+  /// Subtitle of the open source licenses row
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts and other bundled software'**
+  String get openSourceLicensesHint;
+
+  /// Settings screen with the playback and equalizer options; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get audioTitle;
+
+  /// Settings screen with the app version and credits; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// Settings section with the tools for development
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developerSection;
+
+  /// Settings screen with the app logs; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logsTitle;
+
   /// Caption of a destination that is designed but not built yet
   ///
   /// In en, this message translates to:
