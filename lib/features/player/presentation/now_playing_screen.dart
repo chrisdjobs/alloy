@@ -40,6 +40,9 @@ class NowPlayingPanel extends ConsumerStatefulWidget {
     required this.onDragUpdate,
     required this.onDragEnd,
     required this.onDragCancel,
+    this.favoriteTrackIds = const <String>{},
+    this.onToggleFavorite,
+    this.onAddToPlaylist,
     super.key,
   });
 
@@ -54,6 +57,15 @@ class NowPlayingPanel extends ConsumerStatefulWidget {
 
   /// Vertical drag cancel callback.
   final GestureDragCancelCallback onDragCancel;
+
+  /// Ids of the tracks flagged as favorite, injected by the shell.
+  final Set<String> favoriteTrackIds;
+
+  /// Flips the favorite flag of the given track.
+  final ValueChanged<Track>? onToggleFavorite;
+
+  /// Opens the add-to-playlist sheet for the given track.
+  final ValueChanged<Track>? onAddToPlaylist;
 
   @override
   ConsumerState<NowPlayingPanel> createState() => _NowPlayingPanelState();
@@ -182,6 +194,9 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
                   bottomInset: safeBottom,
                   showLyrics: _showLyrics,
                   onToggleLyrics: _toggleLyrics,
+                  favoriteTrackIds: widget.favoriteTrackIds,
+                  onToggleFavorite: widget.onToggleFavorite,
+                  onAddToPlaylist: widget.onAddToPlaylist,
                 ),
               ),
             ],
@@ -243,6 +258,9 @@ class _PanelContent extends ConsumerWidget {
     required this.bottomInset,
     required this.showLyrics,
     required this.onToggleLyrics,
+    required this.favoriteTrackIds,
+    required this.onToggleFavorite,
+    required this.onAddToPlaylist,
   });
 
   final PlaybackState? state;
@@ -251,6 +269,9 @@ class _PanelContent extends ConsumerWidget {
   final double bottomInset;
   final bool showLyrics;
   final VoidCallback onToggleLyrics;
+  final Set<String> favoriteTrackIds;
+  final ValueChanged<Track>? onToggleFavorite;
+  final ValueChanged<Track>? onAddToPlaylist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -305,7 +326,22 @@ class _PanelContent extends ConsumerWidget {
                                       maintainSize: true,
                                       maintainAnimation: true,
                                       maintainState: true,
-                                      child: _TrackInfo(track: loadedTrack),
+                                      child: _TrackInfo(
+                                        track: loadedTrack,
+                                        isFavorite: favoriteTrackIds.contains(
+                                          loadedTrack.id,
+                                        ),
+                                        onToggleFavorite:
+                                            onToggleFavorite == null
+                                            ? null
+                                            : () => onToggleFavorite!(
+                                                loadedTrack,
+                                              ),
+                                        onAddToPlaylist: onAddToPlaylist == null
+                                            ? null
+                                            : () =>
+                                                  onAddToPlaylist!(loadedTrack),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -329,7 +365,13 @@ class _PanelContent extends ConsumerWidget {
                 NowPlayingActions(
                   lyricsSelected: showLyrics,
                   onLyrics: onToggleLyrics,
-                  onQueue: () => unawaited(showQueueSheet(context)),
+                  onQueue: () => unawaited(
+                    showQueueSheet(
+                      context,
+                      favoriteTrackIds: favoriteTrackIds,
+                      onToggleFavorite: onToggleFavorite,
+                    ),
+                  ),
                   onStop: () =>
                       unawaited(ref.read(playerProvider.notifier).stop()),
                 ),
@@ -342,39 +384,68 @@ class _PanelContent extends ConsumerWidget {
   }
 }
 
-/// Title and artist of the loaded track.
+/// Title and artist of the loaded track, with its playlist actions.
 class _TrackInfo extends StatelessWidget {
-  const new({required this.track});
+  const new({
+    required this.track,
+    required this.isFavorite,
+    this.onToggleFavorite,
+    this.onAddToPlaylist,
+  });
 
   final Track track;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
+  final VoidCallback? onAddToPlaylist;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            track.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.playerTitle.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          if (track.artist != null)
-            Text(
-              track.artist!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.textSecondary,
+    final l10n = AppLocalizations.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                track.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.playerTitle.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
-            ),
-        ],
-      ),
+              if (track.artist != null)
+                Text(
+                  track.artist!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: onAddToPlaylist,
+          tooltip: l10n.addToPlaylist,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(context.icons.playlistAdd),
+        ),
+        IconButton(
+          onPressed: onToggleFavorite,
+          tooltip: isFavorite ? l10n.unfavorite : l10n.favorite,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(
+            context.icons.favorite,
+            color: isFavorite ? accent : AppColors.textPrimary,
+          ),
+        ),
+      ],
     );
   }
 }

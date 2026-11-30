@@ -13,7 +13,11 @@ import 'package:material_ui/material_ui.dart';
 const double _sheetHeightFactor = 0.85;
 
 /// Shows the playback queue over the now-playing screen.
-Future<void> showQueueSheet(BuildContext context) {
+Future<void> showQueueSheet(
+  BuildContext context, {
+  Set<String> favoriteTrackIds = const <String>{},
+  ValueChanged<Track>? onToggleFavorite,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -26,8 +30,11 @@ Future<void> showQueueSheet(BuildContext context) {
       initialChildSize: _sheetHeightFactor,
       maxChildSize: _sheetHeightFactor,
       snap: true,
-      builder: (context, scrollController) =>
-          QueueSheet(scrollController: scrollController),
+      builder: (context, scrollController) => QueueSheet(
+        scrollController: scrollController,
+        favoriteTrackIds: favoriteTrackIds,
+        onToggleFavorite: onToggleFavorite,
+      ),
     ),
   );
 }
@@ -35,10 +42,21 @@ Future<void> showQueueSheet(BuildContext context) {
 /// Tracks loaded in the player, with the current one highlighted.
 class QueueSheet extends ConsumerWidget {
   /// Creates the sheet.
-  const new({required this.scrollController, super.key});
+  const new({
+    required this.scrollController,
+    this.favoriteTrackIds = const <String>{},
+    this.onToggleFavorite,
+    super.key,
+  });
 
   /// Scroll controller shared with the draggable sheet.
   final ScrollController scrollController;
+
+  /// Ids of the tracks flagged as favorite.
+  final Set<String> favoriteTrackIds;
+
+  /// Flips the favorite flag of a queued track.
+  final ValueChanged<Track>? onToggleFavorite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,6 +121,8 @@ class QueueSheet extends ConsumerWidget {
                 index: view.index,
                 playing: view.playing,
                 scrollController: scrollController,
+                favoriteTrackIds: favoriteTrackIds,
+                onToggleFavorite: onToggleFavorite,
               );
             }(),
           ),
@@ -118,12 +138,16 @@ class _QueueList extends ConsumerWidget {
     required this.index,
     required this.playing,
     required this.scrollController,
+    required this.favoriteTrackIds,
+    required this.onToggleFavorite,
   });
 
   final List<Track> queue;
   final int? index;
   final bool playing;
   final ScrollController scrollController;
+  final Set<String> favoriteTrackIds;
+  final ValueChanged<Track>? onToggleFavorite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,6 +168,10 @@ class _QueueList extends ConsumerWidget {
           track: track,
           current: current,
           playing: current && playing,
+          favorite: favoriteTrackIds.contains(track.id),
+          onToggleFavorite: onToggleFavorite == null
+              ? null
+              : () => onToggleFavorite!(track),
           onTap: () =>
               ref.read(playerProvider.notifier).playQueueItem(position),
         );
@@ -167,7 +195,9 @@ class _QueueRow extends StatelessWidget {
     required this.track,
     required this.current,
     required this.playing,
+    required this.favorite,
     required this.onTap,
+    this.onToggleFavorite,
     super.key,
   });
 
@@ -175,10 +205,13 @@ class _QueueRow extends StatelessWidget {
   final Track track;
   final bool current;
   final bool playing;
+  final bool favorite;
   final VoidCallback onTap;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final duration = track.duration;
 
@@ -235,6 +268,17 @@ class _QueueRow extends StatelessWidget {
               ),
             ],
             const SizedBox(width: AppSpacing.sm),
+            if (onToggleFavorite != null)
+              IconButton(
+                onPressed: onToggleFavorite,
+                tooltip: favorite ? l10n.unfavorite : l10n.favorite,
+                visualDensity: VisualDensity.compact,
+                iconSize: 18,
+                icon: Icon(
+                  context.icons.favorite,
+                  color: favorite ? accent : AppColors.textMuted,
+                ),
+              ),
             ReorderableDragStartListener(
               index: index,
               child: Icon(

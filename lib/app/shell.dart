@@ -232,6 +232,14 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                           onDragUpdate: _onPanelDragUpdate,
                           onDragEnd: _onPanelDragEnd,
                           onDragCancel: _onPanelDragCancel,
+                          favoriteTrackIds: favoriteIds,
+                          onToggleFavorite: (track) => unawaited(
+                            ref
+                                .read(playlistsProvider.notifier)
+                                .toggleFavorite(track.id),
+                          ),
+                          onAddToPlaylist: (track) =>
+                              unawaited(showAddToPlaylistSheet(context, track)),
                         ),
                       ),
                     ),
