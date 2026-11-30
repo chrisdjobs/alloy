@@ -1,0 +1,10 @@
+-- Lists created and named by the listener.
+--
+-- The favorites list is not stored here: it is derived from the tracks
+-- flagged as favorite. Playlist ids are stable strings so a queue or a
+-- shortcut can refer to a list without exposing a row id.
+CREATE TABLE playlists (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT (unixepoch())
+) AS PlaylistRow;

@@ -1,0 +1,15 @@
+import 'playlists.drift';
+import 'tracks.drift';
+
+-- Tracks of one custom playlist, in the order they were added.
+--
+-- `position` keeps the order stable even when several tracks are added inside
+-- the same second; the pair (playlist_id, track_id) makes membership unique.
+CREATE TABLE playlist_tracks (
+    playlist_id TEXT NOT NULL REFERENCES playlists (id),
+    track_id TEXT NOT NULL REFERENCES tracks (id),
+    position INTEGER NOT NULL,
+    PRIMARY KEY (playlist_id, track_id)
+) AS PlaylistTrackRow;
+
+CREATE INDEX playlist_tracks_track_id_idx ON playlist_tracks (track_id);

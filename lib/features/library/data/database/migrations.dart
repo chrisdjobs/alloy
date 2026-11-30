@@ -18,7 +18,10 @@ import 'package:drift/drift.dart';
 /// - 5: `skips`, one row per track left before the play threshold. Feeds the
 ///   Discover "Second go" filter, which needs to know when a track was
 ///   abandoned and that it was never played again.
-/// - 6+: reserved for future browsing.
+/// - 6: `tracks.is_favorite` and the `playlists` / `playlist_tracks` tables.
+///   Favorites are a flag on the track, so a rescan keeps them; custom lists
+///   store membership and insertion order separately.
+/// - 7+: reserved for future browsing.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -64,6 +67,29 @@ MigrationStrategy buildMigrationStrategy() {
         );
         await migrator.database.customStatement(
           'CREATE INDEX skips_skipped_at_idx ON skips (skipped_at)',
+        );
+      }
+      if (from < 6) {
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN is_favorite '
+          'INTEGER NOT NULL DEFAULT FALSE',
+        );
+        await migrator.database.customStatement(
+          'CREATE TABLE playlists ( '
+          'id TEXT NOT NULL PRIMARY KEY, '
+          'name TEXT NOT NULL, '
+          'created_at INTEGER NOT NULL DEFAULT (unixepoch()))',
+        );
+        await migrator.database.customStatement(
+          'CREATE TABLE playlist_tracks ( '
+          'playlist_id TEXT NOT NULL REFERENCES playlists (id), '
+          'track_id TEXT NOT NULL REFERENCES tracks (id), '
+          'position INTEGER NOT NULL, '
+          'PRIMARY KEY (playlist_id, track_id))',
+        );
+        await migrator.database.customStatement(
+          'CREATE INDEX playlist_tracks_track_id_idx '
+          'ON playlist_tracks (track_id)',
         );
       }
     },

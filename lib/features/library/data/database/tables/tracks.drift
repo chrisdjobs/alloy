@@ -17,6 +17,7 @@ CREATE TABLE tracks (
     bitrate_kbps INTEGER,
     format TEXT,
     lyrics TEXT,
+    is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
     date_added DATETIME NOT NULL DEFAULT (unixepoch()),
     UNIQUE (source_id, source_item_id)
 ) AS TrackRow;

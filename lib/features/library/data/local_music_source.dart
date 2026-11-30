@@ -128,6 +128,7 @@ final class LocalMusicSource implements MusicSource {
       format: row.format,
       lyrics: row.lyrics,
       dateAdded: row.dateAdded,
+      isFavorite: row.isFavorite,
     );
   }
 }
