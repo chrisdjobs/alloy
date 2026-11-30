@@ -68,6 +68,65 @@ class LibraryTrackList extends StatelessWidget {
   }
 }
 
+/// Sliver version of [LibraryTrackList] for the library details.
+///
+/// The detail pages share one scroll view with the cover and controls, so the
+/// tracks have to be a sliver instead of a nested list.
+class LibraryTrackSliver extends StatelessWidget {
+  /// Creates the sliver.
+  const new({
+    required this.tracks,
+    required this.onPlay,
+    required this.onShuffleAll,
+    this.showDuration = false,
+    this.currentTrackId,
+    this.isPlaying = false,
+    super.key,
+  });
+
+  /// Tracks to draw, already ordered.
+  final List<Track> tracks;
+
+  /// Opens a track from the list.
+  final PlayTracksCallback onPlay;
+
+  /// Starts [tracks] in shuffle mode.
+  final ShuffleTracksCallback onShuffleAll;
+
+  /// Whether every row shows the track length.
+  final bool showDuration;
+
+  /// Id of the track loaded in the player; its row marks itself.
+  final String? currentTrackId;
+
+  /// Whether the loaded track is playing.
+  final bool isPlaying;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      sliver: SliverList.builder(
+        itemCount: tracks.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return _ShuffleAllRow(onTap: () => onShuffleAll(tracks));
+          }
+          final trackIndex = index - 1;
+          final track = tracks[trackIndex];
+          return TrackTile(
+            track: track,
+            showDuration: showDuration,
+            isCurrent: track.id == currentTrackId,
+            isPlaying: isPlaying,
+            onTap: () => onPlay(tracks, trackIndex),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _ShuffleAllRow extends StatelessWidget {
   const new({required this.onTap});
 

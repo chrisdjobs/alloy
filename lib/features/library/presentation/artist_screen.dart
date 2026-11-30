@@ -64,21 +64,29 @@ class ArtistScreen extends StatelessWidget {
         onShuffleAll: onShuffleAll,
       ),
       list: albums.isEmpty
-          ? Center(
-              child: Text(
-                l10n.albumCount(0),
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textSecondary,
+          ? SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Text(
+                  l10n.albumCount(0),
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             )
-          : ListView.builder(
+          : SliverPadding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-              itemCount: albums.length,
-              itemBuilder: (context, index) {
-                final album = albums[index];
-                return _AlbumRow(album: album, onTap: () => onOpenAlbum(album));
-              },
+              sliver: SliverList.builder(
+                itemCount: albums.length,
+                itemBuilder: (context, index) {
+                  final album = albums[index];
+                  return _AlbumRow(
+                    album: album,
+                    onTap: () => onOpenAlbum(album),
+                  );
+                },
+              ),
             ),
     );
   }

@@ -72,15 +72,18 @@ class AlbumScreen extends StatelessWidget {
         onShuffleAll: onShuffleAll,
       ),
       list: ordered.isEmpty
-          ? Center(
-              child: Text(
-                l10n.noTracksFound,
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textSecondary,
+          ? SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Text(
+                  l10n.noTracksFound,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             )
-          : LibraryTrackList(
+          : LibraryTrackSliver(
               tracks: ordered,
               onPlay: onPlay,
               onShuffleAll: onShuffleAll,
