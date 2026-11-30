@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:alloy/app/branch_fade.dart';
 import 'package:alloy/app/shell.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
-import 'package:alloy/features/favorites/presentation/favorites_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
+import 'package:alloy/features/library/presentation/favorites_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -67,8 +67,32 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                 routes: [
                   GoRoute(
                     path: 'favorites',
-                    builder: (context, state) =>
-                        panelScope(child: const FavoritesScreen()),
+                    builder: (context, state) => panelScope(
+                      child: Consumer(
+                        builder: (context, ref, _) {
+                          final playback = ref.watch(playerProvider).value;
+                          return FavoritesScreen(
+                            onBack: () => context.pop(),
+                            currentTrackId: playback?.track?.id,
+                            isPlaying: playback?.playing ?? false,
+                            onPlay: (tracks, index) {
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .loadQueueAndPlay(tracks, index),
+                              );
+                            },
+                            onShuffleAll: (tracks) {
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .shuffleAll(tracks),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ],
               ),
