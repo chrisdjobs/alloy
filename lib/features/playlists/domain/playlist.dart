@@ -1,3 +1,4 @@
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'playlist.freezed.dart';
@@ -25,6 +26,7 @@ abstract class Playlist with _$Playlist {
     required String name,
     @Default(PlaylistKind.custom) PlaylistKind kind,
     @Default(0) int trackCount,
+    ArtworkRef? artworkRef,
   }) = _Playlist;
 
   /// Identifier of the built-in favorites list.

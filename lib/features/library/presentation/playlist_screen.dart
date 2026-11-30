@@ -1,3 +1,6 @@
+import 'package:alloy/core/artwork/artwork_providers.dart';
+import 'package:alloy/core/artwork/artwork_ref.dart';
+import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
@@ -46,6 +49,9 @@ class PlaylistScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tracks = ref.watch(playlistTracksProvider(playlist.id));
     final list = tracks.value;
+    final cover = list == null || list.isEmpty
+        ? playlist.artworkRef
+        : list.first.artworkRef;
 
     return SafeArea(
       bottom: false,
@@ -59,7 +65,7 @@ class PlaylistScreen extends ConsumerWidget {
               icon: Icon(context.icons.back),
             ),
           ),
-          _Cover(playlist: playlist),
+          _Cover(playlist: playlist, artworkRef: cover),
           const SizedBox(height: AppSpacing.lg),
           _Header(playlist: playlist, tracks: list),
           const SizedBox(height: AppSpacing.lg),
@@ -110,31 +116,58 @@ class PlaylistScreen extends ConsumerWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const new({required this.playlist});
+  const new({required this.playlist, this.artworkRef});
 
   final Playlist playlist;
+  final ArtworkRef? artworkRef;
 
   @override
   Widget build(BuildContext context) {
     final favorites = playlist.kind == PlaylistKind.favorites;
+    final artwork = artworkRef;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
       child: AspectRatio(
         aspectRatio: 1.55,
         child: Container(
+          clipBehavior: Clip.antiAlias,
           decoration: const BoxDecoration(
             color: AppColors.surface,
             borderRadius: AppRadii.cardLarge,
           ),
-          child: Icon(
-            favorites ? context.icons.favorite : context.icons.track,
-            size: 40,
-            color: AppColors.textMuted,
-          ),
+          child: artwork == null
+              ? Icon(
+                  favorites ? context.icons.favorite : context.icons.track,
+                  size: 40,
+                  color: AppColors.textMuted,
+                )
+              : _CoverArtwork(artworkRef: artwork),
         ),
       ),
     );
+  }
+}
+
+/// Sharp version of the first track cover, filling the playlist header.
+class _CoverArtwork extends ConsumerWidget {
+  const new({required this.artworkRef});
+
+  final ArtworkRef artworkRef;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final visual = ref
+        .watch(
+          artworkVisualProvider((
+            artworkRef: artworkRef,
+            size: ArtworkSize.large,
+          )),
+        )
+        .value;
+
+    if (visual == null) return const SizedBox.expand();
+    return Image.memory(visual.cover, fit: BoxFit.cover, gaplessPlayback: true);
   }
 }
 

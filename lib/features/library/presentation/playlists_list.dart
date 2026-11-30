@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/features/library/presentation/playlist_dialogs.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
@@ -8,6 +9,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/app_choice_chip.dart';
+import 'package:alloy/shared/widgets/artwork_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -110,20 +112,37 @@ class _PlaylistRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           child: Row(
             children: [
-              _PlaylistCover(favorites: favorites),
+              _PlaylistCover(
+                favorites: favorites,
+                artworkRef: playlist.artworkRef,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.trackTitle.copyWith(
-                        color: AppColors.textPrimary,
-                      ),
+                    Row(
+                      children: [
+                        if (favorites) ...[
+                          Icon(
+                            context.icons.favorite,
+                            size: 14,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                        ],
+                        Flexible(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.trackTitle.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     Text(
                       l10n.trackCount(playlist.trackCount),
@@ -186,12 +205,18 @@ class _PlaylistRow extends StatelessWidget {
 }
 
 class _PlaylistCover extends StatelessWidget {
-  const new({required this.favorites});
+  const new({required this.favorites, this.artworkRef});
 
   final bool favorites;
+  final ArtworkRef? artworkRef;
 
   @override
   Widget build(BuildContext context) {
+    final artwork = artworkRef;
+    if (artwork != null) {
+      return ArtworkImage(artworkRef: artwork);
+    }
+
     final accent = Theme.of(context).colorScheme.primary;
 
     return Container(

@@ -22,20 +22,8 @@ final class PlaylistRepositoryImpl implements PlaylistRepository {
   @override
   Stream<List<Playlist>> playlistsStream() {
     final custom = _customPlaylistsStream();
-    final favorites = _favoriteCountStream().map(
-      (count) => count == 0
-          ? const <Playlist>[]
-          : [
-              Playlist(
-                id: Playlist.favoritesId,
-                name: '',
-                kind: PlaylistKind.favorites,
-                trackCount: count,
-              ),
-            ],
-    );
     return Rx.combineLatest2(
-      favorites,
+      _favoritesStream(),
       custom,
       (favoriteList, customLists) => [...favoriteList, ...customLists],
     );
@@ -216,44 +204,62 @@ final class PlaylistRepositoryImpl implements PlaylistRepository {
     });
   }
 
-  /// Emits the custom lists with their track count, ordered by name.
+  /// Emits the custom lists with their track count and first cover, ordered by
+  /// name.
   Stream<List<Playlist>> _customPlaylistsStream() {
-    final trackCount = database.playlistTracks.trackId.count();
     final query =
         database.select(database.playlists).join([
-            leftOuterJoin(
-              database.playlistTracks,
-              database.playlistTracks.playlistId.equalsExp(
-                database.playlists.id,
-              ),
-            ),
-          ])
-          ..addColumns([trackCount])
-          ..groupBy([database.playlists.id])
-          ..orderBy([
-            OrderingTerm(
-              expression: database.playlists.name.collate(Collate.noCase),
-            ),
-          ]);
-    return query.watch().map(
-      (rows) => [
-        for (final row in rows)
-          Playlist(
-            id: row.readTable(database.playlists).id,
-            name: row.readTable(database.playlists).name,
-            trackCount: row.read(trackCount) ?? 0,
+          leftOuterJoin(
+            database.playlistTracks,
+            database.playlistTracks.playlistId.equalsExp(database.playlists.id),
           ),
-      ],
-    );
+          leftOuterJoin(
+            database.tracks,
+            database.tracks.id.equalsExp(database.playlistTracks.trackId),
+          ),
+        ])..orderBy([
+          OrderingTerm(
+            expression: database.playlists.name.collate(Collate.noCase),
+          ),
+          OrderingTerm.asc(database.playlistTracks.position),
+        ]);
+    return query.watch().map((rows) {
+      final lists = <String, _PlaylistBuilder>{};
+      for (final row in rows) {
+        final playlist = row.readTable(database.playlists);
+        final entry = lists.putIfAbsent(
+          playlist.id,
+          () => _PlaylistBuilder(playlist),
+        );
+        final track = row.readTableOrNull(database.tracks);
+        if (track == null) continue;
+        entry.trackCount++;
+        entry.artworkRef ??= _artworkRef(track.artworkRef);
+      }
+      return [for (final entry in lists.values) entry.build()];
+    });
   }
 
-  /// Emits how many tracks are flagged as favorite.
-  Stream<int> _favoriteCountStream() {
-    final count = database.tracks.id.count();
+  /// Emits the favorites list only while it has tracks.
+  Stream<List<Playlist>> _favoritesStream() {
     final query = database.selectOnly(database.tracks)
-      ..addColumns([count])
-      ..where(database.tracks.isFavorite.equals(true));
-    return query.watchSingle().map((row) => row.read(count) ?? 0);
+      ..addColumns([database.tracks.id, database.tracks.artworkRef])
+      ..where(database.tracks.isFavorite.equals(true))
+      ..orderBy([
+        OrderingTerm(expression: database.tracks.title.collate(Collate.noCase)),
+      ]);
+    return query.watch().map((rows) {
+      if (rows.isEmpty) return const <Playlist>[];
+      return [
+        Playlist(
+          id: Playlist.favoritesId,
+          name: '',
+          kind: PlaylistKind.favorites,
+          trackCount: rows.length,
+          artworkRef: _artworkRef(rows.first.read(database.tracks.artworkRef)),
+        ),
+      ];
+    });
   }
 
   /// Runs [action] and maps a thrown exception to an IO failure.
@@ -280,12 +286,31 @@ final class PlaylistRepositoryImpl implements PlaylistRepository {
     album: row.album,
     trackNumber: row.trackNumber,
     durationMs: row.durationMs,
-    artworkRef: row.artworkRef == null ? null : ArtworkRef(row.artworkRef!),
+    artworkRef: _artworkRef(row.artworkRef),
     sampleRateHz: row.sampleRateHz,
     bitrateKbps: row.bitrateKbps,
     format: row.format,
     lyrics: row.lyrics,
     dateAdded: row.dateAdded,
     isFavorite: row.isFavorite,
+  );
+}
+
+/// Cover hash stored in a row, if any.
+ArtworkRef? _artworkRef(String? hash) => hash == null ? null : ArtworkRef(hash);
+
+/// Accumulates the rows of one custom playlist while the join is mapped.
+class _PlaylistBuilder {
+  new(this.playlist);
+
+  final PlaylistRow playlist;
+  int trackCount = 0;
+  ArtworkRef? artworkRef;
+
+  Playlist build() => Playlist(
+    id: playlist.id,
+    name: playlist.name,
+    trackCount: trackCount,
+    artworkRef: artworkRef,
   );
 }
