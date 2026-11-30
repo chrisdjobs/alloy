@@ -76,6 +76,7 @@ class _AlbumTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: AppRadii.card,
+      splashFactory: NoSplash.splashFactory,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

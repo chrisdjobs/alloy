@@ -56,6 +56,7 @@ class _ArtistTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      splashFactory: NoSplash.splashFactory,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: SizedBox(

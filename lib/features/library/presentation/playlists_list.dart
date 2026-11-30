@@ -106,6 +106,7 @@ class _PlaylistRow extends StatelessWidget {
 
     return InkWell(
       onTap: onOpen == null ? null : () => onOpen!(playlist),
+      splashFactory: NoSplash.splashFactory,
       child: SizedBox(
         height: AppSizing.trackRow,
         child: Padding(
