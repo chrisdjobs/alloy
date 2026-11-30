@@ -50,6 +50,11 @@ class PlaylistsNotifier extends _$PlaylistsNotifier {
         .setMembership(playlistId, trackId, member: member);
   }
 
+  /// Flips the favorite flag of [trackId].
+  Future<Result<void>> toggleFavorite(String trackId) {
+    return ref.read(playlistsRepositoryProvider).toggleFavorite(trackId);
+  }
+
   /// Creates a playlist named [name] and adds [trackId] to it.
   Future<Result<Playlist>> createWithTrack(String name, String trackId) async {
     final repository = ref.read(playlistsRepositoryProvider);
@@ -74,6 +79,12 @@ class PlaylistsNotifier extends _$PlaylistsNotifier {
 @Riverpod(keepAlive: true)
 Stream<Set<String>> playlistMemberships(Ref ref, String trackId) {
   return ref.watch(playlistsRepositoryProvider).membershipsStream(trackId);
+}
+
+/// Emits the ids of the tracks flagged as favorite.
+@Riverpod(keepAlive: true)
+Stream<Set<String>> favoriteTrackIds(Ref ref) {
+  return ref.watch(playlistsRepositoryProvider).favoriteTrackIdsStream();
 }
 
 /// Emits the tracks of [playlistId] in the order the list stores them.

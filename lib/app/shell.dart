@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
+import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/player/presentation/mini_player.dart';
 import 'package:alloy/features/player/presentation/now_playing_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -159,6 +163,14 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     // Rebuild when the mini-player appears or disappears so the reserved space
     // at the bottom is measured again.
     ref.watch(playerProvider.select((state) => state.value?.track != null));
+    final trackId = ref.watch(
+      playerProvider.select((state) => state.value?.track?.id),
+    );
+    // Without a loaded track the heart is not shown, so the provider is only
+    // read once something can be favorited.
+    final favoriteIds = trackId == null
+        ? const <String>{}
+        : ref.watch(favoriteTrackIdsProvider).value ?? const <String>{};
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -179,7 +191,14 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                       child: widget.navigationShell,
                     ),
             ),
-            _bar(wide: wide, order: order, current: current, glow: glow),
+            _bar(
+              wide: wide,
+              order: order,
+              current: current,
+              glow: glow,
+              trackId: trackId,
+              isFavorite: trackId != null && favoriteIds.contains(trackId),
+            ),
           ],
         );
 
@@ -277,6 +296,8 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     required List<AppTab> order,
     required AppTab current,
     required List<RadialGradient> glow,
+    required String? trackId,
+    required bool isFavorite,
   }) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -296,7 +317,18 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
               child: Opacity(opacity: fold, child: child),
             ),
           ),
-          child: MiniPlayer(onOpen: _panelActions.expand),
+          child: MiniPlayer(
+            onOpen: _panelActions.expand,
+            isFavorite: isFavorite,
+            onToggleFavorite: trackId == null
+                ? null
+                : () => unawaited(
+                    ref
+                        .read(playlistsProvider.notifier)
+                        .toggleFavorite(trackId),
+                  ),
+            onAddToPlaylist: trackId == null ? null : _openAddToPlaylist,
+          ),
         ),
         if (!wide)
           _AlloyBottomBar(
@@ -307,6 +339,13 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
           ),
       ],
     );
+  }
+
+  /// Opens the add-to-playlist sheet for the loaded track.
+  void _openAddToPlaylist() {
+    final track = ref.read(playerProvider).value?.track;
+    if (track == null) return;
+    unawaited(showAddToPlaylistSheet(context, track));
   }
 }
 

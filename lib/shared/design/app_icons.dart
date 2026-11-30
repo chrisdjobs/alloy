@@ -48,6 +48,7 @@ final class AppIconSet {
     required this.add,
     required this.edit,
     required this.delete,
+    required this.playlistAdd,
   });
 
   /// Library destination.
@@ -169,6 +170,9 @@ final class AppIconSet {
 
   /// Deletes a playlist.
   final IconData delete;
+
+  /// Adds a track to a playlist.
+  final IconData playlistAdd;
 }
 
 /// Single swap point for functional icons.
@@ -296,6 +300,9 @@ abstract final class AppIcons {
   /// Deletes a playlist (Lucide).
   static const IconData delete = LucideIcons.trash2;
 
+  /// Adds a track to a playlist (Lucide).
+  static const IconData playlistAdd = LucideIcons.listPlus;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -338,6 +345,7 @@ abstract final class AppIcons {
     add: AppIcons.add,
     edit: AppIcons.edit,
     delete: AppIcons.delete,
+    playlistAdd: AppIcons.playlistAdd,
   );
 
   /// Material pack.
@@ -382,5 +390,6 @@ abstract final class AppIcons {
     add: Icons.add_rounded,
     edit: Icons.edit_outlined,
     delete: Icons.delete_outline_rounded,
+    playlistAdd: Icons.playlist_add_rounded,
   );
 }

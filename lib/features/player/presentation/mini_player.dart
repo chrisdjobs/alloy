@@ -22,7 +22,18 @@ class MiniPlayer extends ConsumerWidget {
   ///
   /// [onOpen] receives a tap anywhere outside the buttons; the shell opens the
   /// now-playing panel from it.
-  const new({this.leading, this.backdrop, this.onOpen, super.key});
+  ///
+  /// [isFavorite] and the two playlist callbacks are injected by the shell so
+  /// the player feature never reads the library or playlists features.
+  const new({
+    this.leading,
+    this.backdrop,
+    this.onOpen,
+    this.isFavorite = false,
+    this.onToggleFavorite,
+    this.onAddToPlaylist,
+    super.key,
+  });
 
   /// Cover slot on the left of the bar.
   final Widget? leading;
@@ -32,6 +43,15 @@ class MiniPlayer extends ConsumerWidget {
 
   /// Called when the bar itself (not one of its buttons) is tapped.
   final VoidCallback? onOpen;
+
+  /// Whether the loaded track is flagged as favorite.
+  final bool isFavorite;
+
+  /// Flips the favorite flag of the loaded track.
+  final VoidCallback? onToggleFavorite;
+
+  /// Opens the add-to-playlist sheet for the loaded track.
+  final VoidCallback? onAddToPlaylist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,6 +67,9 @@ class MiniPlayer extends ConsumerWidget {
           leading: leading,
           backdrop: backdrop,
           onOpen: onOpen,
+          isFavorite: isFavorite,
+          onToggleFavorite: onToggleFavorite,
+          onAddToPlaylist: onAddToPlaylist,
         ),
       _ => const SizedBox.shrink(),
     };
@@ -68,12 +91,18 @@ class _PlayerBar extends ConsumerStatefulWidget {
     required this.leading,
     required this.backdrop,
     required this.onOpen,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+    required this.onAddToPlaylist,
   });
 
   final PlaybackState state;
   final Widget? leading;
   final Widget? backdrop;
   final VoidCallback? onOpen;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
+  final VoidCallback? onAddToPlaylist;
 
   @override
   ConsumerState<_PlayerBar> createState() => _PlayerBarState();
@@ -243,6 +272,25 @@ class _PlayerBarState extends ConsumerState<_PlayerBar>
                                   ],
                                 ),
                               ),
+                            ),
+                            IconButton(
+                              onPressed: widget.onToggleFavorite,
+                              tooltip: widget.isFavorite
+                                  ? l10n.unfavorite
+                                  : l10n.favorite,
+                              visualDensity: VisualDensity.compact,
+                              iconSize: 20,
+                              icon: Icon(
+                                context.icons.favorite,
+                                color: widget.isFavorite ? accent : null,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: widget.onAddToPlaylist,
+                              tooltip: l10n.addToPlaylist,
+                              visualDensity: VisualDensity.compact,
+                              iconSize: 20,
+                              icon: Icon(context.icons.playlistAdd),
                             ),
                             IconButton(
                               onPressed: () async {
