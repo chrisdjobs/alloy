@@ -7,9 +7,9 @@ import 'package:alloy/shared/design/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Vertical cover-derived gradient behind the now-playing screen.
+/// Vertical cover-derived gradient behind a detail screen.
 ///
-/// The background switches with the track so the panel stays solid while the
+/// The background switches with the cover so the panel stays solid while the
 /// next cover loads. Without a cover the accent is darkened with the same
 /// contrast rule, so text stays readable.
 class CoverGradient extends ConsumerWidget {
