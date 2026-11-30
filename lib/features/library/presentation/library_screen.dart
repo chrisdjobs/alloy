@@ -12,6 +12,7 @@ import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_options_sheet.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
 import 'package:alloy/features/library/presentation/library_view_options.dart';
+import 'package:alloy/features/library/presentation/playlists_list.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -223,7 +224,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               controller: _tabController,
               children: [
                 _tracksBody(tracks, options, query),
-                const _ComingSoonTab(tab: LibraryTab.playlists),
+                const PlaylistsList(),
                 _ArtistsBody(
                   tracks: library,
                   onOpen: (artist) => setState(() => _artist = artist),
@@ -454,36 +455,6 @@ String _tabLabel(AppLocalizations l10n, LibraryTab tab) {
     LibraryTab.artists => l10n.libraryArtists,
     LibraryTab.albums => l10n.libraryAlbums,
   };
-}
-
-class _ComingSoonTab extends StatelessWidget {
-  const new({required this.tab});
-
-  final LibraryTab tab;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const TbdPlaceholder(width: 132, height: 132),
-            const SizedBox(height: AppSpacing.lg),
-            Text(_tabLabel(l10n, tab), style: AppTextStyles.title),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.comingSoon,
-              style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _NoResultsState extends StatelessWidget {

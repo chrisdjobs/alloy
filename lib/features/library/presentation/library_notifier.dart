@@ -15,7 +15,7 @@ enum LibraryTab {
   /// Every track.
   tracks,
 
-  /// Playlists; designed but not built yet.
+  /// Playlists: favorites and the lists created by the listener.
   playlists,
 
   /// Artists; designed but not built yet.

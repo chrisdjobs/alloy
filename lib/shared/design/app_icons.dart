@@ -45,6 +45,9 @@ final class AppIconSet {
     required this.appearance,
     required this.language,
     required this.pass,
+    required this.add,
+    required this.edit,
+    required this.delete,
   });
 
   /// Library destination.
@@ -157,6 +160,15 @@ final class AppIconSet {
 
   /// Passes the current discovery card.
   final IconData pass;
+
+  /// Creates a playlist or adds a track to one.
+  final IconData add;
+
+  /// Renames a playlist.
+  final IconData edit;
+
+  /// Deletes a playlist.
+  final IconData delete;
 }
 
 /// Single swap point for functional icons.
@@ -275,6 +287,15 @@ abstract final class AppIcons {
   /// Passes the current discovery card (Lucide).
   static const IconData pass = LucideIcons.x;
 
+  /// Creates a playlist or adds a track to one (Lucide).
+  static const IconData add = LucideIcons.plus;
+
+  /// Renames a playlist (Lucide).
+  static const IconData edit = LucideIcons.pencil;
+
+  /// Deletes a playlist (Lucide).
+  static const IconData delete = LucideIcons.trash2;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -314,6 +335,9 @@ abstract final class AppIcons {
     appearance: AppIcons.appearance,
     language: AppIcons.language,
     pass: AppIcons.pass,
+    add: AppIcons.add,
+    edit: AppIcons.edit,
+    delete: AppIcons.delete,
   );
 
   /// Material pack.
@@ -355,5 +379,8 @@ abstract final class AppIcons {
     appearance: Icons.palette_outlined,
     language: Icons.translate_rounded,
     pass: Icons.close_rounded,
+    add: Icons.add_rounded,
+    edit: Icons.edit_outlined,
+    delete: Icons.delete_outline_rounded,
   );
 }
