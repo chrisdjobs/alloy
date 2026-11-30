@@ -114,5 +114,20 @@
   "lyricsSynced": "Sincronizadas",
   "lyricsTextOnly": "Solo texto",
   "lyricsNone": "Sin letra",
-  "lyricsStat": "{count} · {percent}%"
+  "lyricsStat": "{count} · {percent}%",
+  "playlist": "Lista",
+  "playlistsEmpty": "Tus listas aparecen aquí",
+  "createPlaylist": "Nueva lista",
+  "renamePlaylist": "Renombrar lista",
+  "playlistName": "Nombre de la lista",
+  "deletePlaylist": "Eliminar lista",
+  "deletePlaylistConfirm": "¿Eliminar «{name}»? Sus pistas siguen en tu biblioteca.",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "playlistEmpty": "Esta lista está vacía",
+  "addToPlaylist": "Añadir a la lista",
+  "newPlaylistName": "Nombre de la nueva lista",
+  "favorite": "Favorito",
+  "unfavorite": "Quitar de favoritos"
 }

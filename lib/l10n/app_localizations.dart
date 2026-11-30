@@ -788,6 +788,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} · {percent}%'**
   String lyricsStat(int count, int percent);
+
+  /// Generic name of one playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get playlist;
+
+  /// Empty state of the library playlists tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlists appear here'**
+  String get playlistsEmpty;
+
+  /// Dialog title and action that creates a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get createPlaylist;
+
+  /// Dialog title and action that renames a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Rename playlist'**
+  String get renamePlaylist;
+
+  /// Label and hint of the playlist name field
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist name'**
+  String get playlistName;
+
+  /// Action that deletes a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Delete playlist'**
+  String get deletePlaylist;
+
+  /// Confirmation shown before deleting a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? Its tracks stay in your library.'**
+  String deletePlaylistConfirm(String name);
+
+  /// Confirms the playlist dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// Closes the playlist dialog without changes
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Confirms the deletion of a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// Empty state of a playlist detail
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist is empty'**
+  String get playlistEmpty;
+
+  /// Sheet title and action that adds a track to playlists
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get addToPlaylist;
+
+  /// Hint of the field that creates a playlist from the add sheet
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist name'**
+  String get newPlaylistName;
+
+  /// Toggle that marks a track as favorite
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favorite;
+
+  /// Toggle that unmarks a favorite track
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get unfavorite;
 }
 
 class _AppLocalizationsDelegate

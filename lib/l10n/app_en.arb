@@ -542,5 +542,70 @@
         "type": "int"
       }
     }
+  },
+  "playlist": "Playlist",
+  "@playlist": {
+    "description": "Generic name of one playlist"
+  },
+  "playlistsEmpty": "Your playlists appear here",
+  "@playlistsEmpty": {
+    "description": "Empty state of the library playlists tab"
+  },
+  "createPlaylist": "New playlist",
+  "@createPlaylist": {
+    "description": "Dialog title and action that creates a playlist"
+  },
+  "renamePlaylist": "Rename playlist",
+  "@renamePlaylist": {
+    "description": "Dialog title and action that renames a playlist"
+  },
+  "playlistName": "Playlist name",
+  "@playlistName": {
+    "description": "Label and hint of the playlist name field"
+  },
+  "deletePlaylist": "Delete playlist",
+  "@deletePlaylist": {
+    "description": "Action that deletes a playlist"
+  },
+  "deletePlaylistConfirm": "Delete \"{name}\"? Its tracks stay in your library.",
+  "@deletePlaylistConfirm": {
+    "description": "Confirmation shown before deleting a playlist",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Confirms the playlist dialog"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Closes the playlist dialog without changes"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Confirms the deletion of a playlist"
+  },
+  "playlistEmpty": "This playlist is empty",
+  "@playlistEmpty": {
+    "description": "Empty state of a playlist detail"
+  },
+  "addToPlaylist": "Add to playlist",
+  "@addToPlaylist": {
+    "description": "Sheet title and action that adds a track to playlists"
+  },
+  "newPlaylistName": "New playlist name",
+  "@newPlaylistName": {
+    "description": "Hint of the field that creates a playlist from the add sheet"
+  },
+  "favorite": "Favorite",
+  "@favorite": {
+    "description": "Toggle that marks a track as favorite"
+  },
+  "unfavorite": "Remove from favorites",
+  "@unfavorite": {
+    "description": "Toggle that unmarks a favorite track"
   }
 }

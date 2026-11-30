@@ -412,4 +412,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String lyricsStat(int count, int percent) {
     return '$count · $percent%';
   }
+
+  @override
+  String get playlist => 'Playlist';
+
+  @override
+  String get playlistsEmpty => 'Your playlists appear here';
+
+  @override
+  String get createPlaylist => 'New playlist';
+
+  @override
+  String get renamePlaylist => 'Rename playlist';
+
+  @override
+  String get playlistName => 'Playlist name';
+
+  @override
+  String get deletePlaylist => 'Delete playlist';
+
+  @override
+  String deletePlaylistConfirm(String name) {
+    return 'Delete \"$name\"? Its tracks stay in your library.';
+  }
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get playlistEmpty => 'This playlist is empty';
+
+  @override
+  String get addToPlaylist => 'Add to playlist';
+
+  @override
+  String get newPlaylistName => 'New playlist name';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get unfavorite => 'Remove from favorites';
 }
