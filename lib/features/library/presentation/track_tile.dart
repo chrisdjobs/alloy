@@ -4,18 +4,20 @@ import 'dart:math' as math;
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
+import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One row of the library list.
 ///
 /// [leading] is the artwork slot; it defaults to the track's cover and falls
 /// back to the shared no-cover tile.
-class TrackTile extends StatelessWidget {
+class TrackTile extends ConsumerWidget {
   /// Creates a row for [track] that calls [onTap] when activated.
   const new({
     required this.track,
@@ -46,10 +48,11 @@ class TrackTile extends StatelessWidget {
   final bool isPlaying;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final cover = leading ?? ArtworkImage(artworkRef: track.artworkRef);
+    final favorite = track.isFavorite;
 
     return InkWell(
       onTap: onTap,
@@ -115,6 +118,12 @@ class TrackTile extends StatelessWidget {
                       onTap();
                     case _TrackAction.addToPlaylist:
                       unawaited(showAddToPlaylistSheet(context, track));
+                    case _TrackAction.toggleFavorite:
+                      unawaited(
+                        ref
+                            .read(playlistsProvider.notifier)
+                            .toggleFavorite(track.id),
+                      );
                   }
                 },
                 itemBuilder: (context) => [
@@ -142,6 +151,20 @@ class TrackTile extends StatelessWidget {
                       ],
                     ),
                   ),
+                  PopupMenuItem(
+                    value: _TrackAction.toggleFavorite,
+                    child: Row(
+                      children: [
+                        Icon(
+                          context.icons.favorite,
+                          size: 18,
+                          color: favorite ? accent : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(favorite ? l10n.unfavorite : l10n.favorite),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -152,7 +175,7 @@ class TrackTile extends StatelessWidget {
   }
 }
 
-enum _TrackAction { play, addToPlaylist }
+enum _TrackAction { play, addToPlaylist, toggleFavorite }
 
 /// Equalizer drawn over the cover of the track loaded in the player.
 ///
