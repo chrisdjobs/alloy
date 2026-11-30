@@ -65,9 +65,6 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-  Artist? _artist;
-  Album? _album;
-  Playlist? _playlist;
 
   @override
   void initState() {
@@ -77,7 +74,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final requested = ref.read(playlistOpenRequestProvider);
     if (requested != null) {
       ref.read(libraryTabProvider.notifier).select(LibraryTab.playlists);
-      _playlist = requested;
+      ref.read(libraryOpenDetailProvider.notifier).openPlaylist(requested);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(playlistOpenRequestProvider.notifier).request(null);
@@ -104,25 +101,35 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     }
   }
 
-  void _clearSelection() {
-    setState(() {
-      _artist = null;
-      _album = null;
-      _playlist = null;
-    });
+  /// Closes the open detail and returns to the section tabs.
+  void _closeDetail() {
+    ref.read(libraryOpenDetailProvider.notifier).clear();
+  }
+
+  /// Selects [tab] behind the detail, so closing it reveals that section.
+  void _selectTab(LibraryTab tab) {
+    ref.read(libraryTabProvider.notifier).select(tab);
+    final index = LibraryTab.values.indexOf(tab);
+    if (_tabController.index != index) _tabController.animateTo(index);
   }
 
   /// Opens [playlist] with the playlists section selected behind it.
   void _openPlaylist(Playlist playlist) {
-    ref.read(libraryTabProvider.notifier).select(LibraryTab.playlists);
-    final index = LibraryTab.values.indexOf(LibraryTab.playlists);
-    if (_tabController.index != index) _tabController.animateTo(index);
-    setState(() {
-      _artist = null;
-      _album = null;
-      _playlist = playlist;
-    });
+    _selectTab(LibraryTab.playlists);
+    ref.read(libraryOpenDetailProvider.notifier).openPlaylist(playlist);
     ref.read(playlistOpenRequestProvider.notifier).request(null);
+  }
+
+  /// Opens [artist] with the artists section selected behind it.
+  void _openArtist(Artist artist) {
+    _selectTab(LibraryTab.artists);
+    ref.read(libraryOpenDetailProvider.notifier).openArtist(artist);
+  }
+
+  /// Opens [album] with the albums section selected behind it.
+  void _openAlbum(Album album) {
+    _selectTab(LibraryTab.albums);
+    ref.read(libraryOpenDetailProvider.notifier).openAlbum(album);
   }
 
   @override
@@ -140,33 +147,31 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final searchActive = ref.watch(librarySearchActiveProvider);
     final query = ref.watch(librarySearchQueryProvider);
     final library = tracks.value ?? const <Track>[];
+    final detail = ref.watch(libraryOpenDetailProvider);
 
-    final artist = _artist;
-    if (artist != null) {
+    if (detail case LibraryArtistDetail(:final artist)) {
       return _DetailScope(
-        onBack: _clearSelection,
+        onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: ArtistScreen(
           artist: artist,
           tracks: library,
-          onBack: _clearSelection,
+          onBack: _closeDetail,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
-          currentTrackId: widget.currentTrackId,
-          isPlaying: widget.isPlaying,
+          onOpenAlbum: _openAlbum,
         ),
       );
     }
 
-    final album = _album;
-    if (album != null) {
+    if (detail case LibraryAlbumDetail(:final album)) {
       return _DetailScope(
-        onBack: _clearSelection,
+        onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: AlbumScreen(
           album: album,
           tracks: library,
-          onBack: _clearSelection,
+          onBack: _closeDetail,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
           currentTrackId: widget.currentTrackId,
@@ -175,14 +180,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       );
     }
 
-    final playlist = _playlist;
-    if (playlist != null) {
+    if (detail case LibraryPlaylistDetail(:final playlist)) {
       return _DetailScope(
-        onBack: _clearSelection,
+        onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: PlaylistScreen(
           playlist: playlist,
-          onBack: _clearSelection,
+          onBack: _closeDetail,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
           currentTrackId: widget.currentTrackId,
@@ -273,21 +277,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               controller: _tabController,
               children: [
                 _tracksBody(tracks, options, query),
-                PlaylistsList(
-                  onOpen: (playlist) => setState(() {
-                    _artist = null;
-                    _album = null;
-                    _playlist = playlist;
-                  }),
-                ),
-                _ArtistsBody(
-                  tracks: library,
-                  onOpen: (artist) => setState(() => _artist = artist),
-                ),
-                _AlbumsBody(
-                  tracks: library,
-                  onOpen: (album) => setState(() => _album = album),
-                ),
+                PlaylistsList(onOpen: _openPlaylist),
+                _ArtistsBody(tracks: library, onOpen: _openArtist),
+                _AlbumsBody(tracks: library, onOpen: _openAlbum),
               ],
             ),
           ),

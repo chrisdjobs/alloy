@@ -62,7 +62,7 @@ class PlaylistScreen extends ConsumerWidget {
             leading: IconButton(
               onPressed: onBack,
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: Icon(context.icons.back),
+              icon: Icon(context.icons.back, color: AppColors.textPrimary),
             ),
           ),
           _Cover(playlist: playlist, artworkRef: cover),

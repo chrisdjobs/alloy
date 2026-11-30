@@ -28,7 +28,7 @@ class SettingsSubScreen extends StatelessWidget {
             leading: IconButton(
               onPressed: () => context.pop(),
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: Icon(context.icons.back),
+              icon: Icon(context.icons.back, color: AppColors.textPrimary),
             ),
           ),
           ...children,

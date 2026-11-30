@@ -30,27 +30,40 @@ class AlloyPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final leading = this.leading;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.lg,
-      ),
+      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.lg),
       child: Row(
         children: [
-          ?leading,
+          if (leading != null)
+            Padding(
+              padding: const EdgeInsets.only(
+                left: AppSpacing.xs,
+                right: AppSpacing.sm,
+              ),
+              child: leading,
+            ),
           Expanded(
-            child:
-                center ??
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.headline,
-                ),
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: leading == null ? AppSpacing.page : 0,
+              ),
+              child:
+                  center ??
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.headline,
+                  ),
+            ),
           ),
-          ...actions,
+          if (actions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+            ),
         ],
       ),
     );

@@ -2,12 +2,17 @@ import 'dart:async';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/result.dart';
+import 'package:alloy/features/library/domain/album.dart';
+import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+part 'library_notifier.freezed.dart';
 part 'library_notifier.g.dart';
 
 /// Sections of the library screen.
@@ -98,6 +103,49 @@ class LibraryTabNotifier extends _$LibraryTabNotifier {
     if (state == value) return;
     state = value;
   }
+}
+
+/// Detail open over the library tabs; null while the tabs are visible.
+@freezed
+sealed class LibraryOpenDetail with _$LibraryOpenDetail {
+  /// Detail of an artist.
+  // Freezed only recognizes the class name in redirecting factories.
+  // ignore: unnecessary_type_name_in_constructor
+  const factory LibraryOpenDetail.artist(Artist artist) = LibraryArtistDetail;
+
+  /// Detail of an album.
+  // Freezed only recognizes the class name in redirecting factories.
+  // ignore: unnecessary_type_name_in_constructor
+  const factory LibraryOpenDetail.album(Album album) = LibraryAlbumDetail;
+
+  /// Detail of a playlist.
+  // Freezed only recognizes the class name in redirecting factories.
+  // ignore: unnecessary_type_name_in_constructor
+  const factory LibraryOpenDetail.playlist(Playlist playlist) =
+      LibraryPlaylistDetail;
+}
+
+/// Detail shown over the library tabs.
+///
+/// Lives outside the screen state so other surfaces, such as the shell, can
+/// close it and reveal the section tabs again.
+@Riverpod(keepAlive: true)
+class LibraryOpenDetailNotifier extends _$LibraryOpenDetailNotifier {
+  @override
+  LibraryOpenDetail? build() => null;
+
+  /// Shows the detail of [artist].
+  void openArtist(Artist artist) => state = LibraryOpenDetail.artist(artist);
+
+  /// Shows the detail of [album].
+  void openAlbum(Album album) => state = LibraryOpenDetail.album(album);
+
+  /// Shows the detail of [playlist].
+  void openPlaylist(Playlist playlist) =>
+      state = LibraryOpenDetail.playlist(playlist);
+
+  /// Closes the detail and returns to the tabs.
+  void clear() => state = null;
 }
 
 /// Whether the library header shows the search field.

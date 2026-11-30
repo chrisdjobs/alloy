@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
+import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/player/presentation/mini_player.dart';
 import 'package:alloy/features/player/presentation/now_playing_screen.dart';
@@ -94,10 +95,13 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     if (tab == AppTab.discover) _panelActions.collapse();
     // Branch index and tab index share the `AppTab` order (see the router).
     final index = AppTab.values.indexOf(tab);
-    widget.navigationShell.goBranch(
-      index,
-      initialLocation: index == widget.navigationShell.currentIndex,
-    );
+    final current = index == widget.navigationShell.currentIndex;
+    // Re-tapping the library leaves any open detail and shows its section
+    // tabs; the detail lives in a provider, not in the branch route.
+    if (current && tab == AppTab.library) {
+      ref.read(libraryOpenDetailProvider.notifier).clear();
+    }
+    widget.navigationShell.goBranch(index, initialLocation: current);
   }
 
   void _onPanelDragStart(DragStartDetails details) {
