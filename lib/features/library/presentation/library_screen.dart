@@ -12,7 +12,9 @@ import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_options_sheet.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
 import 'package:alloy/features/library/presentation/library_view_options.dart';
+import 'package:alloy/features/library/presentation/playlist_screen.dart';
 import 'package:alloy/features/library/presentation/playlists_list.dart';
+import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -64,6 +66,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   late final TabController _tabController;
   Artist? _artist;
   Album? _album;
+  Playlist? _playlist;
 
   @override
   void initState() {
@@ -93,6 +96,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     setState(() {
       _artist = null;
       _album = null;
+      _playlist = null;
     });
   }
 
@@ -133,6 +137,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         child: AlbumScreen(
           album: album,
           tracks: library,
+          onBack: _clearSelection,
+          onPlay: widget.onPlay,
+          onShuffleAll: widget.onShuffleAll,
+          currentTrackId: widget.currentTrackId,
+          isPlaying: widget.isPlaying,
+        ),
+      );
+    }
+
+    final playlist = _playlist;
+    if (playlist != null) {
+      return _DetailScope(
+        onBack: _clearSelection,
+        closePanelIfOpen: widget.closePanelIfOpen,
+        child: PlaylistScreen(
+          playlist: playlist,
           onBack: _clearSelection,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
@@ -224,7 +244,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               controller: _tabController,
               children: [
                 _tracksBody(tracks, options, query),
-                const PlaylistsList(),
+                PlaylistsList(
+                  onOpen: (playlist) => setState(() {
+                    _artist = null;
+                    _album = null;
+                    _playlist = playlist;
+                  }),
+                ),
                 _ArtistsBody(
                   tracks: library,
                   onOpen: (artist) => setState(() => _artist = artist),

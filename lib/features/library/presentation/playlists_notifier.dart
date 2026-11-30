@@ -1,4 +1,5 @@
 import 'package:alloy/core/result.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/features/playlists/domain/playlist_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,4 +38,10 @@ class PlaylistsNotifier extends _$PlaylistsNotifier {
   Future<Result<void>> delete(String playlistId) {
     return ref.read(playlistsRepositoryProvider).deletePlaylist(playlistId);
   }
+}
+
+/// Emits the tracks of [playlistId] in the order the list stores them.
+@Riverpod(keepAlive: true)
+Stream<List<Track>> playlistTracks(Ref ref, String playlistId) {
+  return ref.watch(playlistsRepositoryProvider).tracksStream(playlistId);
 }
