@@ -31,6 +31,9 @@ abstract class Track with _$Track {
 
     /// When the source added the track; drives the Home "recently added" list.
     DateTime? dateAdded,
+
+    /// Whether the listener marked the track as favorite.
+    @Default(false) bool isFavorite,
   }) = _Track;
 }
 
