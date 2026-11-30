@@ -38,6 +38,42 @@ class PlaylistsNotifier extends _$PlaylistsNotifier {
   Future<Result<void>> delete(String playlistId) {
     return ref.read(playlistsRepositoryProvider).deletePlaylist(playlistId);
   }
+
+  /// Adds [trackId] to [playlistId], or removes it when [member] is false.
+  Future<Result<void>> setMembership(
+    String playlistId,
+    String trackId, {
+    required bool member,
+  }) {
+    return ref
+        .read(playlistsRepositoryProvider)
+        .setMembership(playlistId, trackId, member: member);
+  }
+
+  /// Creates a playlist named [name] and adds [trackId] to it.
+  Future<Result<Playlist>> createWithTrack(String name, String trackId) async {
+    final repository = ref.read(playlistsRepositoryProvider);
+    final created = await repository.createPlaylist(name);
+    final creationFailure = created.failureOrNull;
+    if (creationFailure != null) return created;
+
+    final playlist = created.valueOrNull!;
+    final membership = await repository.setMembership(
+      playlist.id,
+      trackId,
+      member: true,
+    );
+    return switch (membership) {
+      Ok() => Ok(playlist),
+      Err(:final failure) => Err<Playlist>(failure),
+    };
+  }
+}
+
+/// Emits the ids of the custom lists that contain [trackId].
+@Riverpod(keepAlive: true)
+Stream<Set<String>> playlistMemberships(Ref ref, String trackId) {
+  return ref.watch(playlistsRepositoryProvider).membershipsStream(trackId);
 }
 
 /// Emits the tracks of [playlistId] in the order the list stores them.

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -107,7 +109,14 @@ class TrackTile extends StatelessWidget {
                 ),
               PopupMenuButton<_TrackAction>(
                 icon: Icon(context.icons.more),
-                onSelected: (_) => onTap(),
+                onSelected: (action) {
+                  switch (action) {
+                    case _TrackAction.play:
+                      onTap();
+                    case _TrackAction.addToPlaylist:
+                      unawaited(showAddToPlaylistSheet(context, track));
+                  }
+                },
                 itemBuilder: (context) => [
                   PopupMenuItem(
                     value: _TrackAction.play,
@@ -116,6 +125,20 @@ class TrackTile extends StatelessWidget {
                         Icon(context.icons.play, size: 18, color: accent),
                         const SizedBox(width: AppSpacing.sm),
                         Text(l10n.play),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _TrackAction.addToPlaylist,
+                    child: Row(
+                      children: [
+                        Icon(
+                          context.icons.add,
+                          size: 18,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(l10n.addToPlaylist),
                       ],
                     ),
                   ),
@@ -129,7 +152,7 @@ class TrackTile extends StatelessWidget {
   }
 }
 
-enum _TrackAction { play }
+enum _TrackAction { play, addToPlaylist }
 
 /// Equalizer drawn over the cover of the track loaded in the player.
 ///
