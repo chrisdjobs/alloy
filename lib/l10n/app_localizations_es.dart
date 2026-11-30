@@ -263,9 +263,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get favorites => 'Favoritos';
 
   @override
-  String get favoritesComingSoon => 'Tus pistas favoritas vivirán aquí';
-
-  @override
   String get rescanLibrary => 'Volver a escanear la biblioteca';
 
   @override

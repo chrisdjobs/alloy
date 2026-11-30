@@ -543,12 +543,6 @@ abstract class AppLocalizations {
   /// **'Favorites'**
   String get favorites;
 
-  /// Caption of the favorites placeholder screen
-  ///
-  /// In en, this message translates to:
-  /// **'Your favorite tracks will live here'**
-  String get favoritesComingSoon;
-
   /// Tooltip for the action that scans the last folder again
   ///
   /// In en, this message translates to:
