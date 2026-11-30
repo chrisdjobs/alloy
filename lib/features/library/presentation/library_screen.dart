@@ -69,22 +69,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   void initState() {
     super.initState();
-    // A surface may ask for a playlist before the library is built at all
-    // (Favorites on Home); consume the request on the first build.
-    final requested = ref.read(playlistOpenRequestProvider);
-    if (requested != null) {
-      ref.read(libraryTabProvider.notifier).select(LibraryTab.playlists);
-      ref.read(libraryOpenDetailProvider.notifier).openPlaylist(requested);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ref.read(playlistOpenRequestProvider.notifier).request(null);
-      });
-    }
     _tabController = TabController(
       length: LibraryTab.values.length,
       vsync: this,
       initialIndex: LibraryTab.values.indexOf(ref.read(libraryTabProvider)),
     )..addListener(_syncSelectedTab);
+
+    // A surface may ask for a playlist before the library is built at all
+    // (Favorites on Home). Providers cannot be modified while the tree is
+    // building, so the pending request is consumed after the first frame.
+    final requested = ref.read(playlistOpenRequestProvider);
+    if (requested != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _openPlaylist(requested);
+      });
+    }
   }
 
   @override
