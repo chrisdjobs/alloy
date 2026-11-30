@@ -36,6 +36,23 @@ folder, scan it, browse the library and play. The product definition is in
   (Jellyfin, downloads, home-screen widget); see the roadmap in
   [`docs/spec.md`](docs/spec.md).
 
+## Fonts
+
+Static TTFs are bundled in `assets/fonts/` and loaded from assets; the app
+never downloads fonts at runtime.
+
+- **Space Grotesk** (weights 500 and 700) — page titles, section headers and
+  the now-playing track title. SIL Open Font License 1.1, from
+  [Google Fonts](https://fonts.google.com/specimen/Space+Grotesk) (upstream:
+  [floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk)).
+- **Inter** (weights 400, 500 and 600) — body, subtitles, labels, buttons and
+  captions. SIL Open Font License 1.1, from
+  [Google Fonts](https://fonts.google.com/specimen/Inter) (upstream:
+  [rsms/inter](https://github.com/rsms/inter)).
+
+The license texts live in `assets/fonts/licenses/` and are registered with
+Flutter's `LicenseRegistry`, so they appear on the app's license page.
+
 ## Requirements
 
 - Flutter 3.50.x / Dart 3.14 (the toolchain used by the project)

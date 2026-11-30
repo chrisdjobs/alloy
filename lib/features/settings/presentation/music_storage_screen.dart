@@ -88,7 +88,12 @@ class _LibraryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.trackCount(trackCount), style: AppTextStyles.headline),
+            Text(
+              l10n.trackCount(trackCount),
+              style: AppTextStyles.title.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.albumCount(albumCount),

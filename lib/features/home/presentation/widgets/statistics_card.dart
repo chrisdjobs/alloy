@@ -168,6 +168,7 @@ class _LyricsLegend extends StatelessWidget {
                   l10n.lyricsStat(count, _percent(count, lyrics.total)),
                   style: AppTextStyles.body.copyWith(
                     color: AppColors.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -219,7 +220,10 @@ class _StatTile extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.title.copyWith(color: AppColors.textPrimary),
+            style: AppTextStyles.title.copyWith(
+              color: AppColors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

@@ -48,6 +48,22 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk/SpaceGrotesk-500.ttf
+          weight: 500
+        - asset: assets/fonts/SpaceGrotesk/SpaceGrotesk-700.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter/Inter-600.ttf
+          weight: 600
   assets:
     - assets/icon/presets/default/icon_legacy_1024.png
     - assets/icon/presets/cpunk/icon_legacy_1024.png
+    - assets/fonts/licenses/

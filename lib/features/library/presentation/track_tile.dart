@@ -108,6 +108,7 @@ class TrackTile extends ConsumerWidget {
                     formatTrackDuration(track.duration),
                     style: AppTextStyles.trackArtist.copyWith(
                       color: AppColors.textSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),

@@ -1,5 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Font families bundled in `assets/fonts/`.
+///
+/// Single source of truth for family names: `AppTextStyles` references these
+/// constants and no other code writes a family string.
+abstract final class AppFonts {
+  /// Page titles, section headers and the now-playing track title.
+  static const String spaceGrotesk = 'SpaceGrotesk';
+
+  /// Body, subtitles, labels, buttons and captions.
+  static const String inter = 'Inter';
+}
+
 /// Core palette for the single Alloy visual identity.
 abstract final class AppColors {
   /// Near-black page background.

@@ -46,6 +46,8 @@ import 'package:alloy/shared/design/gradient_presets.dart';
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +55,7 @@ import 'package:material_ui/material_ui.dart';
 /// Starts the app and installs the platform-specific provider overrides.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _registerFontLicenses();
   // Registers media_kit on Linux and Windows; a no-op elsewhere.
   JustAudioMediaKit.ensureInitialized();
 
@@ -300,4 +303,20 @@ AppIconSet _iconSet(AppIconPack pack) {
     AppIconPack.lucide => AppIcons.lucide,
     AppIconPack.material => AppIcons.material,
   };
+}
+
+/// Adds the bundled font licenses to the app's license page.
+///
+/// The OFL texts ship as assets next to the fonts, so the license page shows
+/// the exact files distributed with the app; nothing is fetched at runtime.
+void _registerFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const ['Space Grotesk'],
+      await rootBundle.loadString('assets/fonts/licenses/OFL-SpaceGrotesk.txt'),
+    );
+    yield LicenseEntryWithLineBreaks(const [
+      'Inter',
+    ], await rootBundle.loadString('assets/fonts/licenses/OFL-Inter.txt'));
+  });
 }
