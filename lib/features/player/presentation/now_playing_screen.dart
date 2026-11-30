@@ -366,11 +366,7 @@ class _PanelContent extends ConsumerWidget {
                   lyricsSelected: showLyrics,
                   onLyrics: onToggleLyrics,
                   onQueue: () => unawaited(
-                    showQueueSheet(
-                      context,
-                      favoriteTrackIds: favoriteTrackIds,
-                      onToggleFavorite: onToggleFavorite,
-                    ),
+                    showQueueSheet(context, onToggleFavorite: onToggleFavorite),
                   ),
                   onStop: () =>
                       unawaited(ref.read(playerProvider.notifier).stop()),
@@ -441,7 +437,7 @@ class _TrackInfo extends StatelessWidget {
           tooltip: isFavorite ? l10n.unfavorite : l10n.favorite,
           visualDensity: VisualDensity.compact,
           icon: Icon(
-            context.icons.favorite,
+            isFavorite ? context.icons.favoriteFilled : context.icons.favorite,
             color: isFavorite ? accent : AppColors.textPrimary,
           ),
         ),

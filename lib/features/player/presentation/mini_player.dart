@@ -281,7 +281,9 @@ class _PlayerBarState extends ConsumerState<_PlayerBar>
                               visualDensity: VisualDensity.compact,
                               iconSize: 20,
                               icon: Icon(
-                                context.icons.favorite,
+                                widget.isFavorite
+                                    ? context.icons.favoriteFilled
+                                    : context.icons.favorite,
                                 color: widget.isFavorite ? accent : null,
                               ),
                             ),

@@ -40,7 +40,7 @@ Future<void> showQueueSheet(
 }
 
 /// Tracks loaded in the player, with the current one highlighted.
-class QueueSheet extends ConsumerWidget {
+class QueueSheet extends ConsumerStatefulWidget {
   /// Creates the sheet.
   const new({
     required this.scrollController,
@@ -52,14 +52,30 @@ class QueueSheet extends ConsumerWidget {
   /// Scroll controller shared with the draggable sheet.
   final ScrollController scrollController;
 
-  /// Ids of the tracks flagged as favorite.
+  /// Ids of the tracks flagged as favorite when the sheet opened.
   final Set<String> favoriteTrackIds;
 
   /// Flips the favorite flag of a queued track.
   final ValueChanged<Track>? onToggleFavorite;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<QueueSheet> createState() => _QueueSheetState();
+}
+
+class _QueueSheetState extends ConsumerState<QueueSheet> {
+  /// The sheet keeps its own copy because it is a route of its own: a change
+  /// made here must repaint this list, not only the screen behind it.
+  late final Set<String> _favoriteTrackIds = {...widget.favoriteTrackIds};
+
+  void _toggleFavorite(Track track) {
+    setState(() {
+      if (!_favoriteTrackIds.remove(track.id)) _favoriteTrackIds.add(track.id);
+    });
+    widget.onToggleFavorite?.call(track);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // Only what the list paints: the position ticks several times a second and
     // must not rebuild the sheet (and the reorder animation) with them.
@@ -120,9 +136,9 @@ class QueueSheet extends ConsumerWidget {
                 queue: view.queue,
                 index: view.index,
                 playing: view.playing,
-                scrollController: scrollController,
-                favoriteTrackIds: favoriteTrackIds,
-                onToggleFavorite: onToggleFavorite,
+                scrollController: widget.scrollController,
+                favoriteTrackIds: _favoriteTrackIds,
+                onToggleFavorite: _toggleFavorite,
               );
             }(),
           ),
@@ -275,7 +291,9 @@ class _QueueRow extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
                 icon: Icon(
-                  context.icons.favorite,
+                  favorite
+                      ? context.icons.favoriteFilled
+                      : context.icons.favorite,
                   color: favorite ? accent : AppColors.textMuted,
                 ),
               ),

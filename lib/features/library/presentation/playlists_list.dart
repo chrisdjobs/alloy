@@ -126,7 +126,7 @@ class _PlaylistRow extends StatelessWidget {
                       children: [
                         if (favorites) ...[
                           Icon(
-                            context.icons.favorite,
+                            context.icons.favoriteFilled,
                             size: 14,
                             color: Theme.of(context).colorScheme.primary,
                           ),
@@ -227,7 +227,7 @@ class _PlaylistCover extends StatelessWidget {
         borderRadius: AppRadii.artwork,
       ),
       child: Icon(
-        favorites ? context.icons.favorite : context.icons.track,
+        favorites ? context.icons.favoriteFilled : context.icons.track,
         color: favorites ? accent : AppColors.textMuted,
         size: 22,
       ),

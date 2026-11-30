@@ -35,6 +35,7 @@ final class AppIconSet {
     required this.recent,
     required this.mixes,
     required this.favorite,
+    required this.favoriteFilled,
     required this.sort,
     required this.dragHandle,
     required this.calendar,
@@ -131,6 +132,9 @@ final class AppIconSet {
 
   /// Favorites shortcut.
   final IconData favorite;
+
+  /// Track flagged as favorite.
+  final IconData favoriteFilled;
 
   /// Orders a list.
   final IconData sort;
@@ -261,6 +265,10 @@ abstract final class AppIcons {
   /// Favorites shortcut (Lucide).
   static const IconData favorite = LucideIcons.heart;
 
+  /// Track flagged as favorite; Lucide has no filled heart, so the Material
+  /// glyph fills the state role in both packs.
+  static const IconData favoriteFilled = Icons.favorite_rounded;
+
   /// Orders a list (Lucide).
   static const IconData sort = LucideIcons.arrowDownWideNarrow;
 
@@ -332,6 +340,7 @@ abstract final class AppIcons {
     recent: AppIcons.recent,
     mixes: AppIcons.mixes,
     favorite: AppIcons.favorite,
+    favoriteFilled: AppIcons.favoriteFilled,
     sort: AppIcons.sort,
     dragHandle: AppIcons.dragHandle,
     calendar: AppIcons.calendar,
@@ -377,6 +386,7 @@ abstract final class AppIcons {
     recent: Icons.schedule_rounded,
     mixes: Icons.layers_outlined,
     favorite: Icons.favorite_border_rounded,
+    favoriteFilled: Icons.favorite_rounded,
     sort: Icons.sort_rounded,
     dragHandle: Icons.drag_indicator_rounded,
     calendar: Icons.calendar_today_rounded,

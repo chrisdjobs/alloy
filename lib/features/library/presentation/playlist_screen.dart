@@ -138,7 +138,9 @@ class _Cover extends StatelessWidget {
           ),
           child: artwork == null
               ? Icon(
-                  favorites ? context.icons.favorite : context.icons.track,
+                  favorites
+                      ? context.icons.favoriteFilled
+                      : context.icons.track,
                   size: 40,
                   color: AppColors.textMuted,
                 )

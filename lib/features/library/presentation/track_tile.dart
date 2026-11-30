@@ -56,6 +56,7 @@ class TrackTile extends ConsumerWidget {
 
     return InkWell(
       onTap: onTap,
+      splashFactory: NoSplash.splashFactory,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: SizedBox(
@@ -85,7 +86,7 @@ class TrackTile extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.trackTitle.copyWith(
-                        color: AppColors.textPrimary,
+                        color: isCurrent ? accent : AppColors.textPrimary,
                       ),
                     ),
                     if (track.artist != null)
@@ -156,7 +157,9 @@ class TrackTile extends ConsumerWidget {
                     child: Row(
                       children: [
                         Icon(
-                          context.icons.favorite,
+                          favorite
+                              ? context.icons.favoriteFilled
+                              : context.icons.favorite,
                           size: 18,
                           color: favorite ? accent : AppColors.textSecondary,
                         ),
