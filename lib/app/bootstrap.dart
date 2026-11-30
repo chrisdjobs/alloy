@@ -24,8 +24,10 @@ import 'package:alloy/features/library/data/library_repository_impl.dart';
 import 'package:alloy/features/library/data/local_artwork_source.dart';
 import 'package:alloy/features/library/data/local_lyrics_provider.dart';
 import 'package:alloy/features/library/data/local_music_source.dart';
+import 'package:alloy/features/library/data/playlist_repository_impl.dart';
 import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
+import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/player/data/android_playback_engine.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
@@ -72,6 +74,7 @@ Future<void> bootstrap() async {
         : const GrantedAudioPermission(),
     folderStore: const DartIoFolderStore(),
   );
+  final playlistRepository = PlaylistRepositoryImpl(database: database);
   final artworkRepository = ArtworkRepositoryImpl(
     cache: ArtworkCache(store: DartIoArtworkStore()),
     loadBytes: LocalArtworkSource(
@@ -150,6 +153,7 @@ Future<void> bootstrap() async {
           return playbackRepository;
         }),
         trackLookupProvider.overrideWithValue(libraryRepository),
+        playlistsRepositoryProvider.overrideWithValue(playlistRepository),
         artworkRepositoryProvider.overrideWithValue(artworkRepository),
         libraryRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {
