@@ -149,8 +149,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final library = tracks.value ?? const <Track>[];
     final detail = ref.watch(libraryOpenDetailProvider);
 
+    final Widget content;
     if (detail case LibraryArtistDetail(:final artist)) {
-      return _DetailScope(
+      content = _DetailScope(
+        key: ValueKey('library-artist-${artist.id}'),
         onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: ArtistScreen(
@@ -162,10 +164,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           onOpenAlbum: _openAlbum,
         ),
       );
-    }
-
-    if (detail case LibraryAlbumDetail(:final album)) {
-      return _DetailScope(
+    } else if (detail case LibraryAlbumDetail(:final album)) {
+      content = _DetailScope(
+        key: ValueKey('library-album-${album.id}'),
         onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: AlbumScreen(
@@ -178,10 +179,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           isPlaying: widget.isPlaying,
         ),
       );
-    }
-
-    if (detail case LibraryPlaylistDetail(:final playlist)) {
-      return _DetailScope(
+    } else if (detail case LibraryPlaylistDetail(:final playlist)) {
+      content = _DetailScope(
+        key: ValueKey('library-playlist-${playlist.id}'),
         onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: PlaylistScreen(
@@ -193,98 +193,118 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           isPlaying: widget.isPlaying,
         ),
       );
-    }
+    } else {
+      // Keeps the bar in sync when another surface selects a section.
+      ref.listen(libraryTabProvider, (previous, next) {
+        if (_tabController.indexIsChanging) return;
+        final index = LibraryTab.values.indexOf(next);
+        if (_tabController.index != index) {
+          _tabController.animateTo(index);
+        }
+      });
 
-    // Keeps the bar in sync when another surface selects a section.
-    ref.listen(libraryTabProvider, (previous, next) {
-      if (_tabController.indexIsChanging) return;
-      final index = LibraryTab.values.indexOf(next);
-      if (_tabController.index != index) {
-        _tabController.animateTo(index);
-      }
-    });
-
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AlloyPageHeader(
-            title: l10n.libraryTitle,
-            center: searchActive ? const _LibrarySearchField() : null,
-            actions: [
-              IconButton(
-                onPressed: () => _showOptions(context),
-                tooltip: l10n.libraryOptions,
-                icon: Icon(context.icons.sort),
-              ),
-              IconButton(
-                onPressed: () => _toggleSearch(ref),
-                tooltip: l10n.search,
-                icon: Icon(context.icons.search),
-              ),
-              PopupMenuButton<_LibraryAction>(
-                icon: Icon(context.icons.more),
-                tooltip: l10n.moreOptions,
-                onSelected: (action) {
-                  switch (action) {
-                    case _LibraryAction.rescan:
-                      unawaited(notifier.triggerScan());
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _LibraryAction.rescan,
-                    child: Row(
-                      children: [
-                        Icon(
-                          context.icons.refresh,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(l10n.rescanLibrary),
-                      ],
+      content = SafeArea(
+        key: const ValueKey('library-tabs'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AlloyPageHeader(
+              title: l10n.libraryTitle,
+              center: searchActive ? const _LibrarySearchField() : null,
+              actions: [
+                IconButton(
+                  onPressed: () => _showOptions(context),
+                  tooltip: l10n.libraryOptions,
+                  icon: Icon(context.icons.sort),
+                ),
+                IconButton(
+                  onPressed: () => _toggleSearch(ref),
+                  tooltip: l10n.search,
+                  icon: Icon(context.icons.search),
+                ),
+                PopupMenuButton<_LibraryAction>(
+                  icon: Icon(context.icons.more),
+                  tooltip: l10n.moreOptions,
+                  onSelected: (action) {
+                    switch (action) {
+                      case _LibraryAction.rescan:
+                        unawaited(notifier.triggerScan());
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _LibraryAction.rescan,
+                      child: Row(
+                        children: [
+                          Icon(
+                            context.icons.refresh,
+                            size: 18,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(l10n.rescanLibrary),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            indicatorColor: AppColors.textPrimary,
-            dividerColor: Colors.transparent,
-            labelColor: AppColors.textPrimary,
-            unselectedLabelColor: AppColors.textMuted,
-            labelStyle: AppTextStyles.action,
-            unselectedLabelStyle: AppTextStyles.action,
-            tabs: [
-              for (final tab in LibraryTab.values)
-                Tab(text: _tabLabel(l10n, tab).toUpperCase()),
-            ],
-            onTap: (index) {
-              ref
-                  .read(libraryTabProvider.notifier)
-                  .select(LibraryTab.values[index]);
-            },
-          ),
-          if (scanning) const _ScanBanner(),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _tracksBody(tracks, options, query),
-                PlaylistsList(onOpen: _openPlaylist),
-                _ArtistsBody(tracks: library, onOpen: _openArtist),
-                _AlbumsBody(tracks: library, onOpen: _openAlbum),
+                  ],
+                ),
               ],
             ),
-          ),
-        ],
-      ),
+            TabBar(
+              controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              indicatorColor: AppColors.textPrimary,
+              dividerColor: Colors.transparent,
+              labelColor: AppColors.textPrimary,
+              unselectedLabelColor: AppColors.textMuted,
+              labelStyle: AppTextStyles.action,
+              unselectedLabelStyle: AppTextStyles.action,
+              tabs: [
+                for (final tab in LibraryTab.values)
+                  Tab(text: _tabLabel(l10n, tab).toUpperCase()),
+              ],
+              onTap: (index) {
+                ref
+                    .read(libraryTabProvider.notifier)
+                    .select(LibraryTab.values[index]);
+              },
+            ),
+            if (scanning) const _ScanBanner(),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _tracksBody(tracks, options, query),
+                  PlaylistsList(onOpen: _openPlaylist),
+                  _ArtistsBody(tracks: library, onOpen: _openArtist),
+                  _AlbumsBody(tracks: library, onOpen: _openAlbum),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Cross-fades between the section tabs and an open detail (and between
+    // details) so entering and leaving one never snaps.
+    return AnimatedSwitcher(
+      duration: AppDurations.branchFade,
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        final slide = Tween<Offset>(
+          begin: const Offset(0, 0.015),
+          end: Offset.zero,
+        ).animate(animation);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+      child: content,
     );
   }
 
@@ -337,7 +357,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
 /// first and keeps the detail. The panel is reached through the callback the
 /// router injects, so this feature never imports the player's presentation.
 class _DetailScope extends StatelessWidget {
-  const new({required this.onBack, required this.child, this.closePanelIfOpen});
+  const new({
+    super.key,
+    required this.onBack,
+    required this.child,
+    this.closePanelIfOpen,
+  });
 
   final VoidCallback onBack;
   final Widget child;
