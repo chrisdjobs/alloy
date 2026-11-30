@@ -157,13 +157,17 @@ final class PlaylistRepositoryImpl implements PlaylistRepository {
 
   @override
   Future<Result<void>> toggleFavorite(String trackId) {
-    return _run(
-      'Could not change the favorite',
-      () => database.customUpdate(
-        'UPDATE tracks SET is_favorite = NOT is_favorite WHERE id = ?',
-        variables: [Variable<String>(trackId)],
-      ),
-    );
+    // Written through the generated update so drift notifies the streams
+    // watching `tracks`; a raw customUpdate would leave the UI stale.
+    return _run('Could not change the favorite', () async {
+      final row = await (database.select(
+        database.tracks,
+      )..where((row) => row.id.equals(trackId))).getSingleOrNull();
+      if (row == null) return;
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(isFavorite: Value(!row.isFavorite)));
+    });
   }
 
   @override
