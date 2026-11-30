@@ -92,3 +92,19 @@ Stream<Set<String>> favoriteTrackIds(Ref ref) {
 Stream<List<Track>> playlistTracks(Ref ref, String playlistId) {
   return ref.watch(playlistsRepositoryProvider).tracksStream(playlistId);
 }
+
+/// Playlist another surface asked the library to open.
+///
+/// The library consumes it once and clears it, so requesting the same list
+/// twice in a row opens it again.
+@Riverpod(keepAlive: true)
+class PlaylistOpenRequest extends _$PlaylistOpenRequest {
+  @override
+  Playlist? build() => null;
+
+  /// Playlist the library should show; null once the request was handled.
+  void request(Playlist? playlist) {
+    if (state == playlist) return;
+    state = playlist;
+  }
+}

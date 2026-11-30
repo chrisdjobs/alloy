@@ -4,11 +4,12 @@ import 'package:alloy/app/branch_fade.dart';
 import 'package:alloy/app/shell.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
-import 'package:alloy/features/library/presentation/favorites_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
+import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
+import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/features/settings/presentation/appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
@@ -54,7 +55,21 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           ref.read(playerProvider.notifier).shuffleAll(tracks),
                         );
                       },
-                      onOpenFavorites: () => context.push('/home/favorites'),
+                      onOpenFavorites: () {
+                        ref
+                            .read(playlistOpenRequestProvider.notifier)
+                            .request(
+                              const Playlist(
+                                id: Playlist.favoritesId,
+                                name: '',
+                                kind: PlaylistKind.favorites,
+                              ),
+                            );
+                        ref
+                            .read(libraryTabProvider.notifier)
+                            .select(LibraryTab.playlists);
+                        context.go('/library');
+                      },
                       onChooseFolder: () {
                         unawaited(
                           ref.read(libraryProvider.notifier).scanFolder(),
@@ -64,37 +79,6 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                     ),
                   ),
                 ),
-                routes: [
-                  GoRoute(
-                    path: 'favorites',
-                    builder: (context, state) => panelScope(
-                      child: Consumer(
-                        builder: (context, ref, _) {
-                          final playback = ref.watch(playerProvider).value;
-                          return FavoritesScreen(
-                            onBack: () => context.pop(),
-                            currentTrackId: playback?.track?.id,
-                            isPlaying: playback?.playing ?? false,
-                            onPlay: (tracks, index) {
-                              unawaited(
-                                ref
-                                    .read(playerProvider.notifier)
-                                    .loadQueueAndPlay(tracks, index),
-                              );
-                            },
-                            onShuffleAll: (tracks) {
-                              unawaited(
-                                ref
-                                    .read(playerProvider.notifier)
-                                    .shuffleAll(tracks),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),

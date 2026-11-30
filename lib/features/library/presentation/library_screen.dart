@@ -14,6 +14,7 @@ import 'package:alloy/features/library/presentation/library_track_list.dart';
 import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:alloy/features/library/presentation/playlist_screen.dart';
 import 'package:alloy/features/library/presentation/playlists_list.dart';
+import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
@@ -71,6 +72,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   void initState() {
     super.initState();
+    // A surface may ask for a playlist before the library is built at all
+    // (Favorites on Home); consume the request on the first build.
+    final requested = ref.read(playlistOpenRequestProvider);
+    if (requested != null) {
+      ref.read(libraryTabProvider.notifier).select(LibraryTab.playlists);
+      _playlist = requested;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(playlistOpenRequestProvider.notifier).request(null);
+      });
+    }
     _tabController = TabController(
       length: LibraryTab.values.length,
       vsync: this,
@@ -100,8 +112,25 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     });
   }
 
+  /// Opens [playlist] with the playlists section selected behind it.
+  void _openPlaylist(Playlist playlist) {
+    ref.read(libraryTabProvider.notifier).select(LibraryTab.playlists);
+    final index = LibraryTab.values.indexOf(LibraryTab.playlists);
+    if (_tabController.index != index) _tabController.animateTo(index);
+    setState(() {
+      _artist = null;
+      _album = null;
+      _playlist = playlist;
+    });
+    ref.read(playlistOpenRequestProvider.notifier).request(null);
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(playlistOpenRequestProvider, (previous, next) {
+      if (next != null) _openPlaylist(next);
+    });
+
     final l10n = AppLocalizations.of(context);
     final tracks = ref.watch(libraryProvider);
     final options = ref.watch(libraryViewOptionsProvider);
