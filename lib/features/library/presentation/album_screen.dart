@@ -61,9 +61,12 @@ class AlbumScreen extends StatelessWidget {
     return LibraryDetailPage(
       title: album.title,
       onBack: onBack,
+      coverArtworkRef: album.artworkRef,
+      coverAspectRatio: 1,
       cover: LibraryDetailCover(
         artworkRef: album.artworkRef,
         placeholder: context.icons.track,
+        customAspectRatio: 1,
       ),
       header: LibraryDetailHeader(title: album.title, subtitle: subtitle),
       controls: LibraryDetailControls(

@@ -1,6 +1,8 @@
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/library_detail_page.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
+import 'package:alloy/features/library/presentation/playlist_cover_collage.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/track_tile.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
@@ -48,7 +50,7 @@ class PlaylistScreen extends ConsumerWidget {
     final tracks = ref.watch(playlistTracksProvider(playlist.id));
     final list = tracks.value;
     final favorites = playlist.kind == PlaylistKind.favorites;
-    final cover = list == null || list.isEmpty
+    final primaryCover = list == null || list.isEmpty
         ? playlist.artworkRef
         : list.first.artworkRef;
     final name = favorites ? l10n.favorites : playlist.name;
@@ -61,15 +63,24 @@ class PlaylistScreen extends ConsumerWidget {
         : '${l10n.trackCount(list!.length)} · '
               '${l10n.durationMinutes(total.inMinutes)}';
 
+    // Distinct covers of the playlist tracks shape the rectangular collage.
+    final covers = _distinctCovers(list);
+
     return LibraryDetailPage(
       title: name,
       onBack: onBack,
-      cover: LibraryDetailCover(
-        artworkRef: cover,
-        placeholder: favorites
-            ? context.icons.favoriteFilled
-            : context.icons.track,
-      ),
+      coverArtworkRef: primaryCover,
+      cover: covers.length >= 2
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: PlaylistCoverCollage(artworks: covers),
+            )
+          : LibraryDetailCover(
+              artworkRef: primaryCover,
+              placeholder: favorites
+                  ? context.icons.favoriteFilled
+                  : context.icons.track,
+            ),
       header: LibraryDetailHeader(title: name, subtitle: subtitle),
       controls: LibraryDetailControls(
         tracks: list,
@@ -78,6 +89,19 @@ class PlaylistScreen extends ConsumerWidget {
       ),
       list: _tracks(context, tracks),
     );
+  }
+
+  /// Up to six distinct covers of the playlist tracks, in track order.
+  List<ArtworkRef> _distinctCovers(List<Track>? tracks) {
+    final covers = <ArtworkRef>[];
+    if (tracks == null) return covers;
+    for (final track in tracks) {
+      final artwork = track.artworkRef;
+      if (artwork == null || covers.contains(artwork)) continue;
+      covers.add(artwork);
+      if (covers.length == 6) break;
+    }
+    return covers;
   }
 
   Widget _tracks(BuildContext context, AsyncValue<List<Track>> tracks) {

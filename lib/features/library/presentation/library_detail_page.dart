@@ -8,6 +8,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
+import 'package:alloy/shared/widgets/cover_gradient.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,9 +16,12 @@ import 'package:material_ui/material_ui.dart';
 /// name and controls) that scrolls away with the list.
 ///
 /// The app bar starts transparent, with only the back button. As the header
-/// scrolls underneath it, the app bar fades in its background and its title,
-/// so the list ends up with the whole viewport instead of a pinned, full-size
-/// header.
+/// scrolls underneath it, the cover shrinks and fades, and the app bar fades in
+/// its background and its title, so the list ends up with the whole viewport
+/// instead of a pinned, full-size header.
+///
+/// When [coverArtworkRef] is provided, a cover-derived gradient is painted
+/// behind the header block, fading to the background where the list starts.
 class LibraryDetailPage extends StatefulWidget {
   /// Creates the page.
   const new({
@@ -27,6 +31,8 @@ class LibraryDetailPage extends StatefulWidget {
     required this.header,
     required this.list,
     this.controls,
+    this.coverArtworkRef,
+    this.coverAspectRatio = LibraryDetailCover.aspectRatio,
     super.key,
   });
 
@@ -50,17 +56,40 @@ class LibraryDetailPage extends StatefulWidget {
   /// Sliver with the tracks or albums of the detail.
   final Widget list;
 
+  /// Optional cover reference for the background gradient.
+  final ArtworkRef? coverArtworkRef;
+
+  /// Aspect ratio of the cover (width / height). Defaults to the
+  /// rectangular playlist ratio (1.55); use 1.0 for square covers.
+  final double coverAspectRatio;
+
   @override
   State<LibraryDetailPage> createState() => _LibraryDetailPageState();
 }
 
 class _LibraryDetailPageState extends State<LibraryDetailPage> {
   final _controller = ScrollController();
+  final GlobalKey _appBarKey = GlobalKey();
+  double _appBarHeight = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // The header block starts behind the floating app bar, so the cover-derived
+    // gradient covers it too. Its height is only known after the first layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureAppBar());
+  }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _measureAppBar() {
+    final height = _appBarKey.currentContext?.size?.height ?? 0;
+    if (!mounted || height <= 0 || height == _appBarHeight) return;
+    setState(() => _appBarHeight = height);
   }
 
   @override
@@ -69,30 +98,63 @@ class _LibraryDetailPageState extends State<LibraryDetailPage> {
       bottom: false,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // The header collapses over the height of the cover: once the cover
-          // is gone, the app bar is solid and already shows the title.
+          // The cover collapses over its own height: it is gone exactly when it
+          // slides under the app bar, which is then solid and shows the title.
           final collapseDistance =
               (constraints.maxWidth - 2 * AppSpacing.page) /
-              LibraryDetailCover.aspectRatio;
-          return CustomScrollView(
+              widget.coverAspectRatio;
+          final scrollView = CustomScrollView(
             controller: _controller,
             slivers: [
-              PinnedHeaderSliver(
-                child: _DetailAppBar(
-                  controller: _controller,
-                  title: widget.title,
-                  collapseDistance: collapseDistance,
-                  onBack: widget.onBack,
-                ),
-              ),
               SliverToBoxAdapter(
-                child: _DetailHeader(
-                  cover: widget.cover,
-                  header: widget.header,
-                  controls: widget.controls,
+                // The gradient lives inside the header block, so it fades to
+                // the background exactly where the track list starts instead of
+                // tinting the rows.
+                child: Stack(
+                  children: [
+                    if (widget.coverArtworkRef != null)
+                      Positioned.fill(
+                        child: CoverGradient(
+                          artworkRef: widget.coverArtworkRef,
+                        ),
+                      ),
+                    Padding(
+                      padding: EdgeInsets.only(top: _appBarHeight),
+                      child: _DetailHeader(
+                        cover: _CollapsingCover(
+                          controller: _controller,
+                          collapseDistance: collapseDistance,
+                          child: widget.cover,
+                        ),
+                        header: widget.header,
+                        controls: widget.controls,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               widget.list,
+            ],
+          );
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              scrollView,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: KeyedSubtree(
+                  key: _appBarKey,
+                  child: _DetailAppBar(
+                    controller: _controller,
+                    title: widget.title,
+                    collapseDistance: collapseDistance,
+                    onBack: widget.onBack,
+                  ),
+                ),
+              ),
             ],
           );
         },
@@ -127,7 +189,7 @@ class _DetailAppBar extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
-        final progress = _progress;
+        final progress = _collapseProgress(controller, collapseDistance);
         final titleOpacity = _titleFade.transform(progress);
         // The scrim darkens faster than the title appears, so the title stays
         // readable while the cover is still passing underneath.
@@ -190,11 +252,13 @@ class _DetailAppBar extends StatelessWidget {
       },
     );
   }
+}
 
-  double get _progress {
-    if (!controller.hasClients || collapseDistance <= 0) return 0;
-    return (controller.offset / collapseDistance).clamp(0.0, 1.0);
-  }
+/// Scroll progress shared by the app bar and the cover, so both change at the
+/// same rate: 0 at the top, 1 once the cover has gone under the app bar.
+double _collapseProgress(ScrollController controller, double distance) {
+  if (!controller.hasClients || distance <= 0) return 0;
+  return (controller.offset / distance).clamp(0.0, 1.0);
 }
 
 /// Cover, title block and controls that scroll away with the list.
@@ -223,12 +287,52 @@ class _DetailHeader extends StatelessWidget {
   }
 }
 
+/// Cover that shrinks and fades while the page scrolls, so it recedes under the
+/// app bar instead of only sliding up with the list.
+class _CollapsingCover extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.collapseDistance,
+    required this.child,
+  });
+
+  final ScrollController controller;
+  final double collapseDistance;
+  final Widget child;
+
+  /// Scale the cover reaches once it has scrolled out of view.
+  static const double _minScale = 0.8;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      child: child,
+      builder: (context, child) {
+        final progress = _collapseProgress(controller, collapseDistance);
+        return Opacity(
+          opacity: 1 - progress,
+          child: Transform.scale(
+            scale: 1 - (1 - _minScale) * progress,
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Wide cover block shared by the library details.
 class LibraryDetailCover extends StatelessWidget {
   /// Creates the cover.
-  const new({required this.artworkRef, required this.placeholder, super.key});
+  const new({
+    required this.artworkRef,
+    required this.placeholder,
+    this.customAspectRatio,
+    super.key,
+  });
 
-  /// Width-to-height ratio of the detail cover.
+  /// Width-to-height ratio of the detail cover (rectangular playlist default).
   static const double aspectRatio = 1.55;
 
   /// Cover to draw; null shows [placeholder] over the surface color.
@@ -237,14 +341,18 @@ class LibraryDetailCover extends StatelessWidget {
   /// Glyph shown while there is no cover.
   final IconData placeholder;
 
+  /// Custom aspect ratio (width / height). Defaults to [aspectRatio].
+  final double? customAspectRatio;
+
   @override
   Widget build(BuildContext context) {
     final artwork = artworkRef;
+    final ratio = customAspectRatio ?? aspectRatio;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
       child: AspectRatio(
-        aspectRatio: aspectRatio,
+        aspectRatio: ratio,
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: const BoxDecoration(

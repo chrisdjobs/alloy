@@ -50,9 +50,12 @@ class ArtistScreen extends StatelessWidget {
     return LibraryDetailPage(
       title: artist.name,
       onBack: onBack,
+      coverArtworkRef: artist.artworkRef,
+      coverAspectRatio: 1,
       cover: LibraryDetailCover(
         artworkRef: artist.artworkRef,
         placeholder: context.icons.track,
+        customAspectRatio: 1,
       ),
       header: LibraryDetailHeader(
         title: artist.name,
