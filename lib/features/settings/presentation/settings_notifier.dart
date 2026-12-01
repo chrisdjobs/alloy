@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
+import 'package:alloy/features/settings/domain/equalizer.dart';
 import 'package:alloy/features/settings/domain/settings_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -99,5 +100,48 @@ class SettingsNotifier extends _$SettingsNotifier {
   /// Whether leaving Discover restores the queue that was playing before.
   Future<void> setDiscoverBackToMusicOnLeaving(bool enabled) {
     return replace(state.copyWith(discoverBackToMusicOnLeaving: enabled));
+  }
+
+  /// Whether the equalizer shapes the output.
+  Future<void> setEqualizerEnabled(bool enabled) {
+    return replace(state.copyWith(equalizerEnabled: enabled));
+  }
+
+  /// Selects the equalizer preset and stores the curve it applies.
+  Future<void> setEqualizerPreset(EqualizerPreset preset) {
+    return replace(
+      state.copyWith(
+        equalizerPreset: preset,
+        equalizerGainsDb: preset.gainsDb(current: state.equalizerGainsDb),
+      ),
+    );
+  }
+
+  /// Moves the gain of the band at [index]; the curve becomes custom.
+  ///
+  /// The curve only moves in memory, so a drag follows the finger without one
+  /// full settings write per frame; [persistEqualizer] stores it once the band
+  /// is released.
+  void previewEqualizerGain(int index, double gainDb) {
+    if (index < 0 || index >= state.equalizerGainsDb.length) return;
+    final gains = List<double>.of(state.equalizerGainsDb);
+    gains[index] = EqualizerBands.clampGain(gainDb);
+    state = state.copyWith(
+      equalizerPreset: EqualizerPreset.custom,
+      equalizerGainsDb: gains,
+    );
+  }
+
+  /// Stores the equalizer curve as it stands.
+  Future<void> persistEqualizer() => replace(state);
+
+  /// Flattens every band; with no preset left the curve becomes custom.
+  Future<void> resetEqualizer() {
+    return replace(
+      state.copyWith(
+        equalizerPreset: EqualizerPreset.custom,
+        equalizerGainsDb: EqualizerBands.flatGains,
+      ),
+    );
   }
 }

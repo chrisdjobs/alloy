@@ -71,7 +71,7 @@ class SettingsScreen extends ConsumerWidget {
           SettingsRow(
             icon: context.icons.audio,
             title: l10n.audioTitle,
-            subtitle: l10n.comingSoon,
+            subtitle: equalizerPresetName(l10n, settings.equalizerPreset),
             onTap: () => context.push('/settings/audio'),
           ),
           SettingsRow(

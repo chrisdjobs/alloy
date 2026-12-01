@@ -208,6 +208,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioTitle => 'Audio';
 
   @override
+  String get equalizerSection => 'Equalizer';
+
+  @override
+  String get equalizerPresetsSection => 'Presets';
+
+  @override
+  String get equalizerBandsSection => 'Bands';
+
+  @override
+  String get equalizerEnabledTitle => 'Equalizer on';
+
+  @override
+  String get equalizerEnabledDescription => 'Applies the curve to the output.';
+
+  @override
+  String get equalizerReset => 'Reset';
+
+  @override
+  String get equalizerPresetBassBoost => 'Bass boost';
+
+  @override
+  String get equalizerPresetTrebleBoost => 'Treble boost';
+
+  @override
+  String get equalizerPresetDance => 'Dance';
+
+  @override
+  String get equalizerPresetClassical => 'Classical';
+
+  @override
+  String get equalizerPresetRock => 'Rock';
+
+  @override
+  String get equalizerPresetPop => 'Pop';
+
+  @override
+  String get equalizerPresetJazz => 'Jazz';
+
+  @override
+  String get equalizerPresetCustom => 'Custom';
+
+  @override
+  String get audioPendingHint =>
+      'The playback options below are designed, but they are not wired to the player yet.';
+
+  @override
+  String get audioSpeedSection => 'Speed';
+
+  @override
+  String get audioSpeedHint => 'Voices keep their pitch';
+
+  @override
+  String get audioPitchSection => 'Pitch';
+
+  @override
+  String get audioPitchDescription =>
+      'Changes the key, not the speed: play along in another tuning.';
+
+  @override
+  String get audioEvenVolumeSection => 'Even volume';
+
+  @override
+  String get audioEvenVolumeDescription =>
+      'Plays every song at a similar volume, so you don\'t reach for the volume buttons between an old record and a new one.';
+
+  @override
+  String get audioCrossfadeSection => 'Crossfade';
+
+  @override
+  String get audioCrossfadeDescription =>
+      'The end of a song blends into the start of the next one.';
+
+  @override
+  String get audioNoGapsSection => 'No gaps';
+
+  @override
+  String get audioNoGapsDescription =>
+      'Songs follow each other with no silence, so live and concept albums play as one flow.';
+
+  @override
+  String get audioFadeOnPauseSection => 'Fade on pause';
+
+  @override
+  String get audioFadeOnPauseDescription =>
+      'Pausing turns the sound down over a third of a second instead of cutting it, and resuming brings it back up.';
+
+  @override
+  String get audioPauseAtZeroVolumeSection => 'Pause at zero volume';
+
+  @override
+  String get audioPauseAtZeroVolumeDescription =>
+      'Turn the volume all the way down and the music pauses. Turn it up and it carries on.';
+
+  @override
+  String get audioShuffleSpreadsSection => 'Shuffle that spreads';
+
+  @override
+  String get audioShuffleSpreadsDescription =>
+      'On shuffle, avoids two songs in a row by the same artist or from the same album whenever it can.';
+
+  @override
   String get aboutTitle => 'About';
 
   @override

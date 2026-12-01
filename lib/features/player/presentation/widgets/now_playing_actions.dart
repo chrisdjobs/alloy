@@ -12,6 +12,7 @@ class NowPlayingActions extends StatelessWidget {
   /// Creates the row.
   const new({
     required this.onStop,
+    this.onEqualizer,
     this.lyricsSelected = false,
     this.onShare,
     this.onLyrics,
@@ -33,6 +34,9 @@ class NowPlayingActions extends StatelessWidget {
 
   /// Stops playback from the overflow menu.
   final VoidCallback onStop;
+
+  /// Opens the equalizer from the overflow menu; hidden while null.
+  final VoidCallback? onEqualizer;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +64,10 @@ class NowPlayingActions extends StatelessWidget {
           child: Center(
             child: IconTheme.merge(
               data: const IconThemeData(color: AppColors.textSecondary),
-              child: NowPlayingOverflowMenu(onStop: onStop),
+              child: NowPlayingOverflowMenu(
+                onStop: onStop,
+                onEqualizer: onEqualizer,
+              ),
             ),
           ),
         ),

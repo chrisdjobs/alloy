@@ -15,3 +15,6 @@ analyzer:
     - macos/**
     - linux/**
     - test/generated_migrations/**
+    # Vendored third-party package with its own upstream style (see its
+    # PATCHES.md); it is not ours to lint.
+    - third_party/**

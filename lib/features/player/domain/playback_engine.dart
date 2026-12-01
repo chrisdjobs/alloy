@@ -1,5 +1,6 @@
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 
 /// Resolves the URI the engine opens for [track].
@@ -53,6 +54,15 @@ abstract interface class PlaybackEngine {
 
   /// Sets how playback continues after the current track.
   Future<Result<void>> setRepeatMode(RepeatMode mode);
+
+  /// Shapes the output with [gains], or bypasses the equalizer when [enabled]
+  /// is false.
+  ///
+  /// Backends that cannot equalize accept the call and leave the sound alone.
+  Future<Result<void>> applyEqualizer({
+    required bool enabled,
+    required List<EqualizerGain> gains,
+  });
 
   /// Releases the platform player.
   Future<void> dispose();

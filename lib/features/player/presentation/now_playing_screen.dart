@@ -44,6 +44,7 @@ class NowPlayingPanel extends ConsumerStatefulWidget {
     this.favoriteTrackIds = const <String>{},
     this.onToggleFavorite,
     this.onAddToPlaylist,
+    this.onEqualizer,
     super.key,
   });
 
@@ -67,6 +68,9 @@ class NowPlayingPanel extends ConsumerStatefulWidget {
 
   /// Opens the add-to-playlist sheet for the given track.
   final ValueChanged<Track>? onAddToPlaylist;
+
+  /// Opens the equalizer from the overflow menu; hidden while null.
+  final VoidCallback? onEqualizer;
 
   @override
   ConsumerState<NowPlayingPanel> createState() => _NowPlayingPanelState();
@@ -198,6 +202,7 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
                   favoriteTrackIds: widget.favoriteTrackIds,
                   onToggleFavorite: widget.onToggleFavorite,
                   onAddToPlaylist: widget.onAddToPlaylist,
+                  onEqualizer: widget.onEqualizer,
                 ),
               ),
             ],
@@ -262,6 +267,7 @@ class _PanelContent extends ConsumerWidget {
     required this.favoriteTrackIds,
     required this.onToggleFavorite,
     required this.onAddToPlaylist,
+    required this.onEqualizer,
   });
 
   final PlaybackState? state;
@@ -273,6 +279,7 @@ class _PanelContent extends ConsumerWidget {
   final Set<String> favoriteTrackIds;
   final ValueChanged<Track>? onToggleFavorite;
   final ValueChanged<Track>? onAddToPlaylist;
+  final VoidCallback? onEqualizer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -365,6 +372,7 @@ class _PanelContent extends ConsumerWidget {
               if (loadedTrack != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 NowPlayingActions(
+                  onEqualizer: onEqualizer,
                   lyricsSelected: showLyrics,
                   onLyrics: onToggleLyrics,
                   onQueue: () => unawaited(

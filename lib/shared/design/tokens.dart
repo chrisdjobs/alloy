@@ -171,6 +171,9 @@ abstract final class AppSizing {
   /// Height of the active pill in the compact bottom bar.
   static const double navPillHeight = 32;
 
+  /// Height of an equalizer band slider.
+  static const double equalizerBandSlider = 168;
+
   /// Icon size inside the bottom bar.
   static const double navIcon = 20;
 

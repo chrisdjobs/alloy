@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
+import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:audio_service/audio_service.dart'
@@ -15,11 +18,23 @@ import 'package:rxdart/rxdart.dart';
 /// platform engines extend this class.
 base class AudioServicePlaybackEngine implements PlaybackEngine {
   /// Creates an engine around [handler].
-  new({required this.handler});
+  new({required this.handler}) {
+    // The Android plugin rebuilds its effects from a snapshot of the moment the
+    // platform player was activated, so a session that is rebuilt mid-queue
+    // would quietly drop the curve. Pushing it again on every track change
+    // keeps the sound constant; with the equalizer off this does nothing.
+    _equalizerWatch = handler.player.currentIndexStream.listen((_) {
+      if (!_equalizerEnabled) return;
+      unawaited(applyStoredEqualizer());
+    });
+  }
 
   /// Handler that owns the player and the media session.
   final AlloyAudioHandler handler;
   List<Track> _queue = const [];
+
+  /// Re-applies the curve when the current track changes.
+  late final StreamSubscription<int?> _equalizerWatch;
 
   /// Serializes queue reorders so the player and the track list stay in sync.
   Future<void> _queueOp = Future<void>.value();
@@ -44,17 +59,31 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
       _player.currentIndexStream.map(_trackAt);
 
   @override
-  Future<Result<void>> loadQueue(List<Track> tracks, {int initialIndex = 0}) {
+  Future<Result<void>> loadQueue(
+    List<Track> tracks, {
+    int initialIndex = 0,
+  }) async {
     if (tracks.isEmpty) {
-      return Future.value(
-        const Err(Failure.unknown(message: 'Cannot load an empty queue')),
-      );
+      return const Err(Failure.unknown(message: 'Cannot load an empty queue'));
     }
     _queue = List.unmodifiable(tracks);
-    return _guard(
+    final result = await _guard(
       () => handler.setPlaylist(_queue, initialIndex: initialIndex),
     );
+    if (result.isErr) return result;
+    _platformActive = true;
+    // The platform player only exists once a source is loaded, so the curve is
+    // applied again here instead of relying on the call at startup.
+    await _guard(applyStoredEqualizer);
+    return result;
   }
+
+  /// Whether the platform player has loaded a source at least once.
+  ///
+  /// Audio effects only exist once the platform player is active, so backends
+  /// wait for this before pushing their settings to the device.
+  bool get platformActive => _platformActive;
+  var _platformActive = false;
 
   @override
   Future<Result<void>> reorderQueue(int oldIndex, int newIndex) {
@@ -122,7 +151,34 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   );
 
   @override
-  Future<void> dispose() => handler.dispose();
+  Future<Result<void>> applyEqualizer({
+    required bool enabled,
+    required List<EqualizerGain> gains,
+  }) {
+    _equalizerEnabled = enabled;
+    _equalizerGains = List.unmodifiable(gains);
+    return _guard(applyStoredEqualizer);
+  }
+
+  /// Whether the equalizer is on, as last requested by the settings.
+  bool get equalizerEnabled => _equalizerEnabled;
+  var _equalizerEnabled = false;
+
+  /// Curve the backend is expected to apply.
+  List<EqualizerGain> get equalizerGains => _equalizerGains;
+  var _equalizerGains = const <EqualizerGain>[];
+
+  /// Pushes [equalizerEnabled] and [equalizerGains] to the backend.
+  ///
+  /// Android and Linux override it; a backend without equalizer support keeps
+  /// this no-op, so the settings still save and load there.
+  Future<void> applyStoredEqualizer() async {}
+
+  @override
+  Future<void> dispose() async {
+    await _equalizerWatch.cancel();
+    await handler.dispose();
+  }
 
   PlaybackState _snapshot(PlayerState state) {
     final index = _player.currentIndex;

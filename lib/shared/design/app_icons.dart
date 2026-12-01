@@ -55,6 +55,7 @@ final class AppIconSet {
     required this.edit,
     required this.delete,
     required this.playlistAdd,
+    required this.equalizer,
   });
 
   /// Library destination.
@@ -197,6 +198,9 @@ final class AppIconSet {
 
   /// Adds a track to a playlist.
   final IconData playlistAdd;
+
+  /// Equalizer settings.
+  final IconData equalizer;
 }
 
 /// Single swap point for functional icons.
@@ -346,6 +350,9 @@ abstract final class AppIcons {
   /// Adds a track to a playlist (Lucide).
   static const IconData playlistAdd = LucideIcons.listPlus;
 
+  /// Equalizer settings (Lucide).
+  static const IconData equalizer = LucideIcons.slidersHorizontal;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -395,6 +402,7 @@ abstract final class AppIcons {
     edit: AppIcons.edit,
     delete: AppIcons.delete,
     playlistAdd: AppIcons.playlistAdd,
+    equalizer: AppIcons.equalizer,
   );
 
   /// Material pack.
@@ -446,5 +454,6 @@ abstract final class AppIcons {
     edit: Icons.edit_outlined,
     delete: Icons.delete_outline_rounded,
     playlistAdd: Icons.playlist_add_rounded,
+    equalizer: Icons.equalizer_rounded,
   );
 }
