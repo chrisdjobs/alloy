@@ -1,11 +1,9 @@
 /// Presets the equalizer offers.
 ///
-/// The standard set every player ships; [custom] is not a curve of its own but
-/// the state a preset turns into once the user moves a band by hand.
+/// [custom] is not a curve of its own but the state a preset turns into once a
+/// band is moved by hand or the bands are reset, so a flat curve needs no
+/// preset of its own.
 enum EqualizerPreset {
-  /// Balanced curve, all bands at zero.
-  normal,
-
   /// Low end lifted.
   bassBoost,
 
@@ -27,10 +25,7 @@ enum EqualizerPreset {
   /// Warm mids with a lifted top.
   jazz,
 
-  /// All bands at zero, the curve a reset leaves behind.
-  flat,
-
-  /// Curve the user moved by hand.
+  /// Curve the user moved by hand, or a reset one.
   custom,
 }
 
@@ -63,8 +58,6 @@ extension EqualizerPresetCurves on EqualizerPreset {
   /// [EqualizerPreset.custom] has no shape of its own, so it keeps [current].
   List<double> gainsDb({List<double> current = EqualizerBands.flatGains}) {
     return switch (this) {
-      EqualizerPreset.normal ||
-      EqualizerPreset.flat => EqualizerBands.flatGains,
       EqualizerPreset.bassBoost => const [6, 5, 4, 1.5, 0, 0, 0],
       EqualizerPreset.trebleBoost => const [0, 0, 0, 1.5, 4, 5, 6],
       EqualizerPreset.dance => const [5.5, 4, 1, 0, 2, 4, 5],

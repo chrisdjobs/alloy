@@ -68,8 +68,9 @@ abstract class AppSettings with _$AppSettings {
     /// Whether the equalizer shapes the output.
     @Default(true) bool equalizerEnabled,
 
-    /// Preset the equalizer curve comes from.
-    @Default(EqualizerPreset.normal) EqualizerPreset equalizerPreset,
+    /// Preset the equalizer curve comes from; [EqualizerPreset.custom] until
+    /// one is picked.
+    @Default(EqualizerPreset.custom) EqualizerPreset equalizerPreset,
 
     /// Gain in decibels of each band, in the order of
     /// [EqualizerBands.frequencies].

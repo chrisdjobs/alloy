@@ -276,10 +276,6 @@
   "@equalizerReset": {
     "description": "Action that flattens the equalizer bands"
   },
-  "equalizerPresetNormal": "Normal",
-  "@equalizerPresetNormal": {
-    "description": "Equalizer preset name"
-  },
   "equalizerPresetBassBoost": "Bass boost",
   "@equalizerPresetBassBoost": {
     "description": "Equalizer preset name"
@@ -306,10 +302,6 @@
   },
   "equalizerPresetJazz": "Jazz",
   "@equalizerPresetJazz": {
-    "description": "Equalizer preset name"
-  },
-  "equalizerPresetFlat": "Flat",
-  "@equalizerPresetFlat": {
     "description": "Equalizer preset name"
   },
   "equalizerPresetCustom": "Custom",

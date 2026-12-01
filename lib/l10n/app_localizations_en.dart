@@ -226,9 +226,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equalizerReset => 'Reset';
 
   @override
-  String get equalizerPresetNormal => 'Normal';
-
-  @override
   String get equalizerPresetBassBoost => 'Bass boost';
 
   @override
@@ -248,9 +245,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equalizerPresetJazz => 'Jazz';
-
-  @override
-  String get equalizerPresetFlat => 'Flat';
 
   @override
   String get equalizerPresetCustom => 'Custom';

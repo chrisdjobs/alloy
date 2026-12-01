@@ -474,12 +474,6 @@ abstract class AppLocalizations {
   /// Equalizer preset name
   ///
   /// In en, this message translates to:
-  /// **'Normal'**
-  String get equalizerPresetNormal;
-
-  /// Equalizer preset name
-  ///
-  /// In en, this message translates to:
   /// **'Bass boost'**
   String get equalizerPresetBassBoost;
 
@@ -518,12 +512,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jazz'**
   String get equalizerPresetJazz;
-
-  /// Equalizer preset name
-  ///
-  /// In en, this message translates to:
-  /// **'Flat'**
-  String get equalizerPresetFlat;
 
   /// Equalizer preset name shown once a band is moved
   ///
