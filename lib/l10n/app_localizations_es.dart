@@ -42,10 +42,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get search => 'Buscar';
 
   @override
-  String get searchHint => 'Buscar por título o artista';
+  String get searchHint => 'Pistas, álbumes, artistas';
 
   @override
   String get noSearchResults => 'Sin resultados';
+
+  @override
+  String get recentSearches => 'Búsquedas recientes';
+
+  @override
+  String get clearHistory => 'Borrar historial';
 
   @override
   String get sortBy => 'Ordenar';

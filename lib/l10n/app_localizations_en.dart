@@ -42,10 +42,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
-  String get searchHint => 'Search by title or artist';
+  String get searchHint => 'Tracks, albums, artists';
 
   @override
   String get noSearchResults => 'No results';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get clearHistory => 'Clear history';
 
   @override
   String get sortBy => 'Sort';

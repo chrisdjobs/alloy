@@ -162,7 +162,7 @@ abstract class AppLocalizations {
   /// Hint of the library search field
   ///
   /// In en, this message translates to:
-  /// **'Search by title or artist'**
+  /// **'Tracks, albums, artists'**
   String get searchHint;
 
   /// Empty state of the library search when nothing matches
@@ -170,6 +170,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No results'**
   String get noSearchResults;
+
+  /// Section of the search screen with the queries typed before
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get recentSearches;
+
+  /// Action that forgets the recent searches
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get clearHistory;
 
   /// Section label above the sort chips of the library sheet
   ///

@@ -40,13 +40,21 @@
   "@search": {
     "description": "Tooltip of the library search button"
   },
-  "searchHint": "Search by title or artist",
+  "searchHint": "Tracks, albums, artists",
   "@searchHint": {
     "description": "Hint of the library search field"
   },
   "noSearchResults": "No results",
   "@noSearchResults": {
     "description": "Empty state of the library search when nothing matches"
+  },
+  "recentSearches": "Recent searches",
+  "@recentSearches": {
+    "description": "Section of the search screen with the queries typed before"
+  },
+  "clearHistory": "Clear history",
+  "@clearHistory": {
+    "description": "Action that forgets the recent searches"
   },
   "sortBy": "Sort",
   "@sortBy": {
