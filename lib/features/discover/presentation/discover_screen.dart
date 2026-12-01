@@ -364,6 +364,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     if (!owned || track == null || playback.track?.id != track.id) return;
     if (_fullTrackMode) return;
     if (!playback.playing || _divingInId == track.id) return;
+    // A seek issued while the source is still loading is dropped when the load
+    // completes and the position resets to zero. Waiting for the player to be
+    // ready is what makes the preview seek land, so the seekbar moves.
+    if (playback.processingState != PlaybackProcessingState.ready) return;
 
     final known = playback.duration ?? track.duration;
     final start = discoverPreviewStart(known);
@@ -673,26 +677,33 @@ class _Deck extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
-        0,
+        AppSpacing.md,
         AppSpacing.page,
-        AppSpacing.lg,
+        AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: LayoutBuilder(
-              builder: (context, constraints) => ArtworkImage(
-                artworkRef: track.artworkRef,
-                size: math.min(constraints.maxWidth, AppSizing.discoverCardMax),
-                borderRadius: AppRadii.artworkLarge,
+          // The cover takes the room the other rows leave, so the card fits
+          // any screen without scrolling and the actions stay in reach.
+          Expanded(
+            child: Center(
+              child: LayoutBuilder(
+                builder: (context, constraints) => ArtworkImage(
+                  artworkRef: track.artworkRef,
+                  size: math.min(
+                    constraints.maxWidth,
+                    math.min(constraints.maxHeight, AppSizing.discoverCardMax),
+                  ),
+                  borderRadius: AppRadii.artworkLarge,
+                ),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.md),
           Text(
             track.title,
             maxLines: 2,
@@ -712,7 +723,7 @@ class _Deck extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
           SeekBar(
             position: position,
             duration: seekable ? total : null,
@@ -726,7 +737,7 @@ class _Deck extends StatelessWidget {
               Text(formatTrackDuration(total), style: _timeStyle),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
               Expanded(
