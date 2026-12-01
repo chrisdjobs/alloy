@@ -282,4 +282,7 @@ abstract final class AppDurations {
 
   /// Return of a swiped cover or title to its resting position.
   static const Duration playerSwipe = Duration(milliseconds: 200);
+
+  /// Pause at the start of a marquee title before each scroll loop.
+  static const Duration marqueeHold = Duration(seconds: 2);
 }

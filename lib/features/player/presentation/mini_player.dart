@@ -8,6 +8,7 @@ import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
 import 'package:alloy/shared/widgets/cover_backdrop.dart';
+import 'package:alloy/shared/widgets/marquee_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -251,10 +252,9 @@ class _PlayerBarState extends ConsumerState<_PlayerBar>
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
-                                      track.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                    MarqueeText(
+                                      text: track.title,
+                                      isPlaying: widget.state.playing,
                                       style: AppTextStyles.trackTitle.copyWith(
                                         color: AppColors.textPrimary,
                                       ),

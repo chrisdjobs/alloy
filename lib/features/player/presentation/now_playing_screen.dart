@@ -16,6 +16,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/cover_gradient.dart';
+import 'package:alloy/shared/widgets/marquee_text.dart';
 import 'package:alloy/shared/widgets/no_cover_tile.dart';
 import 'package:alloy/shared/widgets/seek_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -328,6 +329,7 @@ class _PanelContent extends ConsumerWidget {
                                       maintainState: true,
                                       child: _TrackInfo(
                                         track: loadedTrack,
+                                        isPlaying: loadedState.playing,
                                         isFavorite: favoriteTrackIds.contains(
                                           loadedTrack.id,
                                         ),
@@ -384,12 +386,14 @@ class _PanelContent extends ConsumerWidget {
 class _TrackInfo extends StatelessWidget {
   const new({
     required this.track,
+    required this.isPlaying,
     required this.isFavorite,
     this.onToggleFavorite,
     this.onAddToPlaylist,
   });
 
   final Track track;
+  final bool isPlaying;
   final bool isFavorite;
   final VoidCallback? onToggleFavorite;
   final VoidCallback? onAddToPlaylist;
@@ -406,10 +410,9 @@ class _TrackInfo extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                track.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              MarqueeText(
+                text: track.title,
+                isPlaying: isPlaying,
                 style: AppTextStyles.playerTitle.copyWith(
                   color: AppColors.textPrimary,
                 ),

@@ -13,6 +13,7 @@ import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
 import 'package:alloy/shared/widgets/app_choice_chip.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:alloy/shared/widgets/marquee_text.dart';
 import 'package:alloy/shared/widgets/no_tracks_state.dart';
 import 'package:alloy/shared/widgets/retry_message.dart';
 import 'package:alloy/shared/widgets/seek_bar.dart';
@@ -704,13 +705,13 @@ class _Deck extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            track.title,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.playerTitle.copyWith(
-              color: AppColors.textPrimary,
+          Center(
+            child: MarqueeText(
+              text: track.title,
+              isPlaying: playing,
+              style: AppTextStyles.playerTitle.copyWith(
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           if (track.artist != null)
