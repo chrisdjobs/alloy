@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/logger.dart';
@@ -23,6 +26,13 @@ final class AlloyAudioHandler extends BaseAudioHandler
       ..currentIndexStream.listen(_broadcastCurrentItem);
   }
 
+  /// Upcoming tracks whose covers are resolved after the current one.
+  ///
+  /// The system session only shows the current item, so covers are resolved
+  /// as tracks approach the head of the queue instead of exporting the whole
+  /// queue. A short look-ahead keeps the next skips and the queue sheet warm.
+  static const int _artworkLookAhead = 4;
+
   /// Turns a track into the URI the player should open.
   final TrackUriResolver resolveUri;
 
@@ -41,6 +51,14 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// replace the session queue after the newer one was already published.
   var _playlistRequest = 0;
 
+  /// Cover of each track in the session, by track id.
+  ///
+  /// Keyed by id so a queue reorder never pairs a track with another cover.
+  final _artworkRefs = <String, ArtworkRef?>{};
+
+  /// Track ids whose cover is being resolved, to skip duplicate work.
+  final _warming = <String>{};
+
   /// Replaces the queue and preloads the track at [initialIndex].
   ///
   /// Only the cover of the track about to play is resolved here: the media
@@ -49,6 +67,11 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// playback start slower and slower.
   Future<void> setPlaylist(List<Track> tracks, {int initialIndex = 0}) async {
     final request = ++_playlistRequest;
+    _artworkRefs
+      ..clear()
+      ..addEntries([
+        for (final track in tracks) MapEntry(track.id, track.artworkRef),
+      ]);
     final currentArtUri = await _artworkUri(tracks[initialIndex].artworkRef);
     if (request != _playlistRequest) return;
     queue.add([
@@ -68,6 +91,9 @@ final class AlloyAudioHandler extends BaseAudioHandler
     ], initialIndex: initialIndex);
     if (request != _playlistRequest) return;
     mediaItem.add(queue.value[initialIndex]);
+    // The rest of the queue resolves in the background, so it never delays
+    // the first sound of the track that was just tapped.
+    unawaited(_warmArtwork(initialIndex, request));
   }
 
   /// Moves the queue item at [oldIndex] to [newIndex] without reloading.
@@ -139,6 +165,44 @@ final class AlloyAudioHandler extends BaseAudioHandler
   Future<void> skipToQueueItem(int index) =>
       player.seek(Duration.zero, index: index);
 
+  /// Resolves the covers around [fromIndex] away from the playback path.
+  ///
+  /// Only a short window is covered: the session shows the current item, and
+  /// exporting every cover of a 10k-track queue would be the very work this
+  /// path avoids. When a track reaches the head of the queue, its own cover is
+  /// resolved by [_broadcastCurrentItem]. The queue is broadcast once per
+  /// window, since each broadcast serializes the whole queue to the platform.
+  Future<void> _warmArtwork(int fromIndex, int request) async {
+    final items = queue.value;
+    if (items.isEmpty) return;
+    final end = math.min(fromIndex + _artworkLookAhead + 1, items.length);
+    final resolved = <String, Uri>{};
+    for (var i = fromIndex; i < end; i++) {
+      if (request != _playlistRequest) return;
+      final item = items[i];
+      if (item.artUri != null || !_warming.add(item.id)) continue;
+      try {
+        final uri = await _artworkUri(_artworkRefs[item.id]);
+        if (uri != null) resolved[item.id] = uri;
+      } finally {
+        _warming.remove(item.id);
+      }
+    }
+    if (request != _playlistRequest || resolved.isEmpty) return;
+    final updated = [
+      for (final item in queue.value)
+        if (resolved[item.id] case final uri?)
+          item.copyWith(artUri: uri)
+        else
+          item,
+    ];
+    queue.add(updated);
+    final index = player.currentIndex;
+    if (index != null && index >= 0 && index < updated.length) {
+      mediaItem.add(updated[index]);
+    }
+  }
+
   /// Exports [ref]'s cover to a file the media session can read.
   ///
   /// Returns null when the track has no cover or the export fails; the
@@ -191,7 +255,13 @@ final class AlloyAudioHandler extends BaseAudioHandler
   void _broadcastCurrentItem(int? index) {
     final items = queue.value;
     if (index == null || index < 0 || index >= items.length) return;
-    mediaItem.add(items[index]);
+    final item = items[index];
+    mediaItem.add(item);
+    // A track that starts without its cover gets it resolved next; the rest of
+    // the queue already warmed a look-ahead window.
+    if (item.artUri == null) {
+      unawaited(_warmArtwork(index, _playlistRequest));
+    }
   }
 
   AudioProcessingState _audioProcessingState(ProcessingState state) {
