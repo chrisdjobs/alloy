@@ -16,11 +16,15 @@ import 'package:just_audio/just_audio.dart';
 final class AlloyAudioHandler extends BaseAudioHandler
     with QueueHandler, SeekHandler {
   /// Creates a handler whose player opens tracks through [resolveUri].
+  ///
+  /// [audioPipeline] carries the platform audio effects, such as the equalizer;
+  /// platforms without effects leave it null.
   new({
     required this.resolveUri,
     required this.artworkRepository,
     required this.artworkExporter,
-  }) {
+    AudioPipeline? audioPipeline,
+  }) : player = AudioPlayer(audioPipeline: audioPipeline) {
     player
       ..playerStateStream.listen(_broadcastState)
       ..currentIndexStream.listen(_broadcastCurrentItem);
@@ -43,7 +47,7 @@ final class AlloyAudioHandler extends BaseAudioHandler
   final ArtworkFileExporter artworkExporter;
 
   /// Player that does the actual decoding.
-  final AudioPlayer player = AudioPlayer();
+  final AudioPlayer player;
 
   /// Sequence of playlist loads; a newer one supersedes the one in flight.
   ///

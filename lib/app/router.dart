@@ -11,6 +11,8 @@ import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/features/settings/presentation/appearance_screen.dart';
+import 'package:alloy/features/settings/presentation/audio_screen.dart';
+import 'package:alloy/features/settings/presentation/equalizer_screen.dart';
 import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
 import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
@@ -259,11 +261,15 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                   ),
                   GoRoute(
                     path: 'audio',
-                    builder: (context, state) => panelScope(
-                      child: SettingsPlaceholderScreen(
-                        title: AppLocalizations.of(context).audioTitle,
+                    builder: (context, state) =>
+                        panelScope(child: const AudioScreen()),
+                    routes: [
+                      GoRoute(
+                        path: 'equalizer',
+                        builder: (context, state) =>
+                            panelScope(child: const EqualizerScreen()),
                       ),
-                    ),
+                    ],
                   ),
                   GoRoute(
                     path: 'privacy',

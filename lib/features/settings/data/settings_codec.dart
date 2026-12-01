@@ -1,4 +1,5 @@
 import 'package:alloy/features/settings/domain/app_settings.dart';
+import 'package:alloy/features/settings/domain/equalizer.dart';
 
 /// Maps [AppSettings] to the key/value rows of the settings table and back.
 ///
@@ -33,6 +34,15 @@ abstract final class SettingsCodec {
   static const discoverBackToMusicOnLeavingKey =
       'discover_back_to_music_on_leaving';
 
+  /// Row holding whether the equalizer shapes the output.
+  static const equalizerEnabledKey = 'equalizer_enabled';
+
+  /// Row holding the [EqualizerPreset] name.
+  static const equalizerPresetKey = 'equalizer_preset';
+
+  /// Row holding the comma-separated equalizer gains in decibels.
+  static const equalizerGainsDbKey = 'equalizer_gains_db';
+
   /// Rebuilds the settings stored in [entries].
   ///
   /// Missing or unknown rows fall back to the values of a default
@@ -58,6 +68,15 @@ abstract final class SettingsCodec {
       discoverBackToMusicOnLeaving:
           _decodeBool(entries[discoverBackToMusicOnLeavingKey]) ??
           defaults.discoverBackToMusicOnLeaving,
+      equalizerEnabled:
+          _decodeBool(entries[equalizerEnabledKey]) ??
+          defaults.equalizerEnabled,
+      equalizerPreset:
+          _decodeEnum(entries[equalizerPresetKey], EqualizerPreset.values) ??
+          defaults.equalizerPreset,
+      equalizerGainsDb:
+          _decodeGains(entries[equalizerGainsDbKey]) ??
+          defaults.equalizerGainsDb,
     );
   }
 
@@ -80,7 +99,24 @@ abstract final class SettingsCodec {
       discoverBackToMusicOnLeavingKey: settings.discoverBackToMusicOnLeaving
           ? 'true'
           : 'false',
+      equalizerEnabledKey: settings.equalizerEnabled ? 'true' : 'false',
+      equalizerPresetKey: settings.equalizerPreset.name,
+      equalizerGainsDbKey: settings.equalizerGainsDb
+          .map((gain) => gain.toStringAsFixed(1))
+          .join(','),
     };
+  }
+
+  /// Decodes the stored curve; a malformed or incomplete one is dropped.
+  static List<double>? _decodeGains(String? value) {
+    if (value == null) return null;
+    final gains = <double>[];
+    for (final part in value.split(',')) {
+      final gain = double.tryParse(part.trim());
+      if (gain == null) return null;
+      gains.add(EqualizerBands.clampGain(gain));
+    }
+    return EqualizerBands.fits(gains) ? gains : null;
   }
 
   static List<AppTab>? _decodeNavOrder(String? value) {

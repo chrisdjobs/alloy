@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/app/equalizer_bridge.dart';
 import 'package:alloy/app/router.dart';
 import 'package:alloy/app/theme.dart';
 import 'package:alloy/core/artwork/artwork_providers.dart';
@@ -56,6 +57,10 @@ import 'package:material_ui/material_ui.dart';
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   _registerFontLicenses();
+  // The Linux equalizer writes mpv's audio filter chain itself. media_kit takes
+  // that chain over when pitch shift is enabled (it rewrites `af` on every rate
+  // or pitch change), which would drop the equalizer, so it stays off.
+  JustAudioMediaKit.pitch = false;
   // Registers media_kit on Linux and Windows; a no-op elsewhere.
   JustAudioMediaKit.ensureInitialized();
 
@@ -270,6 +275,9 @@ class AlloyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    // Applies the stored equalizer curve to the engine and follows every
+    // change made on the equalizer screen.
+    ref.watch(equalizerBridgeProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final accentArgb = settings.accentArgb;
     final localeCode = settings.localeCode;

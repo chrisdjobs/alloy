@@ -208,6 +208,113 @@ class AppLocalizationsEs extends AppLocalizations {
   String get audioTitle => 'Audio';
 
   @override
+  String get equalizerSection => 'Ecualizador';
+
+  @override
+  String get equalizerPresetsSection => 'Ajustes';
+
+  @override
+  String get equalizerBandsSection => 'Bandas';
+
+  @override
+  String get equalizerEnabledTitle => 'Ecualizador activo';
+
+  @override
+  String get equalizerEnabledDescription => 'Aplica la curva a la salida.';
+
+  @override
+  String get equalizerReset => 'Restablecer';
+
+  @override
+  String get equalizerPresetNormal => 'Normal';
+
+  @override
+  String get equalizerPresetBassBoost => 'Graves reforzados';
+
+  @override
+  String get equalizerPresetTrebleBoost => 'Agudos reforzados';
+
+  @override
+  String get equalizerPresetDance => 'Dance';
+
+  @override
+  String get equalizerPresetClassical => 'Clásica';
+
+  @override
+  String get equalizerPresetRock => 'Rock';
+
+  @override
+  String get equalizerPresetPop => 'Pop';
+
+  @override
+  String get equalizerPresetJazz => 'Jazz';
+
+  @override
+  String get equalizerPresetFlat => 'Plana';
+
+  @override
+  String get equalizerPresetCustom => 'Personalizada';
+
+  @override
+  String get audioPendingHint =>
+      'Las opciones de reproducción de abajo están diseñadas, pero aún no están conectadas al reproductor.';
+
+  @override
+  String get audioSpeedSection => 'Velocidad';
+
+  @override
+  String get audioSpeedHint => 'Las voces mantienen su tono';
+
+  @override
+  String get audioPitchSection => 'Tono';
+
+  @override
+  String get audioPitchDescription =>
+      'Cambia la tonalidad, no la velocidad: toca junto a otra afinación.';
+
+  @override
+  String get audioEvenVolumeSection => 'Volumen uniforme';
+
+  @override
+  String get audioEvenVolumeDescription =>
+      'Reproduce todas las canciones a un volumen similar, para que no tengas que buscar los botones de volumen entre un disco antiguo y uno nuevo.';
+
+  @override
+  String get audioCrossfadeSection => 'Fundido entre canciones';
+
+  @override
+  String get audioCrossfadeDescription =>
+      'El final de una canción se funde con el inicio de la siguiente.';
+
+  @override
+  String get audioNoGapsSection => 'Sin pausas';
+
+  @override
+  String get audioNoGapsDescription =>
+      'Las canciones se suceden sin silencio, así los álbumes en directo y conceptuales suenan como un todo.';
+
+  @override
+  String get audioFadeOnPauseSection => 'Fundido al pausar';
+
+  @override
+  String get audioFadeOnPauseDescription =>
+      'Pausar baja el sonido durante un tercio de segundo en lugar de cortarlo, y reanudar lo sube otra vez.';
+
+  @override
+  String get audioPauseAtZeroVolumeSection => 'Pausar a volumen cero';
+
+  @override
+  String get audioPauseAtZeroVolumeDescription =>
+      'Baja el volumen del todo y la música se pausa. Súbelo y continúa.';
+
+  @override
+  String get audioShuffleSpreadsSection => 'Aleatorio que reparte';
+
+  @override
+  String get audioShuffleSpreadsDescription =>
+      'Al barajar, evita dos canciones seguidas del mismo artista o del mismo álbum siempre que puede.';
+
+  @override
   String get aboutTitle => 'Acerca de';
 
   @override

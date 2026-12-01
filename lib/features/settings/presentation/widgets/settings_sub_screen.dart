@@ -87,6 +87,7 @@ class SettingsRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.trailing,
     super.key,
   });
 
@@ -101,6 +102,12 @@ class SettingsRow extends StatelessWidget {
 
   /// Opens the sub-screen.
   final VoidCallback onTap;
+
+  /// Control drawn in place of the forward glyph, such as a switch.
+  ///
+  /// The row still opens its sub-screen when it is tapped; the control handles
+  /// its own taps.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -136,11 +143,12 @@ class SettingsRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            Icon(
-              context.icons.forward,
-              size: 22,
-              color: AppColors.textSecondary,
-            ),
+            trailing ??
+                Icon(
+                  context.icons.forward,
+                  size: 22,
+                  color: AppColors.textSecondary,
+                ),
           ],
         ),
       ),
@@ -176,6 +184,83 @@ class SettingsSection extends StatelessWidget {
               )
             : AppTextStyles.sectionHeader,
       ),
+    );
+  }
+}
+
+/// Row with a title, a description and the switch that turns it on or off.
+class SettingsToggleRow extends StatelessWidget {
+  /// Creates a row that reports every toggle through [onChanged].
+  const new({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  /// Row title.
+  final String title;
+
+  /// Description under the title.
+  final String subtitle;
+
+  /// Whether the option is on.
+  final bool value;
+
+  /// Called with the new value when the switch moves.
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          SettingsSwitch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+/// Switch in the colors of the settings screens.
+class SettingsSwitch extends StatelessWidget {
+  /// Creates a switch for [value].
+  const new({required this.value, required this.onChanged, super.key});
+
+  /// Whether the option is on.
+  final bool value;
+
+  /// Called with the new value when the switch moves.
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Switch(
+      value: value,
+      onChanged: onChanged,
+      activeThumbColor: AppColors.onAccent,
+      activeTrackColor: Theme.of(context).colorScheme.primary,
+      inactiveThumbColor: AppColors.textMuted,
+      inactiveTrackColor: AppColors.outline,
     );
   }
 }

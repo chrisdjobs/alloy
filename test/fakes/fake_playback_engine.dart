@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 
@@ -217,6 +218,25 @@ final class FakePlaybackEngine implements PlaybackEngine {
     _emit(_state.copyWith(repeatMode: mode));
     return const Ok<void>(null);
   }
+
+  @override
+  Future<Result<void>> applyEqualizer({
+    required bool enabled,
+    required List<EqualizerGain> gains,
+  }) async {
+    final failure = _takeFailure();
+    if (failure != null) return failure;
+
+    equalizerEnabled = enabled;
+    equalizerGains = List.unmodifiable(gains);
+    return const Ok<void>(null);
+  }
+
+  /// Whether the last [applyEqualizer] call enabled the equalizer.
+  bool equalizerEnabled = false;
+
+  /// Curve received by the last [applyEqualizer] call.
+  List<EqualizerGain> equalizerGains = const [];
 
   /// Emits [position] on [positionStream] without going through [seek].
   void emitPosition(Duration position) {

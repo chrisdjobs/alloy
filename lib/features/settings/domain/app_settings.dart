@@ -1,3 +1,4 @@
+import 'package:alloy/features/settings/domain/equalizer.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'app_settings.freezed.dart';
@@ -63,5 +64,15 @@ abstract class AppSettings with _$AppSettings {
 
     /// Whether leaving Discover restores the queue that was playing before.
     @Default(true) bool discoverBackToMusicOnLeaving,
+
+    /// Whether the equalizer shapes the output.
+    @Default(true) bool equalizerEnabled,
+
+    /// Preset the equalizer curve comes from.
+    @Default(EqualizerPreset.normal) EqualizerPreset equalizerPreset,
+
+    /// Gain in decibels of each band, in the order of
+    /// [EqualizerBands.frequencies].
+    @Default(EqualizerBands.flatGains) List<double> equalizerGainsDb,
   }) = _AppSettings;
 }

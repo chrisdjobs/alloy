@@ -429,11 +429,209 @@ abstract class AppLocalizations {
   /// **'Fonts and other bundled software'**
   String get openSourceLicensesHint;
 
-  /// Settings screen with the playback and equalizer options; not built yet
+  /// Settings screen with the playback and equalizer options
   ///
   /// In en, this message translates to:
   /// **'Audio'**
   String get audioTitle;
+
+  /// Audio settings section that leads to the equalizer
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get equalizerSection;
+
+  /// Section of the equalizer screen with the preset chips
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get equalizerPresetsSection;
+
+  /// Section of the equalizer screen with the band sliders
+  ///
+  /// In en, this message translates to:
+  /// **'Bands'**
+  String get equalizerBandsSection;
+
+  /// Toggle that enables or bypasses the equalizer
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer on'**
+  String get equalizerEnabledTitle;
+
+  /// Subtitle of the equalizer toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Applies the curve to the output.'**
+  String get equalizerEnabledDescription;
+
+  /// Action that flattens the equalizer bands
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get equalizerReset;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get equalizerPresetNormal;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Bass boost'**
+  String get equalizerPresetBassBoost;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Treble boost'**
+  String get equalizerPresetTrebleBoost;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Dance'**
+  String get equalizerPresetDance;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Classical'**
+  String get equalizerPresetClassical;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Rock'**
+  String get equalizerPresetRock;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Pop'**
+  String get equalizerPresetPop;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz'**
+  String get equalizerPresetJazz;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get equalizerPresetFlat;
+
+  /// Equalizer preset name shown once a band is moved
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get equalizerPresetCustom;
+
+  /// Note above the audio settings that are not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'The playback options below are designed, but they are not wired to the player yet.'**
+  String get audioPendingHint;
+
+  /// Audio section with the playback speed; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get audioSpeedSection;
+
+  /// Caption of the speed section
+  ///
+  /// In en, this message translates to:
+  /// **'Voices keep their pitch'**
+  String get audioSpeedHint;
+
+  /// Audio section with the playback pitch; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get audioPitchSection;
+
+  /// Subtitle of the pitch section
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the key, not the speed: play along in another tuning.'**
+  String get audioPitchDescription;
+
+  /// Audio section with the volume levelling; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Even volume'**
+  String get audioEvenVolumeSection;
+
+  /// Subtitle of the even volume section
+  ///
+  /// In en, this message translates to:
+  /// **'Plays every song at a similar volume, so you don\'t reach for the volume buttons between an old record and a new one.'**
+  String get audioEvenVolumeDescription;
+
+  /// Audio section with the crossfade toggle; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Crossfade'**
+  String get audioCrossfadeSection;
+
+  /// Subtitle of the crossfade section
+  ///
+  /// In en, this message translates to:
+  /// **'The end of a song blends into the start of the next one.'**
+  String get audioCrossfadeDescription;
+
+  /// Audio section with gapless playback; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'No gaps'**
+  String get audioNoGapsSection;
+
+  /// Subtitle of the no gaps section
+  ///
+  /// In en, this message translates to:
+  /// **'Songs follow each other with no silence, so live and concept albums play as one flow.'**
+  String get audioNoGapsDescription;
+
+  /// Audio section with the fade on pause toggle; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Fade on pause'**
+  String get audioFadeOnPauseSection;
+
+  /// Subtitle of the fade on pause section
+  ///
+  /// In en, this message translates to:
+  /// **'Pausing turns the sound down over a third of a second instead of cutting it, and resuming brings it back up.'**
+  String get audioFadeOnPauseDescription;
+
+  /// Audio section with the pause at zero volume toggle; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Pause at zero volume'**
+  String get audioPauseAtZeroVolumeSection;
+
+  /// Subtitle of the pause at zero volume section
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the volume all the way down and the music pauses. Turn it up and it carries on.'**
+  String get audioPauseAtZeroVolumeDescription;
+
+  /// Audio section with the shuffle spreading toggle; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle that spreads'**
+  String get audioShuffleSpreadsSection;
+
+  /// Subtitle of the shuffle that spreads section
+  ///
+  /// In en, this message translates to:
+  /// **'On shuffle, avoids two songs in a row by the same artist or from the same album whenever it can.'**
+  String get audioShuffleSpreadsDescription;
 
   /// Settings screen with the app version and credits; not built yet
   ///

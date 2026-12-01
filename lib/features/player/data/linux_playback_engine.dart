@@ -2,8 +2,11 @@ import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
+import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:audio_service/audio_service.dart';
+import 'package:just_audio_media_kit/just_audio_media_kit.dart';
+import 'package:media_kit/media_kit.dart';
 
 /// Linux playback: just_audio through media_kit, exposed over MPRIS.
 ///
@@ -34,5 +37,38 @@ final class LinuxPlaybackEngine extends AudioServicePlaybackEngine {
       ),
     );
     return LinuxPlaybackEngine(handler: handler);
+  }
+
+  /// Writes the stored curve into mpv's audio filter chain.
+  ///
+  /// media_kit has no equalizer of its own, but it exposes the libmpv instance,
+  /// and mpv runs FFmpeg's peaking equalizer through its `lavfi` wrapper: one
+  /// filter per band, each lifting or cutting its centre frequency.
+  @override
+  Future<void> applyStoredEqualizer() async {
+    final player = JustAudioMediaKit.activePlayer?.player;
+    final platform = player?.platform;
+    if (platform is! NativePlayer) return;
+    await platform.setProperty('af', _filterChain());
+  }
+
+  /// mpv filter chain for the current curve; empty bypasses the equalizer.
+  String _filterChain() {
+    final gains = equalizerGains;
+    if (!equalizerEnabled || gains.isEmpty) return '';
+    final filters = <String>[
+      for (final gain in gains)
+        if (gain.gainDb != 0) _bandFilter(gain),
+    ];
+    // A flat curve would only burn CPU, so it leaves the chain empty too.
+    if (filters.isEmpty) return '';
+    return 'lavfi=[${filters.join(',')}]';
+  }
+
+  /// One FFmpeg peaking filter around the centre frequency of [gain].
+  static String _bandFilter(EqualizerGain gain) {
+    final frequency = gain.frequencyHz.round();
+    final decibels = gain.gainDb.toStringAsFixed(1);
+    return 'equalizer=f=$frequency:width_type=q:width=1:g=$decibels';
   }
 }

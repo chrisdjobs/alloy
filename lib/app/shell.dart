@@ -244,6 +244,12 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                           ),
                           onAddToPlaylist: (track) =>
                               unawaited(showAddToPlaylistSheet(context, track)),
+                          onEqualizer: () {
+                            _panelActions.collapse();
+                            unawaited(
+                              context.push('/settings/audio/equalizer'),
+                            );
+                          },
                         ),
                       ),
                     ),
