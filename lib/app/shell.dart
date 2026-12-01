@@ -246,9 +246,12 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                               unawaited(showAddToPlaylistSheet(context, track)),
                           onEqualizer: () {
                             _panelActions.collapse();
-                            unawaited(
-                              context.push('/settings/audio/equalizer'),
-                            );
+                            // `go` (not `push`) so the router builds the
+                            // settings branch stack: Me > Audio > Equalizer.
+                            // Pushing from another branch would open the
+                            // equalizer over the current tab and Back would
+                            // skip Audio and Me.
+                            context.go('/settings/audio/equalizer');
                           },
                         ),
                       ),
