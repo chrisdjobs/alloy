@@ -21,6 +21,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
+import 'package:alloy/shared/widgets/alphabetical_scrollbar.dart';
 import 'package:alloy/shared/widgets/tbd_placeholder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +66,10 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  final _trackController = ScrollController();
+  final _playlistController = ScrollController();
+  final _artistController = ScrollController();
+  final _albumController = ScrollController();
 
   @override
   void initState() {
@@ -90,6 +95,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    _trackController.dispose();
+    _playlistController.dispose();
+    _artistController.dispose();
+    _albumController.dispose();
     super.dispose();
   }
 
@@ -277,9 +286,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 controller: _tabController,
                 children: [
                   _tracksBody(tracks, options, query),
-                  PlaylistsList(onOpen: _openPlaylist),
-                  _ArtistsBody(tracks: library, onOpen: _openArtist),
-                  _AlbumsBody(tracks: library, onOpen: _openAlbum),
+                  AlphabeticalScrollbar<Playlist>(
+                    controller: _playlistController,
+                    items:
+                        ref.watch(playlistsProvider).value ??
+                        const <Playlist>[],
+                    initialOf: _playlistInitial,
+                    child: PlaylistsList(
+                      onOpen: _openPlaylist,
+                      controller: _playlistController,
+                    ),
+                  ),
+                  _ArtistsBody(
+                    tracks: library,
+                    onOpen: _openArtist,
+                    controller: _artistController,
+                  ),
+                  _AlbumsBody(
+                    tracks: library,
+                    onOpen: _openAlbum,
+                    controller: _albumController,
+                  ),
                 ],
               ),
             ),
@@ -340,13 +367,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       return const _NoResultsState();
     }
 
-    return LibraryTrackList(
-      tracks: filtered,
-      showDuration: options.showDuration,
-      currentTrackId: widget.currentTrackId,
-      isPlaying: widget.isPlaying,
-      onPlay: widget.onPlay,
-      onShuffleAll: widget.onShuffleAll,
+    return AlphabeticalScrollbar<Track>(
+      controller: _trackController,
+      items: filtered,
+      initialOf: (track) => track.title,
+      child: LibraryTrackList(
+        tracks: filtered,
+        onPlay: widget.onPlay,
+        onShuffleAll: widget.onShuffleAll,
+        controller: _trackController,
+        showDuration: options.showDuration,
+        currentTrackId: widget.currentTrackId,
+        isPlaying: widget.isPlaying,
+      ),
     );
   }
 }
@@ -419,30 +452,54 @@ List<Track> _filterTracks(List<Track> tracks, String query) {
 }
 
 class _ArtistsBody extends StatelessWidget {
-  const new({required this.tracks, required this.onOpen});
+  const new({
+    required this.tracks,
+    required this.onOpen,
+    required this.controller,
+  });
 
   final List<Track> tracks;
   final ValueChanged<Artist> onOpen;
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
     final artists = artistsFromTracks(tracks);
     if (artists.isEmpty) return const _NothingHere();
-    return ArtistList(artists: artists, onOpen: onOpen);
+    return AlphabeticalScrollbar<Artist>(
+      controller: controller,
+      items: artists,
+      initialOf: (artist) => artist.name,
+      child: ArtistList(
+        artists: artists,
+        onOpen: onOpen,
+        controller: controller,
+      ),
+    );
   }
 }
 
 class _AlbumsBody extends StatelessWidget {
-  const new({required this.tracks, required this.onOpen});
+  const new({
+    required this.tracks,
+    required this.onOpen,
+    required this.controller,
+  });
 
   final List<Track> tracks;
   final ValueChanged<Album> onOpen;
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
     final albums = albumsFromTracks(tracks);
     if (albums.isEmpty) return const _NothingHere();
-    return AlbumGrid(albums: albums, onOpen: onOpen);
+    return AlphabeticalScrollbar<Album>(
+      controller: controller,
+      items: albums,
+      initialOf: (album) => album.title,
+      child: AlbumGrid(albums: albums, onOpen: onOpen, controller: controller),
+    );
   }
 }
 
@@ -519,6 +576,8 @@ class _LibrarySearchFieldState extends ConsumerState<_LibrarySearchField> {
     );
   }
 }
+
+String _playlistInitial(Playlist playlist) => playlist.name;
 
 String _tabLabel(AppLocalizations l10n, LibraryTab tab) {
   return switch (tab) {

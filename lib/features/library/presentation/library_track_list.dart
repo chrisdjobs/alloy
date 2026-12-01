@@ -21,6 +21,7 @@ class LibraryTrackList extends StatelessWidget {
     required this.tracks,
     required this.onPlay,
     required this.onShuffleAll,
+    required this.controller,
     this.showDuration = false,
     this.currentTrackId,
     this.isPlaying = false,
@@ -29,6 +30,9 @@ class LibraryTrackList extends StatelessWidget {
 
   /// Tracks to draw, already ordered.
   final List<Track> tracks;
+
+  /// Scroll controller wired by the caller's scrollbar.
+  final ScrollController controller;
 
   /// Opens a track from the list.
   final PlayTracksCallback onPlay;
@@ -48,6 +52,7 @@ class LibraryTrackList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      controller: controller,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       itemCount: tracks.length + 1,
       itemBuilder: (context, index) {

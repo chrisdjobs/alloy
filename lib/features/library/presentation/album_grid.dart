@@ -11,12 +11,16 @@ class AlbumGrid extends StatelessWidget {
   const new({
     required this.albums,
     required this.onOpen,
+    required this.controller,
     this.currentAlbumId,
     super.key,
   });
 
   /// Albums to draw, already ordered.
   final List<Album> albums;
+
+  /// Scroll controller wired by the caller's scrollbar.
+  final ScrollController controller;
 
   /// Opens the detail of an album.
   final ValueChanged<Album> onOpen;
@@ -27,6 +31,7 @@ class AlbumGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
+      controller: controller,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
         AppSpacing.sm,

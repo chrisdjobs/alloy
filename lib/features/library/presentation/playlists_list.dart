@@ -16,10 +16,13 @@ import 'package:material_ui/material_ui.dart';
 /// Playlists tab of the library: favorites first, then the custom lists.
 class PlaylistsList extends ConsumerWidget {
   /// Creates the tab. Rows call [onOpen] when a playlist is picked.
-  const new({this.onOpen, super.key});
+  const new({required this.controller, this.onOpen, super.key});
 
   /// Opens a playlist; when null rows are not tappable yet.
   final ValueChanged<Playlist>? onOpen;
+
+  /// Scroll controller wired by the caller's scrollbar.
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,6 +56,7 @@ class PlaylistsList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return ListView(
+      controller: controller,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         Padding(

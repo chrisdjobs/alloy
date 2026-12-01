@@ -12,12 +12,16 @@ class ArtistList extends StatelessWidget {
   const new({
     required this.artists,
     required this.onOpen,
+    required this.controller,
     this.currentArtistId,
     super.key,
   });
 
   /// Artists to draw, already ordered.
   final List<Artist> artists;
+
+  /// Scroll controller wired by the caller's scrollbar.
+  final ScrollController controller;
 
   /// Opens the detail of an artist.
   final ValueChanged<Artist> onOpen;
@@ -28,6 +32,7 @@ class ArtistList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      controller: controller,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       itemCount: artists.length,
       itemBuilder: (context, index) {
