@@ -55,6 +55,7 @@ Pragmatic Clean Architecture: feature-first folders, with domain/data/presentati
 - Handle loading, error and data for every `AsyncValue`.
 - Add packages with `flutter pub add`, never by hand-editing pubspec, and only if the plan says so. Prefer maintained, null-safe, multiplatform packages.
 - Check every third-party API with context7 before using it. Never write library calls from memory.
+- CPU-heavy work never runs on the UI isolate: tag reading, artwork decoding/extraction and color quantization use `Isolate.run` (see `core/platform/dart_io_local_audio_files.dart`, `core/platform/dart_io_local_cover_reader.dart` and `features/library/data/cover_extractor.dart`). Drift queries already run on a background isolate.
 - Never edit generated files (`*.g.dart`, `*.freezed.dart`, `*.gr.dart`).
 - No `print`; use the project logger.
 - After an `await`, check `mounted` before using `BuildContext`. Dispose controllers, streams and focus nodes.

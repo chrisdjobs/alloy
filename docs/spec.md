@@ -83,7 +83,7 @@ UI
 - Linux desktop follows Linux conventions: MPRIS, media keys, sidebar navigation.
 - macOS sandbox needs file-access entitlements: keep folder access inside the source adapter.
 - Offline-first; no network needed for v1.
-- A library of 10k+ tracks scrolls smoothly; scanning runs off the UI thread.
+- A library of 10k+ tracks scrolls smoothly; scanning and every CPU-heavy task (tag reading, artwork decoding/extraction, color quantization) runs in isolates, off the UI thread.
 - Easy for first-time contributors: clear layers, enforced import rules, CI.
 - Solo developer, free-tier tooling.
 
