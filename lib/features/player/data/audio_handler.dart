@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/logger.dart';
@@ -25,9 +23,6 @@ final class AlloyAudioHandler extends BaseAudioHandler
       ..currentIndexStream.listen(_broadcastCurrentItem);
   }
 
-  /// Covers resolved at the same time, so a large queue never spikes I/O.
-  static const int _artworkConcurrency = 8;
-
   /// Turns a track into the URI the player should open.
   final TrackUriResolver resolveUri;
 
@@ -47,9 +42,14 @@ final class AlloyAudioHandler extends BaseAudioHandler
   var _playlistRequest = 0;
 
   /// Replaces the queue and preloads the track at [initialIndex].
+  ///
+  /// Only the cover of the track about to play is resolved here: the media
+  /// session shows that one. Resolving the whole queue first made every track
+  /// tap wait for one artwork export per queued track, so a large library made
+  /// playback start slower and slower.
   Future<void> setPlaylist(List<Track> tracks, {int initialIndex = 0}) async {
     final request = ++_playlistRequest;
-    final artworkUris = await _artworkUrisFor(tracks);
+    final currentArtUri = await _artworkUri(tracks[initialIndex].artworkRef);
     if (request != _playlistRequest) return;
     queue.add([
       for (var i = 0; i < tracks.length; i++)
@@ -59,7 +59,7 @@ final class AlloyAudioHandler extends BaseAudioHandler
           artist: tracks[i].artist,
           album: tracks[i].album,
           duration: tracks[i].duration,
-          artUri: artworkUris[i],
+          artUri: i == initialIndex ? currentArtUri : null,
         ),
     ]);
     await player.setAudioSources([
@@ -138,23 +138,6 @@ final class AlloyAudioHandler extends BaseAudioHandler
   @override
   Future<void> skipToQueueItem(int index) =>
       player.seek(Duration.zero, index: index);
-
-  /// Resolves the notification cover of every track, in queue order.
-  ///
-  /// The media session reads artwork from a file, so each cover is exported
-  /// once to the cache. Work is capped at [_artworkConcurrency] covers at a
-  /// time so a long queue never spikes disk I/O.
-  Future<List<Uri?>> _artworkUrisFor(List<Track> tracks) async {
-    final uris = List<Uri?>.filled(tracks.length, null);
-    for (var start = 0; start < tracks.length; start += _artworkConcurrency) {
-      final end = math.min(start + _artworkConcurrency, tracks.length);
-      await Future.wait([
-        for (var i = start; i < end; i++)
-          _artworkUri(tracks[i].artworkRef).then((uri) => uris[i] = uri),
-      ]);
-    }
-    return uris;
-  }
 
   /// Exports [ref]'s cover to a file the media session can read.
   ///
