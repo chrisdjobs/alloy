@@ -24,6 +24,7 @@ import 'package:alloy/shared/widgets/alloy_page_header.dart';
 import 'package:alloy/shared/widgets/alphabetical_scrollbar.dart';
 import 'package:alloy/shared/widgets/tbd_placeholder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Library screen: browsable tracks, artists and albums.
@@ -153,8 +154,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final progress = ref.watch(scanProgressProvider).value;
     final scanning = progress != null && !progress.isComplete;
     final notifier = ref.read(libraryProvider.notifier);
-    final searchActive = ref.watch(librarySearchActiveProvider);
-    final query = ref.watch(librarySearchQueryProvider);
     final library = tracks.value ?? const <Track>[];
     final detail = ref.watch(libraryOpenDetailProvider);
 
@@ -219,7 +218,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           children: [
             AlloyPageHeader(
               title: l10n.libraryTitle,
-              center: searchActive ? const _LibrarySearchField() : null,
               actions: [
                 IconButton(
                   onPressed: () => _showOptions(context),
@@ -227,7 +225,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   icon: Icon(context.icons.sort),
                 ),
                 IconButton(
-                  onPressed: () => _toggleSearch(ref),
+                  onPressed: () => context.push('/library/search'),
                   tooltip: l10n.search,
                   icon: Icon(context.icons.search),
                 ),
@@ -285,7 +283,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _tracksBody(tracks, options, query),
+                  _tracksBody(tracks, options),
                   AlphabeticalScrollbar<Playlist>(
                     controller: _playlistController,
                     items:
@@ -338,7 +336,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   Widget _tracksBody(
     AsyncValue<List<Track>> tracks,
     LibraryViewOptions options,
-    String query,
   ) {
     final notifier = ref.read(libraryProvider.notifier);
 
@@ -351,28 +348,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       AsyncValue(:final value?) => _trackList(
         sortTracks(value, options.sort),
         options,
-        query,
       ),
       _ => const Center(child: CircularProgressIndicator()),
     };
   }
 
-  Widget _trackList(
-    List<Track> sorted,
-    LibraryViewOptions options,
-    String query,
-  ) {
-    final filtered = _filterTracks(sorted, query);
-    if (filtered.isEmpty && query.trim().isNotEmpty) {
-      return const _NoResultsState();
-    }
-
+  Widget _trackList(List<Track> sorted, LibraryViewOptions options) {
     return AlphabeticalScrollbar<Track>(
       controller: _trackController,
-      items: filtered,
+      items: sorted,
       initialOf: (track) => track.title,
       child: LibraryTrackList(
-        tracks: filtered,
+        tracks: sorted,
         onPlay: widget.onPlay,
         onShuffleAll: widget.onShuffleAll,
         controller: _trackController,
@@ -427,28 +414,6 @@ void _showOptions(BuildContext context) {
     ),
     builder: (context) => const LibraryOptionsSheet(),
   );
-}
-
-void _toggleSearch(WidgetRef ref) {
-  final active = ref.read(librarySearchActiveProvider);
-  if (active) {
-    ref.read(librarySearchQueryProvider.notifier).updateQuery('');
-  }
-  ref.read(librarySearchActiveProvider.notifier).setActive(!active);
-}
-
-/// Case-insensitive match of a query in the title, artist or album.
-List<Track> _filterTracks(List<Track> tracks, String query) {
-  final needle = query.trim().toLowerCase();
-  if (needle.isEmpty) return tracks;
-
-  return [
-    for (final track in tracks)
-      if (track.title.toLowerCase().contains(needle) ||
-          (track.artist?.toLowerCase().contains(needle) ?? false) ||
-          (track.album?.toLowerCase().contains(needle) ?? false))
-        track,
-  ];
 }
 
 class _ArtistsBody extends StatelessWidget {
@@ -520,63 +485,6 @@ class _NothingHere extends StatelessWidget {
   }
 }
 
-class _LibrarySearchField extends ConsumerStatefulWidget {
-  const new();
-
-  @override
-  ConsumerState<_LibrarySearchField> createState() =>
-      _LibrarySearchFieldState();
-}
-
-class _LibrarySearchFieldState extends ConsumerState<_LibrarySearchField> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(
-      text: ref.read(librarySearchQueryProvider),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _close() {
-    _controller.clear();
-    ref.read(librarySearchQueryProvider.notifier).updateQuery('');
-    ref.read(librarySearchActiveProvider.notifier).setActive(false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return TextField(
-      controller: _controller,
-      autofocus: true,
-      textInputAction: TextInputAction.search,
-      onChanged: (value) =>
-          ref.read(librarySearchQueryProvider.notifier).updateQuery(value),
-      style: AppTextStyles.title.copyWith(color: AppColors.textPrimary),
-      decoration: InputDecoration(
-        isDense: true,
-        border: InputBorder.none,
-        hintText: l10n.searchHint,
-        hintStyle: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-        suffixIcon: IconButton(
-          onPressed: _close,
-          tooltip: l10n.close,
-          icon: Icon(context.icons.close, color: AppColors.textSecondary),
-        ),
-      ),
-    );
-  }
-}
-
 String _playlistInitial(Playlist playlist) => playlist.name;
 
 String _tabLabel(AppLocalizations l10n, LibraryTab tab) {
@@ -586,29 +494,6 @@ String _tabLabel(AppLocalizations l10n, LibraryTab tab) {
     LibraryTab.artists => l10n.libraryArtists,
     LibraryTab.albums => l10n.libraryAlbums,
   };
-}
-
-class _NoResultsState extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(context.icons.search, size: 32, color: AppColors.textMuted),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.noSearchResults,
-            style: AppTextStyles.title.copyWith(color: AppColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ScanBanner extends ConsumerWidget {

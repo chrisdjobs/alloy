@@ -147,29 +147,3 @@ class LibraryOpenDetailNotifier extends _$LibraryOpenDetailNotifier {
   /// Closes the detail and returns to the tabs.
   void clear() => state = null;
 }
-
-/// Whether the library header shows the search field.
-@Riverpod(keepAlive: true)
-class LibrarySearchActiveNotifier extends _$LibrarySearchActiveNotifier {
-  @override
-  bool build() => false;
-
-  /// Shows or hides the search field.
-  void setActive(bool value) {
-    if (state == value) return;
-    state = value;
-  }
-}
-
-/// Text typed in the library search field.
-@Riverpod(keepAlive: true)
-class LibrarySearchQueryNotifier extends _$LibrarySearchQueryNotifier {
-  @override
-  String build() => '';
-
-  /// Replaces the query; an empty string shows the whole library.
-  void updateQuery(String value) {
-    if (state == value) return;
-    state = value;
-  }
-}
