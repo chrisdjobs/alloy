@@ -72,6 +72,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   final _artistController = ScrollController();
   final _albumController = ScrollController();
 
+  /// Counts content changes; keys the cross-fade entries.
+  var _contentChange = 0;
+  Object? _contentShown;
+
   @override
   void initState() {
     super.initState();
@@ -157,10 +161,25 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final library = tracks.value ?? const <Track>[];
     final detail = ref.watch(libraryOpenDetailProvider);
 
+    // Fresh key per visible content: the cross-fade keeps the old copy while
+    // it fades out, and a repeated identity (tabs > detail > tabs > another
+    // detail) would otherwise put two entries with the same key in its stack.
+    final identity = switch (detail) {
+      LibraryArtistDetail(:final artist) => 'artist:${artist.id}',
+      LibraryAlbumDetail(:final album) => 'album:${album.id}',
+      LibraryPlaylistDetail(:final playlist) => 'playlist:${playlist.id}',
+      null => 'tabs',
+    };
+    if (identity != _contentShown) {
+      _contentShown = identity;
+      _contentChange += 1;
+    }
+    final contentKey = ValueKey('library-content-$_contentChange');
+
     final Widget content;
     if (detail case LibraryArtistDetail(:final artist)) {
       content = _DetailScope(
-        key: ValueKey('library-artist-${artist.id}'),
+        key: contentKey,
         onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: ArtistScreen(
@@ -174,7 +193,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       );
     } else if (detail case LibraryAlbumDetail(:final album)) {
       content = _DetailScope(
-        key: ValueKey('library-album-${album.id}'),
+        key: contentKey,
         onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: AlbumScreen(
@@ -189,7 +208,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       );
     } else if (detail case LibraryPlaylistDetail(:final playlist)) {
       content = _DetailScope(
-        key: ValueKey('library-playlist-${playlist.id}'),
+        key: contentKey,
         onBack: _closeDetail,
         closePanelIfOpen: widget.closePanelIfOpen,
         child: PlaylistScreen(
@@ -212,7 +231,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       });
 
       content = SafeArea(
-        key: const ValueKey('library-tabs'),
+        key: contentKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
