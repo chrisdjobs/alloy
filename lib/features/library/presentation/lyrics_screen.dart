@@ -39,7 +39,7 @@ class LyricsScreen extends ConsumerStatefulWidget {
 }
 
 class _LyricsScreenState extends ConsumerState<LyricsScreen> {
-  LyricsFilter _filter = LyricsFilter.synced;
+  LyricsFilter? _filter;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +94,7 @@ class _LyricsBody extends StatelessWidget {
   });
 
   final LyricsLibrary library;
-  final LyricsFilter filter;
+  final LyricsFilter? filter;
   final ValueChanged<LyricsFilter> onFilterChanged;
   final PlayTracksCallback onPlay;
   final String? currentTrackId;
@@ -103,7 +103,8 @@ class _LyricsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final visible = library.tracksFor(filter);
+    final active = filter ?? _firstNonEmpty(library);
+    final visible = library.tracksFor(active);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,7 +119,7 @@ class _LyricsBody extends StatelessWidget {
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: AppChoiceChip(
                     label: '${_label(l10n, option)} ${library.count(option)}',
-                    selected: filter == option,
+                    selected: active == option,
                     onTap: () => onFilterChanged(option),
                   ),
                 ),
@@ -160,4 +161,12 @@ class _LyricsBody extends StatelessWidget {
     LyricsFilter.textOnly => l10n.lyricsTextOnly,
     LyricsFilter.none => l10n.lyricsNone,
   };
+
+  /// First category with tracks, so the screen never opens on an empty list.
+  LyricsFilter _firstNonEmpty(LyricsLibrary library) {
+    for (final option in LyricsFilter.values) {
+      if (library.count(option) > 0) return option;
+    }
+    return LyricsFilter.synced;
+  }
 }
