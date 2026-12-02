@@ -12,6 +12,8 @@
         android:maxSdkVersion="32"/>
     <!-- Post the media notification with the playback controls. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Reach the online lyrics source (LRCLIB) and the translation service. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="alloy"
         android:name="${applicationName}"
