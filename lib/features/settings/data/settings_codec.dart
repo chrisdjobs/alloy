@@ -43,6 +43,9 @@ abstract final class SettingsCodec {
   /// Row holding the comma-separated equalizer gains in decibels.
   static const equalizerGainsDbKey = 'equalizer_gains_db';
 
+  /// Row holding whether the first-run onboarding was completed.
+  static const onboardingCompletedKey = 'onboarding_completed';
+
   /// Row holding whether the lyrics view translates automatically.
   static const autoTranslateLyricsKey = 'auto_translate_lyrics';
 
@@ -89,6 +92,9 @@ abstract final class SettingsCodec {
       translationLanguage:
           _decodeText(entries[translationLanguageKey]) ??
           defaults.translationLanguage,
+      onboardingCompleted:
+          _decodeBool(entries[onboardingCompletedKey]) ??
+          defaults.onboardingCompleted,
     );
   }
 
@@ -120,6 +126,7 @@ abstract final class SettingsCodec {
       autoTranslateLyricsKey: settings.autoTranslateLyrics ? 'true' : 'false',
       if (translationLanguage.isNotEmpty)
         translationLanguageKey: translationLanguage,
+      onboardingCompletedKey: settings.onboardingCompleted ? 'true' : 'false',
     };
   }
 

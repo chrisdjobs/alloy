@@ -81,5 +81,8 @@ abstract class AppSettings with _$AppSettings {
 
     /// Target language of the lyrics translation; empty follows the device.
     @Default('') String translationLanguage,
+
+    /// Whether the first-run onboarding was completed.
+    @Default(false) bool onboardingCompleted,
   }) = _AppSettings;
 }
