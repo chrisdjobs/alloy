@@ -3,8 +3,13 @@ enum NotificationPermissionStatus {
   /// The app may post notifications.
   granted,
 
-  /// The user declined, now or before; the android settings can change it.
+  /// The user declined, now or before; asking again shows the prompt on the
+  /// next opportunity.
   denied,
+
+  /// The system will not show the prompt again; only the app settings can
+  /// turn the permission back on.
+  permanentlyDenied,
 }
 
 /// Asks for permission to post notifications.
@@ -14,6 +19,10 @@ enum NotificationPermissionStatus {
 abstract interface class NotificationPermission {
   /// Requests access and returns the resulting status.
   Future<NotificationPermissionStatus> request();
+
+  /// Opens the system settings of the app, where a permanently denied
+  /// permission can be turned back on.
+  Future<void> openSettings();
 }
 
 /// Permission that needs no runtime prompt, used outside Android.
@@ -24,4 +33,7 @@ final class GrantedNotificationPermission implements NotificationPermission {
   @override
   Future<NotificationPermissionStatus> request() async =>
       NotificationPermissionStatus.granted;
+
+  @override
+  Future<void> openSettings() async {}
 }

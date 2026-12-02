@@ -940,6 +940,10 @@
   "@onboardingNotificationsDenied": {
     "description": "Shown after the notification permission is denied"
   },
+  "onboardingNotificationsOpenSettings": "Open system settings",
+  "@onboardingNotificationsOpenSettings": {
+    "description": "Opens the app settings when the notification permission can no longer be asked for"
+  },
   "onboardingMusicTitle": "Your library starts here",
   "@onboardingMusicTitle": {
     "description": "Title of the music folder screen"
@@ -996,5 +1000,13 @@
   "onboardingDoneAction": "Let's go",
   "@onboardingDoneAction": {
     "description": "Leaves the onboarding and opens Home"
+  },
+  "musicPermissionWarningTitle": "Alloy can't read your music",
+  "@musicPermissionWarningTitle": {
+    "description": "Title of the storage warning shown when the audio permission is denied"
+  },
+  "musicPermissionWarningBody": "The storage permission is off. Turn it on in the system settings, then scan the folder again.",
+  "@musicPermissionWarningBody": {
+    "description": "Explains how to recover from a denied audio permission"
   }
 }

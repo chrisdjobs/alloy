@@ -213,6 +213,7 @@
   "onboardingNotificationsAllow": "Permitir notificaciones",
   "onboardingNotificationsNotNow": "Ahora no",
   "onboardingNotificationsDenied": "Las notificaciones están apagadas. Puedes activarlas más tarde en los ajustes del sistema; la reproducción sigue funcionando sin ellas.",
+  "onboardingNotificationsOpenSettings": "Abrir ajustes del sistema",
   "onboardingMusicTitle": "Tu biblioteca empieza aquí",
   "onboardingMusicBody": "Alloy lee la carpeta que elijas. En Android también pedirá permiso para leer tus archivos de audio.",
   "onboardingMusicChoose": "Elegir carpeta",
@@ -225,5 +226,7 @@
   "onboardingRetry": "Reintentar",
   "onboardingDoneTitle": "Todo listo",
   "onboardingDoneBody": "Dale al play. Tu biblioteca está a un toque.",
-  "onboardingDoneAction": "Entrar"
+  "onboardingDoneAction": "Entrar",
+  "musicPermissionWarningTitle": "Alloy no puede leer tu música",
+  "musicPermissionWarningBody": "El permiso de almacenamiento está apagado. Actívalo en los ajustes del sistema y vuelve a escanear la carpeta."
 }

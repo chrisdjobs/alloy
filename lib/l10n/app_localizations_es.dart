@@ -734,6 +734,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las notificaciones están apagadas. Puedes activarlas más tarde en los ajustes del sistema; la reproducción sigue funcionando sin ellas.';
 
   @override
+  String get onboardingNotificationsOpenSettings => 'Abrir ajustes del sistema';
+
+  @override
   String get onboardingMusicTitle => 'Tu biblioteca empieza aquí';
 
   @override
@@ -784,4 +787,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingDoneAction => 'Entrar';
+
+  @override
+  String get musicPermissionWarningTitle => 'Alloy no puede leer tu música';
+
+  @override
+  String get musicPermissionWarningBody =>
+      'El permiso de almacenamiento está apagado. Actívalo en los ajustes del sistema y vuelve a escanear la carpeta.';
 }

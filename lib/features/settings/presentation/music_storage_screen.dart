@@ -1,3 +1,4 @@
+import 'package:alloy/core/failure.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -34,6 +35,16 @@ class MusicStorageScreen extends StatelessWidget {
     return SettingsSubScreen(
       title: l10n.musicAndStorageTitle,
       children: [
+        if (tracks.error is PermissionFailure)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              0,
+            ),
+            child: _PermissionWarning(),
+          ),
         if (library != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -67,6 +78,56 @@ class MusicStorageScreen extends StatelessWidget {
 
 int _albums(List<Track> tracks) {
   return tracks.map((track) => track.album).whereType<String>().toSet().length;
+}
+
+/// Warns that the storage permission is off, the one failure the listener can
+/// fix from the system settings.
+class _PermissionWarning extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadii.cardLarge,
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            context.icons.error,
+            color: AppColors.error,
+            size: AppSizing.settingsRowIcon,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.musicPermissionWarningTitle,
+                  style: AppTextStyles.title,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.musicPermissionWarningBody,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Surface card with the size of the local library.

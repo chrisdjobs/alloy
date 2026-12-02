@@ -734,6 +734,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are off. You can turn them on later in the system settings; playback still works without them.';
 
   @override
+  String get onboardingNotificationsOpenSettings => 'Open system settings';
+
+  @override
   String get onboardingMusicTitle => 'Your library starts here';
 
   @override
@@ -783,4 +786,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDoneAction => 'Let\'s go';
+
+  @override
+  String get musicPermissionWarningTitle => 'Alloy can\'t read your music';
+
+  @override
+  String get musicPermissionWarningBody =>
+      'The storage permission is off. Turn it on in the system settings, then scan the folder again.';
 }

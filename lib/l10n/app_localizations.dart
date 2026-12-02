@@ -1377,6 +1377,12 @@ abstract class AppLocalizations {
   /// **'Notifications are off. You can turn them on later in the system settings; playback still works without them.'**
   String get onboardingNotificationsDenied;
 
+  /// Opens the app settings when the notification permission can no longer be asked for
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get onboardingNotificationsOpenSettings;
+
   /// Title of the music folder screen
   ///
   /// In en, this message translates to:
@@ -1454,6 +1460,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let\'s go'**
   String get onboardingDoneAction;
+
+  /// Title of the storage warning shown when the audio permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy can\'t read your music'**
+  String get musicPermissionWarningTitle;
+
+  /// Explains how to recover from a denied audio permission
+  ///
+  /// In en, this message translates to:
+  /// **'The storage permission is off. Turn it on in the system settings, then scan the folder again.'**
+  String get musicPermissionWarningBody;
 }
 
 class _AppLocalizationsDelegate

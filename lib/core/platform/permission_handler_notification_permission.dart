@@ -11,12 +11,24 @@ final class PermissionHandlerNotificationPermission
   Future<NotificationPermissionStatus> request() async {
     try {
       final status = await Permission.notification.request();
-      return status.isGranted
-          ? NotificationPermissionStatus.granted
+      if (status.isGranted) return NotificationPermissionStatus.granted;
+      // Only the request result carries permanent denial on Android; a status
+      // check reports plain denial for every denied runtime permission.
+      return status.isPermanentlyDenied
+          ? NotificationPermissionStatus.permanentlyDenied
           : NotificationPermissionStatus.denied;
     } on Exception {
       // A missing platform implementation must not block the onboarding.
       return NotificationPermissionStatus.denied;
+    }
+  }
+
+  @override
+  Future<void> openSettings() async {
+    try {
+      await openAppSettings();
+    } on Exception {
+      // Without a settings screen the onboarding just moves on.
     }
   }
 }
