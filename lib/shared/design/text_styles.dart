@@ -33,6 +33,20 @@ abstract final class AppTextStyles {
     letterSpacing: -0.2,
   );
 
+  /// Headline figure of a statistics tile, such as "448".
+  ///
+  /// Smaller than [title] so the card stays compact, like the visual
+  /// references. Tabular figures keep the digits from shifting width while
+  /// the counter animates.
+  static const TextStyle statValue = TextStyle(
+    fontFamily: AppFonts.inter,
+    fontSize: 18,
+    height: 1.2,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.2,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
   /// Body copy.
   static const TextStyle body = TextStyle(
     fontFamily: AppFonts.inter,
