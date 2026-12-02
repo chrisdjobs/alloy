@@ -92,6 +92,8 @@ class _Action extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+
     return Expanded(
       child: Center(
         child: IconButton(
@@ -106,7 +108,7 @@ class _Action extends StatelessWidget {
                 return AppColors.textMuted;
               }
               if (states.contains(WidgetState.selected)) {
-                return AppColors.accent;
+                return accent;
               }
               return AppColors.textSecondary;
             }),

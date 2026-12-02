@@ -25,6 +25,8 @@ import 'package:alloy/features/library/data/library_repository_impl.dart';
 import 'package:alloy/features/library/data/local_artwork_source.dart';
 import 'package:alloy/features/library/data/local_lyrics_provider.dart';
 import 'package:alloy/features/library/data/local_music_source.dart';
+import 'package:alloy/features/library/data/lrclib_lyrics_source.dart';
+import 'package:alloy/features/library/data/lyrics_repository.dart';
 import 'package:alloy/features/library/data/playlist_repository_impl.dart';
 import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
@@ -49,6 +51,7 @@ import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +60,9 @@ import 'package:visibility_detector/visibility_detector.dart';
 /// Starts the app and installs the platform-specific provider overrides.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Optional so a fresh clone without a `.env` still builds; LRCLIB has no key
+  // to hide, only the base URL and the client identification.
+  await dotenv.load(isOptional: true);
   _registerFontLicenses();
   // Visibility reports are coalesced every 500 ms by default, so an animation
   // that waits for one (the Home count-up) starts half a second late. At zero
@@ -176,8 +182,11 @@ Future<void> bootstrap() async {
           return libraryRepository;
         }),
         lyricsProvider.overrideWith((ref) {
-          ref.onDispose(() {});
-          return LocalLyricsProvider(database: database);
+          return LyricsRepository(
+            local: LocalLyricsProvider(database: database),
+            sources: [const LrclibLyricsSource()],
+            database: database,
+          );
         }),
         settingsRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {

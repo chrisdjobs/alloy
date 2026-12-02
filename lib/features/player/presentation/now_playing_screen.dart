@@ -9,6 +9,7 @@ import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_body.dart';
+import 'package:alloy/features/player/presentation/widgets/lyrics_options_sheet.dart';
 import 'package:alloy/features/player/presentation/widgets/now_playing_actions.dart';
 import 'package:alloy/features/player/presentation/widgets/queue_sheet.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -154,10 +155,6 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
         final coverTop = safeTop + _headerHeight + AppSpacing.xxl;
         final coverLeft = (width - coverSize) / 2;
 
-        // The top padding keeps the first line under the cover.
-        final contentTop =
-            coverTop + coverSize + AppSpacing.xxl - safeTop - _headerHeight;
-
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onVerticalDragStart: widget.onDragStart,
@@ -195,7 +192,7 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
                 child: _PanelContent(
                   state: state,
                   track: track,
-                  contentTop: contentTop,
+                  coverSize: coverSize,
                   bottomInset: safeBottom,
                   showLyrics: _showLyrics,
                   onToggleLyrics: _toggleLyrics,
@@ -253,14 +250,27 @@ class _PanelCover extends ConsumerWidget {
   }
 }
 
+/// Lyrics drawn while the lyrics action is on.
+///
+/// The cover disappears and the lines sit directly on the gradient, so there is
+/// no extra panel or border around them.
+class _PanelLyrics extends StatelessWidget {
+  const new({required this.track});
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context) => LyricsBody(track: track);
+}
+
 /// Header, body and actions of the expanded panel.
 ///
-/// The lyrics replace everything above the seek bar; the transport stays put.
+/// The lyrics take the cover slot; the track info and the transport stay put.
 class _PanelContent extends ConsumerWidget {
   const new({
     required this.state,
     required this.track,
-    required this.contentTop,
+    required this.coverSize,
     required this.bottomInset,
     required this.showLyrics,
     required this.onToggleLyrics,
@@ -272,7 +282,7 @@ class _PanelContent extends ConsumerWidget {
 
   final PlaybackState? state;
   final Track? track;
-  final double contentTop;
+  final double coverSize;
   final double bottomInset;
   final bool showLyrics;
   final VoidCallback onToggleLyrics;
@@ -288,6 +298,7 @@ class _PanelContent extends ConsumerWidget {
     final loadedTrack = track;
 
     void close() => ref.read(playerPanelProvider).collapse();
+    void openLyricsOptions() => unawaited(showLyricsOptionsSheet(context));
 
     return Center(
       child: ConstrainedBox(
@@ -310,6 +321,7 @@ class _PanelContent extends ConsumerWidget {
                 child: _Header(
                   title: loadedTrack?.album ?? l10n.nowPlaying,
                   onClose: close,
+                  onLyricsOptions: showLyrics ? openLyricsOptions : null,
                 ),
               ),
               Expanded(
@@ -319,46 +331,31 @@ class _PanelContent extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // The skeleton (cover span + track info) sizes the
-                            // area above the seek bar. The lyrics fill it, so
-                            // the transport below never moves.
-                            Stack(
-                              children: [
-                                Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    SizedBox(height: contentTop),
-                                    Visibility(
-                                      visible: !showLyrics,
-                                      maintainSize: true,
-                                      maintainAnimation: true,
-                                      maintainState: true,
-                                      child: _TrackInfo(
-                                        track: loadedTrack,
-                                        isPlaying: loadedState.playing,
-                                        isFavorite: favoriteTrackIds.contains(
-                                          loadedTrack.id,
-                                        ),
-                                        onToggleFavorite:
-                                            onToggleFavorite == null
-                                            ? null
-                                            : () => onToggleFavorite!(
-                                                loadedTrack,
-                                              ),
-                                        onAddToPlaylist: onAddToPlaylist == null
-                                            ? null
-                                            : () =>
-                                                  onAddToPlaylist!(loadedTrack),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (showLyrics)
-                                  Positioned.fill(
-                                    child: LyricsBody(track: loadedTrack),
-                                  ),
-                              ],
+                            // The lyrics take the whole slot of the cover, gaps
+                            // included, so only the artwork disappears; the
+                            // title below it and the transport never move.
+                            if (showLyrics)
+                              SizedBox(
+                                height: coverSize + 2 * AppSpacing.xxl,
+                                child: _PanelLyrics(track: loadedTrack),
+                              )
+                            else ...[
+                              const SizedBox(height: AppSpacing.xxl),
+                              SizedBox(height: coverSize),
+                              const SizedBox(height: AppSpacing.xxl),
+                            ],
+                            _TrackInfo(
+                              track: loadedTrack,
+                              isPlaying: loadedState.playing,
+                              isFavorite: favoriteTrackIds.contains(
+                                loadedTrack.id,
+                              ),
+                              onToggleFavorite: onToggleFavorite == null
+                                  ? null
+                                  : () => onToggleFavorite!(loadedTrack),
+                              onAddToPlaylist: onAddToPlaylist == null
+                                  ? null
+                                  : () => onAddToPlaylist!(loadedTrack),
                             ),
                             const SizedBox(height: AppSpacing.md),
                             _PlayerTransport(
@@ -605,14 +602,18 @@ class _Controls extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const new({required this.title, required this.onClose});
+  const new({required this.title, required this.onClose, this.onLyricsOptions});
 
   final String title;
   final VoidCallback onClose;
 
+  /// Opens the lyrics options; hidden while null.
+  final VoidCallback? onLyricsOptions;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final onLyricsOptions = this.onLyricsOptions;
 
     return Row(
       children: [
@@ -633,7 +634,15 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSizing.iconButton),
+        if (onLyricsOptions == null)
+          const SizedBox(width: AppSizing.iconButton)
+        else
+          IconButton(
+            onPressed: onLyricsOptions,
+            tooltip: l10n.lyricsOptions,
+            color: AppColors.textPrimary,
+            icon: Icon(context.icons.more),
+          ),
       ],
     );
   }

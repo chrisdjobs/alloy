@@ -719,6 +719,42 @@
       }
     }
   },
+  "lyricsNotFound": "No lyrics for this song",
+  "@lyricsNotFound": {
+    "description": "Empty state of the player lyrics view"
+  },
+  "writeOrPaste": "Write or paste",
+  "@writeOrPaste": {
+    "description": "Lyrics empty state action to enter lyrics manually"
+  },
+  "importLrc": "Import .lrc",
+  "@importLrc": {
+    "description": "Lyrics empty state action to import an LRC file"
+  },
+  "itsInstrumental": "It's instrumental",
+  "@itsInstrumental": {
+    "description": "Lyrics empty state action to mark the track as instrumental"
+  },
+  "lyricsOptions": "Lyrics options",
+  "@lyricsOptions": {
+    "description": "Title of the lyrics options bottom sheet"
+  },
+  "searchSyncedLyrics": "Search synced lyrics by default",
+  "@searchSyncedLyrics": {
+    "description": "Lyrics option that enables the online synced search"
+  },
+  "searchSyncedLyricsDescription": "When off, only the lyrics stored in the file metadata are used.",
+  "@searchSyncedLyricsDescription": {
+    "description": "Explains the synced lyrics option"
+  },
+  "translateLyrics": "Translate to your language automatically",
+  "@translateLyrics": {
+    "description": "Lyrics option that translates the lines to the app language"
+  },
+  "translateLyricsDescription": "Coming soon: the translation appears under each line with Google Translate.",
+  "@translateLyricsDescription": {
+    "description": "Explains the translation option, not implemented yet"
+  },
   "playlist": "Playlist",
   "@playlist": {
     "description": "Generic name of one playlist"

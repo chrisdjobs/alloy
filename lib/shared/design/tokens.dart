@@ -286,6 +286,12 @@ abstract final class AppDurations {
   /// Return of a swiped cover or title to its resting position.
   static const Duration playerSwipe = Duration(milliseconds: 200);
 
+  /// Highlight of the active lyric line.
+  static const Duration lyricsLine = Duration(milliseconds: 220);
+
+  /// Scroll of the lyrics view down to the active line.
+  static const Duration lyricsScroll = Duration(milliseconds: 400);
+
   /// Pause at the start of a marquee title before each scroll loop.
   static const Duration marqueeHold = Duration(seconds: 2);
 

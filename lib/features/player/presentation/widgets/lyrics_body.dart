@@ -1,16 +1,31 @@
-import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
+import 'dart:async';
+import 'dart:ui' show ImageFilter;
+
+import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/player/presentation/lyrics_notifier.dart';
+import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/widgets/tbd_placeholder.dart';
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, RenderBox, ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'lyrics_body.g.dart';
+/// Fraction of the lyrics viewport the active line is kept at.
+const double _activeLineAlignment = 0.42;
+
+/// Height of the fade at each open edge, as a fraction of the viewport.
+const double _edgeFade = 0.14;
 
 /// Body that shows the lyrics of the current track.
+///
+/// Time-synced lyrics follow playback line by line and give way as soon as the
+/// listener scrolls by hand; plain lyrics are shown as they were stored. The
+/// empty state offers the ways to add lyrics later.
 class LyricsBody extends ConsumerWidget {
   /// Creates the body for [track].
   const new({required this.track, super.key});
@@ -20,98 +35,524 @@ class LyricsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final lyricsAsync = ref.watch(trackLyricsProvider(track));
+    final session = ref.watch(lyricsSessionProvider(track));
+    final translate = ref.watch(
+      lyricsPreferencesProvider.select((preferences) => preferences.translate),
+    );
+    final lyrics = session.lyrics;
 
-    return switch (lyricsAsync) {
-      AsyncData(:final value) =>
-        value == null || value.trim().isEmpty
-            ? _NoLyricsState(l10n: l10n)
-            : _LyricsContent(lyrics: value),
-      AsyncError() => _ErrorState(l10n: l10n),
-      _ => const Center(child: CircularProgressIndicator()),
+    final Widget body;
+    if (lyrics == null || lyrics.isEmpty) {
+      body = _emptyBody(context, session);
+    } else if (lyrics.hasSynced) {
+      body = _SyncedLyrics(
+        trackId: track.id,
+        lines: lyrics.synced,
+        currentLine: session.currentLine,
+        translate: translate,
+        onLineTap: (line) =>
+            unawaited(ref.read(playerProvider.notifier).seek(line.start)),
+      );
+    } else {
+      body = _PlainLyrics(text: lyrics.plain, translate: translate);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: body,
+    );
+  }
+
+  Widget _emptyBody(BuildContext context, LyricsSessionState session) {
+    if (session.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final error = session.error;
+    return error == null ? const _NoLyricsState() : _ErrorState(message: error);
+  }
+}
+
+/// Karaoke view: highlights the line playback is on and keeps it in sight.
+class _SyncedLyrics extends StatefulWidget {
+  const new({
+    required this.trackId,
+    required this.lines,
+    required this.currentLine,
+    required this.translate,
+    required this.onLineTap,
+  });
+
+  /// Identity of the track whose lyrics these are.
+  final String trackId;
+
+  final List<LyricLine> lines;
+  final int currentLine;
+  final bool translate;
+
+  /// Seeks playback to the tapped line.
+  final ValueChanged<LyricLine> onLineTap;
+
+  @override
+  State<_SyncedLyrics> createState() => _SyncedLyricsState();
+}
+
+class _SyncedLyricsState extends State<_SyncedLyrics> {
+  final _scroll = ScrollController();
+  final _lineKeys = <GlobalKey>[];
+
+  /// Whether the view follows the active line.
+  ///
+  /// A manual scroll turns it off, so the reader is never dragged away from the
+  /// place they chose. It comes back on its own when playback reaches the lines
+  /// they are looking at, so the karaoke highlight keeps working.
+  var _follow = true;
+
+  /// Whether a finger is on the lyrics right now.
+  var _pointerDown = false;
+
+  /// Whether the active line was visible when the last change happened.
+  ///
+  /// The follow only comes back when the active line enters the viewport, not
+  /// when it was already on screen when the reader scrolled, so scrolling a
+  /// little ahead keeps the chosen spot.
+  var _activeLineWasVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _growKeys();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
+  }
+
+  @override
+  void didUpdateWidget(covariant _SyncedLyrics oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _growKeys();
+
+    if (oldWidget.trackId != widget.trackId) {
+      // Another track: its lyrics start from the top, not from the last line.
+      _follow = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
+      return;
+    }
+    if (widget.currentLine == oldWidget.currentLine) return;
+
+    final lineVisible = _isLineVisible(widget.currentLine);
+    // Playback reached the lines the reader scrolled to: take the view back.
+    if (!_follow &&
+        !_pointerDown &&
+        !(_scroll.hasClients && _scroll.position.isScrollingNotifier.value) &&
+        !_activeLineWasVisible &&
+        lineVisible) {
+      _follow = true;
+    }
+    _activeLineWasVisible = lineVisible;
+    if (_follow) _scrollToCurrent();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _growKeys() {
+    while (_lineKeys.length < widget.lines.length) {
+      _lineKeys.add(GlobalKey());
+    }
+  }
+
+  void _scrollToCurrent() {
+    _scrollToLine(widget.currentLine);
+  }
+
+  void _scrollToLine(int index) {
+    if (!mounted) return;
+    if (index < 0 || index >= _lineKeys.length) return;
+    final line = _lineKeys[index].currentContext;
+    if (line == null) return;
+    Scrollable.ensureVisible(
+      line,
+      alignment: _activeLineAlignment,
+      duration: AppDurations.lyricsScroll,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// Whether line [index] is inside the visible part of the lyrics list.
+  bool _isLineVisible(int index) {
+    if (index < 0 || index >= _lineKeys.length || !_scroll.hasClients) {
+      return false;
+    }
+    final context = _lineKeys[index].currentContext;
+    final box = context?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return false;
+
+    final lineTop = RenderAbstractViewport.of(box)
+        .getOffsetToReveal(box, 0)
+        .offset;
+    final position = _scroll.position;
+    return lineTop < position.pixels + position.viewportDimension &&
+        lineTop + box.size.height > position.pixels;
+  }
+
+  /// Seeks to [line] and follows it from there.
+  void _onLineTap(int index, LyricLine line) {
+    widget.onLineTap(line);
+    setState(() => _follow = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToLine(index));
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    // Programmatic follow animations carry no drag details and only switch the
+    // user direction when they go idle; a drag or a wheel does. That turns the
+    // follow off, so playback never pulls the reader back.
+    final userScrolled = switch (notification) {
+      ScrollStartNotification(:final dragDetails) => dragDetails != null,
+      ScrollUpdateNotification(:final dragDetails) => dragDetails != null,
+      UserScrollNotification(:final direction) =>
+        direction != ScrollDirection.idle,
+      _ => false,
     };
+    if (userScrolled) _follow = false;
+    if (notification is ScrollEndNotification) {
+      _activeLineWasVisible = _isLineVisible(widget.currentLine);
+    }
+    return false;
   }
-}
-
-/// Lyrics stored for [track], or `null` when the track has none.
-@riverpod
-Future<String?> trackLyrics(Ref ref, Track track) async {
-  final provider = ref.read(lyricsProvider);
-  final result = await provider.lyricsFor(track);
-  return result.valueOrNull;
-}
-
-class _LyricsContent extends StatelessWidget {
-  const new({required this.lyrics});
-
-  final String lyrics;
 
   @override
   Widget build(BuildContext context) {
-    // Check if lyrics look like LRC (have timestamps like [00:12.34])
-    final isSynced = RegExp(r'\[\d{2}:\d{2}\.\d{2,3}\]').hasMatch(lyrics);
-    final lines = isSynced ? _parseLrc(lyrics) : lyrics.split('\n');
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Room above the first line and below the last one, so both can sit at
+        // the same height as any other active line.
+        final height = constraints.maxHeight;
+        final padding = EdgeInsets.only(
+          top: height * _activeLineAlignment,
+          bottom: height * (1 - _activeLineAlignment),
+        );
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-      child: Text(
-        lines.join('\n'),
-        style: AppTextStyles.lyrics.copyWith(color: AppColors.textPrimary),
-      ),
+        return Listener(
+          // Any touch on the lyrics takes them over before the follow animation
+          // can move the line again.
+          onPointerDown: (_) {
+            _pointerDown = true;
+            _follow = false;
+          },
+          onPointerUp: (_) => _pointerDown = false,
+          onPointerCancel: (_) => _pointerDown = false,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: _LyricsFade(
+              child: SingleChildScrollView(
+                controller: _scroll,
+                padding: padding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var index = 0; index < widget.lines.length; index++)
+                      _LyricLineTile(
+                        key: _lineKeys[index],
+                        line: widget.lines[index],
+                        current: index == widget.currentLine,
+                        translate: widget.translate,
+                        onTap: () => _onLineTap(index, widget.lines[index]),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
-  }
-
-  List<String> _parseLrc(String lrc) {
-    // Strip timestamps like [00:12.34] from each line
-    return [
-      for (final line in lrc.split('\n'))
-        line.replaceFirst(RegExp(r'^\[\d{2}:\d{2}\.\d{2,3}\]\s*'), ''),
-    ];
   }
 }
 
+/// One line of the karaoke view, with its translation slot when enabled.
+///
+/// Tapping a line seeks playback to it.
+class _LyricLineTile extends StatelessWidget {
+  const new({
+    required this.line,
+    required this.current,
+    required this.translate,
+    required this.onTap,
+    super.key,
+  });
+
+  final LyricLine line;
+  final bool current;
+  final bool translate;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AnimatedDefaultTextStyle(
+              duration: AppDurations.lyricsLine,
+              curve: Curves.easeOut,
+              style: AppTextStyles.lyrics.copyWith(
+                color: current ? accent : AppColors.textSecondary,
+                fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+              ),
+              child: Text(line.text),
+            ),
+            if (translate) ...[
+              const SizedBox(height: AppSpacing.xs),
+              if (line.translation case final translation?)
+                Text(
+                  translation,
+                  style: AppTextStyles.trackArtist.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                )
+              else
+                const TbdPlaceholder(),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Unsynced lyrics, shown as stored.
+class _PlainLyrics extends StatelessWidget {
+  const new({required this.text, required this.translate});
+
+  final String text;
+  final bool translate;
+
+  @override
+  Widget build(BuildContext context) {
+    return _LyricsFade(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              text,
+              style: AppTextStyles.lyrics.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (translate) ...[
+              const SizedBox(height: AppSpacing.md),
+              // The translation source is not built yet; the slot is reserved.
+              const TbdPlaceholder(),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades the open edges of the lyrics so a cut line never hits the box border.
+///
+/// The very edge also gets a light blur, so lines fade out instead of ending
+/// on a hard cut, like the reference the player follows.
+class _LyricsFade extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  /// Blur applied to the faded edge.
+  static const double _edgeBlur = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.transparent,
+              Colors.white,
+              Colors.white,
+              Colors.transparent,
+            ],
+            stops: [0, _edgeFade, 1 - _edgeFade, 1],
+          ).createShader(rect),
+          child: child,
+        ),
+        const _LyricsEdgeBlur(top: true),
+        const _LyricsEdgeBlur(top: false),
+      ],
+    );
+  }
+}
+
+/// Progressive blur over the top or bottom edge of the lyrics viewport.
+class _LyricsEdgeBlur extends StatelessWidget {
+  const new({required this.top});
+
+  final bool top;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: top ? Alignment.topCenter : Alignment.bottomCenter,
+      child: FractionallySizedBox(
+        heightFactor: _edgeFade,
+        child: IgnorePointer(
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => LinearGradient(
+              begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+              end: top ? Alignment.bottomCenter : Alignment.topCenter,
+              colors: const [Colors.white, Colors.transparent],
+            ).createShader(rect),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: _LyricsFade._edgeBlur,
+                sigmaY: _LyricsFade._edgeBlur,
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lyrics area with no lyrics for the track.
+///
+/// The online search already ran while the track opened, so the remaining ways
+/// to fill the lyrics are listed without a "search the internet" shortcut.
 class _NoLyricsState extends StatelessWidget {
-  const new({required this.l10n});
-
-  final AppLocalizations l10n;
+  const new();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(context.icons.lyrics, size: 48, color: AppColors.textMuted),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            l10n.lyricsNone,
-            style: AppTextStyles.title.copyWith(color: AppColors.textSecondary),
-          ),
-        ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              context.icons.lyrics,
+              size: AppSpacing.xl,
+              color: AppColors.textMuted,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.lyricsNotFound,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.trackTitle.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _LyricsOption(icon: context.icons.edit, label: l10n.writeOrPaste),
+            _LyricsOption(icon: context.icons.folder, label: l10n.importLrc),
+            _LyricsOption(
+              icon: context.icons.track,
+              label: l10n.itsInstrumental,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ErrorState extends StatelessWidget {
-  const new({required this.l10n});
+/// One way to add lyrics; every one of them is still a placeholder.
+class _LyricsOption extends StatelessWidget {
+  const new({required this.icon, required this.label});
 
-  final AppLocalizations l10n;
+  final IconData icon;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return InkWell(
+      onTap: () =>
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.comingSoon))),
+      borderRadius: AppRadii.card,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: AppSpacing.lg, color: AppColors.textSecondary),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Failure while reading or fetching the lyrics.
+class _ErrorState extends StatelessWidget {
+  const new({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(context.icons.error, size: 32, color: AppColors.error),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.error,
-            style: AppTextStyles.title.copyWith(color: AppColors.error),
-          ),
-        ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              context.icons.error,
+              size: AppSpacing.xl,
+              color: AppColors.error,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.error,
+              style: AppTextStyles.trackTitle.copyWith(color: AppColors.error),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.trackArtist.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

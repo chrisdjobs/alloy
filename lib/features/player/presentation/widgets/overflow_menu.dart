@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Secondary actions of the now-playing screen.
 ///
-/// Only actions the app can actually run are listed. Favorites, lyrics and the
-/// sleep timer are not built yet, so they are not rendered.
+/// Only actions the app can actually run are listed. Favorites and the sleep
+/// timer are not built yet, so they are not rendered.
 class NowPlayingOverflowMenu extends StatelessWidget {
   /// Creates the menu; an entry is drawn for every callback that is given.
   const new({required this.onStop, this.onEqualizer, super.key});

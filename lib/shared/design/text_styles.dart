@@ -57,12 +57,14 @@ abstract final class AppTextStyles {
 
   /// Lyrics text on the now-playing screen.
   ///
-  /// Inter ships up to w600, the closest weight to the previous w700.
+  /// Space Grotesk keeps the lyrics in the same family as the player titles;
+  /// the size leaves room for the cover-sized lyrics box.
   static const TextStyle lyrics = TextStyle(
-    fontFamily: AppFonts.inter,
-    fontSize: 24,
-    height: 1.4,
-    fontWeight: FontWeight.w600,
+    fontFamily: AppFonts.spaceGrotesk,
+    fontSize: 20,
+    height: 1.3,
+    fontWeight: FontWeight.w500,
+    letterSpacing: -0.1,
   );
 
   /// Title of a track in a list row.

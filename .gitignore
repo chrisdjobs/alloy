@@ -1,5 +1,8 @@
 # Miscellaneous
 memory/
+
+# Environment secrets, never committed. Copy `.env.example`.
+.env
 *.class
 *.log
 *.pyc

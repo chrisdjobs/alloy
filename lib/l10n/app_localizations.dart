@@ -1053,6 +1053,60 @@ abstract class AppLocalizations {
   /// **'{count} · {percent}%'**
   String lyricsStat(int count, int percent);
 
+  /// Empty state of the player lyrics view
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics for this song'**
+  String get lyricsNotFound;
+
+  /// Lyrics empty state action to enter lyrics manually
+  ///
+  /// In en, this message translates to:
+  /// **'Write or paste'**
+  String get writeOrPaste;
+
+  /// Lyrics empty state action to import an LRC file
+  ///
+  /// In en, this message translates to:
+  /// **'Import .lrc'**
+  String get importLrc;
+
+  /// Lyrics empty state action to mark the track as instrumental
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s instrumental'**
+  String get itsInstrumental;
+
+  /// Title of the lyrics options bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics options'**
+  String get lyricsOptions;
+
+  /// Lyrics option that enables the online synced search
+  ///
+  /// In en, this message translates to:
+  /// **'Search synced lyrics by default'**
+  String get searchSyncedLyrics;
+
+  /// Explains the synced lyrics option
+  ///
+  /// In en, this message translates to:
+  /// **'When off, only the lyrics stored in the file metadata are used.'**
+  String get searchSyncedLyricsDescription;
+
+  /// Lyrics option that translates the lines to the app language
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to your language automatically'**
+  String get translateLyrics;
+
+  /// Explains the translation option, not implemented yet
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon: the translation appears under each line with Google Translate.'**
+  String get translateLyricsDescription;
+
   /// Generic name of one playlist
   ///
   /// In en, this message translates to:

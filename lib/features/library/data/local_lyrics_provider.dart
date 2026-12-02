@@ -1,13 +1,14 @@
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/data/database/app_database.dart';
+import 'package:alloy/features/library/domain/lyrics_parser.dart';
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
 
 /// [LyricsProvider] backed by the local library database.
 ///
-/// Reads the `lyrics` column stored during scan; online providers can implement
-/// the same contract later without touching the player.
+/// Reads the `lyrics` column stored during scan. Online providers implement the
+/// same contract and are only reached when this one has no lyrics.
 final class LocalLyricsProvider implements LyricsProvider {
   /// Creates the provider around [database].
   const new({required this.database});
@@ -16,7 +17,10 @@ final class LocalLyricsProvider implements LyricsProvider {
   final AppDatabase database;
 
   @override
-  Future<Result<String?>> lyricsFor(Track track) async {
+  Future<Result<Lyrics?>> lyricsFor(
+    Track track, {
+    bool searchOnline = true,
+  }) async {
     try {
       final row = await (database.select(
         database.tracks,
@@ -26,7 +30,10 @@ final class LocalLyricsProvider implements LyricsProvider {
           Failure.notFound(message: 'Track not found in the database'),
         );
       }
-      return Ok<String?>(row.lyrics);
+      final raw = row.lyrics;
+      if (raw == null || raw.trim().isEmpty) return const Ok<Lyrics?>(null);
+      final lyrics = parseLyrics(raw);
+      return Ok<Lyrics?>(lyrics.isEmpty ? null : lyrics);
     } on Exception catch (error, stackTrace) {
       return Err(
         Failure.io(

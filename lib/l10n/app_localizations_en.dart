@@ -557,6 +557,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get lyricsNotFound => 'No lyrics for this song';
+
+  @override
+  String get writeOrPaste => 'Write or paste';
+
+  @override
+  String get importLrc => 'Import .lrc';
+
+  @override
+  String get itsInstrumental => 'It\'s instrumental';
+
+  @override
+  String get lyricsOptions => 'Lyrics options';
+
+  @override
+  String get searchSyncedLyrics => 'Search synced lyrics by default';
+
+  @override
+  String get searchSyncedLyricsDescription =>
+      'When off, only the lyrics stored in the file metadata are used.';
+
+  @override
+  String get translateLyrics => 'Translate to your language automatically';
+
+  @override
+  String get translateLyricsDescription =>
+      'Coming soon: the translation appears under each line with Google Translate.';
+
+  @override
   String get playlist => 'Playlist';
 
   @override
