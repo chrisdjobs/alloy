@@ -17,7 +17,9 @@ import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
 import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
+import 'package:alloy/core/platform/notification_permission.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
+import 'package:alloy/core/platform/permission_handler_notification_permission.dart';
 import 'package:alloy/core/platform/platform_info.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
@@ -35,6 +37,9 @@ import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
 import 'package:alloy/features/library/domain/translation_service_ref.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
+import 'package:alloy/features/onboarding/data/settings_onboarding_repository.dart';
+import 'package:alloy/features/onboarding/presentation/notification_permission_provider.dart';
+import 'package:alloy/features/onboarding/presentation/onboarding_notifier.dart';
 import 'package:alloy/features/player/data/android_playback_engine.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
@@ -128,6 +133,10 @@ Future<void> bootstrap() async {
     );
   }
 
+  final onboardingRepository = SettingsOnboardingRepository(
+    settings: settingsRepository,
+  );
+
   final playbackDatabase = PlaybackDatabase();
   final playbackRepository = DriftPlaybackRepository(
     database: playbackDatabase,
@@ -206,16 +215,27 @@ Future<void> bootstrap() async {
           return settingsRepository;
         }),
         appIconSwitcherProvider.overrideWithValue(appIconSwitcher),
+        onboardingRepositoryProvider.overrideWithValue(onboardingRepository),
+        notificationPermissionProvider.overrideWithValue(
+          platform.isAndroid
+              ? const PermissionHandlerNotificationPermission()
+              : const GrantedNotificationPermission(),
+        ),
         activeGradientPresetProvider.overrideWith((ref) {
           final settings = ref.watch(settingsProvider);
           return AppGradientPresets.byId(settings.appIconId) ??
               AppGradientPresets.active;
         }),
-        // The app always opens on Home: restoring the last visited tab would
-        // land the user in an arbitrary screen and make the back button leave
-        // the app from there instead of returning to Home first.
+        // A first launch walks through the onboarding; once it is done the app
+        // opens on Home. Restoring the last visited tab would land the user in
+        // an arbitrary screen and make the back button leave the app from
+        // there instead of returning to Home first.
         routerProvider.overrideWithValue(
-          createAppRouter(initialLocation: '/home'),
+          createAppRouter(
+            initialLocation: onboardingRepository.isCompleted
+                ? '/home'
+                : '/onboarding',
+          ),
         ),
       ],
       child: const AlloyApp(),

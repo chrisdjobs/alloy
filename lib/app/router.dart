@@ -9,6 +9,7 @@ import 'package:alloy/features/library/presentation/library_screen.dart';
 import 'package:alloy/features/library/presentation/lyrics_screen.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/search_screen.dart';
+import 'package:alloy/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
@@ -35,6 +36,26 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) {
+            final settings = ref.watch(settingsProvider);
+            final notifier = ref.read(settingsProvider.notifier);
+            return OnboardingScreen(
+              tracks: ref.watch(libraryProvider),
+              scanProgress: ref.watch(scanProgressProvider),
+              settings: settings,
+              onScanFolder: () {
+                unawaited(ref.read(libraryProvider.notifier).scanFolder());
+              },
+              onAccent: (argb) => unawaited(notifier.setAccent(argb)),
+              onAccentFromIcon: (enabled) =>
+                  unawaited(notifier.setAccentFromIcon(enabled)),
+            );
+          },
+        ),
+      ),
       StatefulShellRoute(
         navigatorContainerBuilder: fadeBranchContainer,
         builder: (context, state, navigationShell) =>
