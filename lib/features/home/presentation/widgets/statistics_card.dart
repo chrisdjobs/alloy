@@ -271,12 +271,13 @@ class _StatTileState extends State<_StatTile>
     super.dispose();
   }
 
-  // A sine ease-out decelerates evenly instead of dumping most of the counts
-  // in the first frames, so the number reads as it climbs.
+  // A cubic ease-out spends the last stretch of the run on the final counts,
+  // so the figure lands instead of stopping dead. The 600 ms run keeps that
+  // landing short enough not to feel slow.
   Animation<int> _tween(int end) => IntTween(
     begin: 0,
     end: end,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutSine));
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
   void _start() {
     if (!mounted || _started) return;
