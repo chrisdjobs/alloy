@@ -52,11 +52,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 /// Starts the app and installs the platform-specific provider overrides.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   _registerFontLicenses();
+  // Visibility reports are coalesced every 500 ms by default, so an animation
+  // that waits for one (the Home count-up) starts half a second late. At zero
+  // the report lands at the end of the frame the widget becomes visible.
+  VisibilityDetectorController.instance.updateInterval = Duration.zero;
   // The Linux equalizer writes mpv's audio filter chain itself. media_kit takes
   // that chain over when pitch shift is enabled (it rewrites `af` on every rate
   // or pitch change), which would drop the equalizer, so it stays off.

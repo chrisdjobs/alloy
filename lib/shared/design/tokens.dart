@@ -290,5 +290,5 @@ abstract final class AppDurations {
   static const Duration marqueeHold = Duration(seconds: 2);
 
   /// Count-up of a Home statistics figure once it scrolls into view.
-  static const Duration statCount = Duration(milliseconds: 900);
+  static const Duration statCount = Duration(milliseconds: 600);
 }
