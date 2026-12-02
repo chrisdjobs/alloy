@@ -277,7 +277,7 @@ class _StatTileState extends State<_StatTile>
   ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
   void _start() {
-    if (_started) return;
+    if (!mounted || _started) return;
     _started = true;
     _controller.forward();
   }
