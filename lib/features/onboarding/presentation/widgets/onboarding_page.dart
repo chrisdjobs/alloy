@@ -22,6 +22,7 @@ class OnboardingPage extends StatelessWidget {
     this.secondaryLabel,
     this.onSecondary,
     this.onSkip,
+    this.logoAsset,
     this.children = const [],
     super.key,
   });
@@ -31,6 +32,10 @@ class OnboardingPage extends StatelessWidget {
 
   /// Glyph shown inside the badge over the title.
   final IconData icon;
+
+  /// Launcher icon of the active preset, drawn in place of [icon] when the
+  /// screen is the welcome one.
+  final String? logoAsset;
 
   /// Screen title.
   final String title;
@@ -97,7 +102,11 @@ class OnboardingPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Center(child: _IconBadge(icon: icon)),
+                        Center(
+                          child: logoAsset == null
+                              ? _IconBadge(icon: icon)
+                              : _LogoBadge(asset: logoAsset!, fallback: icon),
+                        ),
                         const SizedBox(height: AppSpacing.xl),
                         Text(
                           title,
@@ -224,6 +233,37 @@ class _IconBadge extends StatelessWidget {
         icon,
         size: AppSizing.onboardingIconGlyph,
         color: Theme.of(context).colorScheme.primary,
+      ),
+    );
+  }
+}
+
+/// Launcher icon of the active preset, masked like it is on the home screen.
+///
+/// Falls back to the screen glyph if the asset cannot be decoded, so a missing
+/// preset never leaves an empty square on the welcome screen.
+class _LogoBadge extends StatelessWidget {
+  const new({required this.asset, required this.fallback});
+
+  final String asset;
+  final IconData fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final pixels =
+        AppSizing.onboardingLogo * MediaQuery.devicePixelRatioOf(context);
+
+    return SizedBox.square(
+      dimension: AppSizing.onboardingLogo,
+      child: ClipRRect(
+        borderRadius: AppRadii.cardLarge,
+        child: Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          cacheWidth: pixels.round(),
+          errorBuilder: (context, error, stackTrace) =>
+              _IconBadge(icon: fallback),
+        ),
       ),
     );
   }

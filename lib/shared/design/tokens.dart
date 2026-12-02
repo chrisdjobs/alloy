@@ -271,6 +271,9 @@ abstract final class AppSizing {
   /// Circle behind the glyph of an onboarding screen.
   static const double onboardingIcon = 96;
 
+  /// Launcher icon of the active preset shown on the welcome screen.
+  static const double onboardingLogo = 120;
+
   /// Glyph inside the onboarding icon circle.
   static const double onboardingIconGlyph = 40;
 
