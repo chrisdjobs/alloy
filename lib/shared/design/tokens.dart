@@ -288,4 +288,7 @@ abstract final class AppDurations {
 
   /// Pause at the start of a marquee title before each scroll loop.
   static const Duration marqueeHold = Duration(seconds: 2);
+
+  /// Count-up of a Home statistics figure once it scrolls into view.
+  static const Duration statCount = Duration(milliseconds: 900);
 }

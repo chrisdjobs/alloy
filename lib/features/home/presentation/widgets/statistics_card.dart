@@ -4,6 +4,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 /// Surface card with the library totals and the lyrics breakdown.
 class StatisticsCard extends StatelessWidget {
@@ -35,20 +36,21 @@ class StatisticsCard extends StatelessWidget {
               Row(
                 children: [
                   _StatTile(
-                    value: '${statistics.trackCount}',
+                    count: statistics.trackCount,
                     label: l10n.libraryTracks,
                   ),
                   _StatTile(
-                    value: '${statistics.albumCount}',
+                    count: statistics.albumCount,
                     label: l10n.libraryAlbums,
                   ),
                   _StatTile(
-                    value: '${statistics.artistCount}',
+                    count: statistics.artistCount,
                     label: l10n.libraryArtists,
                   ),
                   _StatTile(
-                    value: _compactDuration(l10n, statistics.totalDuration),
+                    count: _lengthCount(statistics.totalDuration),
                     label: l10n.totalLength,
+                    format: _lengthFormat(l10n, statistics.totalDuration),
                   ),
                 ],
               ),
@@ -182,13 +184,15 @@ class _LyricsLegend extends StatelessWidget {
       total == 0 ? 0 : (count * 100 / total).round();
 }
 
-/// Whole hours as "26 h", or "42 min" below one hour.
+/// Whole hours once the library lasts at least one hour, minutes otherwise.
 ///
 /// The Length tile is narrow, and the references show whole hours there.
-String _compactDuration(AppLocalizations l10n, Duration duration) {
-  if (duration.inHours >= 1) return l10n.durationHours(duration.inHours);
-  return l10n.durationMinutes(duration.inMinutes);
-}
+int _lengthCount(Duration duration) =>
+    duration.inHours >= 1 ? duration.inHours : duration.inMinutes;
+
+/// Formatter of the Length figure, matching the unit of [_lengthCount].
+String Function(int) _lengthFormat(AppLocalizations l10n, Duration duration) =>
+    duration.inHours >= 1 ? l10n.durationHours : l10n.durationMinutes;
 
 /// Colors of the lyrics bar and its legend, derived from the active accent.
 ({Color synced, Color textOnly, Color none}) _lyricsColors(
@@ -204,37 +208,102 @@ String _compactDuration(AppLocalizations l10n, Duration duration) {
   );
 }
 
-class _StatTile extends StatelessWidget {
-  const new({required this.value, required this.label});
+/// One figure of the totals row, counted up from zero once it is visible.
+class _StatTile extends StatefulWidget {
+  const new({required this.count, required this.label, this.format});
 
-  final String value;
+  /// Value the figure counts up to.
+  final int count;
+
+  /// Label under the figure.
   final String label;
+
+  /// Renders a figure value; defaults to the plain number.
+  final String Function(int value)? format;
+
+  @override
+  State<_StatTile> createState() => _StatTileState();
+}
+
+class _StatTileState extends State<_StatTile>
+    with SingleTickerProviderStateMixin {
+  final Key _detectorKey = UniqueKey();
+  late final AnimationController _controller;
+  late Animation<int> _value;
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: AppDurations.statCount,
+      vsync: this,
+    );
+    _value = _tween(widget.count);
+  }
+
+  @override
+  void didUpdateWidget(_StatTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.count == widget.count) return;
+    // A rescan changes the totals; replay the count so the figure reaches the
+    // new value with the animation instead of jumping.
+    _value = _tween(widget.count);
+    if (_started) _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Animation<int> _tween(int end) => IntTween(
+    begin: 0,
+    end: end,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+  void _start() {
+    if (_started) return;
+    _started = true;
+    _controller.forward();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final format = widget.format;
+
     return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.title.copyWith(
-              color: AppColors.textPrimary,
-              fontFeatures: const [FontFeature.tabularFigures()],
+      child: VisibilityDetector(
+        key: _detectorKey,
+        onVisibilityChanged: (info) {
+          if (info.visibleFraction > 0) _start();
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AnimatedBuilder(
+              animation: _value,
+              builder: (context, _) => Text(
+                format == null ? '${_value.value}' : format(_value.value),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.statValue.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.trackArtist.copyWith(
-              color: AppColors.textMuted,
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              widget.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.trackArtist.copyWith(
+                color: AppColors.textMuted,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
