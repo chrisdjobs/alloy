@@ -6,6 +6,7 @@ import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
+import 'package:alloy/features/library/presentation/lyrics_screen.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/search_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -84,6 +85,38 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                     ),
                   ),
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'lyrics',
+                    builder: (context, state) => panelScope(
+                      child: Consumer(
+                        builder: (context, ref, _) {
+                          final currentTrackId = ref.watch(
+                            playerProvider.select(
+                              (state) => state.value?.track?.id,
+                            ),
+                          );
+                          final isPlaying = ref.watch(
+                            playerProvider.select(
+                              (state) => state.value?.playing ?? false,
+                            ),
+                          );
+                          return LyricsScreen(
+                            currentTrackId: currentTrackId,
+                            isPlaying: isPlaying,
+                            onPlay: (tracks, index) {
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .loadQueueAndPlay(tracks, index),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
