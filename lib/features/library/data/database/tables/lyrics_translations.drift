@@ -1,0 +1,15 @@
+import 'tracks.drift';
+
+-- Translation of the lyrics of one track, one row per language and lyrics hash.
+--
+-- The hash is of the source lines, so editing the lyrics tag invalidates the
+-- row and the track is translated again. Added in schema version 7.
+CREATE TABLE lyrics_translations (
+    track_id TEXT NOT NULL REFERENCES tracks (id),
+    language TEXT NOT NULL,
+    lyrics_hash TEXT NOT NULL,
+    translation TEXT NOT NULL,
+    line_count INTEGER NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT (unixepoch()),
+    PRIMARY KEY (track_id, language, lyrics_hash)
+) AS LyricsTranslation;

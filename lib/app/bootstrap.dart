@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alloy/app/equalizer_bridge.dart';
 import 'package:alloy/app/router.dart';
 import 'package:alloy/app/theme.dart';
+import 'package:alloy/app/translation_bridge.dart';
 import 'package:alloy/core/artwork/artwork_providers.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/logger.dart';
@@ -20,7 +21,9 @@ import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
 import 'package:alloy/core/platform/platform_info.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
+import 'package:alloy/features/library/data/cached_translation_service.dart';
 import 'package:alloy/features/library/data/database/app_database.dart';
+import 'package:alloy/features/library/data/google_translate_service.dart';
 import 'package:alloy/features/library/data/library_repository_impl.dart';
 import 'package:alloy/features/library/data/local_artwork_source.dart';
 import 'package:alloy/features/library/data/local_lyrics_provider.dart';
@@ -29,6 +32,7 @@ import 'package:alloy/features/library/data/lrclib_lyrics_source.dart';
 import 'package:alloy/features/library/data/lyrics_repository.dart';
 import 'package:alloy/features/library/data/playlist_repository_impl.dart';
 import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
+import 'package:alloy/features/library/domain/translation_service_ref.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/player/data/android_playback_engine.dart';
@@ -188,6 +192,12 @@ Future<void> bootstrap() async {
             database: database,
           );
         }),
+        translationServiceProvider.overrideWithValue(
+          CachedTranslationService(
+            service: GoogleTranslateService(),
+            database: database,
+          ),
+        ),
         settingsRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {
             unawaited(settingsRepository.dispose());
@@ -290,8 +300,11 @@ class AlloyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     // Applies the stored equalizer curve to the engine and follows every
-    // change made on the equalizer screen.
-    ref.watch(equalizerBridgeProvider);
+    // change made on the equalizer screen, and keeps the lyrics translation
+    // toggle in step with the stored settings.
+    ref
+      ..watch(equalizerBridgeProvider)
+      ..watch(translationBridgeProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final accentArgb = settings.accentArgb;
     final localeCode = settings.localeCode;

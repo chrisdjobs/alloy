@@ -144,4 +144,14 @@ class SettingsNotifier extends _$SettingsNotifier {
       ),
     );
   }
+
+  /// Whether the lyrics view translates automatically.
+  Future<void> setAutoTranslateLyrics(bool enabled) {
+    return replace(state.copyWith(autoTranslateLyrics: enabled));
+  }
+
+  /// Sets the translation target language; empty follows the device locale.
+  Future<void> setTranslationLanguage(String code) {
+    return replace(state.copyWith(translationLanguage: code));
+  }
 }

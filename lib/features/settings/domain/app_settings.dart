@@ -75,5 +75,11 @@ abstract class AppSettings with _$AppSettings {
     /// Gain in decibels of each band, in the order of
     /// [EqualizerBands.frequencies].
     @Default(EqualizerBands.flatGains) List<double> equalizerGainsDb,
+
+    /// Whether the lyrics view translates the lines when it opens.
+    @Default(false) bool autoTranslateLyrics,
+
+    /// Target language of the lyrics translation; empty follows the device.
+    @Default('') String translationLanguage,
   }) = _AppSettings;
 }

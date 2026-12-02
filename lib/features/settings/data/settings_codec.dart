@@ -43,6 +43,12 @@ abstract final class SettingsCodec {
   /// Row holding the comma-separated equalizer gains in decibels.
   static const equalizerGainsDbKey = 'equalizer_gains_db';
 
+  /// Row holding whether the lyrics view translates automatically.
+  static const autoTranslateLyricsKey = 'auto_translate_lyrics';
+
+  /// Row holding the target language of the lyrics translation.
+  static const translationLanguageKey = 'translation_language';
+
   /// Rebuilds the settings stored in [entries].
   ///
   /// Missing or unknown rows fall back to the values of a default
@@ -77,6 +83,12 @@ abstract final class SettingsCodec {
       equalizerGainsDb:
           _decodeGains(entries[equalizerGainsDbKey]) ??
           defaults.equalizerGainsDb,
+      autoTranslateLyrics:
+          _decodeBool(entries[autoTranslateLyricsKey]) ??
+          defaults.autoTranslateLyrics,
+      translationLanguage:
+          _decodeText(entries[translationLanguageKey]) ??
+          defaults.translationLanguage,
     );
   }
 
@@ -84,6 +96,7 @@ abstract final class SettingsCodec {
   static Map<String, String> encode(AppSettings settings) {
     final accent = settings.accentArgb;
     final locale = settings.localeCode?.trim();
+    final translationLanguage = settings.translationLanguage.trim();
 
     return {
       if (accent != null) accentArgbKey: '$accent',
@@ -104,6 +117,9 @@ abstract final class SettingsCodec {
       equalizerGainsDbKey: settings.equalizerGainsDb
           .map((gain) => gain.toStringAsFixed(1))
           .join(','),
+      autoTranslateLyricsKey: settings.autoTranslateLyrics ? 'true' : 'false',
+      if (translationLanguage.isNotEmpty)
+        translationLanguageKey: translationLanguage,
     };
   }
 

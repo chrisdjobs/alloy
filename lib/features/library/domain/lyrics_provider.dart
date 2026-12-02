@@ -31,6 +31,9 @@ abstract class Lyrics with _$Lyrics {
 
     /// Unsynced text; empty when [synced] already carries the lyrics.
     @Default('') String plain,
+
+    /// Translation of [plain], filled by the translation source when enabled.
+    String? plainTranslation,
   }) = _Lyrics;
 }
 

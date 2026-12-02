@@ -751,9 +751,33 @@
   "@translateLyrics": {
     "description": "Lyrics option that translates the lines to the app language"
   },
-  "translateLyricsDescription": "Coming soon: the translation appears under each line with Google Translate.",
+  "translateLyricsDescription": "The translation appears under each line with Google Translate.",
   "@translateLyricsDescription": {
-    "description": "Explains the translation option, not implemented yet"
+    "description": "Explains the translation option"
+  },
+  "lyricsTranslationSection": "Lyrics translation",
+  "@lyricsTranslationSection": {
+    "description": "Settings section that configures the lyrics translation"
+  },
+  "autoTranslateLyrics": "Auto-translate lyrics",
+  "@autoTranslateLyrics": {
+    "description": "Toggle that translates the lyrics when the view opens"
+  },
+  "autoTranslateLyricsSubtitle": "Shows a translation under each line when the lyrics view opens.",
+  "@autoTranslateLyricsSubtitle": {
+    "description": "Explanation under the auto-translate lyrics toggle"
+  },
+  "translationLanguage": "Translation language",
+  "@translationLanguage": {
+    "description": "Row that picks the language the lyrics are translated into"
+  },
+  "translationUnavailable": "Translation unavailable",
+  "@translationUnavailable": {
+    "description": "Error shown when the lyrics translation could not be fetched"
+  },
+  "translatingLyrics": "Translating…",
+  "@translatingLyrics": {
+    "description": "Progress label shown while the lyrics are translated"
   },
   "playlist": "Playlist",
   "@playlist": {

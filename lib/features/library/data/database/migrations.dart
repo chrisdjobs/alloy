@@ -21,7 +21,10 @@ import 'package:drift/drift.dart';
 /// - 6: `tracks.is_favorite` and the `playlists` / `playlist_tracks` tables.
 ///   Favorites are a flag on the track, so a rescan keeps them; custom lists
 ///   store membership and insertion order separately.
-/// - 7+: reserved for future browsing.
+/// - 7: `lyrics_translations`, one row per track, target language and lyrics
+///   hash. The hash makes a translation stale as soon as the source lyrics
+///   change, so the same song is only sent to the translator once.
+/// - 8+: reserved for future browsing.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -90,6 +93,18 @@ MigrationStrategy buildMigrationStrategy() {
         await migrator.database.customStatement(
           'CREATE INDEX playlist_tracks_track_id_idx '
           'ON playlist_tracks (track_id)',
+        );
+      }
+      if (from < 7) {
+        await migrator.database.customStatement(
+          'CREATE TABLE lyrics_translations ( '
+          'track_id TEXT NOT NULL REFERENCES tracks (id), '
+          'language TEXT NOT NULL, '
+          'lyrics_hash TEXT NOT NULL, '
+          'translation TEXT NOT NULL, '
+          'line_count INTEGER NOT NULL, '
+          'updated_at INTEGER NOT NULL DEFAULT (unixepoch()), '
+          'PRIMARY KEY (track_id, language, lyrics_hash))',
         );
       }
     },

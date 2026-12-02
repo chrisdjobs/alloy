@@ -9,7 +9,6 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
-import 'package:alloy/shared/widgets/tbd_placeholder.dart';
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderBox, ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,11 +49,33 @@ class LyricsBody extends ConsumerWidget {
         lines: lyrics.synced,
         currentLine: session.currentLine,
         translate: translate,
+        translating: translate && session.translating,
+        error: translate ? session.error : null,
+        onRetry: translate && session.error != null
+            ? () => unawaited(
+                ref
+                    .read(lyricsSessionProvider(track).notifier)
+                    .retryTranslation(),
+              )
+            : null,
         onLineTap: (line) =>
             unawaited(ref.read(playerProvider.notifier).seek(line.start)),
       );
     } else {
-      body = _PlainLyrics(text: lyrics.plain, translate: translate);
+      body = _PlainLyrics(
+        text: lyrics.plain,
+        translate: translate,
+        translation: lyrics.plainTranslation,
+        translating: translate && session.translating,
+        error: translate ? session.error : null,
+        onRetry: translate && session.error != null
+            ? () => unawaited(
+                ref
+                    .read(lyricsSessionProvider(track).notifier)
+                    .retryTranslation(),
+              )
+            : null,
+      );
     }
 
     return Padding(
@@ -79,7 +100,10 @@ class _SyncedLyrics extends StatefulWidget {
     required this.lines,
     required this.currentLine,
     required this.translate,
+    required this.translating,
     required this.onLineTap,
+    this.error,
+    this.onRetry,
   });
 
   /// Identity of the track whose lyrics these are.
@@ -88,6 +112,15 @@ class _SyncedLyrics extends StatefulWidget {
   final List<LyricLine> lines;
   final int currentLine;
   final bool translate;
+
+  /// Whether the translation of the lines is in flight.
+  final bool translating;
+
+  /// Why the translation failed, when it did.
+  final String? error;
+
+  /// Retries the failed translation; null when there is nothing to retry.
+  final VoidCallback? onRetry;
 
   /// Seeks playback to the tapped line.
   final ValueChanged<LyricLine> onLineTap;
@@ -233,37 +266,53 @@ class _SyncedLyricsState extends State<_SyncedLyrics> {
           bottom: height * (1 - _activeLineAlignment),
         );
 
-        return Listener(
-          // Any touch on the lyrics takes them over before the follow animation
-          // can move the line again.
-          onPointerDown: (_) {
-            _pointerDown = true;
-            _follow = false;
-          },
-          onPointerUp: (_) => _pointerDown = false,
-          onPointerCancel: (_) => _pointerDown = false,
-          child: NotificationListener<ScrollNotification>(
-            onNotification: _onScroll,
-            child: _LyricsFade(
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: padding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var index = 0; index < widget.lines.length; index++)
-                      _LyricLineTile(
-                        key: _lineKeys[index],
-                        line: widget.lines[index],
-                        current: index == widget.currentLine,
-                        translate: widget.translate,
-                        onTap: () => _onLineTap(index, widget.lines[index]),
+        return Column(
+          children: [
+            _TranslationStatus(
+              translating: widget.translating,
+              error: widget.error,
+              onRetry: widget.onRetry,
+            ),
+            Expanded(
+              child: Listener(
+                // Any touch on the lyrics takes them over before the follow
+                // animation can move the line again.
+                onPointerDown: (_) {
+                  _pointerDown = true;
+                  _follow = false;
+                },
+                onPointerUp: (_) => _pointerDown = false,
+                onPointerCancel: (_) => _pointerDown = false,
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: _LyricsFade(
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      padding: padding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (
+                            var index = 0;
+                            index < widget.lines.length;
+                            index++
+                          )
+                            _LyricLineTile(
+                              key: _lineKeys[index],
+                              line: widget.lines[index],
+                              current: index == widget.currentLine,
+                              translate: widget.translate,
+                              onTap: () =>
+                                  _onLineTap(index, widget.lines[index]),
+                            ),
+                        ],
                       ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         );
       },
     );
@@ -308,17 +357,14 @@ class _LyricLineTile extends StatelessWidget {
               ),
               child: Text(line.text),
             ),
-            if (translate) ...[
+            if (translate && line.translation != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              if (line.translation case final translation?)
-                Text(
-                  translation,
-                  style: AppTextStyles.trackArtist.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-                )
-              else
-                const TbdPlaceholder(),
+              Text(
+                line.translation!,
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.textSubtle,
+                ),
+              ),
             ],
           ],
         ),
@@ -329,10 +375,29 @@ class _LyricLineTile extends StatelessWidget {
 
 /// Unsynced lyrics, shown as stored.
 class _PlainLyrics extends StatelessWidget {
-  const new({required this.text, required this.translate});
+  const new({
+    required this.text,
+    required this.translate,
+    required this.translating,
+    this.translation,
+    this.error,
+    this.onRetry,
+  });
 
   final String text;
   final bool translate;
+
+  /// Translation of the whole block, when the source provided one.
+  final String? translation;
+
+  /// Whether the translation of the block is in flight.
+  final bool translating;
+
+  /// Why the translation failed, when it did.
+  final String? error;
+
+  /// Retries the failed translation; null when there is nothing to retry.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -342,19 +407,87 @@ class _PlainLyrics extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            _TranslationStatus(
+              translating: translating,
+              error: error,
+              onRetry: onRetry,
+            ),
             Text(
               text,
               style: AppTextStyles.lyrics.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
-            if (translate) ...[
+            if (translate && translation != null) ...[
               const SizedBox(height: AppSpacing.md),
-              // The translation source is not built yet; the slot is reserved.
-              const TbdPlaceholder(),
+              Text(
+                translation!,
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.textSubtle,
+                ),
+              ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Progress or failure of the translation, above the lyrics.
+class _TranslationStatus extends StatelessWidget {
+  const new({required this.translating, this.error, this.onRetry});
+
+  /// Whether a translation is in flight.
+  final bool translating;
+
+  /// Why the translation failed, when it did.
+  final String? error;
+
+  /// Retries the failed translation; null when there is nothing to retry.
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    if (error != null && onRetry != null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.translationUnavailable,
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.error,
+                ),
+              ),
+            ),
+            TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+          ],
+        ),
+      );
+    }
+
+    if (!translating) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          const SizedBox.square(
+            dimension: AppSizing.inlineProgress,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            l10n.translatingLyrics,
+            style: AppTextStyles.trackArtist.copyWith(
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
       ),
     );
   }

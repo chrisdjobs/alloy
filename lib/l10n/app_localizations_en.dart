@@ -583,7 +583,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translateLyricsDescription =>
-      'Coming soon: the translation appears under each line with Google Translate.';
+      'The translation appears under each line with Google Translate.';
+
+  @override
+  String get lyricsTranslationSection => 'Lyrics translation';
+
+  @override
+  String get autoTranslateLyrics => 'Auto-translate lyrics';
+
+  @override
+  String get autoTranslateLyricsSubtitle =>
+      'Shows a translation under each line when the lyrics view opens.';
+
+  @override
+  String get translationLanguage => 'Translation language';
+
+  @override
+  String get translationUnavailable => 'Translation unavailable';
+
+  @override
+  String get translatingLyrics => 'Translating…';
 
   @override
   String get playlist => 'Playlist';

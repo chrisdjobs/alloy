@@ -1101,11 +1101,47 @@ abstract class AppLocalizations {
   /// **'Translate to your language automatically'**
   String get translateLyrics;
 
-  /// Explains the translation option, not implemented yet
+  /// Explains the translation option
   ///
   /// In en, this message translates to:
-  /// **'Coming soon: the translation appears under each line with Google Translate.'**
+  /// **'The translation appears under each line with Google Translate.'**
   String get translateLyricsDescription;
+
+  /// Settings section that configures the lyrics translation
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics translation'**
+  String get lyricsTranslationSection;
+
+  /// Toggle that translates the lyrics when the view opens
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-translate lyrics'**
+  String get autoTranslateLyrics;
+
+  /// Explanation under the auto-translate lyrics toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a translation under each line when the lyrics view opens.'**
+  String get autoTranslateLyricsSubtitle;
+
+  /// Row that picks the language the lyrics are translated into
+  ///
+  /// In en, this message translates to:
+  /// **'Translation language'**
+  String get translationLanguage;
+
+  /// Error shown when the lyrics translation could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Translation unavailable'**
+  String get translationUnavailable;
+
+  /// Progress label shown while the lyrics are translated
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get translatingLyrics;
 
   /// Generic name of one playlist
   ///

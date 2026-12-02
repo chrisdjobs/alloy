@@ -583,7 +583,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get translateLyricsDescription =>
-      'Próximamente: la traducción aparecerá debajo de cada línea con Google Translate.';
+      'La traducción aparece bajo cada línea con Google Translate.';
+
+  @override
+  String get lyricsTranslationSection => 'Traducción de letras';
+
+  @override
+  String get autoTranslateLyrics => 'Traducir letras automáticamente';
+
+  @override
+  String get autoTranslateLyricsSubtitle =>
+      'Muestra una traducción bajo cada línea al abrir la letra.';
+
+  @override
+  String get translationLanguage => 'Idioma de traducción';
+
+  @override
+  String get translationUnavailable => 'Traducción no disponible';
+
+  @override
+  String get translatingLyrics => 'Traduciendo…';
 
   @override
   String get playlist => 'Lista';

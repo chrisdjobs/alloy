@@ -35,6 +35,9 @@ abstract final class AppColors {
   /// Secondary text.
   static const Color textSecondary = Color(0xFFA8A29A);
 
+  /// Supporting text under primary content, such as a lyrics translation.
+  static const Color textSubtle = Color(0xFF928C82);
+
   /// Placeholder and disabled text.
   static const Color textMuted = Color(0xFF6E6A63);
 
@@ -261,6 +264,9 @@ abstract final class AppSizing {
 
   /// Icon size of a row in the settings screens.
   static const double settingsRowIcon = 24;
+
+  /// Diameter of an inline progress indicator.
+  static const double inlineProgress = 14;
 }
 
 /// Motion durations shared by the app.
