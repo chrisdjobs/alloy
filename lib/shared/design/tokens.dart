@@ -267,6 +267,24 @@ abstract final class AppSizing {
 
   /// Diameter of an inline progress indicator.
   static const double inlineProgress = 14;
+
+  /// Circle behind the glyph of an onboarding screen.
+  static const double onboardingIcon = 96;
+
+  /// Glyph inside the onboarding icon circle.
+  static const double onboardingIconGlyph = 40;
+
+  /// Height of the primary action of an onboarding screen.
+  static const double onboardingButton = 56;
+
+  /// Diameter of an inactive step dot of the onboarding.
+  static const double onboardingDot = 8;
+
+  /// Width of the active step dot of the onboarding.
+  static const double onboardingDotActive = 28;
+
+  /// Circle behind the glyph of one onboarding tip.
+  static const double onboardingTipIcon = 40;
 }
 
 /// Motion durations shared by the app.
@@ -303,4 +321,7 @@ abstract final class AppDurations {
 
   /// Count-up of a Home statistics figure once it scrolls into view.
   static const Duration statCount = Duration(milliseconds: 600);
+
+  /// Fade and slide between two onboarding screens.
+  static const Duration onboardingStep = Duration(milliseconds: 280);
 }

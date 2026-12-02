@@ -650,4 +650,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unfavorite => 'Remove from favorites';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Alloy';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Your music, the way you stored it. No accounts, no ads, and nothing leaves this device.';
+
+  @override
+  String get onboardingWelcomeAction => 'Get started';
+
+  @override
+  String get onboardingTipsTitle => 'Before you press play';
+
+  @override
+  String get onboardingTipsBody =>
+      'A few gestures that make the player feel like yours.';
+
+  @override
+  String get onboardingTipQueueTitle => 'The queue is a tap away';
+
+  @override
+  String get onboardingTipQueueBody =>
+      'Open it from the player to see what comes next and jump straight to any track.';
+
+  @override
+  String get onboardingTipDiscoverTitle => 'Rediscover your library';
+
+  @override
+  String get onboardingTipDiscoverBody =>
+      'Discover plays 30 seconds from the middle of each song, so old favorites come back without the intro.';
+
+  @override
+  String get onboardingTipLyricsTitle => 'Lyrics that follow';
+
+  @override
+  String get onboardingTipLyricsBody =>
+      'When a file carries lyrics they scroll in time. When it doesn\'t, Alloy looks them up while the song plays.';
+
+  @override
+  String get onboardingTipMiniPlayerTitle => 'The mini-player stays close';
+
+  @override
+  String get onboardingTipMiniPlayerBody =>
+      'Tap it to open the full player; swipe down to return to what you were doing.';
+
+  @override
+  String get onboardingAccentTitle => 'Make it yours';
+
+  @override
+  String get onboardingAccentBody =>
+      'Pick the color of buttons and highlights. You can change it anytime in Appearance.';
+
+  @override
+  String get onboardingAccentFromIcon => 'Match my app icon';
+
+  @override
+  String get onboardingAccentFromIconBody =>
+      'The accent takes the color of your launcher icon.';
+
+  @override
+  String get onboardingNotificationsTitle => 'Controls within reach';
+
+  @override
+  String get onboardingNotificationsBody =>
+      'Allow notifications to pause, skip and go back from the lock screen and the notification shade.';
+
+  @override
+  String get onboardingNotificationsAllow => 'Allow notifications';
+
+  @override
+  String get onboardingNotificationsNotNow => 'Not now';
+
+  @override
+  String get onboardingNotificationsDenied =>
+      'Notifications are off. You can turn them on later in the system settings; playback still works without them.';
+
+  @override
+  String get onboardingMusicTitle => 'Your library starts here';
+
+  @override
+  String get onboardingMusicBody =>
+      'Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.';
+
+  @override
+  String get onboardingMusicChoose => 'Choose folder';
+
+  @override
+  String get onboardingMusicScanning => 'Looking for music…';
+
+  @override
+  String onboardingMusicReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks ready',
+      one: '1 track ready',
+      zero: 'No tracks yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingMusicChange => 'Change folder';
+
+  @override
+  String get onboardingMusicSkipForNow => 'Continue without music';
+
+  @override
+  String get onboardingMusicPermissionDenied =>
+      'Alloy can\'t read your files without that permission. You can try again or continue with an empty library.';
+
+  @override
+  String get onboardingMusicError =>
+      'That folder couldn\'t be read. Try another one or continue with an empty library.';
+
+  @override
+  String get onboardingRetry => 'Try again';
+
+  @override
+  String get onboardingDoneTitle => 'All set';
+
+  @override
+  String get onboardingDoneBody => 'Press play. Your library is one tap away.';
+
+  @override
+  String get onboardingDoneAction => 'Let\'s go';
 }

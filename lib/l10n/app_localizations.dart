@@ -1232,6 +1232,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from favorites'**
   String get unfavorite;
+
+  /// Leaves the onboarding from the intermediate screens
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Moves to the next onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// Title of the first onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Alloy'**
+  String get onboardingWelcomeTitle;
+
+  /// Promise of the first onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your music, the way you stored it. No accounts, no ads, and nothing leaves this device.'**
+  String get onboardingWelcomeBody;
+
+  /// Starts the onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingWelcomeAction;
+
+  /// Title of the tips screen
+  ///
+  /// In en, this message translates to:
+  /// **'Before you press play'**
+  String get onboardingTipsTitle;
+
+  /// Introduction of the tips screen
+  ///
+  /// In en, this message translates to:
+  /// **'A few gestures that make the player feel like yours.'**
+  String get onboardingTipsBody;
+
+  /// Tip about the playback queue
+  ///
+  /// In en, this message translates to:
+  /// **'The queue is a tap away'**
+  String get onboardingTipQueueTitle;
+
+  /// Explains the playback queue
+  ///
+  /// In en, this message translates to:
+  /// **'Open it from the player to see what comes next and jump straight to any track.'**
+  String get onboardingTipQueueBody;
+
+  /// Tip about the Discover screen
+  ///
+  /// In en, this message translates to:
+  /// **'Rediscover your library'**
+  String get onboardingTipDiscoverTitle;
+
+  /// Explains the Discover preview
+  ///
+  /// In en, this message translates to:
+  /// **'Discover plays 30 seconds from the middle of each song, so old favorites come back without the intro.'**
+  String get onboardingTipDiscoverBody;
+
+  /// Tip about synced lyrics
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics that follow'**
+  String get onboardingTipLyricsTitle;
+
+  /// Explains where the lyrics come from
+  ///
+  /// In en, this message translates to:
+  /// **'When a file carries lyrics they scroll in time. When it doesn\'t, Alloy looks them up while the song plays.'**
+  String get onboardingTipLyricsBody;
+
+  /// Tip about the mini-player
+  ///
+  /// In en, this message translates to:
+  /// **'The mini-player stays close'**
+  String get onboardingTipMiniPlayerTitle;
+
+  /// Explains how to open and close the player
+  ///
+  /// In en, this message translates to:
+  /// **'Tap it to open the full player; swipe down to return to what you were doing.'**
+  String get onboardingTipMiniPlayerBody;
+
+  /// Title of the accent color screen
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get onboardingAccentTitle;
+
+  /// Introduction of the accent color screen
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the color of buttons and highlights. You can change it anytime in Appearance.'**
+  String get onboardingAccentBody;
+
+  /// Option that makes the accent follow the launcher icon
+  ///
+  /// In en, this message translates to:
+  /// **'Match my app icon'**
+  String get onboardingAccentFromIcon;
+
+  /// Explains the icon color option
+  ///
+  /// In en, this message translates to:
+  /// **'The accent takes the color of your launcher icon.'**
+  String get onboardingAccentFromIconBody;
+
+  /// Title of the notifications permission screen
+  ///
+  /// In en, this message translates to:
+  /// **'Controls within reach'**
+  String get onboardingNotificationsTitle;
+
+  /// Explains why the app asks for notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications to pause, skip and go back from the lock screen and the notification shade.'**
+  String get onboardingNotificationsBody;
+
+  /// Requests the notification permission
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get onboardingNotificationsAllow;
+
+  /// Skips the notification permission request
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get onboardingNotificationsNotNow;
+
+  /// Shown after the notification permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. You can turn them on later in the system settings; playback still works without them.'**
+  String get onboardingNotificationsDenied;
+
+  /// Title of the music folder screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your library starts here'**
+  String get onboardingMusicTitle;
+
+  /// Explains how the library is built
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.'**
+  String get onboardingMusicBody;
+
+  /// Opens the folder picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get onboardingMusicChoose;
+
+  /// Shown while the chosen folder is scanned
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for music…'**
+  String get onboardingMusicScanning;
+
+  /// Tracks found while choosing the music folder
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tracks yet} =1{1 track ready} other{{count} tracks ready}}'**
+  String onboardingMusicReady(int count);
+
+  /// Opens the folder picker again once a library was found
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder'**
+  String get onboardingMusicChange;
+
+  /// Leaves the library empty and finishes the music step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without music'**
+  String get onboardingMusicSkipForNow;
+
+  /// Shown when the read-audio permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy can\'t read your files without that permission. You can try again or continue with an empty library.'**
+  String get onboardingMusicPermissionDenied;
+
+  /// Shown when the folder scan fails
+  ///
+  /// In en, this message translates to:
+  /// **'That folder couldn\'t be read. Try another one or continue with an empty library.'**
+  String get onboardingMusicError;
+
+  /// Retries the failed folder scan
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get onboardingRetry;
+
+  /// Title of the last onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'All set'**
+  String get onboardingDoneTitle;
+
+  /// Closing line of the onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Press play. Your library is one tap away.'**
+  String get onboardingDoneBody;
+
+  /// Leaves the onboarding and opens Home
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get onboardingDoneAction;
 }
 
 class _AppLocalizationsDelegate

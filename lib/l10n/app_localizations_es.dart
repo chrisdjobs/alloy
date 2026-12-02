@@ -650,4 +650,138 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unfavorite => 'Quitar de favoritos';
+
+  @override
+  String get onboardingSkip => 'Saltar';
+
+  @override
+  String get onboardingContinue => 'Continuar';
+
+  @override
+  String get onboardingWelcomeTitle => 'Bienvenido a Alloy';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Tu música, tal como la guardaste. Sin cuentas, sin anuncios y sin que nada salga de este dispositivo.';
+
+  @override
+  String get onboardingWelcomeAction => 'Empezar';
+
+  @override
+  String get onboardingTipsTitle => 'Antes de darle al play';
+
+  @override
+  String get onboardingTipsBody =>
+      'Unos gestos para que el reproductor se sienta tuyo.';
+
+  @override
+  String get onboardingTipQueueTitle => 'La cola está a un toque';
+
+  @override
+  String get onboardingTipQueueBody =>
+      'Ábrela desde el reproductor para ver lo que viene y saltar a cualquier pista.';
+
+  @override
+  String get onboardingTipDiscoverTitle => 'Redescubre tu biblioteca';
+
+  @override
+  String get onboardingTipDiscoverBody =>
+      'Descubrir te da 30 segundos desde la mitad de cada canción, sin intro y sin perder el hilo.';
+
+  @override
+  String get onboardingTipLyricsTitle => 'Letras que siguen';
+
+  @override
+  String get onboardingTipLyricsBody =>
+      'Si el archivo trae letra, se sincroniza sola. Si no, Alloy la busca mientras suena.';
+
+  @override
+  String get onboardingTipMiniPlayerTitle => 'El mini-reproductor no se va';
+
+  @override
+  String get onboardingTipMiniPlayerBody =>
+      'Tócalo para abrir el reproductor completo; desliza hacia abajo para volver.';
+
+  @override
+  String get onboardingAccentTitle => 'Dale tu color';
+
+  @override
+  String get onboardingAccentBody =>
+      'Elige el color de los botones y los detalles. Puedes cambiarlo cuando quieras en Apariencia.';
+
+  @override
+  String get onboardingAccentFromIcon => 'Usar el color de mi icono';
+
+  @override
+  String get onboardingAccentFromIconBody =>
+      'El acento toma el color del icono de la app.';
+
+  @override
+  String get onboardingNotificationsTitle => 'Controles a mano';
+
+  @override
+  String get onboardingNotificationsBody =>
+      'Permite las notificaciones para pausar, saltar o volver atrás desde la pantalla de bloqueo y la barra de notificaciones.';
+
+  @override
+  String get onboardingNotificationsAllow => 'Permitir notificaciones';
+
+  @override
+  String get onboardingNotificationsNotNow => 'Ahora no';
+
+  @override
+  String get onboardingNotificationsDenied =>
+      'Las notificaciones están apagadas. Puedes activarlas más tarde en los ajustes del sistema; la reproducción sigue funcionando sin ellas.';
+
+  @override
+  String get onboardingMusicTitle => 'Tu biblioteca empieza aquí';
+
+  @override
+  String get onboardingMusicBody =>
+      'Alloy lee la carpeta que elijas. En Android también pedirá permiso para leer tus archivos de audio.';
+
+  @override
+  String get onboardingMusicChoose => 'Elegir carpeta';
+
+  @override
+  String get onboardingMusicScanning => 'Buscando música…';
+
+  @override
+  String onboardingMusicReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pistas listas',
+      one: '1 pista lista',
+      zero: 'Sin pistas todavía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingMusicChange => 'Cambiar carpeta';
+
+  @override
+  String get onboardingMusicSkipForNow => 'Continuar sin música';
+
+  @override
+  String get onboardingMusicPermissionDenied =>
+      'Alloy no puede leer tus archivos sin ese permiso. Puedes intentarlo de nuevo o continuar con la biblioteca vacía.';
+
+  @override
+  String get onboardingMusicError =>
+      'No se pudo leer esa carpeta. Prueba con otra o continúa con la biblioteca vacía.';
+
+  @override
+  String get onboardingRetry => 'Reintentar';
+
+  @override
+  String get onboardingDoneTitle => 'Todo listo';
+
+  @override
+  String get onboardingDoneBody =>
+      'Dale al play. Tu biblioteca está a un toque.';
+
+  @override
+  String get onboardingDoneAction => 'Entrar';
 }

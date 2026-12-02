@@ -843,5 +843,158 @@
   "unfavorite": "Remove from favorites",
   "@unfavorite": {
     "description": "Toggle that unmarks a favorite track"
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": {
+    "description": "Leaves the onboarding from the intermediate screens"
+  },
+  "onboardingContinue": "Continue",
+  "@onboardingContinue": {
+    "description": "Moves to the next onboarding screen"
+  },
+  "onboardingWelcomeTitle": "Welcome to Alloy",
+  "@onboardingWelcomeTitle": {
+    "description": "Title of the first onboarding screen"
+  },
+  "onboardingWelcomeBody": "Your music, the way you stored it. No accounts, no ads, and nothing leaves this device.",
+  "@onboardingWelcomeBody": {
+    "description": "Promise of the first onboarding screen"
+  },
+  "onboardingWelcomeAction": "Get started",
+  "@onboardingWelcomeAction": {
+    "description": "Starts the onboarding"
+  },
+  "onboardingTipsTitle": "Before you press play",
+  "@onboardingTipsTitle": {
+    "description": "Title of the tips screen"
+  },
+  "onboardingTipsBody": "A few gestures that make the player feel like yours.",
+  "@onboardingTipsBody": {
+    "description": "Introduction of the tips screen"
+  },
+  "onboardingTipQueueTitle": "The queue is a tap away",
+  "@onboardingTipQueueTitle": {
+    "description": "Tip about the playback queue"
+  },
+  "onboardingTipQueueBody": "Open it from the player to see what comes next and jump straight to any track.",
+  "@onboardingTipQueueBody": {
+    "description": "Explains the playback queue"
+  },
+  "onboardingTipDiscoverTitle": "Rediscover your library",
+  "@onboardingTipDiscoverTitle": {
+    "description": "Tip about the Discover screen"
+  },
+  "onboardingTipDiscoverBody": "Discover plays 30 seconds from the middle of each song, so old favorites come back without the intro.",
+  "@onboardingTipDiscoverBody": {
+    "description": "Explains the Discover preview"
+  },
+  "onboardingTipLyricsTitle": "Lyrics that follow",
+  "@onboardingTipLyricsTitle": {
+    "description": "Tip about synced lyrics"
+  },
+  "onboardingTipLyricsBody": "When a file carries lyrics they scroll in time. When it doesn't, Alloy looks them up while the song plays.",
+  "@onboardingTipLyricsBody": {
+    "description": "Explains where the lyrics come from"
+  },
+  "onboardingTipMiniPlayerTitle": "The mini-player stays close",
+  "@onboardingTipMiniPlayerTitle": {
+    "description": "Tip about the mini-player"
+  },
+  "onboardingTipMiniPlayerBody": "Tap it to open the full player; swipe down to return to what you were doing.",
+  "@onboardingTipMiniPlayerBody": {
+    "description": "Explains how to open and close the player"
+  },
+  "onboardingAccentTitle": "Make it yours",
+  "@onboardingAccentTitle": {
+    "description": "Title of the accent color screen"
+  },
+  "onboardingAccentBody": "Pick the color of buttons and highlights. You can change it anytime in Appearance.",
+  "@onboardingAccentBody": {
+    "description": "Introduction of the accent color screen"
+  },
+  "onboardingAccentFromIcon": "Match my app icon",
+  "@onboardingAccentFromIcon": {
+    "description": "Option that makes the accent follow the launcher icon"
+  },
+  "onboardingAccentFromIconBody": "The accent takes the color of your launcher icon.",
+  "@onboardingAccentFromIconBody": {
+    "description": "Explains the icon color option"
+  },
+  "onboardingNotificationsTitle": "Controls within reach",
+  "@onboardingNotificationsTitle": {
+    "description": "Title of the notifications permission screen"
+  },
+  "onboardingNotificationsBody": "Allow notifications to pause, skip and go back from the lock screen and the notification shade.",
+  "@onboardingNotificationsBody": {
+    "description": "Explains why the app asks for notifications"
+  },
+  "onboardingNotificationsAllow": "Allow notifications",
+  "@onboardingNotificationsAllow": {
+    "description": "Requests the notification permission"
+  },
+  "onboardingNotificationsNotNow": "Not now",
+  "@onboardingNotificationsNotNow": {
+    "description": "Skips the notification permission request"
+  },
+  "onboardingNotificationsDenied": "Notifications are off. You can turn them on later in the system settings; playback still works without them.",
+  "@onboardingNotificationsDenied": {
+    "description": "Shown after the notification permission is denied"
+  },
+  "onboardingMusicTitle": "Your library starts here",
+  "@onboardingMusicTitle": {
+    "description": "Title of the music folder screen"
+  },
+  "onboardingMusicBody": "Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.",
+  "@onboardingMusicBody": {
+    "description": "Explains how the library is built"
+  },
+  "onboardingMusicChoose": "Choose folder",
+  "@onboardingMusicChoose": {
+    "description": "Opens the folder picker"
+  },
+  "onboardingMusicScanning": "Looking for music…",
+  "@onboardingMusicScanning": {
+    "description": "Shown while the chosen folder is scanned"
+  },
+  "onboardingMusicReady": "{count, plural, =0{No tracks yet} =1{1 track ready} other{{count} tracks ready}}",
+  "@onboardingMusicReady": {
+    "description": "Tracks found while choosing the music folder",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingMusicChange": "Change folder",
+  "@onboardingMusicChange": {
+    "description": "Opens the folder picker again once a library was found"
+  },
+  "onboardingMusicSkipForNow": "Continue without music",
+  "@onboardingMusicSkipForNow": {
+    "description": "Leaves the library empty and finishes the music step"
+  },
+  "onboardingMusicPermissionDenied": "Alloy can't read your files without that permission. You can try again or continue with an empty library.",
+  "@onboardingMusicPermissionDenied": {
+    "description": "Shown when the read-audio permission is denied"
+  },
+  "onboardingMusicError": "That folder couldn't be read. Try another one or continue with an empty library.",
+  "@onboardingMusicError": {
+    "description": "Shown when the folder scan fails"
+  },
+  "onboardingRetry": "Try again",
+  "@onboardingRetry": {
+    "description": "Retries the failed folder scan"
+  },
+  "onboardingDoneTitle": "All set",
+  "@onboardingDoneTitle": {
+    "description": "Title of the last onboarding screen"
+  },
+  "onboardingDoneBody": "Press play. Your library is one tap away.",
+  "@onboardingDoneBody": {
+    "description": "Closing line of the onboarding"
+  },
+  "onboardingDoneAction": "Let's go",
+  "@onboardingDoneAction": {
+    "description": "Leaves the onboarding and opens Home"
   }
 }
