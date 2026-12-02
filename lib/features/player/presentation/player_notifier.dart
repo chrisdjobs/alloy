@@ -17,12 +17,44 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'player_notifier.g.dart';
 
-/// Engine behind the player; bootstrap overrides it with the platform engine.
+/// Holds the engine that currently drives playback.
+///
+/// Bootstrap installs the platform engine; the onboarding replaces it with one
+/// that owns the media session once the notification permission is granted, so
+/// the notification does not need an app restart.
+final playbackEngineHolderProvider =
+    NotifierProvider<PlaybackEngineHolder, PlaybackEngine>(
+      () => throw UnimplementedError(
+        'playbackEngineHolderProvider must be overridden during bootstrap',
+      ),
+    );
+
+/// Engine the player drives right now.
 final playbackEngineProvider = Provider<PlaybackEngine>((ref) {
-  throw UnimplementedError(
-    'playbackEngineProvider must be overridden during bootstrap',
-  );
+  return ref.watch(playbackEngineHolderProvider);
 });
+
+/// Mutable holder of the playback engine.
+final class PlaybackEngineHolder extends Notifier<PlaybackEngine> {
+  /// Creates a holder that starts with [PlaybackEngine].
+  new(this._initial);
+
+  /// Engine installed before the first build.
+  final PlaybackEngine _initial;
+
+  @override
+  PlaybackEngine build() => _initial;
+
+  /// Installs [engine] and returns the one it replaced.
+  ///
+  /// The caller decides when to dispose the previous engine, so a swap never
+  /// releases a player that is still draining its last events.
+  PlaybackEngine replace(PlaybackEngine engine) {
+    final previous = state;
+    state = engine;
+    return previous;
+  }
+}
 
 /// Records counted plays; bootstrap overrides it with the library repository.
 ///

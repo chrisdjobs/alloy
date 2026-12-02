@@ -40,7 +40,6 @@ import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/onboarding/data/settings_onboarding_repository.dart';
 import 'package:alloy/features/onboarding/presentation/notification_permission_provider.dart';
 import 'package:alloy/features/onboarding/presentation/onboarding_notifier.dart';
-import 'package:alloy/features/player/data/android_playback_engine.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
 import 'package:alloy/features/player/data/database/playback_database.dart';
@@ -178,7 +177,9 @@ Future<void> bootstrap() async {
   runApp(
     ProviderScope(
       overrides: [
-        playbackEngineProvider.overrideWithValue(engine),
+        playbackEngineHolderProvider.overrideWith(
+          () => PlaybackEngineHolder(engine),
+        ),
         playRecorderProvider.overrideWithValue(libraryRepository),
         playbackRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() => unawaited(playbackDatabase.close()));
@@ -269,10 +270,10 @@ Future<PlaybackEngine> _createEngine(
 }) async {
   try {
     return switch (platform.platform) {
-      AppPlatform.android => await AndroidPlaybackEngine.connect(
-        resolveUri: resolveUri,
-        artworkRepository: artworkRepository,
-        artworkExporter: artworkExporter,
+      AppPlatform.android => _sessionLessEngine(
+        resolveUri,
+        artworkRepository,
+        artworkExporter,
       ),
       AppPlatform.linux => await LinuxPlaybackEngine.connect(
         resolveUri: resolveUri,
