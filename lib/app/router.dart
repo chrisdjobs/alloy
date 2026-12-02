@@ -76,6 +76,7 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                             .select(LibraryTab.playlists);
                         context.go('/library');
                       },
+                      onOpenLyrics: () => context.push('/home/lyrics'),
                       onChooseFolder: () {
                         unawaited(
                           ref.read(libraryProvider.notifier).scanFolder(),

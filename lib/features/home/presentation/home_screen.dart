@@ -29,6 +29,7 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onPlay,
     required this.onShuffleAll,
     required this.onOpenFavorites,
+    required this.onOpenLyrics,
     required this.onChooseFolder,
     required this.onRetry,
     super.key,
@@ -48,6 +49,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 
   /// Opens the favorites destination.
   final VoidCallback onOpenFavorites;
+
+  /// Opens the full Lyrics screen.
+  final VoidCallback onOpenLyrics;
 
   /// Opens the folder picker for the empty state.
   final VoidCallback onChooseFolder;
@@ -162,7 +166,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ActivityChart(points: activity, summary: summary, period: _period),
             SectionHeader(title: l10n.statistics),
             if (statistics != null && lyrics != null)
-              StatisticsCard(statistics: statistics, lyrics: lyrics),
+              StatisticsCard(
+                statistics: statistics,
+                lyrics: lyrics,
+                onOpenLyrics: widget.onOpenLyrics,
+              ),
             const SizedBox(height: AppSpacing.xl),
           ],
           _ => const [

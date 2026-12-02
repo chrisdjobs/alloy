@@ -9,7 +9,12 @@ import 'package:visibility_detector/visibility_detector.dart';
 /// Surface card with the library totals and the lyrics breakdown.
 class StatisticsCard extends StatelessWidget {
   /// Creates the card for [statistics] and [lyrics].
-  const new({required this.statistics, required this.lyrics, super.key});
+  const new({
+    required this.statistics,
+    required this.lyrics,
+    required this.onOpenLyrics,
+    super.key,
+  });
 
   /// Totals to show.
   final HomeStatistics statistics;
@@ -17,17 +22,19 @@ class StatisticsCard extends StatelessWidget {
   /// Lyrics availability to show.
   final LyricsBreakdown lyrics;
 
+  /// Opens the full Lyrics screen.
+  final VoidCallback onOpenLyrics;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: AppRadii.card,
-        ),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: AppRadii.card,
+        clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -55,25 +62,31 @@ class StatisticsCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              // Decoration from the reference design: there is no lyrics
-              // screen yet, but the breakdown below already counts the real
-              // lyrics stored during the scan.
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.lyrics,
-                      style: AppTextStyles.trackTitle.copyWith(
-                        color: AppColors.textPrimary,
+              // Decoration from the reference design: the breakdown below
+              // counts the real lyrics stored during the scan, and the row
+              // opens the full Lyrics screen.
+              InkWell(
+                onTap: onOpenLyrics,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.lyrics,
+                          style: AppTextStyles.trackTitle.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
                       ),
-                    ),
+                      Icon(
+                        context.icons.forward,
+                        size: AppSizing.chipIcon,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
                   ),
-                  Icon(
-                    context.icons.forward,
-                    size: AppSizing.chipIcon,
-                    color: AppColors.textSecondary,
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               _LyricsBar(lyrics: lyrics),
