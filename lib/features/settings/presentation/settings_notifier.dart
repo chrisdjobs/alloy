@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
+import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
 import 'package:alloy/features/settings/domain/settings_repository.dart';
@@ -143,6 +144,20 @@ class SettingsNotifier extends _$SettingsNotifier {
         equalizerGainsDb: EqualizerBands.flatGains,
       ),
     );
+  }
+
+  /// Sets the playback speed.
+  ///
+  /// The value is clamped to the range the engine accepts before it is stored.
+  Future<void> setPlaybackSpeed(double speed) {
+    return replace(state.copyWith(playbackSpeed: PlaybackRate.clamp(speed)));
+  }
+
+  /// Sets the pitch factor.
+  ///
+  /// The value is clamped to the range the engine accepts before it is stored.
+  Future<void> setPitch(double pitch) {
+    return replace(state.copyWith(pitch: PlaybackRate.clamp(pitch)));
   }
 
   /// Whether the lyrics view translates automatically.
