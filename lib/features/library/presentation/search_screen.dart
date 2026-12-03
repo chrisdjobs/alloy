@@ -63,7 +63,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _playTracks(List<Track> tracks, int index) {
     _rememberQuery();
     _unfocus();
-    widget.onPlay(tracks, index);
+    // Search is a way into the library: playing a result queues the whole
+    // library at that track's place, so playback continues after the matches
+    // instead of stopping at the end of the filtered list.
+    final library = ref.read(libraryProvider).value ?? const <Track>[];
+    final track = tracks[index];
+    final libraryIndex = library.indexWhere((item) => item.id == track.id);
+    if (libraryIndex < 0) {
+      widget.onPlay(tracks, index);
+      return;
+    }
+    widget.onPlay(library, libraryIndex);
   }
 
   void _openAlbum(Album album) {
