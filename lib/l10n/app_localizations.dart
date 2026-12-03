@@ -381,6 +381,114 @@ abstract class AppLocalizations {
   /// **'Folders · {tracks}'**
   String musicFoldersSummary(String tracks);
 
+  /// Subtitle of the music and storage row
+  ///
+  /// In en, this message translates to:
+  /// **'{tracks} · {albums} · {size}'**
+  String musicStorageSummary(String tracks, String albums, String size);
+
+  /// Label above the total size of the library on the storage settings
+  ///
+  /// In en, this message translates to:
+  /// **'Library size'**
+  String get storageLibrarySize;
+
+  /// Free space line of the storage card
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free on the device'**
+  String storageFreeSpace(String size);
+
+  /// Section of the storage settings that manages the read-audio permission
+  ///
+  /// In en, this message translates to:
+  /// **'Music access'**
+  String get musicAccessSection;
+
+  /// Row shown when the audio permission is granted
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy can read your music'**
+  String get musicAccessGranted;
+
+  /// Explanation shown when the audio permission is granted
+  ///
+  /// In en, this message translates to:
+  /// **'Audio access is on. Rescan the folder after adding new files.'**
+  String get musicAccessGrantedBody;
+
+  /// Explanation shown when the audio permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on audio access so Alloy can read the music stored on this device.'**
+  String get musicAccessDeniedBody;
+
+  /// Action that requests the read-audio permission
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get musicAccessAllow;
+
+  /// Action that opens the system settings for a permanently denied permission
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get musicAccessOpenSettings;
+
+  /// Section of the storage settings that lists cleanup options
+  ///
+  /// In en, this message translates to:
+  /// **'Free space'**
+  String get storageCleanupSection;
+
+  /// Row that lists tracks that look like the same song
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates'**
+  String get duplicatesTitle;
+
+  /// Subtitle of the duplicates row
+  ///
+  /// In en, this message translates to:
+  /// **'The same song more than once'**
+  String get duplicatesSubtitle;
+
+  /// Count and wasted size of the duplicate tracks
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {size}'**
+  String duplicatesSummary(int count, String size);
+
+  /// Shown when the library has no duplicate tracks
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicates found'**
+  String get duplicatesEmpty;
+
+  /// Row that lists tracks with no counted play
+  ///
+  /// In en, this message translates to:
+  /// **'Not listened to'**
+  String get notListenedTitle;
+
+  /// Subtitle of the not listened to row
+  ///
+  /// In en, this message translates to:
+  /// **'The ones you pass on or never finish'**
+  String get notListenedSubtitle;
+
+  /// Count and size of the tracks never played
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {size}'**
+  String notListenedSummary(int count, String size);
+
+  /// Shown when every track has at least one play
+  ///
+  /// In en, this message translates to:
+  /// **'Every track has been played'**
+  String get notListenedEmpty;
+
   /// Label of the settings hub destination in the navigation bar
   ///
   /// In en, this message translates to:

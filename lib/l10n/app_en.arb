@@ -216,6 +216,110 @@
       }
     }
   },
+  "musicStorageSummary": "{tracks} · {albums} · {size}",
+  "@musicStorageSummary": {
+    "description": "Subtitle of the music and storage row",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "albums": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrarySize": "Library size",
+  "@storageLibrarySize": {
+    "description": "Label above the total size of the library on the storage settings"
+  },
+  "storageFreeSpace": "{size} free on the device",
+  "@storageFreeSpace": {
+    "description": "Free space line of the storage card",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "musicAccessSection": "Music access",
+  "@musicAccessSection": {
+    "description": "Section of the storage settings that manages the read-audio permission"
+  },
+  "musicAccessGranted": "Alloy can read your music",
+  "@musicAccessGranted": {
+    "description": "Row shown when the audio permission is granted"
+  },
+  "musicAccessGrantedBody": "Audio access is on. Rescan the folder after adding new files.",
+  "@musicAccessGrantedBody": {
+    "description": "Explanation shown when the audio permission is granted"
+  },
+  "musicAccessDeniedBody": "Turn on audio access so Alloy can read the music stored on this device.",
+  "@musicAccessDeniedBody": {
+    "description": "Explanation shown when the audio permission is denied"
+  },
+  "musicAccessAllow": "Allow access",
+  "@musicAccessAllow": {
+    "description": "Action that requests the read-audio permission"
+  },
+  "musicAccessOpenSettings": "Open system settings",
+  "@musicAccessOpenSettings": {
+    "description": "Action that opens the system settings for a permanently denied permission"
+  },
+  "storageCleanupSection": "Free space",
+  "@storageCleanupSection": {
+    "description": "Section of the storage settings that lists cleanup options"
+  },
+  "duplicatesTitle": "Duplicates",
+  "@duplicatesTitle": {
+    "description": "Row that lists tracks that look like the same song"
+  },
+  "duplicatesSubtitle": "The same song more than once",
+  "@duplicatesSubtitle": {
+    "description": "Subtitle of the duplicates row"
+  },
+  "duplicatesSummary": "{count} · {size}",
+  "@duplicatesSummary": {
+    "description": "Count and wasted size of the duplicate tracks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesEmpty": "No duplicates found",
+  "@duplicatesEmpty": {
+    "description": "Shown when the library has no duplicate tracks"
+  },
+  "notListenedTitle": "Not listened to",
+  "@notListenedTitle": {
+    "description": "Row that lists tracks with no counted play"
+  },
+  "notListenedSubtitle": "The ones you pass on or never finish",
+  "@notListenedSubtitle": {
+    "description": "Subtitle of the not listened to row"
+  },
+  "notListenedSummary": "{count} · {size}",
+  "@notListenedSummary": {
+    "description": "Count and size of the tracks never played",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedEmpty": "Every track has been played",
+  "@notListenedEmpty": {
+    "description": "Shown when every track has at least one play"
+  },
   "meTitle": "Me",
   "@meTitle": {
     "description": "Label of the settings hub destination in the navigation bar"

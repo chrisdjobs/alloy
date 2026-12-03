@@ -178,6 +178,70 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String musicStorageSummary(String tracks, String albums, String size) {
+    return '$tracks · $albums · $size';
+  }
+
+  @override
+  String get storageLibrarySize => 'Tamaño de la biblioteca';
+
+  @override
+  String storageFreeSpace(String size) {
+    return '$size libres en el dispositivo';
+  }
+
+  @override
+  String get musicAccessSection => 'Acceso a la música';
+
+  @override
+  String get musicAccessGranted => 'Alloy puede leer tu música';
+
+  @override
+  String get musicAccessGrantedBody =>
+      'El acceso a audio está activo. Vuelve a escanear la carpeta cuando añadas archivos.';
+
+  @override
+  String get musicAccessDeniedBody =>
+      'Activa el acceso a audio para que Alloy pueda leer la música guardada en este dispositivo.';
+
+  @override
+  String get musicAccessAllow => 'Permitir acceso';
+
+  @override
+  String get musicAccessOpenSettings => 'Abrir ajustes del sistema';
+
+  @override
+  String get storageCleanupSection => 'Espacio libre';
+
+  @override
+  String get duplicatesTitle => 'Duplicados';
+
+  @override
+  String get duplicatesSubtitle => 'La misma canción más de una vez';
+
+  @override
+  String duplicatesSummary(int count, String size) {
+    return '$count · $size';
+  }
+
+  @override
+  String get duplicatesEmpty => 'No hay duplicados';
+
+  @override
+  String get notListenedTitle => 'Sin escuchar';
+
+  @override
+  String get notListenedSubtitle => 'Las que te saltas o nunca terminas';
+
+  @override
+  String notListenedSummary(int count, String size) {
+    return '$count · $size';
+  }
+
+  @override
+  String get notListenedEmpty => 'Todas las pistas se han reproducido';
+
+  @override
   String get meTitle => 'Yo';
 
   @override
