@@ -90,6 +90,27 @@ abstract final class AppGradientPresets {
         ),
       ],
     ),
+    GradientPreset(
+      id: 'evince',
+      name: 'evince',
+      base: Color(0xFF110D0B),
+      accent: Color(0xFF6A0DAD),
+      iconAsset: 'assets/icon/presets/evince/icon_legacy_1024.png',
+      glow: [
+        RadialGradient(
+          center: Alignment(0.013, -0.6161),
+          radius: 1.0013,
+          colors: [Color(0x926A0DAD), Color(0x3F6A0DAD), Color(0x006A0DAD)],
+          stops: [0, 0.534, 1],
+        ),
+        RadialGradient(
+          center: Alignment(0.476, -0.3821),
+          radius: 0.6564,
+          colors: [Color(0x5039FF14), Color(0x1C39FF14), Color(0x0039FF14)],
+          stops: [0, 0.639, 1],
+        ),
+      ],
+    ),
   ];
 
   /// The preset with [id], or null when it was never applied.

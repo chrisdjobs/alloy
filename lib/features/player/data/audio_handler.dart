@@ -41,7 +41,7 @@ final class AlloyAudioHandler extends BaseAudioHandler
   ///
   /// The system projects the position forward on its own while playing, so the
   /// session only needs an update when that projection stops being true.
-  var _lastPosition = Duration.zero;
+  Duration _lastPosition = Duration.zero;
 
   /// Upcoming tracks whose covers are resolved after the current one.
   ///

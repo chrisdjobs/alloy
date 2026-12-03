@@ -71,5 +71,6 @@ flutter:
   assets:
     - assets/icon/presets/default/icon_legacy_1024.png
     - assets/icon/presets/cpunk/icon_legacy_1024.png
+    - assets/icon/presets/evince/icon_legacy_1024.png
     - assets/fonts/licenses/
     - .env

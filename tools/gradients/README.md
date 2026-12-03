@@ -50,21 +50,31 @@ The output is a re-render of the derived preset, marked `"approximate": true`.
 ## Apply a preset
 
 ```bash
-# Normal path: the PNG carries the preset.
+# Normal path: the PNG carries the preset. Registering it does not change the
+# install default: the registry keeps "active": "default".
 python3 tools/gradients/apply_gradient.py \
-  memory/gradients/candidates/grad_003.png --set-active
+  memory/gradients/candidates/grad_003.png --name sunset
 
-# Rename while applying; the slug becomes the preset id.
+# Change the install default and the boot splash. Only on explicit request:
+# this points flutter_launcher_icons.yaml at the preset and runs the launcher
+# tool.
 python3 tools/gradients/apply_gradient.py \
-  memory/gradients/candidates/grad_003.png --name sunset --set-active
+  assets/icon/presets/sunset/preset.json --set-active
 
-# A JSON does the same; without --set-active it is registered but stays inactive.
+# A JSON registers the same way; without --set-active it stays inactive.
 python3 tools/gradients/apply_gradient.py \
   memory/gradients/candidates/grad_003.json
 ```
 
 A PNG without embedded metadata stops with an error: pass the matching `.json`
 or derive one with `--from-image`. The script never guesses a preset.
+
+`--set-active` is reserved for the install default: it regenerates the generic
+`ic_launcher` resources that Android uses for the boot splash and rewrites every
+`<activity-alias android:icon>` to `@mipmap/ic_launcher`; restore each alias to
+its own `@mipmap/ic_launcher_<id>` afterwards. A new selectable preset also
+needs its manifest alias and its `icon_legacy_1024.png` under
+`flutter: assets:` in `pubspec.yaml`; the script writes neither. Decision 0028.
 
 Refresh derived fields after changing a generator rule:
 

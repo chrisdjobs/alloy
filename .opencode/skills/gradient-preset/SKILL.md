@@ -11,12 +11,13 @@ without a path, ask for the file name; never guess which file they mean.
 
 **Steps**
 
-1. From the repo root run `python3 tools/gradients/apply_gradient.py <path> --set-active`.
+1. From the repo root run `python3 tools/gradients/apply_gradient.py <path> --name <slug>`.
    Add `--name <slug>` only if the user gave a name. The script reads the
    preset from the PNG metadata or the JSON, writes `assets/icon/presets/<name>/`,
-   updates `assets/icon/presets.json`, regenerates the Dart file, points
-   `flutter_launcher_icons.yaml` at the preset's legacy, background, foreground
-   and monochrome files and runs the launcher tool.
+   updates `assets/icon/presets.json` and regenerates the Dart file. Do not add
+   `--set-active` unless the user explicitly asks to change the install default
+   and the boot splash: that flag points `flutter_launcher_icons.yaml` at the
+   preset, regenerates the generic launcher icon and runs the launcher tool.
 2. When the generator changes a derived rule, run
    `python3 tools/gradients/apply_gradient.py --refresh` (no source): it
    re-normalizes every registered preset, re-derives the `glow`, and rewrites
@@ -39,6 +40,11 @@ without a path, ask for the file name; never guess which file they mean.
 
 - Never edit `lib/shared/design/gradient_presets.dart` or
   `assets/icon/presets.json` by hand; both are generated.
+- The active preset stays `default` (decision 0028): it drives the install
+  default and the Android boot splash. A new preset is selectable only after
+  `AndroidManifest.xml` has its `MainActivity<Id>` alias pointing at
+  `@mipmap/ic_launcher_<id>` and its `icon_legacy_1024.png` is listed under
+  `flutter: assets:` in `pubspec.yaml`; `--set-active` does neither.
 - The hand-made icon lives in `assets/icon/presets/default/` (colored four-bar
   mark on flat `#111114`). A preset can reference it with `"hand_made": true`
   and then only supplies the glow: never re-render or move that icon, and never

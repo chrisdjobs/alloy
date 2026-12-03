@@ -1,0 +1,119 @@
+{
+  "schema": 5,
+  "id": "evince",
+  "name": "evince",
+  "approximate": false,
+  "base": "#110D0B",
+  "layers": [
+    {
+      "center": [
+        0.013,
+        -0.643
+      ],
+      "radius": 1.054,
+      "stops": [
+        {
+          "color": "#6A0DAD",
+          "position": 0.0,
+          "alpha": 0.951
+        },
+        {
+          "color": "#6A0DAD",
+          "position": 0.534,
+          "alpha": 0.412
+        },
+        {
+          "color": "#6A0DAD",
+          "position": 1.0,
+          "alpha": 0.0
+        }
+      ]
+    },
+    {
+      "center": [
+        0.476,
+        -0.019
+      ],
+      "radius": 0.691,
+      "stops": [
+        {
+          "color": "#39FF14",
+          "position": 0.0,
+          "alpha": 0.521
+        },
+        {
+          "color": "#39FF14",
+          "position": 0.639,
+          "alpha": 0.182
+        },
+        {
+          "color": "#39FF14",
+          "position": 1.0,
+          "alpha": 0.0
+        }
+      ]
+    }
+  ],
+  "glow": [
+    {
+      "center": [
+        0.013,
+        -0.6161
+      ],
+      "radius": 1.0013,
+      "stops": [
+        {
+          "color": "#6A0DAD",
+          "position": 0.0,
+          "alpha": 0.5706
+        },
+        {
+          "color": "#6A0DAD",
+          "position": 0.534,
+          "alpha": 0.2472
+        },
+        {
+          "color": "#6A0DAD",
+          "position": 1.0,
+          "alpha": 0.0
+        }
+      ]
+    },
+    {
+      "center": [
+        0.476,
+        -0.3821
+      ],
+      "radius": 0.6564,
+      "stops": [
+        {
+          "color": "#39FF14",
+          "position": 0.0,
+          "alpha": 0.3126
+        },
+        {
+          "color": "#39FF14",
+          "position": 0.639,
+          "alpha": 0.1092
+        },
+        {
+          "color": "#39FF14",
+          "position": 1.0,
+          "alpha": 0.0
+        }
+      ]
+    }
+  ],
+  "accent": "#6A0DAD",
+  "render": {
+    "grain": 0.0151,
+    "seed": 1245315470
+  },
+  "icon": {
+    "dir": "assets/icon/presets/evince",
+    "legacy": "assets/icon/presets/evince/icon_legacy_1024.png",
+    "adaptive_background": "assets/icon/presets/evince/icon_adaptive_background.png",
+    "foreground": "assets/icon/presets/default/ic_launcher_foreground.png",
+    "monochrome": "assets/icon/ic_launcher_monochrome.png"
+  }
+}

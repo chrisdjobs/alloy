@@ -63,6 +63,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".MainActivityEvince"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_evince"
+            android:targetActivity=".LauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <!-- Hands the launcher intent to MainActivity and disappears. -->
         <activity
             android:name=".LauncherActivity"
