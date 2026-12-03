@@ -22,11 +22,16 @@ class SettingsSubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: Column(
         children: [
+          // The header stays put while the body scrolls, like a pinned app bar.
           _SettingsHeader(title: title),
-          ...children,
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              children: children,
+            ),
+          ),
         ],
       ),
     );

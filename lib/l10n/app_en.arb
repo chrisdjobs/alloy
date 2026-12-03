@@ -149,6 +149,10 @@
   "@languageTitle": {
     "description": "Settings screen with the language override"
   },
+  "globalLanguage": "App Language",
+  "@globalLanguage": {
+    "description": "Card that opens the picker of the language of the whole app"
+  },
   "systemLanguage": "System language",
   "@systemLanguage": {
     "description": "Language option that follows the phone's locale"
@@ -511,6 +515,14 @@
   "aboutTitle": "About",
   "@aboutTitle": {
     "description": "Settings screen with the app version and credits; not built yet"
+  },
+  "aboutDescription": "Alloy is your local music player. It plays the tracks you already own, stored on this device, with no accounts and nothing leaving it.",
+  "@aboutDescription": {
+    "description": "One-line description of the app on the About screen"
+  },
+  "versionLabel": "Version",
+  "@versionLabel": {
+    "description": "Label before the app version on the About screen"
   },
   "developerSection": "Developer",
   "@developerSection": {

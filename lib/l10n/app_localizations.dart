@@ -315,6 +315,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageTitle;
 
+  /// Card that opens the picker of the language of the whole app
+  ///
+  /// In en, this message translates to:
+  /// **'App Language'**
+  String get globalLanguage;
+
   /// Language option that follows the phone's locale
   ///
   /// In en, this message translates to:
@@ -764,6 +770,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get aboutTitle;
+
+  /// One-line description of the app on the About screen
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy is your local music player. It plays the tracks you already own, stored on this device, with no accounts and nothing leaving it.'**
+  String get aboutDescription;
+
+  /// Label before the app version on the About screen
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
 
   /// Settings section with the tools for development
   ///

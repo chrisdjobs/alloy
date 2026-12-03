@@ -123,6 +123,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageTitle => 'Idioma';
 
   @override
+  String get globalLanguage => 'Idioma de la app';
+
+  @override
   String get systemLanguage => 'Idioma del sistema';
 
   @override
@@ -395,6 +398,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutTitle => 'Acerca de';
+
+  @override
+  String get aboutDescription =>
+      'Alloy es tu reproductor de música local. Reproduce las pistas que ya tienes, guardadas en este dispositivo, sin cuentas y sin que nada salga de él.';
+
+  @override
+  String get versionLabel => 'Versión';
 
   @override
   String get developerSection => 'Desarrollador';

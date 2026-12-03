@@ -17,6 +17,7 @@ import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
+import 'package:alloy/features/settings/presentation/about_screen.dart';
 import 'package:alloy/features/settings/presentation/appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/audio_screen.dart';
 import 'package:alloy/features/settings/presentation/equalizer_screen.dart';
@@ -469,11 +470,8 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                   ),
                   GoRoute(
                     path: 'about',
-                    builder: (context, state) => panelScope(
-                      child: SettingsPlaceholderScreen(
-                        title: AppLocalizations.of(context).aboutTitle,
-                      ),
-                    ),
+                    builder: (context, state) =>
+                        panelScope(child: const AboutScreen()),
                   ),
                   GoRoute(
                     path: 'logs',
