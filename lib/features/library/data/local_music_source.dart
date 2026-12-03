@@ -106,6 +106,7 @@ final class LocalMusicSource implements MusicSource {
       sampleRateHz: Value(tags.sampleRateHz),
       bitrateKbps: Value(tags.bitrateKbps),
       format: Value(tags.format),
+      fileSize: Value(tags.fileSize),
       artworkRef: Value(tags.artworkRef),
       lyrics: Value(tags.lyrics),
       // dateAdded is absent so a rescan keeps the original value.
@@ -126,6 +127,7 @@ final class LocalMusicSource implements MusicSource {
       sampleRateHz: row.sampleRateHz,
       bitrateKbps: row.bitrateKbps,
       format: row.format,
+      fileSize: row.fileSize,
       lyrics: row.lyrics,
       dateAdded: row.dateAdded,
       isFavorite: row.isFavorite,

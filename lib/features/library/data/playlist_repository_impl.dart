@@ -290,6 +290,7 @@ final class PlaylistRepositoryImpl implements PlaylistRepository {
     sampleRateHz: row.sampleRateHz,
     bitrateKbps: row.bitrateKbps,
     format: row.format,
+    fileSize: row.fileSize,
     lyrics: row.lyrics,
     dateAdded: row.dateAdded,
     isFavorite: row.isFavorite,
