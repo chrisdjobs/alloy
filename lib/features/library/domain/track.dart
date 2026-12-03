@@ -26,6 +26,9 @@ abstract class Track with _$Track {
     int? bitrateKbps,
     String? format,
 
+    /// Size of the source item in bytes, when the source reports one.
+    int? fileSize,
+
     /// Lyrics embedded in the file tags, read on demand by the player.
     String? lyrics,
 
