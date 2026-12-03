@@ -153,12 +153,34 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(playbackSpeed: PlaybackRate.clamp(speed)));
   }
 
+  /// Moves the speed in memory so a drag follows the finger.
+  ///
+  /// [persistPlaybackSpeed] stores it once the slider is released, so a drag
+  /// does not write the settings once per frame.
+  void previewPlaybackSpeed(double speed) {
+    state = state.copyWith(playbackSpeed: PlaybackRate.clamp(speed));
+  }
+
+  /// Stores the speed as it stands after a drag.
+  Future<void> persistPlaybackSpeed() => replace(state);
+
   /// Sets the pitch factor.
   ///
   /// The value is clamped to the range the engine accepts before it is stored.
   Future<void> setPitch(double pitch) {
     return replace(state.copyWith(pitch: PlaybackRate.clamp(pitch)));
   }
+
+  /// Moves the pitch in memory so a drag follows the finger.
+  ///
+  /// [persistPitch] stores it once the slider is released, so a drag does not
+  /// write the settings once per frame.
+  void previewPitch(double pitch) {
+    state = state.copyWith(pitch: PlaybackRate.clamp(pitch));
+  }
+
+  /// Stores the pitch as it stands after a drag.
+  Future<void> persistPitch() => replace(state);
 
   /// Whether the lyrics view translates automatically.
   Future<void> setAutoTranslateLyrics(bool enabled) {
