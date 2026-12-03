@@ -1,3 +1,4 @@
+import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
 
@@ -43,6 +44,12 @@ abstract final class SettingsCodec {
   /// Row holding the comma-separated equalizer gains in decibels.
   static const equalizerGainsDbKey = 'equalizer_gains_db';
 
+  /// Row holding the playback speed factor.
+  static const playbackSpeedKey = 'playback_speed';
+
+  /// Row holding the pitch factor.
+  static const pitchKey = 'pitch';
+
   /// Row holding whether the first-run onboarding was completed.
   static const onboardingCompletedKey = 'onboarding_completed';
 
@@ -86,6 +93,9 @@ abstract final class SettingsCodec {
       equalizerGainsDb:
           _decodeGains(entries[equalizerGainsDbKey]) ??
           defaults.equalizerGainsDb,
+      playbackSpeed:
+          _decodeRate(entries[playbackSpeedKey]) ?? defaults.playbackSpeed,
+      pitch: _decodeRate(entries[pitchKey]) ?? defaults.pitch,
       autoTranslateLyrics:
           _decodeBool(entries[autoTranslateLyricsKey]) ??
           defaults.autoTranslateLyrics,
@@ -123,11 +133,19 @@ abstract final class SettingsCodec {
       equalizerGainsDbKey: settings.equalizerGainsDb
           .map((gain) => gain.toStringAsFixed(1))
           .join(','),
+      playbackSpeedKey: '${settings.playbackSpeed}',
+      pitchKey: '${settings.pitch}',
       autoTranslateLyricsKey: settings.autoTranslateLyrics ? 'true' : 'false',
       if (translationLanguage.isNotEmpty)
         translationLanguageKey: translationLanguage,
       onboardingCompletedKey: settings.onboardingCompleted ? 'true' : 'false',
     };
+  }
+
+  /// Decodes a speed or pitch factor, clamped into the supported range.
+  static double? _decodeRate(String? value) {
+    final rate = value == null ? null : double.tryParse(value);
+    return rate == null ? null : PlaybackRate.clamp(rate);
   }
 
   /// Decodes the stored curve; a malformed or incomplete one is dropped.

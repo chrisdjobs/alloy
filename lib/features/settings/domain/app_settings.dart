@@ -1,3 +1,4 @@
+import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -75,6 +76,12 @@ abstract class AppSettings with _$AppSettings {
     /// Gain in decibels of each band, in the order of
     /// [EqualizerBands.frequencies].
     @Default(EqualizerBands.flatGains) List<double> equalizerGainsDb,
+
+    /// Playback speed, where [PlaybackRate.normal] leaves the sound untouched.
+    @Default(PlaybackRate.normal) double playbackSpeed,
+
+    /// Pitch factor, where [PlaybackRate.normal] keeps the original key.
+    @Default(PlaybackRate.normal) double pitch,
 
     /// Whether the lyrics view translates the lines when it opens.
     @Default(false) bool autoTranslateLyrics,
