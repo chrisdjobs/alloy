@@ -7,6 +7,22 @@ final class PermissionHandlerAudioPermission implements AudioPermission {
   const new();
 
   @override
+  Future<AudioPermissionStatus> status() async {
+    final audio = await Permission.audio.status;
+    if (audio.isGranted || audio.isLimited) {
+      return AudioPermissionStatus.granted;
+    }
+    final storage = await Permission.storage.status;
+    if (storage.isGranted || storage.isLimited) {
+      return AudioPermissionStatus.granted;
+    }
+    if (audio.isPermanentlyDenied || storage.isPermanentlyDenied) {
+      return AudioPermissionStatus.permanentlyDenied;
+    }
+    return AudioPermissionStatus.denied;
+  }
+
+  @override
   Future<AudioPermissionStatus> request() async {
     final audio = await Permission.audio.request();
     if (audio.isGranted || audio.isLimited) {
@@ -26,5 +42,10 @@ final class PermissionHandlerAudioPermission implements AudioPermission {
       return AudioPermissionStatus.permanentlyDenied;
     }
     return AudioPermissionStatus.denied;
+  }
+
+  @override
+  Future<void> openSettings() async {
+    await openAppSettings();
   }
 }

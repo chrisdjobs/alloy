@@ -77,7 +77,7 @@ void main() {
   test('denied permission fails the scan before reading files', () async {
     files.folders['/music'] = [_tags('/music/a.mp3')];
     picker.folder = '/music';
-    permission.status = AudioPermissionStatus.denied;
+    permission.requestStatus = AudioPermissionStatus.denied;
 
     final result = await repository.scanFolder();
 

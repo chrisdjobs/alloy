@@ -15,8 +15,15 @@ enum AudioPermissionStatus {
 /// Android scoped storage needs a runtime permission; desktop returns
 /// [AudioPermissionStatus.granted] because the folder picker grants access.
 abstract interface class AudioPermission {
+  /// Current status, without prompting the user.
+  Future<AudioPermissionStatus> status();
+
   /// Requests access and returns the resulting status.
   Future<AudioPermissionStatus> request();
+
+  /// Opens the system settings of the app, where a permanently denied
+  /// permission can be turned back on.
+  Future<void> openSettings();
 }
 
 /// Permission that is always granted, used on platforms without a runtime
@@ -26,6 +33,12 @@ final class GrantedAudioPermission implements AudioPermission {
   const new();
 
   @override
+  Future<AudioPermissionStatus> status() async => AudioPermissionStatus.granted;
+
+  @override
   Future<AudioPermissionStatus> request() async =>
       AudioPermissionStatus.granted;
+
+  @override
+  Future<void> openSettings() async {}
 }

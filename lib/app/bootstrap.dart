@@ -55,6 +55,7 @@ import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/settings/data/database/settings_database.dart';
 import 'package:alloy/features/settings/data/drift_settings_repository.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
+import 'package:alloy/features/settings/presentation/audio_permission_provider.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/gradient_presets.dart';
@@ -97,13 +98,14 @@ Future<void> bootstrap() async {
     database: database,
     files: const DartIoLocalAudioFiles(),
   );
+  final audioPermission = platform.isAndroid
+      ? const PermissionHandlerAudioPermission()
+      : const GrantedAudioPermission();
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
     folderPicker: const FilePickerFolderPicker(),
-    permission: platform.isAndroid
-        ? const PermissionHandlerAudioPermission()
-        : const GrantedAudioPermission(),
+    permission: audioPermission,
     folderStore: const DartIoFolderStore(),
   );
   final playlistRepository = PlaylistRepositoryImpl(database: database);
@@ -238,6 +240,7 @@ Future<void> bootstrap() async {
         }),
         appIconSwitcherProvider.overrideWithValue(appIconSwitcher),
         onboardingRepositoryProvider.overrideWithValue(onboardingRepository),
+        audioPermissionProvider.overrideWithValue(audioPermission),
         notificationPermissionProvider.overrideWithValue(
           notificationPermission,
         ),
