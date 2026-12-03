@@ -1,6 +1,7 @@
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
+import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 
 /// Resolves the URI the engine opens for [track].
@@ -54,6 +55,18 @@ abstract interface class PlaybackEngine {
 
   /// Sets how playback continues after the current track.
   Future<Result<void>> setRepeatMode(RepeatMode mode);
+
+  /// Sets the playback speed.
+  ///
+  /// `1` is normal speed; values outside [PlaybackRate.min]..[PlaybackRate.max]
+  /// are clamped by the engine.
+  Future<Result<void>> setSpeed(double speed);
+
+  /// Sets the pitch factor.
+  ///
+  /// `1` keeps the original key; values outside [PlaybackRate.min]..
+  /// [PlaybackRate.max] are clamped by the engine.
+  Future<Result<void>> setPitch(double pitch);
 
   /// Shapes the output with [gains], or bypasses the equalizer when [enabled]
   /// is false.

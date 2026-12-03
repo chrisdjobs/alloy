@@ -45,6 +45,12 @@ final class FakePlaybackEngine implements PlaybackEngine {
   /// Values received by [setRepeatMode], in order.
   final List<RepeatMode> repeatModes = [];
 
+  /// Values received by [setSpeed], in order.
+  final List<double> speeds = [];
+
+  /// Values received by [setPitch], in order.
+  final List<double> pitches = [];
+
   /// Positions received by [seek], in order.
   final List<Duration> seeks = [];
 
@@ -220,6 +226,25 @@ final class FakePlaybackEngine implements PlaybackEngine {
 
     repeatModes.add(mode);
     _emit(_state.copyWith(repeatMode: mode));
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setSpeed(double speed) async {
+    final failure = _takeFailure();
+    if (failure != null) return failure;
+
+    speeds.add(speed);
+    _emit(_state.copyWith(speed: speed));
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setPitch(double pitch) async {
+    final failure = _takeFailure();
+    if (failure != null) return failure;
+
+    pitches.add(pitch);
     return const Ok<void>(null);
   }
 

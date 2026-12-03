@@ -6,6 +6,7 @@ import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
+import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:audio_service/audio_service.dart'
     show AudioServiceRepeatMode, AudioServiceShuffleMode;
@@ -205,6 +206,23 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
       RepeatMode.one => AudioServiceRepeatMode.one,
     }),
   );
+
+  /// Sets the speed, clamped into the range both platforms support.
+  ///
+  /// On Linux just_audio routes this to media_kit's `setRate`, so the shared
+  /// implementation covers both backends.
+  @override
+  Future<Result<void>> setSpeed(double speed) =>
+      _guard(() => _player.setSpeed(PlaybackRate.clamp(speed)));
+
+  /// Sets the pitch factor, clamped into the range both platforms support.
+  ///
+  /// Linux applies it only when `JustAudioMediaKit.pitch` is enabled; changing
+  /// it there also rewrites mpv's audio filter chain, which drops the
+  /// equalizer curve until the next equalizer push.
+  @override
+  Future<Result<void>> setPitch(double pitch) =>
+      _guard(() => _player.setPitch(PlaybackRate.clamp(pitch)));
 
   @override
   Future<Result<void>> applyEqualizer({
