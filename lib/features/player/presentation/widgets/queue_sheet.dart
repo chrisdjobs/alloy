@@ -17,6 +17,7 @@ Future<void> showQueueSheet(
   BuildContext context, {
   Set<String> favoriteTrackIds = const <String>{},
   ValueChanged<Track>? onToggleFavorite,
+  ValueChanged<Track>? onAddToPlaylist,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -34,6 +35,7 @@ Future<void> showQueueSheet(
         scrollController: scrollController,
         favoriteTrackIds: favoriteTrackIds,
         onToggleFavorite: onToggleFavorite,
+        onAddToPlaylist: onAddToPlaylist,
       ),
     ),
   );
@@ -46,6 +48,7 @@ class QueueSheet extends ConsumerStatefulWidget {
     required this.scrollController,
     this.favoriteTrackIds = const <String>{},
     this.onToggleFavorite,
+    this.onAddToPlaylist,
     super.key,
   });
 
@@ -57,6 +60,9 @@ class QueueSheet extends ConsumerStatefulWidget {
 
   /// Flips the favorite flag of a queued track.
   final ValueChanged<Track>? onToggleFavorite;
+
+  /// Opens the add-to-playlist sheet for the given track.
+  final ValueChanged<Track>? onAddToPlaylist;
 
   @override
   ConsumerState<QueueSheet> createState() => _QueueSheetState();
@@ -74,6 +80,22 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
     widget.onToggleFavorite?.call(track);
   }
 
+  /// Track highlighted in the list, or null while the index is unknown.
+  Track? _currentTrack(List<Track> queue, int? index) {
+    if (index == null || index < 0 || index >= queue.length) return null;
+    return queue[index];
+  }
+
+  /// "471 tracks · 27h 19min" for the queue header.
+  String _summary(AppLocalizations l10n, List<Track> queue) {
+    var totalMs = 0;
+    for (final track in queue) {
+      totalMs += track.durationMs ?? 0;
+    }
+    return '${l10n.trackCount(queue.length)} · '
+        '${formatTotalDuration(Duration(milliseconds: totalMs))}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -87,9 +109,11 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
           queue: playback.value?.queue ?? const <Track>[],
           index: playback.value?.queueIndex,
           playing: playback.value?.playing ?? false,
+          shuffle: playback.value?.shuffle ?? false,
         ),
       ),
     );
+    final currentTrack = _currentTrack(view.queue, view.index);
 
     return SafeArea(
       top: false,
@@ -114,7 +138,39 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
               AppSpacing.page,
               AppSpacing.sm,
             ),
-            child: Text(l10n.queue, style: AppTextStyles.title),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.queue, style: AppTextStyles.title),
+                if (view.queue.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _summary(l10n, view.queue),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.trackArtist.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed:
+                            currentTrack == null ||
+                                widget.onAddToPlaylist == null
+                            ? null
+                            : () => widget.onAddToPlaylist!(currentTrack),
+                        tooltip: l10n.addToPlaylist,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(context.icons.playlistAdd),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
           ),
           Expanded(
             child: () {
@@ -136,6 +192,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                 queue: view.queue,
                 index: view.index,
                 playing: view.playing,
+                reorderable: !view.shuffle,
                 scrollController: widget.scrollController,
                 favoriteTrackIds: _favoriteTrackIds,
                 onToggleFavorite: _toggleFavorite,
@@ -153,6 +210,7 @@ class _QueueList extends ConsumerWidget {
     required this.queue,
     required this.index,
     required this.playing,
+    required this.reorderable,
     required this.scrollController,
     required this.favoriteTrackIds,
     required this.onToggleFavorite,
@@ -161,6 +219,9 @@ class _QueueList extends ConsumerWidget {
   final List<Track> queue;
   final int? index;
   final bool playing;
+
+  /// Whether rows can be dragged; a shuffled queue cannot.
+  final bool reorderable;
   final ScrollController scrollController;
   final Set<String> favoriteTrackIds;
   final ValueChanged<Track>? onToggleFavorite;
@@ -185,6 +246,7 @@ class _QueueList extends ConsumerWidget {
           current: current,
           playing: current && playing,
           favorite: favoriteTrackIds.contains(track.id),
+          showDragHandle: reorderable,
           onToggleFavorite: onToggleFavorite == null
               ? null
               : () => onToggleFavorite!(track),
@@ -212,6 +274,7 @@ class _QueueRow extends StatelessWidget {
     required this.current,
     required this.playing,
     required this.favorite,
+    required this.showDragHandle,
     required this.onTap,
     this.onToggleFavorite,
     super.key,
@@ -222,6 +285,7 @@ class _QueueRow extends StatelessWidget {
   final bool current;
   final bool playing;
   final bool favorite;
+  final bool showDragHandle;
   final VoidCallback onTap;
   final VoidCallback? onToggleFavorite;
 
@@ -297,14 +361,15 @@ class _QueueRow extends StatelessWidget {
                   color: favorite ? accent : AppColors.textMuted,
                 ),
               ),
-            ReorderableDragStartListener(
-              index: index,
-              child: Icon(
-                context.icons.dragHandle,
-                color: AppColors.textMuted,
-                size: AppSpacing.lg,
+            if (showDragHandle)
+              ReorderableDragStartListener(
+                index: index,
+                child: Icon(
+                  context.icons.dragHandle,
+                  color: AppColors.textMuted,
+                  size: AppSpacing.lg,
+                ),
               ),
-            ),
           ],
         ),
       ),

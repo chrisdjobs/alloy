@@ -218,12 +218,13 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           ),
                         ),
                         onRestorePrevious: (previous) async {
-                          if (previous == null || previous.queue.isEmpty) {
+                          if (previous == null ||
+                              previous.originalQueue.isEmpty) {
                             return;
                           }
                           await player.loadQueueAndSeek(
-                            previous.queue,
-                            previous.queueIndex ?? 0,
+                            previous.originalQueue,
+                            previous.originalIndex ?? 0,
                             previous.position,
                             playing: previous.playing,
                           );

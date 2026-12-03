@@ -527,10 +527,11 @@ class PlayerNotifier extends _$PlayerNotifier {
         final current = engine.currentState;
         // An empty engine has nothing worth remembering; keeping the saved
         // session also covers the window before restore finishes.
-        if (current.queue.isEmpty) break;
+        final sequence = current.originalQueue;
+        if (sequence.isEmpty) break;
         final session = PlaybackSession(
-          trackIds: [for (final track in current.queue) track.id],
-          queueIndex: current.queueIndex,
+          trackIds: [for (final track in sequence) track.id],
+          queueIndex: current.originalIndex,
           positionMs: current.position.inMilliseconds,
           shuffle: current.shuffle,
           repeatMode: current.repeatMode,

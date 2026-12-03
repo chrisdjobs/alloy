@@ -33,6 +33,13 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   final AlloyAudioHandler handler;
   List<Track> _queue = const [];
 
+  /// Whether the backend plays the shuffle order just_audio generates.
+  ///
+  /// The queue sheet paints the order just_audio reports, so a backend that
+  /// keeps its own order cannot follow it. Android does; media_kit shuffles
+  /// its own playlist and ignores the order just_audio sends.
+  bool get supportsShuffleOrder => true;
+
   /// Re-applies the curve when the current track changes.
   late final StreamSubscription<int?> _equalizerWatch;
 
@@ -66,12 +73,23 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
     if (tracks.isEmpty) {
       return const Err(Failure.unknown(message: 'Cannot load an empty queue'));
     }
+    if (initialIndex < 0 || initialIndex >= tracks.length) {
+      return const Err(Failure.unknown(message: 'Queue index out of range'));
+    }
+    // The player keeps this order as its sequence; shuffle is a separate
+    // permutation on top, so the loaded order is never destroyed.
     _queue = List.unmodifiable(tracks);
     final result = await _guard(
       () => handler.setPlaylist(_queue, initialIndex: initialIndex),
     );
     if (result.isErr) return result;
     _platformActive = true;
+    // A queue loaded while shuffle is on starts a fresh random order with the
+    // selected track at the top, which is what the sheet shows as row one.
+    if (_player.shuffleModeEnabled) {
+      final shuffled = await _reshuffleAroundCurrent();
+      if (shuffled.isErr) return shuffled;
+    }
     // The platform player only exists once a source is loaded, so the curve is
     // applied again here instead of relying on the call at startup.
     await _guard(applyStoredEqualizer);
@@ -93,6 +111,14 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   }
 
   Future<Result<void>> _reorderQueue(int oldIndex, int newIndex) async {
+    // A shuffled queue is a permutation of the loaded order, and the player
+    // has no API to move an item inside that permutation; the sheet hides the
+    // drag handles, so reaching this point is a caller bug.
+    if (_player.shuffleModeEnabled) {
+      return const Err(
+        Failure.unknown(message: 'Cannot reorder a shuffled queue'),
+      );
+    }
     if (oldIndex < 0 || oldIndex >= _queue.length) {
       return const Err(Failure.unknown(message: 'Queue index out of range'));
     }
@@ -127,19 +153,49 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   @override
   Future<Result<void>> skipNext() => _guard(handler.skipToNext);
 
+  /// Jumps to the row at [index] of the queue the sheet paints.
+  ///
+  /// The row index is a position in the effective order, which only matches
+  /// the player sequence when shuffle is off; the mapping goes through the
+  /// player's own permutation.
   @override
-  Future<Result<void>> skipToQueueItem(int index) =>
-      _guard(() => handler.skipToQueueItem(index));
+  Future<Result<void>> skipToQueueItem(int index) async {
+    final effective = _player.effectiveIndices;
+    if (index < 0 || index >= effective.length) {
+      return const Err(Failure.unknown(message: 'Queue index out of range'));
+    }
+    return await _guard(() => handler.skipToQueueItem(effective[index]));
+  }
 
   @override
   Future<Result<void>> skipPrevious() => _guard(handler.skipToPrevious);
 
+  /// Enables or disables shuffle, delegating the order to just_audio.
+  ///
+  /// The player keeps the loaded sequence untouched and applies a permutation
+  /// on top, so the queue sheet can paint the effective order while disabling
+  /// shuffle returns to the original one without reloading or switching track.
   @override
-  Future<Result<void>> setShuffle(bool enabled) => _guard(
-    () => handler.setShuffleMode(
-      enabled ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
-    ),
-  );
+  Future<Result<void>> setShuffle(bool enabled) async {
+    final result = await _guard(
+      () => handler.setShuffleMode(
+        enabled ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
+      ),
+    );
+    if (result.isErr || !enabled) return result;
+    // The current track leads the new random order, so the first row of the
+    // sheet is the track that is playing.
+    return await _reshuffleAroundCurrent();
+  }
+
+  /// Reshuffles the player order with the current track first.
+  ///
+  /// Backends that do not follow just_audio's order keep the permutation the
+  /// load generated; there is nothing better to show for them.
+  Future<Result<void>> _reshuffleAroundCurrent() async {
+    if (!supportsShuffleOrder) return const Ok<void>(null);
+    return await _guard(_player.shuffle);
+  }
 
   @override
   Future<Result<void>> setRepeatMode(RepeatMode mode) => _guard(
@@ -181,8 +237,19 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   }
 
   PlaybackState _snapshot(PlayerState state) {
-    final index = _player.currentIndex;
-    final track = _trackAt(index);
+    final originalIndex = _player.currentIndex;
+    final effective = _player.effectiveIndices;
+    // The sequence and the loaded queue are swapped together; if they do not
+    // line up yet the load is still in flight, so the loaded order is shown
+    // until the player catches up.
+    final aligned = effective.length == _queue.length;
+    final queue = aligned
+        ? [for (final index in effective) _queue[index]]
+        : _queue;
+    final effectiveIndex = originalIndex == null
+        ? null
+        : effective.indexOf(originalIndex);
+    final track = _trackAt(originalIndex);
     return PlaybackState(
       playing: state.playing,
       processingState: _processingState(state.processingState),
@@ -195,9 +262,13 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
         LoopMode.all => RepeatMode.all,
         LoopMode.one => RepeatMode.one,
       },
-      queueIndex: index,
-      queueLength: _queue.isEmpty ? null : _queue.length,
-      queue: _queue,
+      queueIndex: effectiveIndex == null || effectiveIndex < 0
+          ? null
+          : effectiveIndex,
+      queueLength: queue.isEmpty ? null : queue.length,
+      queue: queue,
+      originalQueue: _queue,
+      originalIndex: originalIndex,
       duration: _player.duration ?? track?.duration,
       track: track,
     );

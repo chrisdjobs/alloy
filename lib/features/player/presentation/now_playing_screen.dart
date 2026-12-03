@@ -373,7 +373,11 @@ class _PanelContent extends ConsumerWidget {
                   lyricsSelected: showLyrics,
                   onLyrics: onToggleLyrics,
                   onQueue: () => unawaited(
-                    showQueueSheet(context, onToggleFavorite: onToggleFavorite),
+                    showQueueSheet(
+                      context,
+                      onToggleFavorite: onToggleFavorite,
+                      onAddToPlaylist: onAddToPlaylist,
+                    ),
                   ),
                   onStop: () =>
                       unawaited(ref.read(playerProvider.notifier).stop()),

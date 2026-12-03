@@ -16,6 +16,11 @@ final class LinuxPlaybackEngine extends AudioServicePlaybackEngine {
   /// Creates an engine around [handler].
   new({required super.handler});
 
+  /// media_kit shuffles its own playlist and ignores the order just_audio
+  /// sends, so the queue sheet cannot follow the order that plays on Linux.
+  @override
+  bool get supportsShuffleOrder => false;
+
   /// Starts the audio service and returns an engine driving it.
   ///
   /// The generated plugin registrant already installed the MPRIS platform

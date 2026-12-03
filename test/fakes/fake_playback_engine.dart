@@ -80,6 +80,8 @@ final class FakePlaybackEngine implements PlaybackEngine {
         queueIndex: initialIndex,
         queueLength: tracks.length,
         queue: tracks,
+        originalQueue: tracks,
+        originalIndex: initialIndex,
         track: track,
         duration: track.duration,
         position: Duration.zero,
@@ -118,6 +120,8 @@ final class FakePlaybackEngine implements PlaybackEngine {
       _state.copyWith(
         queue: reordered,
         queueIndex: movedIndex,
+        originalQueue: reordered,
+        originalIndex: movedIndex,
         track: currentTrack ?? _state.track,
       ),
     );
@@ -275,6 +279,7 @@ final class FakePlaybackEngine implements PlaybackEngine {
     _emit(
       _state.copyWith(
         queueIndex: index,
+        originalIndex: index,
         track: track,
         duration: track.duration,
         position: Duration.zero,

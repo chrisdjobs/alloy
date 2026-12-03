@@ -215,7 +215,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final restore =
         widget.backToMusicOnLeaving &&
         previous != null &&
-        previous.queue.isNotEmpty;
+        previous.originalQueue.isNotEmpty;
     // Pause first so the deck never sounds while the queue is replaced.
     await widget.onPause();
     if (activation != _activation) return;
@@ -334,15 +334,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   /// Whether the player queue is this deck, at the same position.
   ///
   /// The screen owns the queue only after loading the deck itself; when the
-  /// listener plays something else, the card must not seek inside it.
+  /// listener plays something else, the card must not seek inside it. The deck
+  /// is the player's loaded order, so the comparison uses
+  /// [PlaybackState.originalIndex].
   bool _ownsQueue(PlaybackState? playback) {
-    final queueIndex = playback?.queueIndex;
+    final index = playback?.originalIndex;
     return playback != null &&
-        queueIndex != null &&
-        queueIndex >= 0 &&
-        queueIndex < _deck.length &&
+        index != null &&
+        index >= 0 &&
+        index < _deck.length &&
         playback.queueLength == _deck.length &&
-        playback.track?.id == _deck[queueIndex].id;
+        playback.track?.id == _deck[index].id;
   }
 
   /// Applies the preview seek and advances when the preview is over.
@@ -352,9 +354,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     if (playback == null || current == null) return;
 
     final owned = _ownsQueue(playback);
-    if (owned && playback.queueIndex != _index) {
+    if (owned && playback.originalIndex != _index) {
       setState(() {
-        _index = playback.queueIndex!;
+        _index = playback.originalIndex!;
         _previewAppliedFor = null;
         _divingInId = null;
         _advancing = false;

@@ -39,6 +39,15 @@ abstract class PlaybackState with _$PlaybackState {
     int? queueIndex,
     int? queueLength,
     @Default(<Track>[]) List<Track> queue,
+
+    /// The queue in the order it was loaded, before shuffle reordered it.
+    ///
+    /// [queue] follows the order playback uses; this keeps the order the user
+    /// built, so disabling shuffle and restoring a session can return to it.
+    @Default(<Track>[]) List<Track> originalQueue,
+
+    /// Index of [track] inside [originalQueue].
+    int? originalIndex,
     Duration? duration,
     Track? track,
   }) = _PlaybackState;
