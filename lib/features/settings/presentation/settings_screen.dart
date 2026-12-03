@@ -1,3 +1,5 @@
+import 'package:alloy/core/utils/byte_format.dart';
+import 'package:alloy/features/library/domain/duplicate_tracks.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/settings/presentation/settings_labels.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
@@ -36,6 +38,11 @@ class SettingsScreen extends ConsumerWidget {
     // Identity card: parked with the card below.
     // final preset = ref.watch(activeGradientPresetProvider);
     final library = tracks.value;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final librarySize = formatBytes(
+      library == null ? 0 : tracksSizeBytes(library),
+      locale: locale,
+    );
 
     return SafeArea(
       bottom: false,
@@ -87,8 +94,10 @@ class SettingsScreen extends ConsumerWidget {
           SettingsRow(
             icon: context.icons.folder,
             title: l10n.musicAndStorageTitle,
-            subtitle: l10n.musicFoldersSummary(
+            subtitle: l10n.musicStorageSummary(
               l10n.trackCount(library?.length ?? 0),
+              l10n.albumCount(_albumCount(library ?? const [])),
+              librarySize,
             ),
             onTap: () => context.push('/settings/storage'),
           ),
@@ -115,6 +124,10 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+int _albumCount(List<Track> tracks) {
+  return tracks.map((track) => track.album).whereType<String>().toSet().length;
 }
 
 // Library counts for the identity card; parked with it.

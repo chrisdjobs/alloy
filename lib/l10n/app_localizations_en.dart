@@ -173,11 +173,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String musicFoldersSummary(String tracks) {
-    return 'Folders · $tracks';
-  }
-
-  @override
   String musicStorageSummary(String tracks, String albums, String size) {
     return '$tracks · $albums · $size';
   }

@@ -207,15 +207,6 @@
       }
     }
   },
-  "musicFoldersSummary": "Folders · {tracks}",
-  "@musicFoldersSummary": {
-    "description": "Subtitle of the music and storage row",
-    "placeholders": {
-      "tracks": {
-        "type": "String"
-      }
-    }
-  },
   "musicStorageSummary": "{tracks} · {albums} · {size}",
   "@musicStorageSummary": {
     "description": "Subtitle of the music and storage row",

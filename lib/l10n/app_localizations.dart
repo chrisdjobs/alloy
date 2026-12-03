@@ -378,12 +378,6 @@ abstract class AppLocalizations {
   /// Subtitle of the music and storage row
   ///
   /// In en, this message translates to:
-  /// **'Folders · {tracks}'**
-  String musicFoldersSummary(String tracks);
-
-  /// Subtitle of the music and storage row
-  ///
-  /// In en, this message translates to:
   /// **'{tracks} · {albums} · {size}'**
   String musicStorageSummary(String tracks, String albums, String size);
 
