@@ -3,15 +3,20 @@ import 'package:alloy/features/settings/presentation/settings_labels.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
-import 'package:alloy/shared/design/gradient_presets_provider.dart';
-import 'package:alloy/shared/design/gradients.dart';
-import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
-import 'package:alloy/shared/widgets/preset_glow.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+// Identity card imports, parked with the card at the bottom of this file.
+// Uncomment them together when the card comes back.
+/*
+import 'package:alloy/shared/design/gradient_presets_provider.dart';
+import 'package:alloy/shared/design/gradients.dart';
+import 'package:alloy/shared/design/text_styles.dart';
+import 'package:alloy/shared/widgets/preset_glow.dart';
+*/
 
 /// Settings hub, reached from the "Me" destination.
 ///
@@ -28,7 +33,8 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
-    final preset = ref.watch(activeGradientPresetProvider);
+    // Identity card: parked with the card below.
+    // final preset = ref.watch(activeGradientPresetProvider);
     final library = tracks.value;
 
     return SafeArea(
@@ -39,6 +45,10 @@ class SettingsScreen extends ConsumerWidget {
           bottom: AppSpacing.xl,
         ),
         children: [
+          // Identity card, parked for now: it only repeated the app name and
+          // the library counts, so it stays out until it gets a real, useful
+          // purpose. Restore it together with its imports at the top.
+          /*
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: _IdentityCard(
@@ -52,7 +62,7 @@ class SettingsScreen extends ConsumerWidget {
                       l10n.albumCount(_albums(library)),
                     ),
             ),
-          ),
+          ),*/
           const SizedBox(height: AppSpacing.xl),
           SettingsRow(
             icon: context.icons.appearance,
@@ -107,14 +117,19 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+// Library counts for the identity card; parked with it.
+/*
 int _albums(List<Track> tracks) {
   return tracks.map((track) => track.album).whereType<String>().toSet().length;
 }
+*/
 
-/// Identity card: gradient monogram, app name and the library counts.
-///
-/// The preset glow is painted inside the card and clipped to its radius, so
-/// the card itself carries the wash instead of sitting on a page-level glow.
+// Identity card, parked for now: no real use yet, see the note in the list.
+//
+// Identity card: gradient monogram, app name and the library counts.
+// The preset glow is painted inside the card and clipped to its radius, so
+// the card itself carries the wash instead of sitting on a page-level glow.
+/*
 class _IdentityCard extends StatelessWidget {
   const new({
     required this.title,
@@ -185,4 +200,4 @@ class _IdentityCard extends StatelessWidget {
       ),
     );
   }
-}
+} */
