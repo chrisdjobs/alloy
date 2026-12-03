@@ -597,18 +597,6 @@ abstract class AppLocalizations {
   /// **'Songs follow each other with no silence, so live and concept albums play as one flow.'**
   String get audioNoGapsDescription;
 
-  /// Audio section with the fade on pause toggle; not built yet
-  ///
-  /// In en, this message translates to:
-  /// **'Fade on pause'**
-  String get audioFadeOnPauseSection;
-
-  /// Subtitle of the fade on pause section
-  ///
-  /// In en, this message translates to:
-  /// **'Pausing turns the sound down over a third of a second instead of cutting it, and resuming brings it back up.'**
-  String get audioFadeOnPauseDescription;
-
   /// Audio section with the pause at zero volume toggle; not built yet
   ///
   /// In en, this message translates to:
@@ -620,18 +608,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn the volume all the way down and the music pauses. Turn it up and it carries on.'**
   String get audioPauseAtZeroVolumeDescription;
-
-  /// Audio section with the shuffle spreading toggle; not built yet
-  ///
-  /// In en, this message translates to:
-  /// **'Shuffle that spreads'**
-  String get audioShuffleSpreadsSection;
-
-  /// Subtitle of the shuffle that spreads section
-  ///
-  /// In en, this message translates to:
-  /// **'On shuffle, avoids two songs in a row by the same artist or from the same album whenever it can.'**
-  String get audioShuffleSpreadsDescription;
 
   /// Settings screen with the app version and credits; not built yet
   ///

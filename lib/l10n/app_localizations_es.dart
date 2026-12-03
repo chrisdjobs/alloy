@@ -294,25 +294,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las canciones se suceden sin silencio, así los álbumes en directo y conceptuales suenan como un todo.';
 
   @override
-  String get audioFadeOnPauseSection => 'Fundido al pausar';
-
-  @override
-  String get audioFadeOnPauseDescription =>
-      'Pausar baja el sonido durante un tercio de segundo en lugar de cortarlo, y reanudar lo sube otra vez.';
-
-  @override
   String get audioPauseAtZeroVolumeSection => 'Pausar a volumen cero';
 
   @override
   String get audioPauseAtZeroVolumeDescription =>
       'Baja el volumen del todo y la música se pausa. Súbelo y continúa.';
-
-  @override
-  String get audioShuffleSpreadsSection => 'Aleatorio que reparte';
-
-  @override
-  String get audioShuffleSpreadsDescription =>
-      'Al barajar, evita dos canciones seguidas del mismo artista o del mismo álbum siempre que puede.';
 
   @override
   String get aboutTitle => 'Acerca de';

@@ -360,14 +360,6 @@
   "@audioNoGapsDescription": {
     "description": "Subtitle of the no gaps section"
   },
-  "audioFadeOnPauseSection": "Fade on pause",
-  "@audioFadeOnPauseSection": {
-    "description": "Audio section with the fade on pause toggle; not built yet"
-  },
-  "audioFadeOnPauseDescription": "Pausing turns the sound down over a third of a second instead of cutting it, and resuming brings it back up.",
-  "@audioFadeOnPauseDescription": {
-    "description": "Subtitle of the fade on pause section"
-  },
   "audioPauseAtZeroVolumeSection": "Pause at zero volume",
   "@audioPauseAtZeroVolumeSection": {
     "description": "Audio section with the pause at zero volume toggle; not built yet"
@@ -375,14 +367,6 @@
   "audioPauseAtZeroVolumeDescription": "Turn the volume all the way down and the music pauses. Turn it up and it carries on.",
   "@audioPauseAtZeroVolumeDescription": {
     "description": "Subtitle of the pause at zero volume section"
-  },
-  "audioShuffleSpreadsSection": "Shuffle that spreads",
-  "@audioShuffleSpreadsSection": {
-    "description": "Audio section with the shuffle spreading toggle; not built yet"
-  },
-  "audioShuffleSpreadsDescription": "On shuffle, avoids two songs in a row by the same artist or from the same album whenever it can.",
-  "@audioShuffleSpreadsDescription": {
-    "description": "Subtitle of the shuffle that spreads section"
   },
   "aboutTitle": "About",
   "@aboutTitle": {

@@ -74,16 +74,8 @@ class AudioScreen extends ConsumerWidget {
           description: l10n.audioNoGapsDescription,
         ),
         _PendingSection(
-          title: l10n.audioFadeOnPauseSection,
-          description: l10n.audioFadeOnPauseDescription,
-        ),
-        _PendingSection(
           title: l10n.audioPauseAtZeroVolumeSection,
           description: l10n.audioPauseAtZeroVolumeDescription,
-        ),
-        _PendingSection(
-          title: l10n.audioShuffleSpreadsSection,
-          description: l10n.audioShuffleSpreadsDescription,
         ),
       ],
     );

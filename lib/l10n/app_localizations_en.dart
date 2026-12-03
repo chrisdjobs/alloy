@@ -294,25 +294,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Songs follow each other with no silence, so live and concept albums play as one flow.';
 
   @override
-  String get audioFadeOnPauseSection => 'Fade on pause';
-
-  @override
-  String get audioFadeOnPauseDescription =>
-      'Pausing turns the sound down over a third of a second instead of cutting it, and resuming brings it back up.';
-
-  @override
   String get audioPauseAtZeroVolumeSection => 'Pause at zero volume';
 
   @override
   String get audioPauseAtZeroVolumeDescription =>
       'Turn the volume all the way down and the music pauses. Turn it up and it carries on.';
-
-  @override
-  String get audioShuffleSpreadsSection => 'Shuffle that spreads';
-
-  @override
-  String get audioShuffleSpreadsDescription =>
-      'On shuffle, avoids two songs in a row by the same artist or from the same album whenever it can.';
 
   @override
   String get aboutTitle => 'About';
