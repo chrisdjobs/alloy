@@ -65,6 +65,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (status == NotificationPermissionStatus.granted) widget.onNext();
   }
 
+  Future<void> _continueAfterDenial() async {
+    setState(() => _requesting = true);
+    final status = await ref.read(notificationPermissionProvider).status();
+    if (!mounted) return;
+    if (status == NotificationPermissionStatus.granted) {
+      // The user may have granted it from the system settings the screen
+      // opened; the media session still needs starting before leaving.
+      await widget.onNotificationGranted();
+      if (!mounted) return;
+      widget.onNext();
+      return;
+    }
+    setState(() => _requesting = false);
+    widget.onNext();
+  }
+
   void _openSettings() {
     unawaited(ref.read(notificationPermissionProvider).openSettings());
   }
@@ -84,7 +100,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       primaryLabel: _denied
           ? l10n.onboardingContinue
           : l10n.onboardingNotificationsAllow,
-      onPrimary: _denied ? widget.onNext : _allow,
+      onPrimary: _denied ? _continueAfterDenial : _allow,
       primaryBusy: _requesting,
       secondaryLabel: _denied
           ? (permanentlyDenied
