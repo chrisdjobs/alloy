@@ -435,6 +435,84 @@ abstract class AppLocalizations {
   /// **'Open system settings'**
   String get musicAccessOpenSettings;
 
+  /// Section of the storage settings that scans the whole device
+  ///
+  /// In en, this message translates to:
+  /// **'Device scan'**
+  String get deviceScanSection;
+
+  /// Action that scans every audio file of the device
+  ///
+  /// In en, this message translates to:
+  /// **'Scan device'**
+  String get scanDevice;
+
+  /// Subtitle of the device scan row
+  ///
+  /// In en, this message translates to:
+  /// **'Finds the music on your phone, skipping non-music folders'**
+  String get scanDeviceHint;
+
+  /// Progress of the device scan shown in its row
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning {read} of {found}'**
+  String scanDeviceProgress(int read, int found);
+
+  /// Row that manages the folders the device scan skips
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded folders'**
+  String get excludedFoldersTitle;
+
+  /// Subtitle of the excluded folders row
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Automatic folders only} =1{1 custom folder} other{{count} custom folders}}'**
+  String excludedFoldersSummary(int count);
+
+  /// Explanation at the top of the excluded folders screen
+  ///
+  /// In en, this message translates to:
+  /// **'The device scan skips these folders and any other you add here, by name or path.'**
+  String get excludedFoldersBody;
+
+  /// Hint of the field that adds an excluded folder
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name or path'**
+  String get excludedFoldersAddHint;
+
+  /// Tooltip of the button that adds an excluded folder
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get excludedFoldersAddAction;
+
+  /// Section of the excluded folders screen with the folders the listener added
+  ///
+  /// In en, this message translates to:
+  /// **'Your folders'**
+  String get excludedFoldersCustomSection;
+
+  /// Message shown when the listener has not added excluded folders
+  ///
+  /// In en, this message translates to:
+  /// **'No folders added yet.'**
+  String get excludedFoldersEmpty;
+
+  /// Section of the excluded folders screen with the built-in exclusions
+  ///
+  /// In en, this message translates to:
+  /// **'Always skipped'**
+  String get excludedFoldersAutomaticSection;
+
+  /// Tooltip of the button that removes an excluded folder
+  ///
+  /// In en, this message translates to:
+  /// **'Remove folder'**
+  String get excludedFoldersRemove;
+
   /// Section of the storage settings that lists cleanup options
   ///
   /// In en, this message translates to:

@@ -4,9 +4,11 @@ import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
 import 'package:alloy/core/utils/byte_format.dart';
 import 'package:alloy/features/library/domain/duplicate_tracks.dart';
+import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/settings/presentation/audio_permission_provider.dart';
 import 'package:alloy/features/settings/presentation/disk_space_provider.dart';
+import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
@@ -22,8 +24,11 @@ class MusicStorageScreen extends ConsumerStatefulWidget {
   const new({
     required this.tracks,
     required this.neverPlayedIds,
+    required this.canScanDevice,
+    required this.scanProgress,
     required this.onChooseFolder,
     required this.onRescan,
+    required this.onScanDevice,
     super.key,
   });
 
@@ -33,11 +38,20 @@ class MusicStorageScreen extends ConsumerStatefulWidget {
   /// Ids of the tracks with no counted play.
   final AsyncValue<Set<String>> neverPlayedIds;
 
+  /// Whether the platform indexes the whole device for audio.
+  final bool canScanDevice;
+
+  /// Progress of the scan that is running, if any.
+  final AsyncValue<ScanProgress> scanProgress;
+
   /// Opens the folder picker.
   final VoidCallback onChooseFolder;
 
   /// Rescans the folder chosen before.
   final VoidCallback onRescan;
+
+  /// Scans the whole device, skipping the excluded folders.
+  final Future<void> Function(Iterable<String> excludedFolders) onScanDevice;
 
   @override
   ConsumerState<MusicStorageScreen> createState() => _MusicStorageScreenState();
@@ -47,6 +61,7 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
     with WidgetsBindingObserver {
   AudioPermissionStatus? _access;
   var _requesting = false;
+  var _scanningDevice = false;
 
   @override
   void initState() {
@@ -89,6 +104,16 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
     await ref.read(audioPermissionProvider).openSettings();
   }
 
+  Future<void> _scanDevice() async {
+    if (_scanningDevice) return;
+    setState(() => _scanningDevice = true);
+    try {
+      await widget.onScanDevice(ref.read(settingsProvider).excludedFolders);
+    } finally {
+      if (mounted) setState(() => _scanningDevice = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -96,6 +121,16 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
     final accent = Theme.of(context).colorScheme.primary;
     final library = widget.tracks.value;
     final tracks = library ?? const <Track>[];
+    final settings = ref.watch(settingsProvider);
+    final scanProgress = widget.scanProgress.value;
+    final scanningDevice = _scanningDevice;
+    final deviceScanSubtitle =
+        scanningDevice && scanProgress != null && !scanProgress.isComplete
+        ? l10n.scanDeviceProgress(
+            scanProgress.filesRead,
+            scanProgress.filesFound,
+          )
+        : l10n.scanDeviceHint;
 
     final groups = duplicateGroups(tracks);
     final extras = duplicateExtras(groups);
@@ -148,6 +183,32 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
           onRequest: _requestAccess,
           onOpenSettings: _openSettings,
         ),
+        if (widget.canScanDevice) ...[
+          SettingsSection(title: l10n.deviceScanSection, accent: true),
+          SettingsRow(
+            icon: context.icons.search,
+            title: l10n.scanDevice,
+            subtitle: deviceScanSubtitle,
+            trailing: scanningDevice
+                ? SizedBox.square(
+                    dimension: AppSizing.inlineProgress,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: accent,
+                    ),
+                  )
+                : null,
+            onTap: () => unawaited(_scanDevice()),
+          ),
+          SettingsRow(
+            icon: context.icons.folder,
+            title: l10n.excludedFoldersTitle,
+            subtitle: l10n.excludedFoldersSummary(
+              settings.excludedFolders.length,
+            ),
+            onTap: () => context.push('/settings/storage/excluded-folders'),
+          ),
+        ],
         SettingsSection(title: l10n.musicFolders, accent: true),
         SettingsRow(
           icon: context.icons.folder,

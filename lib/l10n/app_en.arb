@@ -263,6 +263,71 @@
   "@musicAccessOpenSettings": {
     "description": "Action that opens the system settings for a permanently denied permission"
   },
+  "deviceScanSection": "Device scan",
+  "@deviceScanSection": {
+    "description": "Section of the storage settings that scans the whole device"
+  },
+  "scanDevice": "Scan device",
+  "@scanDevice": {
+    "description": "Action that scans every audio file of the device"
+  },
+  "scanDeviceHint": "Finds the music on your phone, skipping non-music folders",
+  "@scanDeviceHint": {
+    "description": "Subtitle of the device scan row"
+  },
+  "scanDeviceProgress": "Scanning {read} of {found}",
+  "@scanDeviceProgress": {
+    "description": "Progress of the device scan shown in its row",
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      }
+    }
+  },
+  "excludedFoldersTitle": "Excluded folders",
+  "@excludedFoldersTitle": {
+    "description": "Row that manages the folders the device scan skips"
+  },
+  "excludedFoldersSummary": "{count, plural, =0{Automatic folders only} =1{1 custom folder} other{{count} custom folders}}",
+  "@excludedFoldersSummary": {
+    "description": "Subtitle of the excluded folders row",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "excludedFoldersBody": "The device scan skips these folders and any other you add here, by name or path.",
+  "@excludedFoldersBody": {
+    "description": "Explanation at the top of the excluded folders screen"
+  },
+  "excludedFoldersAddHint": "Folder name or path",
+  "@excludedFoldersAddHint": {
+    "description": "Hint of the field that adds an excluded folder"
+  },
+  "excludedFoldersAddAction": "Add folder",
+  "@excludedFoldersAddAction": {
+    "description": "Tooltip of the button that adds an excluded folder"
+  },
+  "excludedFoldersCustomSection": "Your folders",
+  "@excludedFoldersCustomSection": {
+    "description": "Section of the excluded folders screen with the folders the listener added"
+  },
+  "excludedFoldersEmpty": "No folders added yet.",
+  "@excludedFoldersEmpty": {
+    "description": "Message shown when the listener has not added excluded folders"
+  },
+  "excludedFoldersAutomaticSection": "Always skipped",
+  "@excludedFoldersAutomaticSection": {
+    "description": "Section of the excluded folders screen with the built-in exclusions"
+  },
+  "excludedFoldersRemove": "Remove folder",
+  "@excludedFoldersRemove": {
+    "description": "Tooltip of the button that removes an excluded folder"
+  },
   "storageCleanupSection": "Free space",
   "@storageCleanupSection": {
     "description": "Section of the storage settings that lists cleanup options"

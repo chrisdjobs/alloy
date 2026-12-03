@@ -20,6 +20,7 @@ import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/features/settings/presentation/appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/audio_screen.dart';
 import 'package:alloy/features/settings/presentation/equalizer_screen.dart';
+import 'package:alloy/features/settings/presentation/excluded_folders_screen.dart';
 import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
 import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
@@ -358,6 +359,10 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           neverPlayedIds: ref.watch(
                             neverPlayedTrackIdsProvider,
                           ),
+                          canScanDevice: ref
+                              .watch(libraryRepositoryProvider)
+                              .supportsDeviceScan,
+                          scanProgress: ref.watch(scanProgressProvider),
                           onChooseFolder: () {
                             unawaited(
                               ref.read(libraryProvider.notifier).scanFolder(),
@@ -368,10 +373,18 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                               ref.read(libraryProvider.notifier).triggerScan(),
                             );
                           },
+                          onScanDevice: (excludedFolders) => ref
+                              .read(libraryProvider.notifier)
+                              .scanDevice(excludedFolders: excludedFolders),
                         ),
                       ),
                     ),
                     routes: [
+                      GoRoute(
+                        path: 'excluded-folders',
+                        builder: (context, state) =>
+                            panelScope(child: const ExcludedFoldersScreen()),
+                      ),
                       GoRoute(
                         path: 'duplicates',
                         builder: (context, state) => panelScope(

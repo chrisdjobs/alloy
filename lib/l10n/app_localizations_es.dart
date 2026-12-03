@@ -209,6 +209,58 @@ class AppLocalizationsEs extends AppLocalizations {
   String get musicAccessOpenSettings => 'Abrir ajustes del sistema';
 
   @override
+  String get deviceScanSection => 'Escaneo del dispositivo';
+
+  @override
+  String get scanDevice => 'Escanear dispositivo';
+
+  @override
+  String get scanDeviceHint =>
+      'Busca la música del teléfono y salta las carpetas que no son música';
+
+  @override
+  String scanDeviceProgress(int read, int found) {
+    return 'Escaneando $read de $found';
+  }
+
+  @override
+  String get excludedFoldersTitle => 'Carpetas excluidas';
+
+  @override
+  String excludedFoldersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count carpetas personalizadas',
+      one: '1 carpeta personalizada',
+      zero: 'Solo las automáticas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get excludedFoldersBody =>
+      'El escaneo del dispositivo salta estas carpetas y las que añadas aquí, por nombre o ruta.';
+
+  @override
+  String get excludedFoldersAddHint => 'Nombre o ruta de la carpeta';
+
+  @override
+  String get excludedFoldersAddAction => 'Añadir carpeta';
+
+  @override
+  String get excludedFoldersCustomSection => 'Tus carpetas';
+
+  @override
+  String get excludedFoldersEmpty => 'Aún no hay carpetas añadidas.';
+
+  @override
+  String get excludedFoldersAutomaticSection => 'Siempre se saltan';
+
+  @override
+  String get excludedFoldersRemove => 'Quitar carpeta';
+
+  @override
   String get storageCleanupSection => 'Espacio libre';
 
   @override

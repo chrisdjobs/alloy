@@ -209,6 +209,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicAccessOpenSettings => 'Open system settings';
 
   @override
+  String get deviceScanSection => 'Device scan';
+
+  @override
+  String get scanDevice => 'Scan device';
+
+  @override
+  String get scanDeviceHint =>
+      'Finds the music on your phone, skipping non-music folders';
+
+  @override
+  String scanDeviceProgress(int read, int found) {
+    return 'Scanning $read of $found';
+  }
+
+  @override
+  String get excludedFoldersTitle => 'Excluded folders';
+
+  @override
+  String excludedFoldersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count custom folders',
+      one: '1 custom folder',
+      zero: 'Automatic folders only',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get excludedFoldersBody =>
+      'The device scan skips these folders and any other you add here, by name or path.';
+
+  @override
+  String get excludedFoldersAddHint => 'Folder name or path';
+
+  @override
+  String get excludedFoldersAddAction => 'Add folder';
+
+  @override
+  String get excludedFoldersCustomSection => 'Your folders';
+
+  @override
+  String get excludedFoldersEmpty => 'No folders added yet.';
+
+  @override
+  String get excludedFoldersAutomaticSection => 'Always skipped';
+
+  @override
+  String get excludedFoldersRemove => 'Remove folder';
+
+  @override
   String get storageCleanupSection => 'Free space';
 
   @override
