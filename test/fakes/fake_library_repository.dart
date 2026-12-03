@@ -27,6 +27,27 @@ final class FakeLibraryRepository implements LibraryRepository {
   /// Number of [triggerScan] calls.
   int triggerScanCalls = 0;
 
+  @override
+  bool supportsDeviceScan = true;
+
+  /// Result returned by [scanDevice].
+  Result<void> scanDeviceResult = const Ok<void>(null);
+
+  /// Number of [scanDevice] calls.
+  int scanDeviceCalls = 0;
+
+  /// Folders passed to the last [scanDevice].
+  Iterable<String> scanDeviceExcludedFolders = const [];
+
+  @override
+  Future<Result<void>> scanDevice({
+    Iterable<String> excludedFolders = const [],
+  }) async {
+    scanDeviceCalls++;
+    scanDeviceExcludedFolders = excludedFolders;
+    return scanDeviceResult;
+  }
+
   /// Whether [dispose] ran.
   bool disposed = false;
 

@@ -1,8 +1,10 @@
 import 'dart:math';
 
 import 'package:alloy/core/artwork/artwork_ref.dart';
+import 'package:alloy/core/platform/device_audio_files.dart';
 import 'package:alloy/core/platform/local_audio_files.dart';
 import 'package:alloy/features/library/data/database/app_database.dart';
+import 'package:alloy/features/library/domain/device_scan_exclusions.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:drift/drift.dart';
@@ -13,7 +15,10 @@ import 'package:drift/drift.dart';
 /// so a 10k-track folder does not lock the database per file.
 final class LocalMusicSource implements MusicSource {
   /// Creates the source around the library [database] and file [files].
-  new({required this.database, required this.files});
+  ///
+  /// [deviceFiles] is set on platforms with a media index (Android); without
+  /// it the source only scans folders.
+  new({required this.database, required this.files, this.deviceFiles});
 
   /// Source id stored on every local track.
   static const sourceId = 'local';
@@ -27,12 +32,36 @@ final class LocalMusicSource implements MusicSource {
   /// Reader for audio files on this platform.
   final LocalAudioFiles files;
 
+  /// Media index of the whole device, when the platform has one.
+  final DeviceAudioFiles? deviceFiles;
+
   @override
   String get id => sourceId;
 
   @override
+  bool get supportsDeviceScan => deviceFiles != null;
+
+  @override
   Stream<ScanProgress> scan(String folderPath) async* {
-    final paths = await files.listAudioFiles(folderPath);
+    yield* _scanPaths(await files.listAudioFiles(folderPath));
+  }
+
+  @override
+  Stream<ScanProgress> scanDevice({
+    Iterable<String> excludedFolders = const [],
+  }) async* {
+    final device = deviceFiles;
+    if (device == null) {
+      throw UnsupportedError('This platform has no device audio index');
+    }
+    final paths = [
+      for (final path in await device.listAudioFiles())
+        if (!isExcludedMusicPath(path, extraFolders: excludedFolders)) path,
+    ];
+    yield* _scanPaths(paths);
+  }
+
+  Stream<ScanProgress> _scanPaths(List<String> paths) async* {
     if (paths.isEmpty) {
       yield const ScanProgress(filesFound: 0, filesRead: 0, isComplete: true);
       return;

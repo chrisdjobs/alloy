@@ -19,6 +19,7 @@ import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
 import 'package:alloy/core/platform/disk_space.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
+import 'package:alloy/core/platform/media_store_audio_files.dart';
 import 'package:alloy/core/platform/method_channel_disk_space.dart';
 import 'package:alloy/core/platform/notification_permission.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
@@ -101,6 +102,8 @@ Future<void> bootstrap() async {
   final source = LocalMusicSource(
     database: database,
     files: const DartIoLocalAudioFiles(),
+    // Only Android indexes the device; desktop keeps the folder picker.
+    deviceFiles: platform.isAndroid ? const MediaStoreAudioFiles() : null,
   );
   final audioPermission = platform.isAndroid
       ? const PermissionHandlerAudioPermission()

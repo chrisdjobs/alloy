@@ -51,6 +51,16 @@ abstract interface class LibraryRepository
   /// Falls back to [scanFolder] when no folder has been chosen yet.
   Future<Result<void>> triggerScan();
 
+  /// Whether the platform indexes the whole device for audio.
+  bool get supportsDeviceScan;
+
+  /// Scans every audio file of the device, skipping [excludedFolders].
+  ///
+  /// Completes with [Ok] when the scan finished.
+  Future<Result<void>> scanDevice({
+    Iterable<String> excludedFolders = const [],
+  });
+
   /// Emits whenever a play is recorded, so history views can reload.
   Stream<void> get playHistoryChanges;
 

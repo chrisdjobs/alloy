@@ -17,6 +17,17 @@ abstract interface class MusicSource {
   /// them. The stream closes after the last event.
   Stream<ScanProgress> scan(String folderPath);
 
+  /// Whether the source can scan the whole device without a folder.
+  bool get supportsDeviceScan;
+
+  /// Scans every audio file of the device, skipping [excludedFolders].
+  ///
+  /// Only meaningful when [supportsDeviceScan] is true; the stream reports
+  /// progress like [scan].
+  Stream<ScanProgress> scanDevice({
+    Iterable<String> excludedFolders = const [],
+  });
+
   /// Emits the stored tracks on subscribe and after every change.
   Stream<List<Track>> listTracks();
 

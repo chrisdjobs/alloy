@@ -71,6 +71,13 @@ class LibraryNotifier extends _$LibraryNotifier {
   /// Rescans the last folder, picking one when none was chosen yet.
   Future<void> triggerScan() => _scan((repository) => repository.triggerScan());
 
+  /// Scans every audio file of the device, skipping [excludedFolders].
+  Future<void> scanDevice({Iterable<String> excludedFolders = const []}) {
+    return _scan(
+      (repository) => repository.scanDevice(excludedFolders: excludedFolders),
+    );
+  }
+
   Future<void> _scan(
     Future<Result<void>> Function(LibraryRepository repository) action,
   ) async {

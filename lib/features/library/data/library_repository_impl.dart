@@ -91,6 +91,21 @@ final class LibraryRepositoryImpl implements LibraryRepository {
     return result;
   }
 
+  @override
+  bool get supportsDeviceScan => source.supportsDeviceScan;
+
+  @override
+  Future<Result<void>> scanDevice({
+    Iterable<String> excludedFolders = const [],
+  }) {
+    if (!source.supportsDeviceScan) {
+      return Future.value(
+        const Err(Failure.unknown(message: 'Device scan is not supported')),
+      );
+    }
+    return _runScan(() => source.scanDevice(excludedFolders: excludedFolders));
+  }
+
   /// Releases the progress and play-history streams.
   Future<void> dispose() async {
     await _scanProgress.close();
@@ -203,6 +218,13 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   Future<Result<void>> _scan(String folder) async {
+    _lastFolder = folder;
+    await folderStore.save(folder);
+    return await _runScan(() => source.scan(folder));
+  }
+
+  /// Runs [start] behind the permission check and the progress stream.
+  Future<Result<void>> _runScan(Stream<ScanProgress> Function() start) async {
     if (_scanning) {
       return const Err(
         Failure.unknown(message: 'A library scan is already running'),
@@ -222,11 +244,9 @@ final class LibraryRepositoryImpl implements LibraryRepository {
         );
       }
 
-      _lastFolder = folder;
-      await folderStore.save(folder);
       var latest = const ScanProgress(filesFound: 0, filesRead: 0);
       try {
-        await for (final progress in source.scan(folder)) {
+        await for (final progress in start()) {
           latest = progress;
           _scanProgress.add(progress);
         }
@@ -236,7 +256,7 @@ final class LibraryRepositoryImpl implements LibraryRepository {
         }
         return Err(
           Failure.io(
-            message: 'Could not scan $folder',
+            message: 'Could not scan the library',
             cause: error,
             stackTrace: stackTrace,
           ),
