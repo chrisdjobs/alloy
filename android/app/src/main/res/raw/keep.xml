@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  audio_service looks its notification icons up by name at runtime, so the
+  resource shrinker cannot see the references and strips them from release
+  builds. Without them the Android 13 custom action for stop fails to build and
+  the media notification never updates.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/audio_service_*" />
