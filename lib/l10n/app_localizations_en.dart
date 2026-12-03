@@ -273,32 +273,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Changes the key, not the speed: play along in another tuning.';
 
   @override
-  String get audioEvenVolumeSection => 'Even volume';
-
-  @override
-  String get audioEvenVolumeDescription =>
-      'Plays every song at a similar volume, so you don\'t reach for the volume buttons between an old record and a new one.';
-
-  @override
   String get audioCrossfadeSection => 'Crossfade';
 
   @override
   String get audioCrossfadeDescription =>
       'The end of a song blends into the start of the next one.';
-
-  @override
-  String get audioNoGapsSection => 'No gaps';
-
-  @override
-  String get audioNoGapsDescription =>
-      'Songs follow each other with no silence, so live and concept albums play as one flow.';
-
-  @override
-  String get audioPauseAtZeroVolumeSection => 'Pause at zero volume';
-
-  @override
-  String get audioPauseAtZeroVolumeDescription =>
-      'Turn the volume all the way down and the music pauses. Turn it up and it carries on.';
 
   @override
   String get aboutTitle => 'About';

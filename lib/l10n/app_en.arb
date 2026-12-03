@@ -336,14 +336,6 @@
   "@audioPitchDescription": {
     "description": "Subtitle of the pitch section"
   },
-  "audioEvenVolumeSection": "Even volume",
-  "@audioEvenVolumeSection": {
-    "description": "Audio section with the volume levelling; not built yet"
-  },
-  "audioEvenVolumeDescription": "Plays every song at a similar volume, so you don't reach for the volume buttons between an old record and a new one.",
-  "@audioEvenVolumeDescription": {
-    "description": "Subtitle of the even volume section"
-  },
   "audioCrossfadeSection": "Crossfade",
   "@audioCrossfadeSection": {
     "description": "Audio section with the crossfade toggle; not built yet"
@@ -351,22 +343,6 @@
   "audioCrossfadeDescription": "The end of a song blends into the start of the next one.",
   "@audioCrossfadeDescription": {
     "description": "Subtitle of the crossfade section"
-  },
-  "audioNoGapsSection": "No gaps",
-  "@audioNoGapsSection": {
-    "description": "Audio section with gapless playback; not built yet"
-  },
-  "audioNoGapsDescription": "Songs follow each other with no silence, so live and concept albums play as one flow.",
-  "@audioNoGapsDescription": {
-    "description": "Subtitle of the no gaps section"
-  },
-  "audioPauseAtZeroVolumeSection": "Pause at zero volume",
-  "@audioPauseAtZeroVolumeSection": {
-    "description": "Audio section with the pause at zero volume toggle; not built yet"
-  },
-  "audioPauseAtZeroVolumeDescription": "Turn the volume all the way down and the music pauses. Turn it up and it carries on.",
-  "@audioPauseAtZeroVolumeDescription": {
-    "description": "Subtitle of the pause at zero volume section"
   },
   "aboutTitle": "About",
   "@aboutTitle": {

@@ -273,32 +273,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cambia la tonalidad, no la velocidad: toca junto a otra afinación.';
 
   @override
-  String get audioEvenVolumeSection => 'Volumen uniforme';
-
-  @override
-  String get audioEvenVolumeDescription =>
-      'Reproduce todas las canciones a un volumen similar, para que no tengas que buscar los botones de volumen entre un disco antiguo y uno nuevo.';
-
-  @override
   String get audioCrossfadeSection => 'Fundido entre canciones';
 
   @override
   String get audioCrossfadeDescription =>
       'El final de una canción se funde con el inicio de la siguiente.';
-
-  @override
-  String get audioNoGapsSection => 'Sin pausas';
-
-  @override
-  String get audioNoGapsDescription =>
-      'Las canciones se suceden sin silencio, así los álbumes en directo y conceptuales suenan como un todo.';
-
-  @override
-  String get audioPauseAtZeroVolumeSection => 'Pausar a volumen cero';
-
-  @override
-  String get audioPauseAtZeroVolumeDescription =>
-      'Baja el volumen del todo y la música se pausa. Súbelo y continúa.';
 
   @override
   String get aboutTitle => 'Acerca de';

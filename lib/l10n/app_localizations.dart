@@ -561,18 +561,6 @@ abstract class AppLocalizations {
   /// **'Changes the key, not the speed: play along in another tuning.'**
   String get audioPitchDescription;
 
-  /// Audio section with the volume levelling; not built yet
-  ///
-  /// In en, this message translates to:
-  /// **'Even volume'**
-  String get audioEvenVolumeSection;
-
-  /// Subtitle of the even volume section
-  ///
-  /// In en, this message translates to:
-  /// **'Plays every song at a similar volume, so you don\'t reach for the volume buttons between an old record and a new one.'**
-  String get audioEvenVolumeDescription;
-
   /// Audio section with the crossfade toggle; not built yet
   ///
   /// In en, this message translates to:
@@ -584,30 +572,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The end of a song blends into the start of the next one.'**
   String get audioCrossfadeDescription;
-
-  /// Audio section with gapless playback; not built yet
-  ///
-  /// In en, this message translates to:
-  /// **'No gaps'**
-  String get audioNoGapsSection;
-
-  /// Subtitle of the no gaps section
-  ///
-  /// In en, this message translates to:
-  /// **'Songs follow each other with no silence, so live and concept albums play as one flow.'**
-  String get audioNoGapsDescription;
-
-  /// Audio section with the pause at zero volume toggle; not built yet
-  ///
-  /// In en, this message translates to:
-  /// **'Pause at zero volume'**
-  String get audioPauseAtZeroVolumeSection;
-
-  /// Subtitle of the pause at zero volume section
-  ///
-  /// In en, this message translates to:
-  /// **'Turn the volume all the way down and the music pauses. Turn it up and it carries on.'**
-  String get audioPauseAtZeroVolumeDescription;
 
   /// Settings screen with the app version and credits; not built yet
   ///
