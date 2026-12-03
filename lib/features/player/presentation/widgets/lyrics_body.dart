@@ -39,10 +39,12 @@ class LyricsBody extends ConsumerWidget {
       lyricsPreferencesProvider.select((preferences) => preferences.translate),
     );
     final lyrics = session.lyrics;
+    void retry() =>
+        unawaited(ref.read(lyricsSessionProvider(track).notifier).retry());
 
     final Widget body;
     if (lyrics == null || lyrics.isEmpty) {
-      body = _emptyBody(context, session);
+      body = _emptyBody(context, session, retry);
     } else if (lyrics.hasSynced) {
       body = _SyncedLyrics(
         trackId: track.id,
@@ -84,12 +86,18 @@ class LyricsBody extends ConsumerWidget {
     );
   }
 
-  Widget _emptyBody(BuildContext context, LyricsSessionState session) {
+  Widget _emptyBody(
+    BuildContext context,
+    LyricsSessionState session,
+    VoidCallback onRetry,
+  ) {
     if (session.loading) {
       return const Center(child: CircularProgressIndicator());
     }
     final error = session.error;
-    return error == null ? const _NoLyricsState() : _ErrorState(message: error);
+    return error == null
+        ? _NoLyricsState(onRetry: onRetry)
+        : _ErrorState(message: error, onRetry: onRetry);
   }
 }
 
@@ -568,10 +576,13 @@ class _LyricsEdgeBlur extends StatelessWidget {
 
 /// Lyrics area with no lyrics for the track.
 ///
-/// The online search already ran while the track opened, so the remaining ways
-/// to fill the lyrics are listed without a "search the internet" shortcut.
+/// The online search already ran while the track opened; retrying runs it
+/// again, and the remaining ways to fill the lyrics are listed below.
 class _NoLyricsState extends StatelessWidget {
-  const new();
+  const new({required this.onRetry});
+
+  /// Runs the lyrics search again.
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -596,7 +607,7 @@ class _NoLyricsState extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            TextButton(onPressed: onRetry, child: Text(l10n.retry)),
             _LyricsOption(icon: context.icons.edit, label: l10n.writeOrPaste),
             _LyricsOption(icon: context.icons.folder, label: l10n.importLrc),
             _LyricsOption(
@@ -652,9 +663,12 @@ class _LyricsOption extends StatelessWidget {
 
 /// Failure while reading or fetching the lyrics.
 class _ErrorState extends StatelessWidget {
-  const new({required this.message});
+  const new({required this.message, required this.onRetry});
 
   final String message;
+
+  /// Runs the lyrics search again.
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -684,6 +698,8 @@ class _ErrorState extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(onPressed: onRetry, child: Text(l10n.retry)),
           ],
         ),
       ),

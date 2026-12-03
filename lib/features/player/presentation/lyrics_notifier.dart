@@ -82,6 +82,15 @@ class LyricsSession extends _$LyricsSession {
   /// longer on screen is dropped instead of overwriting the new ones.
   var _translation = 0;
 
+  /// Smallest gap between two user-triggered searches.
+  ///
+  /// A retry reaches the online sources, so fast taps must not become one
+  /// request per tap: the first retry of a burst goes through, the rest wait.
+  static const _retryDebounce = Duration(seconds: 2);
+
+  /// When the last retry was accepted, or null before the first one.
+  DateTime? _lastRetryAt;
+
   @override
   LyricsSessionState build(Track track) {
     _track = track;
@@ -142,6 +151,19 @@ class LyricsSession extends _$LyricsSession {
     );
     _syncLine(ref.read(playerProvider).value?.position ?? Duration.zero);
     await _translate();
+  }
+
+  /// Searches again after a failed or empty search.
+  ///
+  /// Debounced and ignored while a search is in flight, so the retry button
+  /// cannot turn a burst of taps into a burst of network requests.
+  Future<void> retry() async {
+    if (!_alive || state.loading) return;
+    final now = DateTime.now();
+    final last = _lastRetryAt;
+    if (last != null && now.difference(last) < _retryDebounce) return;
+    _lastRetryAt = now;
+    await load();
   }
 
   /// Translates the loaded lines again after a failed attempt.
