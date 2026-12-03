@@ -5,6 +5,8 @@ import 'package:alloy/app/shell.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
+import 'package:alloy/features/library/domain/duplicate_tracks.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
 import 'package:alloy/features/library/presentation/lyrics_screen.dart';
@@ -24,6 +26,7 @@ import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
 import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
+import 'package:alloy/features/settings/presentation/track_list_screen.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -352,6 +355,9 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                       child: Consumer(
                         builder: (context, ref, _) => MusicStorageScreen(
                           tracks: ref.watch(libraryProvider),
+                          neverPlayedIds: ref.watch(
+                            neverPlayedTrackIdsProvider,
+                          ),
                           onChooseFolder: () {
                             unawaited(
                               ref.read(libraryProvider.notifier).scanFolder(),
@@ -365,6 +371,71 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                         ),
                       ),
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'duplicates',
+                        builder: (context, state) => panelScope(
+                          child: Consumer(
+                            builder: (context, ref, _) {
+                              final l10n = AppLocalizations.of(context);
+                              final library =
+                                  ref.watch(libraryProvider).value ??
+                                  const <Track>[];
+                              final tracks = [
+                                for (final group in duplicateGroups(library))
+                                  ...group.tracks,
+                              ];
+                              return TrackListScreen(
+                                title: l10n.duplicatesTitle,
+                                emptyLabel: l10n.duplicatesEmpty,
+                                tracks: tracks,
+                                onPlay: (tracks, index) {
+                                  unawaited(
+                                    ref
+                                        .read(playerProvider.notifier)
+                                        .loadQueueAndPlay(tracks, index),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'not-listened',
+                        builder: (context, state) => panelScope(
+                          child: Consumer(
+                            builder: (context, ref, _) {
+                              final l10n = AppLocalizations.of(context);
+                              final library =
+                                  ref.watch(libraryProvider).value ??
+                                  const <Track>[];
+                              final neverPlayed =
+                                  ref
+                                      .watch(neverPlayedTrackIdsProvider)
+                                      .value ??
+                                  const <String>{};
+                              final tracks = [
+                                for (final track in library)
+                                  if (neverPlayed.contains(track.id)) track,
+                              ];
+                              return TrackListScreen(
+                                title: l10n.notListenedTitle,
+                                emptyLabel: l10n.notListenedEmpty,
+                                tracks: tracks,
+                                onPlay: (tracks, index) {
+                                  unawaited(
+                                    ref
+                                        .read(playerProvider.notifier)
+                                        .loadQueueAndPlay(tracks, index),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'audio',

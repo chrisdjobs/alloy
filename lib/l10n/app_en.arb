@@ -248,6 +248,10 @@
   "@musicAccessSection": {
     "description": "Section of the storage settings that manages the read-audio permission"
   },
+  "musicAccessDeniedTitle": "Alloy can't read your music",
+  "@musicAccessDeniedTitle": {
+    "description": "Title of the access card when the audio permission is denied"
+  },
   "musicAccessGranted": "Alloy can read your music",
   "@musicAccessGranted": {
     "description": "Row shown when the audio permission is granted"
@@ -1064,13 +1068,5 @@
   "onboardingDoneAction": "Let's go",
   "@onboardingDoneAction": {
     "description": "Leaves the onboarding and opens Home"
-  },
-  "musicPermissionWarningTitle": "Alloy can't read your music",
-  "@musicPermissionWarningTitle": {
-    "description": "Title of the storage warning shown when the audio permission is denied"
-  },
-  "musicPermissionWarningBody": "The storage permission is off. Turn it on in the system settings, then scan the folder again.",
-  "@musicPermissionWarningBody": {
-    "description": "Explains how to recover from a denied audio permission"
   }
 }

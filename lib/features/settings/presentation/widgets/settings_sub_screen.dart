@@ -87,6 +87,7 @@ class SettingsRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.detail,
     this.trailing,
     super.key,
   });
@@ -102,6 +103,9 @@ class SettingsRow extends StatelessWidget {
 
   /// Opens the sub-screen.
   final VoidCallback onTap;
+
+  /// Short value shown before the forward glyph, such as a count and a size.
+  final Widget? detail;
 
   /// Control drawn in place of the forward glyph, such as a switch.
   ///
@@ -143,6 +147,10 @@ class SettingsRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
+            if (detail case final detail?) ...[
+              detail,
+              const SizedBox(width: AppSpacing.sm),
+            ],
             trailing ??
                 Icon(
                   context.icons.forward,

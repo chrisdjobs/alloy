@@ -51,6 +51,7 @@
   "storageLibrarySize": "Tamaño de la biblioteca",
   "storageFreeSpace": "{size} libres en el dispositivo",
   "musicAccessSection": "Acceso a la música",
+  "musicAccessDeniedTitle": "Alloy no puede leer tu música",
   "musicAccessGranted": "Alloy puede leer tu música",
   "musicAccessGrantedBody": "El acceso a audio está activo. Vuelve a escanear la carpeta cuando añadas archivos.",
   "musicAccessDeniedBody": "Activa el acceso a audio para que Alloy pueda leer la música guardada en este dispositivo.",
@@ -234,7 +235,5 @@
   "onboardingRetry": "Reintentar",
   "onboardingDoneTitle": "Todo listo",
   "onboardingDoneBody": "Dale al play. Tu biblioteca está a un toque.",
-  "onboardingDoneAction": "Entrar",
-  "musicPermissionWarningTitle": "Alloy no puede leer tu música",
-  "musicPermissionWarningBody": "El permiso de almacenamiento está apagado. Actívalo en los ajustes del sistema y vuelve a escanear la carpeta."
+  "onboardingDoneAction": "Entrar"
 }

@@ -17,11 +17,14 @@ import 'package:alloy/core/platform/dart_io_folder_store.dart';
 import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
 import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
+import 'package:alloy/core/platform/disk_space.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
+import 'package:alloy/core/platform/method_channel_disk_space.dart';
 import 'package:alloy/core/platform/notification_permission.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
 import 'package:alloy/core/platform/permission_handler_notification_permission.dart';
 import 'package:alloy/core/platform/platform_info.dart';
+import 'package:alloy/core/platform/process_disk_space.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
 import 'package:alloy/features/library/data/cached_translation_service.dart';
@@ -56,6 +59,7 @@ import 'package:alloy/features/settings/data/database/settings_database.dart';
 import 'package:alloy/features/settings/data/drift_settings_repository.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/audio_permission_provider.dart';
+import 'package:alloy/features/settings/presentation/disk_space_provider.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/gradient_presets.dart';
@@ -101,6 +105,11 @@ Future<void> bootstrap() async {
   final audioPermission = platform.isAndroid
       ? const PermissionHandlerAudioPermission()
       : const GrantedAudioPermission();
+  final diskSpace = platform.isAndroid
+      ? const MethodChannelDiskSpace()
+      : platform.isLinux
+      ? const ProcessDiskSpace()
+      : const NoopDiskSpace();
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
@@ -241,6 +250,7 @@ Future<void> bootstrap() async {
         appIconSwitcherProvider.overrideWithValue(appIconSwitcher),
         onboardingRepositoryProvider.overrideWithValue(onboardingRepository),
         audioPermissionProvider.overrideWithValue(audioPermission),
+        diskSpaceProvider.overrideWithValue(diskSpace),
         notificationPermissionProvider.overrideWithValue(
           notificationPermission,
         ),

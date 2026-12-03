@@ -194,6 +194,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get musicAccessSection => 'Acceso a la música';
 
   @override
+  String get musicAccessDeniedTitle => 'Alloy no puede leer tu música';
+
+  @override
   String get musicAccessGranted => 'Alloy puede leer tu música';
 
   @override
@@ -816,11 +819,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingDoneAction => 'Entrar';
-
-  @override
-  String get musicPermissionWarningTitle => 'Alloy no puede leer tu música';
-
-  @override
-  String get musicPermissionWarningBody =>
-      'El permiso de almacenamiento está apagado. Actívalo en los ajustes del sistema y vuelve a escanear la carpeta.';
 }

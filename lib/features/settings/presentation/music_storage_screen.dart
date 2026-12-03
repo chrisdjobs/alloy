@@ -1,18 +1,27 @@
+import 'dart:async';
+
 import 'package:alloy/core/failure.dart';
+import 'package:alloy/core/platform/audio_permission.dart';
+import 'package:alloy/core/utils/byte_format.dart';
+import 'package:alloy/features/library/domain/duplicate_tracks.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/settings/presentation/audio_permission_provider.dart';
+import 'package:alloy/features/settings/presentation/disk_space_provider.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Where the library comes from: folder picker, rescan and track counts.
-class MusicStorageScreen extends StatelessWidget {
+/// Where the library comes from: size, access, folders and cleanup.
+class MusicStorageScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
   const new({
     required this.tracks,
+    required this.neverPlayedIds,
     required this.onChooseFolder,
     required this.onRescan,
     super.key,
@@ -21,6 +30,9 @@ class MusicStorageScreen extends StatelessWidget {
   /// Library tracks and their load state.
   final AsyncValue<List<Track>> tracks;
 
+  /// Ids of the tracks with no counted play.
+  final AsyncValue<Set<String>> neverPlayedIds;
+
   /// Opens the folder picker.
   final VoidCallback onChooseFolder;
 
@@ -28,48 +40,161 @@ class MusicStorageScreen extends StatelessWidget {
   final VoidCallback onRescan;
 
   @override
+  ConsumerState<MusicStorageScreen> createState() => _MusicStorageScreenState();
+}
+
+class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
+    with WidgetsBindingObserver {
+  AudioPermissionStatus? _access;
+  var _requesting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_readAccess());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Returning from the system settings is the moment a denied permission can
+    // have changed; read it again so the card reflects the new answer.
+    if (state == AppLifecycleState.resumed) unawaited(_readAccess());
+  }
+
+  Future<void> _readAccess() async {
+    final access = await ref.read(audioPermissionProvider).status();
+    if (!mounted) return;
+    setState(() => _access = access);
+  }
+
+  Future<void> _requestAccess() async {
+    setState(() => _requesting = true);
+    final access = await ref.read(audioPermissionProvider).request();
+    if (!mounted) return;
+    setState(() {
+      _access = access;
+      _requesting = false;
+    });
+    if (access == AudioPermissionStatus.granted) widget.onRescan();
+  }
+
+  Future<void> _openSettings() async {
+    await ref.read(audioPermissionProvider).openSettings();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final library = tracks.value;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final accent = Theme.of(context).colorScheme.primary;
+    final library = widget.tracks.value;
+    final tracks = library ?? const <Track>[];
+
+    final groups = duplicateGroups(tracks);
+    final extras = duplicateExtras(groups);
+    final duplicateBytes = tracksSizeBytes(extras);
+    final neverPlayed = widget.neverPlayedIds.value ?? const <String>{};
+    final notListened = [
+      for (final track in tracks)
+        if (neverPlayed.contains(track.id)) track,
+    ];
+    final notListenedBytes = tracksSizeBytes(notListened);
+    final freeBytes = ref.watch(freeDiskSpaceProvider).value;
+
+    final denied =
+        widget.tracks.error is PermissionFailure ||
+        _access == AudioPermissionStatus.denied ||
+        _access == AudioPermissionStatus.permanentlyDenied;
+
+    final detailStyle = AppTextStyles.trackArtist.copyWith(
+      color: accent,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
 
     return SettingsSubScreen(
       title: l10n.musicAndStorageTitle,
       children: [
-        if (tracks.error is PermissionFailure)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              0,
-            ),
-            child: _PermissionWarning(),
-          ),
         if (library != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+              AppSpacing.page,
               AppSpacing.sm,
-              AppSpacing.lg,
+              AppSpacing.page,
               0,
             ),
-            child: _LibraryCard(
-              trackCount: library.length,
-              albumCount: _albums(library),
+            child: _StorageCard(
+              size: formatBytes(tracksSizeBytes(tracks), locale: locale),
+              tracks: l10n.trackCount(library.length),
+              albums: l10n.albumCount(_albums(library)),
+              free: freeBytes == null
+                  ? null
+                  : l10n.storageFreeSpace(
+                      formatBytes(freeBytes, locale: locale),
+                    ),
             ),
           ),
+        SettingsSection(title: l10n.musicAccessSection, accent: true),
+        _AccessCard(
+          granted: !denied,
+          requesting: _requesting,
+          permanentlyDenied: _access == AudioPermissionStatus.permanentlyDenied,
+          onRequest: _requestAccess,
+          onOpenSettings: _openSettings,
+        ),
         SettingsSection(title: l10n.musicFolders, accent: true),
         SettingsRow(
           icon: context.icons.folder,
           title: l10n.chooseFolder,
           subtitle: l10n.chooseFolderHint,
-          onTap: onChooseFolder,
+          onTap: widget.onChooseFolder,
         ),
         SettingsRow(
           icon: context.icons.refresh,
           title: l10n.rescanLibrary,
           subtitle: l10n.rescanLibraryHint,
-          onTap: onRescan,
+          onTap: widget.onRescan,
+        ),
+        SettingsSection(title: l10n.storageCleanupSection, accent: true),
+        SettingsRow(
+          icon: context.icons.duplicates,
+          title: l10n.duplicatesTitle,
+          subtitle: l10n.duplicatesSubtitle,
+          detail: Text(
+            extras.isEmpty
+                ? l10n.duplicatesEmpty
+                : l10n.duplicatesSummary(
+                    extras.length,
+                    formatBytes(duplicateBytes, locale: locale),
+                  ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: detailStyle,
+          ),
+          onTap: () => context.push('/settings/storage/duplicates'),
+        ),
+        SettingsRow(
+          icon: context.icons.notListened,
+          title: l10n.notListenedTitle,
+          subtitle: l10n.notListenedSubtitle,
+          detail: Text(
+            notListened.isEmpty
+                ? l10n.notListenedEmpty
+                : l10n.notListenedSummary(
+                    notListened.length,
+                    formatBytes(notListenedBytes, locale: locale),
+                  ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: detailStyle,
+          ),
+          onTap: () => context.push('/settings/storage/not-listened'),
         ),
       ],
     );
@@ -80,69 +205,25 @@ int _albums(List<Track> tracks) {
   return tracks.map((track) => track.album).whereType<String>().toSet().length;
 }
 
-/// Warns that the storage permission is off, the one failure the listener can
-/// fix from the system settings.
-class _PermissionWarning extends StatelessWidget {
-  const new();
+/// Surface card with the size of the local library and the free space.
+class _StorageCard extends StatelessWidget {
+  const new({
+    required this.size,
+    required this.tracks,
+    required this.albums,
+    this.free,
+  });
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.cardLarge,
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
-      ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            context.icons.error,
-            color: AppColors.error,
-            size: AppSizing.settingsRowIcon,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.musicPermissionWarningTitle,
-                  style: AppTextStyles.title,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.musicPermissionWarningBody,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Surface card with the size of the local library.
-class _LibraryCard extends StatelessWidget {
-  const new({required this.trackCount, required this.albumCount});
-
-  final int trackCount;
-  final int albumCount;
+  final String size;
+  final String tracks;
+  final String albums;
+  final String? free;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     return Card(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.cardLarge),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
@@ -150,19 +231,147 @@ class _LibraryCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              l10n.trackCount(trackCount),
-              style: AppTextStyles.title.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
+              l10n.storageLibrarySize,
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              l10n.albumCount(albumCount),
+              size,
+              style: AppTextStyles.headline.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.libraryStats(tracks, albums),
               style: AppTextStyles.body.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
+            if (free case final free?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                free,
+                style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+              ),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Read-audio permission with the action that fixes a denied status.
+class _AccessCard extends StatelessWidget {
+  const new({
+    required this.granted,
+    required this.requesting,
+    required this.permanentlyDenied,
+    required this.onRequest,
+    required this.onOpenSettings,
+  });
+
+  final bool granted;
+  final bool requesting;
+  final bool permanentlyDenied;
+  final VoidCallback onRequest;
+  final VoidCallback onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Card(
+        shape: granted
+            ? null
+            : RoundedRectangleBorder(
+                borderRadius: AppRadii.card,
+                side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
+              ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    granted ? context.icons.check : context.icons.error,
+                    color: granted ? accent : AppColors.error,
+                    size: AppSizing.settingsRowIcon,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          granted
+                              ? l10n.musicAccessGranted
+                              : l10n.musicAccessDeniedTitle,
+                          style: AppTextStyles.title,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          granted
+                              ? l10n.musicAccessGrantedBody
+                              : l10n.musicAccessDeniedBody,
+                          style: AppTextStyles.body.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (!granted) ...[
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: requesting
+                        ? null
+                        : (permanentlyDenied ? onOpenSettings : onRequest),
+                    style: FilledButton.styleFrom(
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.pill,
+                      ),
+                      backgroundColor: accent,
+                      foregroundColor: AppColors.onAccent,
+                      disabledBackgroundColor: accent.withValues(alpha: 0.5),
+                      disabledForegroundColor: AppColors.onAccent,
+                      textStyle: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: requesting
+                        ? const SizedBox.square(
+                            dimension: AppSizing.inlineProgress,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.onAccent,
+                            ),
+                          )
+                        : Text(
+                            permanentlyDenied
+                                ? l10n.musicAccessOpenSettings
+                                : l10n.musicAccessAllow,
+                          ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

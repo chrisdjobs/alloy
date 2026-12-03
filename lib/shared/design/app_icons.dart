@@ -56,6 +56,8 @@ final class AppIconSet {
     required this.delete,
     required this.playlistAdd,
     required this.equalizer,
+    required this.duplicates,
+    required this.notListened,
   });
 
   /// Library destination.
@@ -201,6 +203,12 @@ final class AppIconSet {
 
   /// Equalizer settings.
   final IconData equalizer;
+
+  /// Tracks that look like the same song.
+  final IconData duplicates;
+
+  /// Tracks with no counted play.
+  final IconData notListened;
 }
 
 /// Single swap point for functional icons.
@@ -353,6 +361,12 @@ abstract final class AppIcons {
   /// Equalizer settings (Lucide).
   static const IconData equalizer = LucideIcons.slidersHorizontal;
 
+  /// Tracks that look like the same song (Lucide).
+  static const IconData duplicates = LucideIcons.copy;
+
+  /// Tracks with no counted play (Lucide).
+  static const IconData notListened = LucideIcons.eyeOff;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -403,6 +417,8 @@ abstract final class AppIcons {
     delete: AppIcons.delete,
     playlistAdd: AppIcons.playlistAdd,
     equalizer: AppIcons.equalizer,
+    duplicates: AppIcons.duplicates,
+    notListened: AppIcons.notListened,
   );
 
   /// Material pack.
@@ -455,5 +471,7 @@ abstract final class AppIcons {
     delete: Icons.delete_outline_rounded,
     playlistAdd: Icons.playlist_add_rounded,
     equalizer: Icons.equalizer_rounded,
+    duplicates: Icons.copy_all_rounded,
+    notListened: Icons.visibility_off_outlined,
   );
 }

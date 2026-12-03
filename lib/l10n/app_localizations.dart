@@ -405,6 +405,12 @@ abstract class AppLocalizations {
   /// **'Music access'**
   String get musicAccessSection;
 
+  /// Title of the access card when the audio permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy can\'t read your music'**
+  String get musicAccessDeniedTitle;
+
   /// Row shown when the audio permission is granted
   ///
   /// In en, this message translates to:
@@ -1508,18 +1514,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let\'s go'**
   String get onboardingDoneAction;
-
-  /// Title of the storage warning shown when the audio permission is denied
-  ///
-  /// In en, this message translates to:
-  /// **'Alloy can\'t read your music'**
-  String get musicPermissionWarningTitle;
-
-  /// Explains how to recover from a denied audio permission
-  ///
-  /// In en, this message translates to:
-  /// **'The storage permission is off. Turn it on in the system settings, then scan the folder again.'**
-  String get musicPermissionWarningBody;
 }
 
 class _AppLocalizationsDelegate

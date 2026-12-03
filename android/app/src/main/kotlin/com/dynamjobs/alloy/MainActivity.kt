@@ -2,6 +2,7 @@ package com.dynamjobs.alloy
 
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.os.StatFs
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -9,6 +10,18 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, STORAGE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method != "freeBytes") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                try {
+                    result.success(StatFs(filesDir.absolutePath).availableBytes)
+                } catch (error: Exception) {
+                    result.error("storage", error.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_ICON_CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method != "setIcon") {
@@ -80,5 +93,6 @@ class MainActivity : AudioServiceActivity() {
 
     private companion object {
         const val APP_ICON_CHANNEL = "com.dynamjobs.alloy/app_icon"
+        const val STORAGE_CHANNEL = "com.dynamjobs.alloy/storage"
     }
 }

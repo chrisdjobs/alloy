@@ -194,6 +194,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicAccessSection => 'Music access';
 
   @override
+  String get musicAccessDeniedTitle => 'Alloy can\'t read your music';
+
+  @override
   String get musicAccessGranted => 'Alloy can read your music';
 
   @override
@@ -815,11 +818,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDoneAction => 'Let\'s go';
-
-  @override
-  String get musicPermissionWarningTitle => 'Alloy can\'t read your music';
-
-  @override
-  String get musicPermissionWarningBody =>
-      'The storage permission is off. Turn it on in the system settings, then scan the folder again.';
 }
