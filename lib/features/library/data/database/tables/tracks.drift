@@ -16,6 +16,7 @@ CREATE TABLE tracks (
     sample_rate_hz INTEGER,
     bitrate_kbps INTEGER,
     format TEXT,
+    file_size INTEGER,
     lyrics TEXT,
     is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
     date_added DATETIME NOT NULL DEFAULT (unixepoch()),

@@ -24,7 +24,9 @@ import 'package:drift/drift.dart';
 /// - 7: `lyrics_translations`, one row per track, target language and lyrics
 ///   hash. The hash makes a translation stale as soon as the source lyrics
 ///   change, so the same song is only sent to the translator once.
-/// - 8+: reserved for future browsing.
+/// - 8: `tracks.file_size`, the size of the source item in bytes. Existing
+///   libraries fill it on the next rescan.
+/// - 9+: reserved for future browsing.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -105,6 +107,11 @@ MigrationStrategy buildMigrationStrategy() {
           'line_count INTEGER NOT NULL, '
           'updated_at INTEGER NOT NULL DEFAULT (unixepoch()), '
           'PRIMARY KEY (track_id, language, lyrics_hash))',
+        );
+      }
+      if (from < 8) {
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN file_size INTEGER',
         );
       }
     },

@@ -29,7 +29,7 @@ final class AppDatabase extends _$AppDatabase {
   new withExecutor(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => buildMigrationStrategy();

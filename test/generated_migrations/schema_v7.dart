@@ -4,59 +4,6 @@
 //
 import 'package:drift/drift.dart';
 
-class Playlists extends Table with TableInfo {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  Playlists(this.attachedDatabase, [this._alias]);
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL PRIMARY KEY',
-  );
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT (unixepoch())',
-    defaultValue: const CustomExpression('unixepoch()'),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [id, name, createdAt];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'playlists';
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
-  }
-
-  @override
-  Playlists createAlias(String alias) {
-    return Playlists(attachedDatabase, alias);
-  }
-
-  @override
-  bool get dontWriteConstraints => true;
-}
-
 class Tracks extends Table with TableInfo {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -227,6 +174,147 @@ class Tracks extends Table with TableInfo {
   List<String> get customConstraints => const [
     'UNIQUE(source_id, source_item_id)',
   ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class LyricsTranslations extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  LyricsTranslations(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES tracks(id)',
+  );
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> lyricsHash = GeneratedColumn<String>(
+    'lyrics_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
+    'translation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> lineCount = GeneratedColumn<int>(
+    'line_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT (unixepoch())',
+    defaultValue: const CustomExpression('unixepoch()'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    trackId,
+    language,
+    lyricsHash,
+    translation,
+    lineCount,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lyrics_translations';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {trackId, language, lyricsHash};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  LyricsTranslations createAlias(String alias) {
+    return LyricsTranslations(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(track_id, language, lyrics_hash)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Playlists extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Playlists(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT (unixepoch())',
+    defaultValue: const CustomExpression('unixepoch()'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'playlists';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  Playlists createAlias(String alias) {
+    return Playlists(attachedDatabase, alias);
+  }
+
   @override
   bool get dontWriteConstraints => true;
 }
@@ -495,98 +583,11 @@ class Artists extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class LyricsTranslations extends Table with TableInfo {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  LyricsTranslations(this.attachedDatabase, [this._alias]);
-  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
-    'track_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES tracks(id)',
-  );
-  late final GeneratedColumn<String> language = GeneratedColumn<String>(
-    'language',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> lyricsHash = GeneratedColumn<String>(
-    'lyrics_hash',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
-    'translation',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<int> lineCount = GeneratedColumn<int>(
-    'line_count',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT (unixepoch())',
-    defaultValue: const CustomExpression('unixepoch()'),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    trackId,
-    language,
-    lyricsHash,
-    translation,
-    lineCount,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'lyrics_translations';
-  @override
-  Set<GeneratedColumn> get $primaryKey => {trackId, language, lyricsHash};
-  @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
-  }
-
-  @override
-  LyricsTranslations createAlias(String alias) {
-    return LyricsTranslations(attachedDatabase, alias);
-  }
-
-  @override
-  List<String> get customConstraints => const [
-    'PRIMARY KEY(track_id, language, lyrics_hash)',
-  ];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
 class DatabaseAtV7 extends GeneratedDatabase {
   DatabaseAtV7(QueryExecutor e) : super(e);
-  late final Playlists playlists = Playlists(this);
   late final Tracks tracks = Tracks(this);
+  late final LyricsTranslations lyricsTranslations = LyricsTranslations(this);
+  late final Playlists playlists = Playlists(this);
   late final PlaylistTracks playlistTracks = PlaylistTracks(this);
   late final Index playlistTracksTrackIdIdx = Index(
     'playlist_tracks_track_id_idx',
@@ -616,14 +617,14 @@ class DatabaseAtV7 extends GeneratedDatabase {
     'tracks_artwork_ref_idx',
     'CREATE INDEX tracks_artwork_ref_idx ON tracks (artwork_ref)',
   );
-  late final LyricsTranslations lyricsTranslations = LyricsTranslations(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    playlists,
     tracks,
+    lyricsTranslations,
+    playlists,
     playlistTracks,
     playlistTracksTrackIdIdx,
     skips,
@@ -635,7 +636,6 @@ class DatabaseAtV7 extends GeneratedDatabase {
     albums,
     artists,
     tracksArtworkRefIdx,
-    lyricsTranslations,
   ];
   @override
   int get schemaVersion => 7;
