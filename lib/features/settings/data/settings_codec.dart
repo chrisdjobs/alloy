@@ -59,6 +59,9 @@ abstract final class SettingsCodec {
   /// Row holding the target language of the lyrics translation.
   static const translationLanguageKey = 'translation_language';
 
+  /// Row holding the newline-separated folders the device scan skips.
+  static const excludedFoldersKey = 'excluded_folders';
+
   /// Rebuilds the settings stored in [entries].
   ///
   /// Missing or unknown rows fall back to the values of a default
@@ -105,6 +108,9 @@ abstract final class SettingsCodec {
       onboardingCompleted:
           _decodeBool(entries[onboardingCompletedKey]) ??
           defaults.onboardingCompleted,
+      excludedFolders:
+          _decodeFolders(entries[excludedFoldersKey]) ??
+          defaults.excludedFolders,
     );
   }
 
@@ -139,6 +145,8 @@ abstract final class SettingsCodec {
       if (translationLanguage.isNotEmpty)
         translationLanguageKey: translationLanguage,
       onboardingCompletedKey: settings.onboardingCompleted ? 'true' : 'false',
+      if (settings.excludedFolders.isNotEmpty)
+        excludedFoldersKey: settings.excludedFolders.join('\n'),
     };
   }
 
@@ -158,6 +166,18 @@ abstract final class SettingsCodec {
       gains.add(EqualizerBands.clampGain(gain));
     }
     return EqualizerBands.fits(gains) ? gains : null;
+  }
+
+  /// Decodes the newline-separated folders; blank and repeated ones are
+  /// dropped.
+  static List<String>? _decodeFolders(String? value) {
+    if (value == null) return null;
+    final folders = <String>[];
+    for (final part in value.split('\n')) {
+      final folder = part.trim();
+      if (folder.isNotEmpty && !folders.contains(folder)) folders.add(folder);
+    }
+    return folders;
   }
 
   static List<AppTab>? _decodeNavOrder(String? value) {

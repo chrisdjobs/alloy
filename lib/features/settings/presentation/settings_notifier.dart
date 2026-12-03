@@ -79,6 +79,11 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(accentFromIcon: enabled));
   }
 
+  /// Stores the folders the device scan skips.
+  Future<void> setExcludedFolders(List<String> folders) {
+    return replace(state.copyWith(excludedFolders: folders));
+  }
+
   /// Selects the launcher icon preset and applies it to the host.
   Future<void> setAppIcon(String id) async {
     await replace(state.copyWith(appIconId: id));

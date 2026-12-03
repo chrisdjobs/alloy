@@ -91,5 +91,8 @@ abstract class AppSettings with _$AppSettings {
 
     /// Whether the first-run onboarding was completed.
     @Default(false) bool onboardingCompleted,
+
+    /// Folder names or path fragments the device scan skips.
+    @Default(<String>[]) List<String> excludedFolders,
   }) = _AppSettings;
 }
