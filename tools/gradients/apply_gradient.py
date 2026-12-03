@@ -39,9 +39,9 @@ MONOCHROME = Path("assets/icon/ic_launcher_monochrome.png")
 LEGACY_SIZE = 1024
 ADAPTIVE_SIZE = 432
 # Both match the hand-made icon this pipeline replaces: a rounded square whose
-# foreground content spans 78% of the width.
+# foreground content spans 67% of the width.
 LEGACY_CORNER = 0.215
-LEGACY_CONTENT = 0.78
+LEGACY_CONTENT = 0.67
 # Keep adaptive artwork readable in the launcher: 62% of the canvas, centered,
 # which stays inside the safe circle for this icon's aspect.
 ADAPTIVE_CONTENT = 0.62

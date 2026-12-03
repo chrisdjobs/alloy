@@ -161,7 +161,7 @@
     "dir": "assets/icon/presets/cpunk",
     "legacy": "assets/icon/presets/cpunk/icon_legacy_1024.png",
     "adaptive_background": "assets/icon/presets/cpunk/icon_adaptive_background.png",
-    "foreground": "assets/icon/ic_launcher_foreground.png",
+    "foreground": "assets/icon/presets/cpunk/ic_launcher_foreground.png",
     "monochrome": "assets/icon/ic_launcher_monochrome.png"
   }
 }
