@@ -60,6 +60,7 @@ List<LocalAudioTags> _readTagsInIsolate(List<String> paths) {
 
 LocalAudioTags _readTags(String path, Map<String, Uint8List?> folderCovers) {
   final format = p.extension(path).replaceFirst('.', '').toUpperCase();
+  final fileSize = _fileSize(path);
   try {
     // Covers are the reason to read tags; the reader skips images by default.
     final metadata = readMetadata(File(path), getImage: true);
@@ -82,6 +83,7 @@ LocalAudioTags _readTags(String path, Map<String, Uint8List?> folderCovers) {
           ? null
           : (metadata.bitrate! / 1000).round(),
       format: format.isEmpty ? null : format,
+      fileSize: fileSize,
       artworkRef: _hash(cover),
       lyrics: _clean(metadata.lyrics),
     );
@@ -91,8 +93,17 @@ LocalAudioTags _readTags(String path, Map<String, Uint8List?> folderCovers) {
       path: path,
       title: p.basenameWithoutExtension(path),
       format: format.isEmpty ? null : format,
+      fileSize: fileSize,
       artworkRef: _hash(folderCoverBytes(path, cache: folderCovers)),
     );
+  }
+}
+
+int? _fileSize(String path) {
+  try {
+    return File(path).lengthSync();
+  } on FileSystemException {
+    return null;
   }
 }
 

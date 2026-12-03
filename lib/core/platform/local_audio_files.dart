@@ -14,6 +14,7 @@ class LocalAudioTags {
     this.sampleRateHz,
     this.bitrateKbps,
     this.format,
+    this.fileSize,
     this.artworkRef,
     this.lyrics,
   });
@@ -44,6 +45,9 @@ class LocalAudioTags {
 
   /// Container format such as `MP3` or `FLAC`.
   final String? format;
+
+  /// Size of the file in bytes, when it can be read.
+  final int? fileSize;
 
   /// SHA-256 of the embedded or folder cover, when the file has one.
   ///
