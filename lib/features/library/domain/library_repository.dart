@@ -69,6 +69,9 @@ abstract interface class LibraryRepository
   /// Ids of the tracks with at least one counted play since [from].
   Future<Set<String>> playedTrackIds(DateTime from);
 
+  /// Ids of the tracks with no counted play ever.
+  Future<Set<String>> neverPlayedTrackIds();
+
   /// Ids of the tracks skipped between [from] and [to] that have no play
   /// recorded after their skip.
   ///

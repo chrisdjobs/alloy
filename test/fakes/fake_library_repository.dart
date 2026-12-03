@@ -109,6 +109,9 @@ final class FakeLibraryRepository implements LibraryRepository {
   /// Value returned by [abandonedTrackIds].
   Set<String> abandonedTrackIdsResult = const {};
 
+  /// Value returned by [neverPlayedTrackIds].
+  Set<String> neverPlayedTrackIdsResult = const {};
+
   @override
   Future<void> recordSkip(String trackId) async {
     recordedSkips.update(trackId, (count) => count + 1, ifAbsent: () => 1);
@@ -117,6 +120,9 @@ final class FakeLibraryRepository implements LibraryRepository {
   @override
   Future<Set<String>> playedTrackIds(DateTime from) async =>
       playedTrackIdsResult;
+
+  @override
+  Future<Set<String>> neverPlayedTrackIds() async => neverPlayedTrackIdsResult;
 
   @override
   Future<Set<String>> abandonedTrackIds(DateTime from, DateTime to) async =>

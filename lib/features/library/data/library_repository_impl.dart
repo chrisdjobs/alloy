@@ -166,6 +166,19 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   @override
+  Future<Set<String>> neverPlayedTrackIds() async {
+    final played = database.selectOnly(database.playHistory)
+      ..addColumns([database.playHistory.id])
+      ..where(database.playHistory.trackId.equalsExp(database.tracks.id));
+    final rows =
+        await (database.selectOnly(database.tracks)
+              ..addColumns([database.tracks.id])
+              ..where(notExistsQuery(played)))
+            .get();
+    return {for (final row in rows) row.read(database.tracks.id)!};
+  }
+
+  @override
   Future<Set<String>> abandonedTrackIds(DateTime from, DateTime to) async {
     // A skip only counts as abandoned while no play follows it, so the
     // condition is a NOT EXISTS over the play history of the same track.

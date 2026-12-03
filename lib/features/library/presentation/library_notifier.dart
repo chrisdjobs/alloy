@@ -92,6 +92,16 @@ Stream<ScanProgress> scanProgress(Ref ref) {
   return ref.watch(libraryRepositoryProvider).scanProgress;
 }
 
+/// Ids of the tracks with no counted play, refreshed when a play is recorded.
+@Riverpod(keepAlive: true)
+Stream<Set<String>> neverPlayedTrackIds(Ref ref) async* {
+  final repository = ref.watch(libraryRepositoryProvider);
+  yield await repository.neverPlayedTrackIds();
+  await for (final _ in repository.playHistoryChanges) {
+    yield await repository.neverPlayedTrackIds();
+  }
+}
+
 /// Section shown by the library screen.
 @Riverpod(keepAlive: true)
 class LibraryTabNotifier extends _$LibraryTabNotifier {
