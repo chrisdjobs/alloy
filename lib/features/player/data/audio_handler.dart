@@ -27,8 +27,21 @@ final class AlloyAudioHandler extends BaseAudioHandler
   }) : player = AudioPlayer(audioPipeline: audioPipeline) {
     player
       ..playerStateStream.listen(_broadcastState)
-      ..currentIndexStream.listen(_broadcastCurrentItem);
+      ..currentIndexStream.listen(_broadcastCurrentItem)
+      ..positionStream.listen(_positionChanged);
   }
+
+  /// Smallest position jump treated as a seek or a track change.
+  ///
+  /// The stream ticks about five times per second during normal playback, so
+  /// only a real discontinuity reaches the session.
+  static const _positionJump = Duration(milliseconds: 750);
+
+  /// Position the last session broadcast described.
+  ///
+  /// The system projects the position forward on its own while playing, so the
+  /// session only needs an update when that projection stops being true.
+  var _lastPosition = Duration.zero;
 
   /// Upcoming tracks whose covers are resolved after the current one.
   ///
@@ -227,7 +240,7 @@ final class AlloyAudioHandler extends BaseAudioHandler
     }
   }
 
-  void _broadcastState(PlayerState state) {
+  void _broadcastState(PlayerState state, {Duration? position}) {
     playbackState.add(
       PlaybackState(
         controls: [
@@ -240,7 +253,7 @@ final class AlloyAudioHandler extends BaseAudioHandler
         androidCompactActionIndices: const [0, 1, 3],
         processingState: _audioProcessingState(state.processingState),
         playing: state.playing,
-        updatePosition: player.position,
+        updatePosition: position ?? player.position,
         bufferedPosition: player.bufferedPosition,
         speed: player.speed,
         queueIndex: player.currentIndex,
@@ -254,6 +267,16 @@ final class AlloyAudioHandler extends BaseAudioHandler
             : AudioServiceShuffleMode.none,
       ),
     );
+  }
+
+  void _positionChanged(Duration position) {
+    final jump = (position - _lastPosition).abs();
+    _lastPosition = position;
+    if (jump < _positionJump) return;
+    // An auto-advance or a seek breaks the projection the session keeps from
+    // the last update. Without a fresh state the notification would show the
+    // previous track's position on the new one, clamped to its duration.
+    _broadcastState(player.playerState, position: position);
   }
 
   void _broadcastCurrentItem(int? index) {
