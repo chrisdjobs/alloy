@@ -112,12 +112,9 @@ class _LibraryDetailPageState extends State<LibraryDetailPage> {
                 // tinting the rows.
                 child: Stack(
                   children: [
-                    if (widget.coverArtworkRef != null)
-                      Positioned.fill(
-                        child: CoverGradient(
-                          artworkRef: widget.coverArtworkRef,
-                        ),
-                      ),
+                    Positioned.fill(
+                      child: CoverGradient(artworkRef: widget.coverArtworkRef),
+                    ),
                     Padding(
                       padding: EdgeInsets.only(top: _appBarHeight),
                       child: _DetailHeader(
