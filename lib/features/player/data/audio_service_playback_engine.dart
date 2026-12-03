@@ -91,8 +91,10 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
       final shuffled = await _reshuffleAroundCurrent();
       if (shuffled.isErr) return shuffled;
     }
-    // The platform player only exists once a source is loaded, so the curve is
-    // applied again here instead of relying on the call at startup.
+    // The platform player only exists once a source is loaded, so the speed,
+    // pitch and curve are applied again here instead of relying on the calls
+    // made at startup.
+    await _guard(applyStoredRate);
     await _guard(applyStoredEqualizer);
     return result;
   }
@@ -210,19 +212,57 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   /// Sets the speed, clamped into the range both platforms support.
   ///
   /// On Linux just_audio routes this to media_kit's `setRate`, so the shared
-  /// implementation covers both backends.
+  /// implementation covers both backends. just_audio has no platform player
+  /// until a source is loaded, so the value is kept and [applyStoredRate]
+  /// pushes it once the queue is ready.
   @override
-  Future<Result<void>> setSpeed(double speed) =>
-      _guard(() => _player.setSpeed(PlaybackRate.clamp(speed)));
+  Future<Result<void>> setSpeed(double speed) {
+    _playbackSpeed = PlaybackRate.clamp(speed);
+    return _guard(applyStoredRate);
+  }
 
   /// Sets the pitch factor, clamped into the range both platforms support.
   ///
   /// Linux applies it only when `JustAudioMediaKit.pitch` is enabled; changing
   /// it there also rewrites mpv's audio filter chain, which drops the
-  /// equalizer curve until the next equalizer push.
+  /// equalizer curve.
   @override
-  Future<Result<void>> setPitch(double pitch) =>
-      _guard(() => _player.setPitch(PlaybackRate.clamp(pitch)));
+  Future<Result<void>> setPitch(double pitch) {
+    _playbackPitch = PlaybackRate.clamp(pitch);
+    return _guard(applyStoredRate);
+  }
+
+  /// Speed the settings expect, kept even before a source is loaded.
+  double get playbackSpeed => _playbackSpeed;
+  double _playbackSpeed = PlaybackRate.normal;
+
+  /// Pitch the settings expect, kept even before a source is loaded.
+  double get playbackPitch => _playbackPitch;
+  double _playbackPitch = PlaybackRate.normal;
+
+  /// Speed last pushed to the player, so it is not sent twice for nothing.
+  double? _appliedSpeed;
+
+  /// Pitch last pushed to the player, so it is not sent twice for nothing.
+  double? _appliedPitch;
+
+  /// Pushes [playbackSpeed] and [playbackPitch] to the player.
+  ///
+  /// A backend without a platform player yet keeps this a no-op; [loadQueue]
+  /// calls it again once the player is active. Only values that changed reach
+  /// the backend: on Linux every rate or pitch change rewrites mpv's audio
+  /// filter chain, and calling it again would take the equalizer down with it.
+  Future<void> applyStoredRate() async {
+    if (!_platformActive) return;
+    if (_appliedSpeed != _playbackSpeed) {
+      await _player.setSpeed(_playbackSpeed);
+      _appliedSpeed = _playbackSpeed;
+    }
+    if (_appliedPitch != _playbackPitch) {
+      await _player.setPitch(_playbackPitch);
+      _appliedPitch = _playbackPitch;
+    }
+  }
 
   @override
   Future<Result<void>> applyEqualizer({

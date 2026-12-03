@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/app/audio_bridge.dart';
 import 'package:alloy/app/equalizer_bridge.dart';
 import 'package:alloy/app/router.dart';
 import 'package:alloy/app/theme.dart';
@@ -79,10 +80,11 @@ Future<void> bootstrap() async {
   // that waits for one (the Home count-up) starts half a second late. At zero
   // the report lands at the end of the frame the widget becomes visible.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
-  // The Linux equalizer writes mpv's audio filter chain itself. media_kit takes
-  // that chain over when pitch shift is enabled (it rewrites `af` on every rate
-  // or pitch change), which would drop the equalizer, so it stays off.
-  JustAudioMediaKit.pitch = false;
+  // The Linux equalizer and the speed/pitch controls share mpv's audio filter
+  // chain: media_kit rewrites it on every rate or pitch change. The settings
+  // accept that tradeoff, so pitch stays enabled and speed/pitch win over the
+  // curve while they are off normal.
+  JustAudioMediaKit.pitch = true;
   // Registers media_kit on Linux and Windows; a no-op elsewhere.
   JustAudioMediaKit.ensureInitialized();
 
@@ -352,10 +354,11 @@ class AlloyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     // Applies the stored equalizer curve to the engine and follows every
-    // change made on the equalizer screen, and keeps the lyrics translation
-    // toggle in step with the stored settings.
+    // change made on the equalizer screen; keeps speed, pitch and the lyrics
+    // translation toggle in step with the stored settings too.
     ref
       ..watch(equalizerBridgeProvider)
+      ..watch(audioBridgeProvider)
       ..watch(translationBridgeProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final accentArgb = settings.accentArgb;

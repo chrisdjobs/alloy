@@ -4,6 +4,7 @@ import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
+import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:media_kit/media_kit.dart';
@@ -51,6 +52,14 @@ final class LinuxPlaybackEngine extends AudioServicePlaybackEngine {
   /// filter per band, each lifting or cutting its centre frequency.
   @override
   Future<void> applyStoredEqualizer() async {
+    // With pitch shift enabled, media_kit keeps speed and pitch in the same
+    // mpv `af` chain the equalizer writes, so applying the curve would drop
+    // the values the user picked. The settings accept that tradeoff: speed
+    // and pitch win on Linux, and the curve returns at normal rate.
+    if (playbackSpeed != PlaybackRate.normal ||
+        playbackPitch != PlaybackRate.normal) {
+      return;
+    }
     final player = JustAudioMediaKit.activePlayer?.player;
     final platform = player?.platform;
     if (platform is! NativePlayer) return;
