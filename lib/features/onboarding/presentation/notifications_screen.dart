@@ -17,13 +17,21 @@ import 'package:material_ui/material_ui.dart';
 /// notification, so the screen only explains what is missing.
 class NotificationsScreen extends ConsumerStatefulWidget {
   /// Creates the notifications screen.
-  const new({required this.onNext, required this.onSkip, super.key});
+  const new({
+    required this.onNext,
+    required this.onSkip,
+    required this.onNotificationGranted,
+    super.key,
+  });
 
   /// Moves to the music screen.
   final VoidCallback onNext;
 
   /// Leaves the onboarding and opens Home.
   final VoidCallback onSkip;
+
+  /// Starts the media session that needs the permission just granted.
+  final Future<void> Function() onNotificationGranted;
 
   @override
   ConsumerState<NotificationsScreen> createState() =>
@@ -44,6 +52,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     setState(() => _requesting = true);
     final status = await ref.read(notificationPermissionProvider).request();
     if (!mounted) return;
+    if (status == NotificationPermissionStatus.granted) {
+      // The foreground service can only post its notification once the
+      // permission is granted, so the media session starts here.
+      await widget.onNotificationGranted();
+      if (!mounted) return;
+    }
     setState(() {
       _requesting = false;
       _status = status;

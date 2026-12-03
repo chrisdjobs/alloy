@@ -40,13 +40,16 @@ import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/onboarding/data/settings_onboarding_repository.dart';
 import 'package:alloy/features/onboarding/presentation/notification_permission_provider.dart';
 import 'package:alloy/features/onboarding/presentation/onboarding_notifier.dart';
+import 'package:alloy/features/player/data/android_media_session.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
 import 'package:alloy/features/player/data/database/playback_database.dart';
 import 'package:alloy/features/player/data/drift_playback_repository.dart';
 import 'package:alloy/features/player/data/linux_playback_engine.dart';
+import 'package:alloy/features/player/domain/media_session.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_restore.dart';
+import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/settings/data/database/settings_database.dart';
 import 'package:alloy/features/settings/data/drift_settings_repository.dart';
@@ -111,11 +114,27 @@ Future<void> bootstrap() async {
   );
   final artworkExporter = DartIoArtworkFileExporter();
 
+  final notificationPermission = platform.isAndroid
+      ? const PermissionHandlerNotificationPermission()
+      : const GrantedNotificationPermission();
+  final notificationGranted =
+      await notificationPermission.status() ==
+      NotificationPermissionStatus.granted;
+  final mediaSession = platform.isAndroid
+      ? AndroidMediaSession(
+          resolveUri: source.resolveUri,
+          artworkRepository: artworkRepository,
+          artworkExporter: artworkExporter,
+        )
+      : const NoMediaSession();
+
   final engine = await _createEngine(
     platform,
     resolveUri: source.resolveUri,
     artworkRepository: artworkRepository,
     artworkExporter: artworkExporter,
+    mediaSession: mediaSession,
+    notificationGranted: notificationGranted,
   );
 
   final settingsDatabase = SettingsDatabase();
@@ -218,10 +237,9 @@ Future<void> bootstrap() async {
         appIconSwitcherProvider.overrideWithValue(appIconSwitcher),
         onboardingRepositoryProvider.overrideWithValue(onboardingRepository),
         notificationPermissionProvider.overrideWithValue(
-          platform.isAndroid
-              ? const PermissionHandlerNotificationPermission()
-              : const GrantedNotificationPermission(),
+          notificationPermission,
         ),
+        mediaSessionProvider.overrideWithValue(mediaSession),
         activeGradientPresetProvider.overrideWith((ref) {
           final settings = ref.watch(settingsProvider);
           return AppGradientPresets.byId(settings.appIconId) ??
@@ -267,14 +285,27 @@ Future<PlaybackEngine> _createEngine(
   required TrackUriResolver resolveUri,
   required ArtworkRepository artworkRepository,
   required ArtworkFileExporter artworkExporter,
+  required MediaSession mediaSession,
+  required bool notificationGranted,
 }) async {
   try {
     return switch (platform.platform) {
-      AppPlatform.android => _sessionLessEngine(
-        resolveUri,
-        artworkRepository,
-        artworkExporter,
-      ),
+      // Without the notification permission the foreground service cannot post
+      // its notification, so playback starts without the media session and the
+      // onboarding starts it once the user grants the permission.
+      AppPlatform.android =>
+        notificationGranted
+            ? await mediaSession.start() ??
+                  _sessionLessEngine(
+                    resolveUri,
+                    artworkRepository,
+                    artworkExporter,
+                  )
+            : _sessionLessEngine(
+                resolveUri,
+                artworkRepository,
+                artworkExporter,
+              ),
       AppPlatform.linux => await LinuxPlaybackEngine.connect(
         resolveUri: resolveUri,
         artworkRepository: artworkRepository,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alloy/app/branch_fade.dart';
 import 'package:alloy/app/shell.dart';
+import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
@@ -10,6 +11,7 @@ import 'package:alloy/features/library/presentation/lyrics_screen.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/search_screen.dart';
 import 'package:alloy/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
@@ -52,6 +54,22 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
               onAccent: (argb) => unawaited(notifier.setAccent(argb)),
               onAccentFromIcon: (enabled) =>
                   unawaited(notifier.setAccentFromIcon(enabled)),
+              onNotificationGranted: () async {
+                try {
+                  final engine = await ref.read(mediaSessionProvider).start();
+                  if (engine == null) return;
+                  final previous = ref
+                      .read(playbackEngineHolderProvider.notifier)
+                      .replace(engine);
+                  await previous.dispose();
+                } on Exception catch (error, stackTrace) {
+                  Logger.error(
+                    'Could not start the media session',
+                    error: error,
+                    stackTrace: stackTrace,
+                  );
+                }
+              },
             );
           },
         ),

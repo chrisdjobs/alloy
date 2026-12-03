@@ -26,6 +26,7 @@ class OnboardingScreen extends ConsumerWidget {
     required this.onScanFolder,
     required this.onAccent,
     required this.onAccentFromIcon,
+    required this.onNotificationGranted,
     super.key,
   });
 
@@ -46,6 +47,9 @@ class OnboardingScreen extends ConsumerWidget {
 
   /// Makes the accent follow the launcher icon when enabled.
   final ValueChanged<bool> onAccentFromIcon;
+
+  /// Starts the media session after the notification permission is granted.
+  final Future<void> Function() onNotificationGranted;
 
   Future<void> _finish(BuildContext context, WidgetRef ref) async {
     await ref.read(onboardingProvider.notifier).complete();
@@ -73,6 +77,7 @@ class OnboardingScreen extends ConsumerWidget {
       OnboardingStep.notifications => NotificationsScreen(
         onNext: notifier.next,
         onSkip: skip,
+        onNotificationGranted: onNotificationGranted,
       ),
       OnboardingStep.music => MusicFolderScreen(
         tracks: tracks,

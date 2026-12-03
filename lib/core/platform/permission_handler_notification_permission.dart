@@ -8,6 +8,22 @@ final class PermissionHandlerNotificationPermission
   const new();
 
   @override
+  Future<NotificationPermissionStatus> status() async {
+    try {
+      final status = await Permission.notification.status;
+      if (status.isGranted) return NotificationPermissionStatus.granted;
+      // Permanent denial is only reported by a request result; a plain status
+      // check reports every denial the same way.
+      return status.isPermanentlyDenied
+          ? NotificationPermissionStatus.permanentlyDenied
+          : NotificationPermissionStatus.denied;
+    } on Exception {
+      // A missing platform implementation must not block the onboarding.
+      return NotificationPermissionStatus.denied;
+    }
+  }
+
+  @override
   Future<NotificationPermissionStatus> request() async {
     try {
       final status = await Permission.notification.request();

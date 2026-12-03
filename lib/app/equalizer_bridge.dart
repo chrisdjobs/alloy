@@ -80,7 +80,13 @@ final equalizerBridgeProvider = Provider<void>((ref) {
       settingsProvider,
       (_, next) => schedule(next),
       fireImmediately: true,
-    );
+    )
+    ..listen(playbackEngineHolderProvider, (_, _) {
+      // A replacement engine starts with the equalizer off; pushing the current
+      // curve again keeps the sound constant across the swap.
+      applied = null;
+      schedule(ref.read(settingsProvider));
+    });
 });
 
 /// Shortest gap between two equalizer changes reaching the engine.

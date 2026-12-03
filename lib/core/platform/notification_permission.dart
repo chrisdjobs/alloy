@@ -17,6 +17,9 @@ enum NotificationPermissionStatus {
 /// Android asks for it at runtime; desktop and the other platforms post none
 /// that need a permission, so [GrantedNotificationPermission] answers for them.
 abstract interface class NotificationPermission {
+  /// Current status, without prompting the user.
+  Future<NotificationPermissionStatus> status();
+
   /// Requests access and returns the resulting status.
   Future<NotificationPermissionStatus> request();
 
@@ -29,6 +32,10 @@ abstract interface class NotificationPermission {
 final class GrantedNotificationPermission implements NotificationPermission {
   /// Creates a permission that always reports granted.
   const new();
+
+  @override
+  Future<NotificationPermissionStatus> status() async =>
+      NotificationPermissionStatus.granted;
 
   @override
   Future<NotificationPermissionStatus> request() async =>
