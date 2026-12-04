@@ -346,6 +346,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notListenedEmpty => 'Every track has been played';
 
   @override
+  String notListenedTabAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String notListenedTabPlayed(int count) {
+    return 'Played $count';
+  }
+
+  @override
+  String notListenedTabUnfinished(int count) {
+    return 'Unfinished $count';
+  }
+
+  @override
+  String get notListenedDescription =>
+      'Tracks sitting on this device that you don\'t listen to. The biggest first.';
+
+  @override
+  String get notListenedBadge => 'You never finished it';
+
+  @override
+  String notListenedAddedOn(String date) {
+    return 'added $date';
+  }
+
+  @override
+  String notListenedDelete(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count tracks',
+      one: 'Delete 1 track',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get notListenedDeleteTitle => 'Delete tracks?';
+
+  @override
+  String notListenedDeleteConfirm(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delete $count tracks ($size) from this device? This cannot be undone.',
+      one: 'Delete 1 track ($size) from this device? This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notListenedEmptyAll => 'No tracks';
+
+  @override
+  String get notListenedEmptyPlayed => 'No track has been played yet';
+
+  @override
   String get meTitle => 'Me';
 
   @override

@@ -5,7 +5,6 @@ import 'package:alloy/app/shell.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
-import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/duplicates_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
@@ -25,10 +24,10 @@ import 'package:alloy/features/settings/presentation/excluded_folders_screen.dar
 import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
 import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
+import 'package:alloy/features/settings/presentation/not_listened_screen.dart';
 import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
-import 'package:alloy/features/settings/presentation/track_list_screen.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -395,33 +394,15 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                         path: 'not-listened',
                         builder: (context, state) => panelScope(
                           child: Consumer(
-                            builder: (context, ref, _) {
-                              final l10n = AppLocalizations.of(context);
-                              final library =
-                                  ref.watch(libraryProvider).value ??
-                                  const <Track>[];
-                              final neverPlayed =
-                                  ref
-                                      .watch(neverPlayedTrackIdsProvider)
-                                      .value ??
-                                  const <String>{};
-                              final tracks = [
-                                for (final track in library)
-                                  if (neverPlayed.contains(track.id)) track,
-                              ];
-                              return TrackListScreen(
-                                title: l10n.notListenedTitle,
-                                emptyLabel: l10n.notListenedEmpty,
-                                tracks: tracks,
-                                onPlay: (tracks, index) {
-                                  unawaited(
-                                    ref
-                                        .read(playerProvider.notifier)
-                                        .loadQueueAndPlay(tracks, index),
-                                  );
-                                },
-                              );
-                            },
+                            builder: (context, ref, _) => NotListenedScreen(
+                              tracks: ref.watch(libraryProvider),
+                              neverPlayedIds: ref.watch(
+                                neverPlayedTrackIdsProvider,
+                              ),
+                              onDelete: (tracks) => ref
+                                  .read(libraryRepositoryProvider)
+                                  .deleteTracks(tracks),
+                            ),
                           ),
                         ),
                       ),

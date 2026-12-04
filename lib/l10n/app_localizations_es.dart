@@ -347,6 +347,65 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notListenedEmpty => 'Todas las pistas se han reproducido';
 
   @override
+  String notListenedTabAll(int count) {
+    return 'Todas $count';
+  }
+
+  @override
+  String notListenedTabPlayed(int count) {
+    return 'Reproducidas $count';
+  }
+
+  @override
+  String notListenedTabUnfinished(int count) {
+    return 'Sin terminar $count';
+  }
+
+  @override
+  String get notListenedDescription =>
+      'Pistas que están en el dispositivo y no escuchas. Las más grandes primero.';
+
+  @override
+  String get notListenedBadge => 'Nunca la terminaste';
+
+  @override
+  String notListenedAddedOn(String date) {
+    return 'añadida en $date';
+  }
+
+  @override
+  String notListenedDelete(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminar $count pistas',
+      one: 'Eliminar 1 pista',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get notListenedDeleteTitle => '¿Eliminar pistas?';
+
+  @override
+  String notListenedDeleteConfirm(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '¿Borrar $count pistas ($size) de este dispositivo? No se puede deshacer.',
+      one: '¿Borrar 1 pista ($size) de este dispositivo? No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notListenedEmptyAll => 'Sin pistas';
+
+  @override
+  String get notListenedEmptyPlayed => 'Aún no se ha reproducido ninguna pista';
+
+  @override
   String get meTitle => 'Yo';
 
   @override

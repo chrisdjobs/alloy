@@ -437,6 +437,86 @@
   "@notListenedEmpty": {
     "description": "Shown when every track has at least one play"
   },
+  "notListenedTabAll": "All {count}",
+  "@notListenedTabAll": {
+    "description": "Not listened to tab with every track in the library",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListenedTabPlayed": "Played {count}",
+  "@notListenedTabPlayed": {
+    "description": "Not listened to tab with the tracks played at least once",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListenedTabUnfinished": "Unfinished {count}",
+  "@notListenedTabUnfinished": {
+    "description": "Not listened to tab with the tracks that never counted a play",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListenedDescription": "Tracks sitting on this device that you don't listen to. The biggest first.",
+  "@notListenedDescription": {
+    "description": "Explanation at the top of the not listened to screen"
+  },
+  "notListenedBadge": "You never finished it",
+  "@notListenedBadge": {
+    "description": "Badge on a track that never counted a play"
+  },
+  "notListenedAddedOn": "added {date}",
+  "@notListenedAddedOn": {
+    "description": "Line under a track with the month and year it was added",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedDelete": "{count, plural, =1{Delete 1 track} other{Delete {count} tracks}} · {size}",
+  "@notListenedDelete": {
+    "description": "Button that deletes the selected tracks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedDeleteTitle": "Delete tracks?",
+  "@notListenedDeleteTitle": {
+    "description": "Title of the confirmation dialog before deleting tracks"
+  },
+  "notListenedDeleteConfirm": "{count, plural, =1{Delete 1 track ({size}) from this device? This cannot be undone.} other{Delete {count} tracks ({size}) from this device? This cannot be undone.}}",
+  "@notListenedDeleteConfirm": {
+    "description": "Confirmation text before deleting tracks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedEmptyAll": "No tracks",
+  "@notListenedEmptyAll": {
+    "description": "Empty state of the All tab on the not listened to screen"
+  },
+  "notListenedEmptyPlayed": "No track has been played yet",
+  "@notListenedEmptyPlayed": {
+    "description": "Empty state of the Played tab on the not listened to screen"
+  },
   "meTitle": "Me",
   "@meTitle": {
     "description": "Label of the settings hub destination in the navigation bar"

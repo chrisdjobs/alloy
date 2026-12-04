@@ -621,6 +621,72 @@ abstract class AppLocalizations {
   /// **'Every track has been played'**
   String get notListenedEmpty;
 
+  /// Not listened to tab with every track in the library
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String notListenedTabAll(int count);
+
+  /// Not listened to tab with the tracks played at least once
+  ///
+  /// In en, this message translates to:
+  /// **'Played {count}'**
+  String notListenedTabPlayed(int count);
+
+  /// Not listened to tab with the tracks that never counted a play
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished {count}'**
+  String notListenedTabUnfinished(int count);
+
+  /// Explanation at the top of the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks sitting on this device that you don\'t listen to. The biggest first.'**
+  String get notListenedDescription;
+
+  /// Badge on a track that never counted a play
+  ///
+  /// In en, this message translates to:
+  /// **'You never finished it'**
+  String get notListenedBadge;
+
+  /// Line under a track with the month and year it was added
+  ///
+  /// In en, this message translates to:
+  /// **'added {date}'**
+  String notListenedAddedOn(String date);
+
+  /// Button that deletes the selected tracks
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 track} other{Delete {count} tracks}} · {size}'**
+  String notListenedDelete(int count, String size);
+
+  /// Title of the confirmation dialog before deleting tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tracks?'**
+  String get notListenedDeleteTitle;
+
+  /// Confirmation text before deleting tracks
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 track ({size}) from this device? This cannot be undone.} other{Delete {count} tracks ({size}) from this device? This cannot be undone.}}'**
+  String notListenedDeleteConfirm(int count, String size);
+
+  /// Empty state of the All tab on the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks'**
+  String get notListenedEmptyAll;
+
+  /// Empty state of the Played tab on the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'No track has been played yet'**
+  String get notListenedEmptyPlayed;
+
   /// Label of the settings hub destination in the navigation bar
   ///
   /// In en, this message translates to:
