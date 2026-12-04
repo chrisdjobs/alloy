@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:alloy/core/platform/cover_files.dart';
 import 'package:alloy/core/platform/local_audio_files.dart';
+import 'package:alloy/core/platform/local_file_deleter.dart';
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -11,7 +12,13 @@ import 'package:path/path.dart' as p;
 /// [LocalAudioFiles] backed by `dart:io` and `audio_metadata_reader`.
 final class DartIoLocalAudioFiles implements LocalAudioFiles {
   /// Creates the adapter.
-  const new();
+  ///
+  /// [deleter] decides how a file leaves the device: Android routes it through
+  /// MediaStore, desktops use the file system directly.
+  const new({this.deleter = const DartIoFileDeleter()});
+
+  /// Removes the files behind the tracks.
+  final LocalFileDeleter deleter;
 
   /// Extensions the scanner accepts.
   static const supportedExtensions = {'.mp3', '.flac', '.ogg', '.opus', '.m4a'};
@@ -52,7 +59,8 @@ final class DartIoLocalAudioFiles implements LocalAudioFiles {
   }
 
   @override
-  Future<void> deleteFile(String path) => File(path).delete();
+  Future<List<String>> deleteFiles(Iterable<String> paths) =>
+      deleter.deleteFiles(paths);
 }
 
 List<LocalAudioTags> _readTagsInIsolate(List<String> paths) {

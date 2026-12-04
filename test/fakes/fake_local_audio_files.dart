@@ -40,9 +40,11 @@ final class FakeLocalAudioFiles implements LocalAudioFiles {
   }
 
   @override
-  Future<void> deleteFile(String path) async {
+  Future<List<String>> deleteFiles(Iterable<String> paths) async {
+    final deleting = paths.toSet();
     for (final tags in folders.values) {
-      tags.removeWhere((tag) => tag.path == path);
+      tags.removeWhere((tag) => deleting.contains(tag.path));
     }
+    return const [];
   }
 }

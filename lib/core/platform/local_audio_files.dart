@@ -76,9 +76,10 @@ abstract interface class LocalAudioFiles {
   /// never silently drops them.
   Future<List<LocalAudioTags>> readTags(List<String> paths);
 
-  /// Deletes the audio file at [path].
+  /// Deletes the audio files at [paths].
   ///
-  /// Throws when the file is missing or cannot be removed; the caller turns
-  /// that into a failure instead of assuming the deletion worked.
-  Future<void> deleteFile(String path);
+  /// Files that are already gone count as deleted. Returns the paths still on
+  /// disk, so the caller keeps their rows instead of pointing at a file the
+  /// platform refused to remove (a denied system confirmation, for example).
+  Future<List<String>> deleteFiles(Iterable<String> paths);
 }

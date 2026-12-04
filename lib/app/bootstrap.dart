@@ -20,6 +20,7 @@ import 'package:alloy/core/platform/dart_io_platform_info.dart';
 import 'package:alloy/core/platform/disk_space.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
 import 'package:alloy/core/platform/media_store_audio_files.dart';
+import 'package:alloy/core/platform/media_store_file_deleter.dart';
 import 'package:alloy/core/platform/method_channel_disk_space.dart';
 import 'package:alloy/core/platform/notification_permission.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
@@ -99,7 +100,11 @@ Future<void> bootstrap() async {
       ? const MethodChannelAppIconSwitcher()
       : const NoopAppIconSwitcher();
   final database = AppDatabase();
-  const audioFiles = DartIoLocalAudioFiles();
+  // Android only deletes media the app owns directly; the rest needs the
+  // system confirmation, which the MediaStore deleter asks for once per batch.
+  final audioFiles = platform.isAndroid
+      ? const DartIoLocalAudioFiles(deleter: MediaStoreFileDeleter())
+      : const DartIoLocalAudioFiles();
   final source = LocalMusicSource(
     database: database,
     files: audioFiles,

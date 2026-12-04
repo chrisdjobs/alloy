@@ -53,31 +53,49 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   Stream<List<Track>> tracksStream() => source.listTracks();
 
   @override
-  Future<Result<void>> deleteTrack(Track track, {String? keepId}) async {
+  Future<Result<Set<String>>> deleteTracks(
+    Iterable<Track> tracks, {
+    Map<String, String?> keepByTrack = const {},
+  }) async {
+    final deleting = tracks.toList();
+    if (deleting.isEmpty) return const Ok(<String>{});
+
+    final remaining = <String>{};
     try {
-      await files.deleteFile(track.sourceItemId);
+      remaining.addAll(
+        await files.deleteFiles({
+          for (final track in deleting) track.sourceItemId,
+        }),
+      );
     } on Exception catch (error, stackTrace) {
       return Err(
         Failure.io(
-          message: 'Could not delete the track file',
+          message: 'Could not delete the track files',
           cause: error,
           stackTrace: stackTrace,
         ),
       );
     }
 
+    final deleted = {
+      for (final track in deleting)
+        if (!remaining.contains(track.sourceItemId)) track.id,
+    };
     try {
-      await _deleteStoredData(track, keepId);
+      for (final track in deleting) {
+        if (!deleted.contains(track.id)) continue;
+        await _deleteStoredData(track, keepByTrack[track.id]);
+      }
     } on Exception catch (error, stackTrace) {
       return Err(
         Failure.io(
-          message: 'Could not remove the track from the library',
+          message: 'Could not remove the tracks from the library',
           cause: error,
           stackTrace: stackTrace,
         ),
       );
     }
-    return const Ok<void>(null);
+    return Ok(deleted);
   }
 
   /// Moves what points at [track] to [keepId] and deletes its row.

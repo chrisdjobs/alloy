@@ -32,15 +32,20 @@ abstract interface class LibraryRepository
   /// Emits the stored tracks on subscribe and after every change.
   Stream<List<Track>> tracksStream();
 
-  /// Deletes [track] from the library.
+  /// Deletes [tracks] from the library.
   ///
-  /// Removes the stored row and the file behind a local track. When [keepId]
-  /// is given, the favorite flag, playlist entries, play history, skips and
-  /// lyric translations of [track] move to that track, so removing a duplicate
-  /// copy does not lose them. Completes with [Err] when the file cannot be
-  /// removed; the row is kept in that case so the library never points at a
-  /// file that is still on disk.
-  Future<Result<void>> deleteTrack(Track track, {String? keepId});
+  /// Removes the stored rows and the files behind the local tracks. The files
+  /// go to the platform in one call, so Android can ask for the whole batch
+  /// once. When [keepByTrack] maps a deleted id to a surviving copy, the
+  /// favorite flag, playlist entries, play history, skips and lyric
+  /// translations of that track move to the survivor, so removing a duplicate
+  /// does not lose them. Completes with the ids that were removed; copies the
+  /// platform refused to delete keep their rows, so the library never points
+  /// at a file that is still on disk.
+  Future<Result<Set<String>>> deleteTracks(
+    Iterable<Track> tracks, {
+    Map<String, String?> keepByTrack = const {},
+  });
 
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();

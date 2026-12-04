@@ -74,12 +74,16 @@ final class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
-  Future<Result<void>> deleteTrack(Track track, {String? keepId}) async {
+  Future<Result<Set<String>>> deleteTracks(
+    Iterable<Track> tracks, {
+    Map<String, String?> keepByTrack = const {},
+  }) async {
+    final ids = {for (final track in tracks) track.id};
     emitTracks([
-      for (final existing in tracks)
-        if (existing.id != track.id) existing,
+      for (final existing in this.tracks)
+        if (!ids.contains(existing.id)) existing,
     ]);
-    return const Ok<void>(null);
+    return Ok(ids);
   }
 
   @override

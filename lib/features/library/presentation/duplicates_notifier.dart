@@ -64,12 +64,13 @@ class DuplicatesNotifier extends _$DuplicatesNotifier {
   /// Deletes [tracks] from disk and from the library.
   ///
   /// A copy that survives in the same group receives the lists, favorites and
-  /// play history of the deleted ones. Every file is attempted even after one
-  /// fails, so a single locked file does not block the rest. Returns the first
-  /// failure, or null on success.
+  /// play history of the deleted ones. The whole batch reaches the platform in
+  /// one call, so Android asks for every copy in a single system dialog.
+  /// Returns the failure, or null when every file could be removed.
   Future<Failure?> delete(Iterable<Track> tracks) async {
     final repository = ref.read(libraryRepositoryProvider);
-    final deleting = {for (final track in tracks) track.id};
+    final deletingTracks = tracks.toList();
+    final deleting = {for (final track in deletingTracks) track.id};
     final keepByTrack = <String, String?>{};
     final library = ref.read(libraryProvider).value ?? const <Track>[];
     for (final group in duplicateGroups(library)) {
@@ -85,24 +86,15 @@ class DuplicatesNotifier extends _$DuplicatesNotifier {
       }
     }
 
-    Failure? failure;
-    final deleted = <String>{};
-    for (final track in tracks) {
-      final result = await repository.deleteTrack(
-        track,
-        keepId: keepByTrack[track.id],
-      );
-      final error = result.failureOrNull;
-      if (error == null) {
-        deleted.add(track.id);
-      } else {
-        failure ??= error;
-      }
-    }
+    final result = await repository.deleteTracks(
+      deletingTracks,
+      keepByTrack: keepByTrack,
+    );
+    final deleted = result.valueOrNull ?? const <String>{};
     _included.removeAll(deleted);
     _excluded.removeAll(deleted);
     state = state.difference(deleted);
-    return failure;
+    return result.failureOrNull;
   }
 
   void _refresh() {
