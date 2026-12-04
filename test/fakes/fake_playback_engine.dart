@@ -98,9 +98,24 @@ final class FakePlaybackEngine implements PlaybackEngine {
   }
 
   @override
-  Future<Result<void>> insertAfterCurrent(Track track) {
+  Future<Result<void>> insertAfterCurrent(Track track) async {
     final currentIndex = _state.queueIndex;
-    return _insert(
+    final queued = queue.indexWhere((item) => item.id == track.id);
+    if (queued >= 0) {
+      if (currentIndex == null || currentIndex >= queue.length) {
+        return const Ok<void>(null);
+      }
+      if (queued == currentIndex || queued == currentIndex + 1) {
+        return const Ok<void>(null);
+      }
+      final currentAfterRemoval =
+          currentIndex - (queued < currentIndex ? 1 : 0);
+      final target = currentAfterRemoval + 1 > queue.length - 1
+          ? queue.length - 1
+          : currentAfterRemoval + 1;
+      return await reorderQueue(queued, target);
+    }
+    return await _insert(
       track,
       currentIndex == null || currentIndex >= queue.length
           ? queue.length
@@ -109,8 +124,12 @@ final class FakePlaybackEngine implements PlaybackEngine {
   }
 
   @override
-  Future<Result<void>> appendToQueue(Track track) =>
-      _insert(track, queue.length);
+  Future<Result<void>> appendToQueue(Track track) async {
+    if (queue.any((item) => item.id == track.id)) {
+      return const Ok<void>(null);
+    }
+    return await _insert(track, queue.length);
+  }
 
   Future<Result<void>> _insert(Track track, int index) async {
     final failure = _takeFailure();

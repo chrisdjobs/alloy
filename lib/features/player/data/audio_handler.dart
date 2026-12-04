@@ -176,20 +176,32 @@ final class AlloyAudioHandler extends BaseAudioHandler
 
   /// Moves the queue item at [oldIndex] to [newIndex] without reloading.
   ///
-  /// Reorders the media session queue and the player sequence together, so the
+  /// Reorders the player sequence and the media session queue together, so the
   /// notification order and the playback order never diverge.
   Future<void> moveQueueItem(int oldIndex, int newIndex) async {
     final items = List<MediaItem>.of(queue.value);
     if (oldIndex < 0 || oldIndex >= items.length) return;
     if (newIndex < 0 || newIndex >= items.length) return;
     if (oldIndex == newIndex) return;
-    final previous = List<MediaItem>.of(items);
+    // The player sequence changes before the first await, so the engine queue
+    // and the player never disagree in a snapshot; the session queue follows.
+    await player.moveAudioSource(oldIndex, newIndex);
     items.insert(newIndex, items.removeAt(oldIndex));
     await updateQueue(items);
+  }
+
+  /// Moves the source at [sequenceIndex] to [row] of the playing order.
+  ///
+  /// The loaded sequence is untouched: only the shuffle permutation changes,
+  /// so nothing reloads and the current track keeps sounding. Moving an index
+  /// onto itself leaves the sequence alone while the re-inserted order still
+  /// places the source at [row].
+  Future<void> moveQueueRow(int sequenceIndex, int row) async {
+    _shuffleOrder.insertAt = row;
     try {
-      await player.moveAudioSource(oldIndex, newIndex);
+      await player.moveAudioSource(sequenceIndex, sequenceIndex);
     } on Object {
-      await updateQueue(previous);
+      _shuffleOrder.insertAt = null;
       rethrow;
     }
   }

@@ -348,10 +348,11 @@ class PlayerNotifier extends _$PlayerNotifier {
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
-  /// Inserts [track] right after the one on screen.
+  /// Inserts [track] right after the one on screen, or moves it there when it
+  /// is already queued.
   ///
-  /// The engine adds the source in place, so playback never stops and a
-  /// shuffled queue keeps the order it already had. With an empty queue the
+  /// The engine adds or moves the source in place, so playback never stops and
+  /// a shuffled queue keeps the order it already had. With an empty queue the
   /// track is loaded and starts playing.
   Future<void> playNext(Track track) async {
     final current = state.value;
@@ -366,7 +367,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
-  /// Appends [track] to the end of the queue.
+  /// Appends [track] to the end of the queue unless it is already queued.
   ///
   /// With an empty queue the track is loaded and starts playing.
   Future<void> addToQueue(Track track) async {

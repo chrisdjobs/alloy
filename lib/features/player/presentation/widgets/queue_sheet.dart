@@ -228,6 +228,19 @@ class _QueueList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A queue can legitimately hold the same track twice (a playlist may
+    // repeat it), and the reorderable list needs a unique key per row: the
+    // second copy gets an occurrence suffix instead of sharing the first key.
+    final occurrences = <String, int>{};
+    final rowKeys = <Key>[];
+    for (final track in queue) {
+      final count = occurrences.update(
+        track.id,
+        (seen) => seen + 1,
+        ifAbsent: () => 0,
+      );
+      rowKeys.add(ValueKey(count == 0 ? track.id : '${track.id}#$count'));
+    }
     return ReorderableListView.builder(
       scrollController: scrollController,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
@@ -240,7 +253,7 @@ class _QueueList extends ConsumerWidget {
         final track = queue[position];
         final current = position == index;
         return _QueueRow(
-          key: ValueKey(track.id),
+          key: rowKeys[position],
           index: position,
           track: track,
           current: current,

@@ -28,12 +28,15 @@ abstract interface class PlaybackEngine {
 
   /// Inserts [track] right after the one that is playing.
   ///
-  /// The track is added in place: the current one keeps sounding and a
-  /// shuffled queue keeps its order. With an empty queue [track] is loaded
-  /// alone, without starting playback.
+  /// The queue never holds the same track twice: when [track] is already
+  /// queued it is moved right after the current one instead of being added
+  /// again, and when it is already playing or already next nothing changes.
+  /// The track is added or moved in place, so the current one keeps sounding
+  /// and a shuffled queue keeps its order. With an empty queue [track] is
+  /// loaded alone, without starting playback.
   Future<Result<void>> insertAfterCurrent(Track track);
 
-  /// Appends [track] to the end of the queue.
+  /// Appends [track] to the end of the queue unless it is already queued.
   ///
   /// With an empty queue [track] is loaded alone, without starting playback.
   Future<Result<void>> appendToQueue(Track track);

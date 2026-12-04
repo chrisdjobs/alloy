@@ -115,17 +115,52 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
     return operation;
   }
 
-  Future<Result<void>> _insertAfterCurrent(Track track) {
+  Future<Result<void>> _insertAfterCurrent(Track track) async {
     final length = _queue.length;
-    if (length == 0) return loadQueue([track]);
+    if (length == 0) return await loadQueue([track]);
     final effective = _player.effectiveIndices;
     final current = _player.currentIndex;
-    final row = effective.length == length && current != null
-        ? effective.indexOf(current)
-        : -1;
+    final aligned = effective.length == length && current != null;
+    final currentRow = aligned ? effective.indexOf(current) : -1;
+    final queued = _queue.indexWhere((item) => item.id == track.id);
+    if (queued >= 0) {
+      if (!aligned) return const Ok<void>(null);
+      return await _moveAfterCurrent(queued, currentRow, effective);
+    }
     // A missing or unknown current track appends, which is also what an
     // insertion after the last row means.
-    return _insertTrack(track, row < 0 ? length : row + 1);
+    return await _insertTrack(track, currentRow < 0 ? length : currentRow + 1);
+  }
+
+  /// Moves the queued source at [sequenceIndex] right after the current one.
+  ///
+  /// [effective] maps every row the UI paints to its position in the loaded
+  /// sequence, so the move happens in the order the listener sees.
+  Future<Result<void>> _moveAfterCurrent(
+    int sequenceIndex,
+    int currentRow,
+    List<int> effective,
+  ) {
+    final length = _queue.length;
+    final row = effective.indexOf(sequenceIndex);
+    if (row < 0 || currentRow < 0) return Future.value(const Ok<void>(null));
+    // Already sounding, or already the next track: moving it is senseless
+    // churn even when the rows differ.
+    if (row == currentRow || row == currentRow + 1) {
+      return Future.value(const Ok<void>(null));
+    }
+    // Leaving its row shifts every row below it, so the target is expressed in
+    // the order the player has once the track has left its place.
+    final currentAfterRemoval = currentRow - (row < currentRow ? 1 : 0);
+    final target = currentAfterRemoval + 1 > length - 1
+        ? length - 1
+        : currentAfterRemoval + 1;
+    if (_player.shuffleModeEnabled) {
+      // The loaded sequence stays put; only the playing order changes, which
+      // can be done without a reload.
+      return _guard(() => handler.moveQueueRow(sequenceIndex, target));
+    }
+    return _reorderQueue(sequenceIndex, target);
   }
 
   @override
@@ -135,9 +170,12 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
     return operation;
   }
 
-  Future<Result<void>> _appendToQueue(Track track) {
-    if (_queue.isEmpty) return loadQueue([track]);
-    return _insertTrack(track, _queue.length);
+  Future<Result<void>> _appendToQueue(Track track) async {
+    if (_queue.isEmpty) return await loadQueue([track]);
+    if (_queue.any((queued) => queued.id == track.id)) {
+      return const Ok<void>(null);
+    }
+    return await _insertTrack(track, _queue.length);
   }
 
   /// Inserts [track] at [row] of the order the UI paints.
