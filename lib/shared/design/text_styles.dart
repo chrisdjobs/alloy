@@ -26,7 +26,7 @@ abstract final class AppTextStyles {
 
   /// Section title.
   static const TextStyle title = TextStyle(
-    fontFamily: AppFonts.inter,
+    fontFamily: AppFonts.spaceGrotesk,
     fontSize: 20,
     height: 1.25,
     fontWeight: FontWeight.w600,

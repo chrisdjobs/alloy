@@ -48,13 +48,14 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     return SafeArea(
-      bottom: false,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Top-level destination, so the header carries no back arrow, like
           // Home and Discover. Library and Discover center the title against
           // their 48px action buttons; without actions the row is only as tall
-          // as the text, so this extra space keeps the title at the same height.
+          // as the text, so this extra space keeps the title at the same
+          // height.
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: AlloyPageHeader(title: l10n.settingsTitle),
@@ -63,9 +64,10 @@ class SettingsScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
               children: [
-                // Identity card, parked for now: it only repeated the app name and
-                // the library counts, so it stays out until it gets a real, useful
-                // purpose. Restore it together with its imports at the top.
+                // Identity card, parked for now: it only repeated the app
+                // name and the library counts, so it stays out until it gets
+                // a real, useful purpose. Restore it together with its imports
+                // at the top.
                 /*
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
