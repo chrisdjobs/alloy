@@ -5,8 +5,8 @@ import 'package:alloy/app/shell.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
-import 'package:alloy/features/library/domain/duplicate_tracks.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/library/presentation/duplicates_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
 import 'package:alloy/features/library/presentation/lyrics_screen.dart';
@@ -388,32 +388,8 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                       ),
                       GoRoute(
                         path: 'duplicates',
-                        builder: (context, state) => panelScope(
-                          child: Consumer(
-                            builder: (context, ref, _) {
-                              final l10n = AppLocalizations.of(context);
-                              final library =
-                                  ref.watch(libraryProvider).value ??
-                                  const <Track>[];
-                              final tracks = [
-                                for (final group in duplicateGroups(library))
-                                  ...group.tracks,
-                              ];
-                              return TrackListScreen(
-                                title: l10n.duplicatesTitle,
-                                emptyLabel: l10n.duplicatesEmpty,
-                                tracks: tracks,
-                                onPlay: (tracks, index) {
-                                  unawaited(
-                                    ref
-                                        .read(playerProvider.notifier)
-                                        .loadQueueAndPlay(tracks, index),
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ),
+                        builder: (context, state) =>
+                            panelScope(child: const DuplicatesScreen()),
                       ),
                       GoRoute(
                         path: 'not-listened',

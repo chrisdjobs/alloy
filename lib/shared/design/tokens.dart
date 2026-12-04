@@ -268,6 +268,12 @@ abstract final class AppSizing {
   /// Diameter of an inline progress indicator.
   static const double inlineProgress = 14;
 
+  /// Diameter of the round selection control of a duplicate row.
+  static const double selectionDot = 22;
+
+  /// Stroke of the round selection control of a duplicate row.
+  static const double selectionDotStroke = 2;
+
   /// Circle behind the glyph of an onboarding screen.
   static const double onboardingIcon = 96;
 
