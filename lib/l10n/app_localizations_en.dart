@@ -872,6 +872,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCardListening => 'Your listening';
 
   @override
+  String get shareCardLyrics => 'Lyrics';
+
+  @override
   String get shareFormatStory => 'Story';
 
   @override
@@ -905,6 +908,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareSegmentSummary(int seconds, int total) {
     return '$seconds s of $total';
   }
+
+  @override
+  String get shareSegmentHint =>
+      'Drag the selection to move it; drag its ends to trim it.';
 
   @override
   String shareLinesCount(int count) {

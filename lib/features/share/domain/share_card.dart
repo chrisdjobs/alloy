@@ -1,8 +1,11 @@
 /// Template a share card is built from.
 enum ShareCard {
-  /// Cover, title, artist and the chosen lyric lines.
+  /// Cover, title and artist only.
   cover,
 
-  /// The same card with the listening metadata of the file.
+  /// The chosen lyric lines, with a small cover, title and artist.
+  lyrics,
+
+  /// Cover, title, artist, album and the listening metadata of the file.
   listening,
 }

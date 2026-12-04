@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/share/domain/share_card.dart';
 import 'package:alloy/features/share/domain/share_service_ref.dart';
 import 'package:alloy/features/share/presentation/share_session.dart';
 import 'package:alloy/features/share/presentation/widgets/pick_lines_sheet.dart';
@@ -37,7 +38,6 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final l10n = AppLocalizations.of(context);
-    final listening = l10n.shareCardListening;
     final tagline = l10n.shareJustFound;
     // The renderer has no context, so the localized card labels are pushed
     // here and refreshed whenever the locale changes. It has to wait for the
@@ -45,7 +45,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     // a provider while the tree is building.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _session.updateLabels(listening: listening, tagline: tagline);
+      _session.updateLabels(tagline: tagline);
     });
   }
 
@@ -101,8 +101,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         : '${widget.track.title} — $artist';
     final text = [
       heading,
-      for (final line in state.lines)
-        if (line.text.trim().isNotEmpty) line.text.trim(),
+      if (state.config.card == ShareCard.lyrics)
+        for (final line in state.lines)
+          if (line.text.trim().isNotEmpty) line.text.trim(),
     ].join('\n');
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
@@ -175,37 +176,41 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                     artworkRef: widget.track.artworkRef,
                     onStyle: _session.setStyle,
                   ),
-                  if (duration != null) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    ShareSegmentEditor(
-                      trackId: widget.track.id,
-                      duration: duration,
-                      config: state.config,
-                      onCap: _session.setSegmentCap,
-                      onShiftStart: _session.shiftStart,
-                      onShiftEnd: _session.shiftEnd,
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.lg),
-                  _LyricsSection(
-                    state: state,
-                    selectedCount: state.lines.length,
-                    onPick: state.loadingLyrics || state.lyrics.isEmpty
-                        ? null
-                        : () => unawaited(_pickLines()),
-                  ),
                   const SizedBox(height: AppSpacing.lg),
                   ShareAudioSwitch(
                     value: state.config.withAudio,
                     enabled: state.canExtractAudio,
                     onChanged: _session.setWithAudio,
                   ),
+                  if (state.config.withAudio && duration != null) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    ShareSegmentEditor(
+                      trackId: widget.track.id,
+                      duration: duration,
+                      config: state.config,
+                      onCap: _session.setSegmentCap,
+                      onStart: _session.setSegmentStart,
+                      onEnd: _session.setSegmentEnd,
+                      onMove: _session.moveSegment,
+                    ),
+                  ],
+                  if (state.config.card == ShareCard.lyrics) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    _LyricsSection(
+                      state: state,
+                      selectedCount: state.lines.length,
+                      onPick: state.loadingLyrics || state.lyrics.isEmpty
+                          ? null
+                          : () => unawaited(_pickLines()),
+                    ),
+                  ],
                 ],
               ),
             ),
             _ActionsBar(
               canShare: canShare,
               canAudio: state.canExtractAudio,
+              withAudio: state.config.withAudio,
               busy: state.busy,
               onShare: () => unawaited(_share()),
               onShareAudio: () => unawaited(_shareAudio()),
@@ -279,6 +284,7 @@ class _ActionsBar extends StatelessWidget {
   const new({
     required this.canShare,
     required this.canAudio,
+    required this.withAudio,
     required this.busy,
     required this.onShare,
     required this.onShareAudio,
@@ -288,6 +294,7 @@ class _ActionsBar extends StatelessWidget {
 
   final bool canShare;
   final bool canAudio;
+  final bool withAudio;
   final bool busy;
   final VoidCallback onShare;
   final VoidCallback onShareAudio;
@@ -351,7 +358,7 @@ class _ActionsBar extends StatelessWidget {
                     icon: Icon(icons.duplicates, size: AppSizing.chipIcon),
                     label: Text(l10n.shareCopyText),
                   ),
-                  if (canShare && canAudio)
+                  if (canShare && canAudio && withAudio)
                     TextButton.icon(
                       onPressed: busy ? null : onShareAudio,
                       icon: Icon(icons.track, size: AppSizing.chipIcon),

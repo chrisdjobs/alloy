@@ -1533,6 +1533,12 @@ abstract class AppLocalizations {
   /// **'Your listening'**
   String get shareCardListening;
 
+  /// Share card template with the chosen lyric lines
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get shareCardLyrics;
+
   /// Share format with a 9:16 vertical card
   ///
   /// In en, this message translates to:
@@ -1592,6 +1598,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds} s of {total}'**
   String shareSegmentSummary(int seconds, int total);
+
+  /// Explanation under the audio segment waveform
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the selection to move it; drag its ends to trim it.'**
+  String get shareSegmentHint;
 
   /// Number of lyric lines inside the shared segment
   ///

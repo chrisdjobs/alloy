@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
+import 'package:alloy/features/share/presentation/share_session.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -11,8 +12,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Time stretch of the audio that travels with the card.
 ///
-/// The presets set the length from the current start; the arrows move one end
-/// by a second. The waveform shows which part of the whole track is chosen.
+/// The presets set the length from the current start, the arrows move one end
+/// by a second and the waveform can be dragged: the selection moves when
+/// grabbed by its middle and is trimmed when grabbed by an end. The stretch is
+/// never shorter than a second nor longer than the chosen preset.
 class ShareSegmentEditor extends StatelessWidget {
   /// Creates the editor.
   const new({
@@ -20,8 +23,9 @@ class ShareSegmentEditor extends StatelessWidget {
     required this.duration,
     required this.config,
     required this.onCap,
-    required this.onShiftStart,
-    required this.onShiftEnd,
+    required this.onStart,
+    required this.onEnd,
+    required this.onMove,
     super.key,
   });
 
@@ -37,11 +41,14 @@ class ShareSegmentEditor extends StatelessWidget {
   /// Picked a new length preset.
   final ValueChanged<Duration> onCap;
 
-  /// Moved the start by the given number of seconds.
-  final ValueChanged<int> onShiftStart;
+  /// Moved the start to the given time.
+  final ValueChanged<Duration> onStart;
 
-  /// Moved the end by the given number of seconds.
-  final ValueChanged<int> onShiftEnd;
+  /// Moved the end to the given time.
+  final ValueChanged<Duration> onEnd;
+
+  /// Moved the whole stretch so it starts at the given time.
+  final ValueChanged<Duration> onMove;
 
   /// Presets offered under the waveform.
   static const List<int> presets = [10, 15, 30];
@@ -51,6 +58,9 @@ class ShareSegmentEditor extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final selectedCap = config.segmentCap.inSeconds;
+    final length = config.length;
+    final atMin = length <= ShareSession.minSegment;
+    final atCap = length >= config.segmentCap;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,18 +78,15 @@ class ShareSegmentEditor extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: AppSizing.waveformHeight,
-          child: CustomPaint(
-            painter: _WaveformPainter(
-              seed: trackId.hashCode,
-              duration: duration,
-              start: config.start,
-              end: config.end,
-              accent: accent,
-            ),
-            child: const SizedBox.expand(),
-          ),
+        _SegmentWaveform(
+          seed: trackId.hashCode,
+          duration: duration,
+          start: config.start,
+          end: config.end,
+          accent: accent,
+          onStart: onStart,
+          onEnd: onEnd,
+          onMove: onMove,
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(
@@ -91,7 +98,10 @@ class ShareSegmentEditor extends StatelessWidget {
                 time: config.start,
                 earlier: l10n.shareEarlier,
                 later: l10n.shareLater,
-                onShift: onShiftStart,
+                canEarlier: config.start > Duration.zero && !atCap,
+                canLater: !atMin,
+                onShift: (seconds) =>
+                    onStart(config.start + Duration(seconds: seconds)),
               ),
             ),
             Expanded(
@@ -100,19 +110,24 @@ class ShareSegmentEditor extends StatelessWidget {
                 time: config.end,
                 earlier: l10n.shareEarlier,
                 later: l10n.shareLater,
-                onShift: onShiftEnd,
+                canEarlier: !atMin,
+                canLater: !atCap && config.end < duration,
+                onShift: (seconds) =>
+                    onEnd(config.end + Duration(seconds: seconds)),
               ),
             ),
           ],
         ),
         Text(
-          l10n.shareSegmentSummary(
-            config.length.inSeconds,
-            config.segmentCap.inSeconds,
-          ),
+          l10n.shareSegmentSummary(length.inSeconds, selectedCap),
           style: AppTextStyles.trackArtist.copyWith(
             color: AppColors.textSecondary,
           ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.shareSegmentHint,
+          style: AppTextStyles.trackArtist.copyWith(color: AppColors.textMuted),
         ),
       ],
     );
@@ -126,6 +141,8 @@ class _SegmentEnd extends StatelessWidget {
     required this.time,
     required this.earlier,
     required this.later,
+    required this.canEarlier,
+    required this.canLater,
     required this.onShift,
   });
 
@@ -133,6 +150,8 @@ class _SegmentEnd extends StatelessWidget {
   final Duration time;
   final String earlier;
   final String later;
+  final bool canEarlier;
+  final bool canLater;
   final ValueChanged<int> onShift;
 
   @override
@@ -155,13 +174,13 @@ class _SegmentEnd extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: () => onShift(-1),
+              onPressed: canEarlier ? () => onShift(-1) : null,
               tooltip: earlier,
               visualDensity: VisualDensity.compact,
               icon: Icon(icons.back, size: AppSizing.chipIcon),
             ),
             IconButton(
-              onPressed: () => onShift(1),
+              onPressed: canLater ? () => onShift(1) : null,
               tooltip: later,
               visualDensity: VisualDensity.compact,
               icon: Icon(icons.forward, size: AppSizing.chipIcon),
@@ -169,6 +188,114 @@ class _SegmentEnd extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Whole-track waveform whose selection can be moved and trimmed.
+class _SegmentWaveform extends StatefulWidget {
+  const new({
+    required this.seed,
+    required this.duration,
+    required this.start,
+    required this.end,
+    required this.accent,
+    required this.onStart,
+    required this.onEnd,
+    required this.onMove,
+  });
+
+  final int seed;
+  final Duration duration;
+  final Duration start;
+  final Duration end;
+  final Color accent;
+  final ValueChanged<Duration> onStart;
+  final ValueChanged<Duration> onEnd;
+  final ValueChanged<Duration> onMove;
+
+  @override
+  State<_SegmentWaveform> createState() => _SegmentWaveformState();
+}
+
+enum _DragMode { move, start, end }
+
+class _SegmentWaveformState extends State<_SegmentWaveform> {
+  static const double _handleHit = 28;
+
+  _DragMode? _mode;
+  double _grab = 0;
+  double _width = 0;
+
+  double _x(Duration time) {
+    final total = widget.duration.inMilliseconds;
+    if (total <= 0) return 0;
+    return _width * time.inMilliseconds / total;
+  }
+
+  Duration _time(double x) {
+    final total = widget.duration.inMilliseconds;
+    if (total <= 0 || _width <= 0) return Duration.zero;
+    final clamped = x.clamp(0.0, _width);
+    return Duration(milliseconds: (total * clamped / _width).round());
+  }
+
+  void _onDragDown(DragDownDetails details) {
+    final x = details.localPosition.dx;
+    final left = _x(widget.start);
+    final right = _x(widget.end);
+    if ((x - left).abs() <= _handleHit) {
+      _mode = _DragMode.start;
+    } else if ((x - right).abs() <= _handleHit) {
+      _mode = _DragMode.end;
+    } else {
+      _mode = _DragMode.move;
+      _grab = x >= left && x <= right ? x - left : (right - left) / 2;
+    }
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    final x = details.localPosition.dx;
+    switch (_mode) {
+      case _DragMode.move:
+        widget.onMove(_time(x - _grab));
+      case _DragMode.start:
+        widget.onStart(_time(x));
+      case _DragMode.end:
+        widget.onEnd(_time(x));
+      case null:
+        break;
+    }
+  }
+
+  void _endDrag() => _mode = null;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _width = constraints.maxWidth;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragDown: _onDragDown,
+          onHorizontalDragUpdate: _onDragUpdate,
+          onHorizontalDragEnd: (_) => _endDrag(),
+          onHorizontalDragCancel: _endDrag,
+          child: SizedBox(
+            height: AppSizing.waveformHeight,
+            child: CustomPaint(
+              painter: _WaveformPainter(
+                seed: widget.seed,
+                duration: widget.duration,
+                start: widget.start,
+                end: widget.end,
+                accent: widget.accent,
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -191,6 +318,7 @@ class _WaveformPainter extends CustomPainter {
 
   static const double _barWidth = AppSizing.waveformBarWidth;
   static const double _barGap = AppSizing.waveformBarGap;
+  static const double _handleWidth = 5;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -223,8 +351,10 @@ class _WaveformPainter extends CustomPainter {
 
     final from = size.width * start.inMilliseconds / total;
     final to = size.width * end.inMilliseconds / total;
-    if (to - from > 2) {
-      canvas.drawRRect(
+    if (to - from <= 2) return;
+
+    canvas
+      ..drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTRB(from, 0, to, size.height),
           radius,
@@ -233,8 +363,21 @@ class _WaveformPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
           ..color = accent,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(from, 0, _handleWidth, size.height),
+          const Radius.circular(_handleWidth / 2),
+        ),
+        Paint()..color = accent,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(to - _handleWidth, 0, _handleWidth, size.height),
+          const Radius.circular(_handleWidth / 2),
+        ),
+        Paint()..color = accent,
       );
-    }
   }
 
   @override

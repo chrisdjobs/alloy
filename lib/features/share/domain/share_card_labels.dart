@@ -4,10 +4,7 @@
 /// instead of coming from the l10n bundle.
 final class ShareCardLabels {
   /// Creates the labels of one card.
-  const new({this.listening, this.tagline, this.quality});
-
-  /// Eyebrow of the listening template, such as "Your listening".
-  final String? listening;
+  const new({this.tagline, this.quality});
 
   /// Small line under the artist, such as "Just found it".
   final String? tagline;

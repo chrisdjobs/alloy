@@ -131,37 +131,7 @@ final class ShareCardPainter {
   }
 
   void _content() {
-    final items = <_CardItem>[];
-    final labels = data.labels;
-    final listening = data.config.card == ShareCard.listening;
-
-    if (listening && labels.listening != null) {
-      items.add(_CardItem(painter: _eyebrow(labels.listening!), gap: 0));
-    }
-    items
-      ..add(
-        _CardItem(
-          coverSide: (_story ? 700 : 280) * _s,
-          gap: listening ? 26 * _s : 0,
-        ),
-      )
-      ..add(_CardItem(painter: _title(), gap: (_story ? 56 : 36) * _s));
-    final artist = _artist();
-    if (artist != null) {
-      items.add(_CardItem(painter: artist, gap: 10 * _s));
-    }
-    if (listening && labels.tagline != null) {
-      items.add(_CardItem(painter: _tagline(labels.tagline!), gap: 14 * _s));
-    }
-    var first = true;
-    for (final line in _lyrics()) {
-      items.add(_CardItem(painter: line, gap: (first ? 30 : 8) * _s));
-      first = false;
-    }
-    if (listening && labels.quality != null) {
-      items.add(_CardItem(painter: _quality(labels.quality!), gap: 20 * _s));
-    }
-
+    final items = _items();
     final top = size.height * (_story ? 0.15 : 0.13);
     final bottom = size.height * (_story ? 0.87 : 0.85);
     final total = items.fold<double>(
@@ -172,9 +142,7 @@ final class ShareCardPainter {
     for (final item in items) {
       y += item.gap;
       final side = item.coverSide;
-      if (side == null) {
-        item.painter!.paint(canvas, ui.Offset(_margin, y));
-      } else {
+      if (side != null) {
         _paintCover(
           ui.Rect.fromCenter(
             center: ui.Offset(size.width / 2, y + side / 2),
@@ -182,8 +150,47 @@ final class ShareCardPainter {
             height: side,
           ),
         );
+      } else if (item.painter != null) {
+        item.painter!.paint(canvas, ui.Offset(_margin, y));
+      } else {
+        item.custom!.paint(canvas, y);
       }
       y += item.height;
+    }
+  }
+
+  /// Contents of the card, top to bottom, for the chosen template.
+  List<_CardItem> _items() {
+    final labels = data.labels;
+    switch (data.config.card) {
+      case ShareCard.cover:
+        final artist = _artist();
+        return [
+          _CardItem(coverSide: (_story ? 720 : 320) * _s, gap: 0),
+          _CardItem(painter: _title(), gap: (_story ? 56 : 36) * _s),
+          if (artist != null) _CardItem(painter: artist, gap: 10 * _s),
+        ];
+      case ShareCard.lyrics:
+        final lyrics = _lyrics();
+        return [
+          for (var index = 0; index < lyrics.length; index++)
+            _CardItem(painter: lyrics[index], gap: (index == 0 ? 0 : 12) * _s),
+          _CardItem(custom: _footer(), gap: lyrics.isEmpty ? 0 : 64 * _s),
+        ];
+      case ShareCard.listening:
+        final artist = _artist();
+        final album = _album();
+        final quality = labels.quality;
+        final tagline = labels.tagline;
+        return [
+          _CardItem(coverSide: (_story ? 560 : 300) * _s, gap: 0),
+          _CardItem(painter: _title(), gap: (_story ? 48 : 32) * _s),
+          if (artist != null) _CardItem(painter: artist, gap: 10 * _s),
+          if (album != null) _CardItem(painter: album, gap: 8 * _s),
+          if (quality != null) _CardItem(custom: _chip(quality), gap: 20 * _s),
+          if (tagline != null)
+            _CardItem(painter: _tagline(tagline), gap: 60 * _s),
+        ];
     }
   }
 
@@ -208,29 +215,102 @@ final class ShareCardPainter {
     );
   }
 
-  TextPainter _eyebrow(String text) {
+  TextPainter? _album() {
+    final album = data.track.album?.trim();
+    if (album == null || album.isEmpty) return null;
     return _text(
-      text,
+      album,
       fontSize: (_story ? 26 : 22) * _s,
-      color: const Color(0xB3FFFFFF),
-      letterSpacing: 2 * _s,
+      color: const Color(0x99FFFFFF),
     );
   }
 
   TextPainter _tagline(String text) {
     return _text(
       text,
-      fontSize: (_story ? 30 : 26) * _s,
-      color: const Color(0x8CFFFFFF),
+      fontSize: (_story ? 38 : 30) * _s,
+      weight: FontWeight.w600,
+      color: const Color(0xE6FFFFFF),
     );
   }
 
-  TextPainter _quality(String text) {
-    return _text(
+  /// Small cover, title and artist that close the lyrics card.
+  _Custom _footer() {
+    final side = (_story ? 150 : 110) * _s;
+    final gap = 26 * _s;
+    final textWidth = size.width - 2 * _margin - side - gap;
+    final title = _text(
+      data.track.title,
+      fontSize: (_story ? 36 : 26) * _s,
+      family: AppFonts.spaceGrotesk,
+      weight: FontWeight.w700,
+      align: TextAlign.left,
+      maxWidth: textWidth,
+    );
+    final artistText = data.track.artist?.trim();
+    final artist = artistText == null || artistText.isEmpty
+        ? null
+        : _text(
+            artistText,
+            fontSize: (_story ? 26 : 20) * _s,
+            color: const Color(0xB3FFFFFF),
+            align: TextAlign.left,
+            maxWidth: textWidth,
+          );
+    final textHeight =
+        title.height + (artist == null ? 0 : 8 * _s + artist.height);
+    final height = math.max(side, textHeight);
+    return _Custom(
+      height: height,
+      paint: (canvas, y) {
+        final width = side + gap + math.max(title.width, artist?.width ?? 0);
+        final left = (size.width - width) / 2;
+        _paintCover(
+          ui.Rect.fromLTWH(left, y + (height - side) / 2, side, side),
+        );
+        final textLeft = left + side + gap;
+        final textTop = y + (height - textHeight) / 2;
+        title.paint(canvas, ui.Offset(textLeft, textTop));
+        artist?.paint(
+          canvas,
+          ui.Offset(textLeft, textTop + title.height + 8 * _s),
+        );
+      },
+    );
+  }
+
+  /// Outlined pill with the technical line of the file.
+  _Custom _chip(String text) {
+    final label = _text(
       text,
       fontSize: (_story ? 26 : 22) * _s,
-      color: const Color(0x80FFFFFF),
+      color: const Color(0xCCFFFFFF),
       letterSpacing: 0.4 * _s,
+      maxWidth: double.infinity,
+    );
+    final padX = 22 * _s;
+    final padY = 10 * _s;
+    final width = label.width + 2 * padX;
+    final height = label.height + 2 * padY;
+    return _Custom(
+      height: height,
+      paint: (canvas, y) {
+        final rect = ui.Rect.fromLTWH(_margin, y, width, height);
+        final rrect = ui.RRect.fromRectAndRadius(
+          rect,
+          ui.Radius.circular(height / 2),
+        );
+        canvas
+          ..drawRRect(rrect, ui.Paint()..color = const Color(0x14FFFFFF))
+          ..drawRRect(
+            rrect,
+            ui.Paint()
+              ..style = ui.PaintingStyle.stroke
+              ..strokeWidth = 1.2 * _s
+              ..color = const Color(0x33FFFFFF),
+          );
+        label.paint(canvas, ui.Offset(rect.left + padX, y + padY));
+      },
     );
   }
 
@@ -242,7 +322,7 @@ final class ShareCardPainter {
       painters.add(
         _text(
           text,
-          fontSize: (_story ? 44 : 30) * _s,
+          fontSize: (_story ? 50 : 34) * _s,
           weight: FontWeight.w500,
           color: painters.isEmpty
               ? const Color(0xF2FFFFFF)
@@ -255,7 +335,7 @@ final class ShareCardPainter {
   }
 
   void _paintCover(ui.Rect rect) {
-    final radius = 34 * _s;
+    final radius = math.min(34 * _s, rect.width * 0.14);
     final rrect = ui.RRect.fromRectAndRadius(rect, ui.Radius.circular(radius));
     canvas
       ..drawRRect(
@@ -425,6 +505,7 @@ final class ShareCardPainter {
     double letterSpacing = 0,
     int maxLines = 1,
     double? maxWidth,
+    TextAlign align = TextAlign.center,
   }) {
     final painter = TextPainter(
       text: TextSpan(
@@ -438,7 +519,7 @@ final class ShareCardPainter {
           height: 1.16,
         ),
       ),
-      textAlign: TextAlign.center,
+      textAlign: align,
       textDirection: TextDirection.ltr,
       maxLines: maxLines,
       ellipsis: '…',
@@ -453,11 +534,20 @@ String _formatDuration(Duration duration) {
 }
 
 final class _CardItem {
-  const new({required this.gap, this.painter, this.coverSide});
+  const new({required this.gap, this.painter, this.coverSide, this.custom});
 
   final TextPainter? painter;
   final double? coverSide;
+  final _Custom? custom;
   final double gap;
 
-  double get height => coverSide ?? painter!.height;
+  double get height => custom?.height ?? coverSide ?? painter!.height;
+}
+
+/// Drawing that does not fit the centered text or cover items.
+final class _Custom {
+  const new({required this.height, required this.paint});
+
+  final double height;
+  final void Function(ui.Canvas canvas, double y) paint;
 }

@@ -48,7 +48,7 @@ class ShareSession extends _$ShareSession {
   static const Duration _renderDelay = Duration(milliseconds: 160);
 
   /// Shortest segment the time controls allow.
-  static const Duration _minSegment = Duration(seconds: 1);
+  static const Duration minSegment = Duration(seconds: 1);
 
   /// Longest default segment; matches the 30 s preset.
   static const Duration _defaultSegment = Duration(seconds: 30);
@@ -81,28 +81,21 @@ class ShareSession extends _$ShareSession {
   ///
   /// The renderer has no `BuildContext`, so the screen hands the labels over
   /// instead of the notifier reaching for the l10n bundle.
-  void updateLabels({required String listening, required String tagline}) {
+  void updateLabels({required String tagline}) {
     final quality = _quality;
     final current = state.labels;
-    if (current.listening == listening &&
-        current.tagline == tagline &&
-        current.quality == quality) {
-      return;
-    }
+    if (current.tagline == tagline && current.quality == quality) return;
     state = state.copyWith(
-      labels: ShareCardLabels(
-        listening: listening,
-        tagline: tagline,
-        quality: quality,
-      ),
+      labels: ShareCardLabels(tagline: tagline, quality: quality),
     );
     if (_ready) _scheduleRender();
   }
 
   /// Lyrics the card draws for [config] out of [synced].
   ///
-  /// An explicit range wins; otherwise the lines that start inside the chosen
-  /// segment are used, capped at [maxLines].
+  /// An explicit range wins. Otherwise the lines inside the chosen segment are
+  /// used when audio travels with the card; without audio the default 0-30 s
+  /// window is used. Never more than [maxLines].
   List<LyricLine> _linesFor(ShareConfig config, List<LyricLine> synced) {
     if (synced.isEmpty) return const <LyricLine>[];
     if (config.hasLineRange) {
@@ -113,14 +106,23 @@ class ShareSession extends _$ShareSession {
     if (_track.duration == null) {
       return synced.take(maxLines).toList(growable: false);
     }
+    final start = config.withAudio ? config.start : Duration.zero;
+    final end = config.withAudio ? config.end : _defaultEnd;
     final lines = <LyricLine>[];
     for (final line in synced) {
-      if (line.start >= config.end) break;
-      if (line.start < config.start) continue;
+      if (line.start >= end) break;
+      if (line.start < start) continue;
       lines.add(line);
       if (lines.length == maxLines) break;
     }
     return lines;
+  }
+
+  /// End of the window the card uses when no audio is attached.
+  Duration get _defaultEnd {
+    final duration = _track.duration;
+    if (duration == null) return _defaultSegment;
+    return duration < _defaultSegment ? duration : _defaultSegment;
   }
 
   /// Picks the card template.
@@ -141,42 +143,85 @@ class ShareSession extends _$ShareSession {
   }
 
   /// Applies one of the 10, 15 or 30 second presets.
+  ///
+  /// The segment takes the whole preset length unless the track is shorter;
+  /// when the current start leaves no room, it moves back to fit.
   void setSegmentCap(Duration cap) {
     final config = state.config;
     final duration = _track.duration;
-    var end = config.start + cap;
-    if (duration != null && end > duration) end = duration;
-    if (end - config.start < _minSegment) {
-      end = config.start + _minSegment;
+    var start = config.start;
+    var end = start + cap;
+    if (duration != null && end > duration) {
+      end = duration;
+      start = end - cap;
+      if (start < Duration.zero) start = Duration.zero;
+    }
+    if (end - start < minSegment) {
+      end = start + minSegment;
       if (duration != null && end > duration) end = duration;
     }
-    _update(config.copyWith(segmentCap: cap, end: end));
+    _update(config.copyWith(segmentCap: cap, start: start, end: end));
   }
 
-  /// Moves the start of the segment by [seconds], keeping its end fixed.
-  void shiftStart(int seconds) {
+  /// Moves the whole segment so it starts at [start], keeping its length.
+  void moveSegment(Duration start) {
     final config = state.config;
-    final duration = _track.duration;
-    var next = config.start + Duration(seconds: seconds);
+    final length = config.length;
+    var next = start;
     if (next < Duration.zero) next = Duration.zero;
-    final latest = config.end - _minSegment;
-    if (next > latest) next = latest < Duration.zero ? Duration.zero : latest;
-    if (duration != null && next > duration) next = duration;
+    final duration = _track.duration;
+    if (duration != null && next + length > duration) {
+      next = duration - length;
+      if (next < Duration.zero) next = Duration.zero;
+    }
     if (next == config.start) return;
-    _update(config.copyWith(start: next));
+    _update(config.copyWith(start: next, end: next + length));
   }
 
-  /// Moves the end of the segment by [seconds], keeping its start fixed.
-  void shiftEnd(int seconds) {
+  /// Moves the start of the segment to [time], keeping its end.
+  ///
+  /// The segment never gets shorter than one second nor longer than the cap.
+  void setSegmentStart(Duration time) {
     final config = state.config;
+    final start = _clampStart(time, config.end);
+    if (start == config.start) return;
+    _update(config.copyWith(start: start));
+  }
+
+  /// Moves the end of the segment to [time], keeping its start.
+  ///
+  /// The segment never gets shorter than one second nor longer than the cap.
+  void setSegmentEnd(Duration time) {
+    final config = state.config;
+    final end = _clampEnd(time, config.start);
+    if (end == config.end) return;
+    _update(config.copyWith(end: end));
+  }
+
+  Duration _clampStart(Duration start, Duration end) {
     final duration = _track.duration;
-    var next = config.end + Duration(seconds: seconds);
-    final earliest = config.start + _minSegment;
-    if (next < earliest) next = earliest;
-    if (duration != null && next > duration) next = duration;
-    if (next < earliest) next = earliest;
-    if (next == config.end) return;
-    _update(config.copyWith(end: next));
+    var value = start;
+    final earliest = end - state.config.segmentCap;
+    if (value < earliest) value = earliest;
+    final latest = end - minSegment;
+    if (value > latest) value = latest;
+    if (duration != null && value > duration - minSegment) {
+      value = duration - minSegment;
+    }
+    if (value < Duration.zero) value = Duration.zero;
+    return value;
+  }
+
+  Duration _clampEnd(Duration end, Duration start) {
+    final duration = _track.duration;
+    var value = end;
+    final earliest = start + minSegment;
+    if (value < earliest) value = earliest;
+    final latest = start + state.config.segmentCap;
+    if (value > latest) value = latest;
+    if (duration != null && value > duration) value = duration;
+    if (value < earliest) value = earliest;
+    return value;
   }
 
   /// Draws only the lyric lines between [first] and [last].
@@ -278,10 +323,12 @@ class ShareSession extends _$ShareSession {
     final heading = artist == null || artist.isEmpty
         ? _track.title
         : '${_track.title} — $artist';
-    final lyrics = [
-      for (final line in state.lines)
-        if (line.text.trim().isNotEmpty) line.text.trim(),
-    ];
+    final lyrics = state.config.card == ShareCard.lyrics
+        ? [
+            for (final line in state.lines)
+              if (line.text.trim().isNotEmpty) line.text.trim(),
+          ]
+        : const <String>[];
     return [heading, ...lyrics].join('\n');
   }
 

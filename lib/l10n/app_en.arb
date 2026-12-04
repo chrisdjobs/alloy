@@ -1141,6 +1141,10 @@
   "@shareCardListening": {
     "description": "Share card template with the cover, metadata and audio quality"
   },
+  "shareCardLyrics": "Lyrics",
+  "@shareCardLyrics": {
+    "description": "Share card template with the chosen lyric lines"
+  },
   "shareFormatStory": "Story",
   "@shareFormatStory": {
     "description": "Share format with a 9:16 vertical card"
@@ -1193,6 +1197,10 @@
         "type": "int"
       }
     }
+  },
+  "shareSegmentHint": "Drag the selection to move it; drag its ends to trim it.",
+  "@shareSegmentHint": {
+    "description": "Explanation under the audio segment waveform"
   },
   "shareLinesCount": "{count, plural, =0{No lines} =1{1 line} other{{count} lines}}",
   "@shareLinesCount": {

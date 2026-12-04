@@ -63,6 +63,7 @@ class ShareFormatPicker extends StatelessWidget {
               AppChoiceChip(
                 label: switch (option) {
                   ShareCard.cover => l10n.shareCardCover,
+                  ShareCard.lyrics => l10n.shareCardLyrics,
                   ShareCard.listening => l10n.shareCardListening,
                 },
                 selected: option == card,
