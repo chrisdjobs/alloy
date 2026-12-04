@@ -4,6 +4,7 @@ import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
 import 'package:alloy/core/platform/folder_store.dart';
+import 'package:alloy/core/platform/local_audio_files.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/data/database/app_database.dart';
 import 'package:alloy/features/library/domain/album.dart';
@@ -19,6 +20,7 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   new({
     required this.database,
     required this.source,
+    required this.files,
     required this.folderPicker,
     required this.permission,
     required this.folderStore,
@@ -29,6 +31,9 @@ final class LibraryRepositoryImpl implements LibraryRepository {
 
   /// Source that scans and stores tracks.
   final MusicSource source;
+
+  /// Files behind the tracks; used to delete them from disk.
+  final LocalAudioFiles files;
 
   /// Picker for the music folder.
   final FolderPicker folderPicker;
@@ -46,6 +51,36 @@ final class LibraryRepositoryImpl implements LibraryRepository {
 
   @override
   Stream<List<Track>> tracksStream() => source.listTracks();
+
+  @override
+  Future<Result<void>> deleteTrack(Track track) async {
+    try {
+      await files.deleteFile(track.sourceItemId);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not delete the track file',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+
+    try {
+      await (database.delete(
+        database.tracks,
+      )..where((row) => row.id.equals(track.id))).go();
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not remove the track from the library',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+    return const Ok<void>(null);
+  }
 
   @override
   Future<List<Track>> tracksByIds(List<String> ids) => source.tracksByIds(ids);

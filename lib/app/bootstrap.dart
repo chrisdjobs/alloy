@@ -99,9 +99,10 @@ Future<void> bootstrap() async {
       ? const MethodChannelAppIconSwitcher()
       : const NoopAppIconSwitcher();
   final database = AppDatabase();
+  const audioFiles = DartIoLocalAudioFiles();
   final source = LocalMusicSource(
     database: database,
-    files: const DartIoLocalAudioFiles(),
+    files: audioFiles,
     // Only Android indexes the device; desktop keeps the folder picker.
     deviceFiles: platform.isAndroid ? const MediaStoreAudioFiles() : null,
   );
@@ -116,6 +117,7 @@ Future<void> bootstrap() async {
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
+    files: audioFiles,
     folderPicker: const FilePickerFolderPicker(),
     permission: audioPermission,
     folderStore: const DartIoFolderStore(),

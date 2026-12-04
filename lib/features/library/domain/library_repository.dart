@@ -32,6 +32,13 @@ abstract interface class LibraryRepository
   /// Emits the stored tracks on subscribe and after every change.
   Stream<List<Track>> tracksStream();
 
+  /// Deletes [track] from the library.
+  ///
+  /// Removes the stored row and the file behind a local track. Completes with
+  /// [Err] when the file cannot be removed; the row is kept in that case so the
+  /// library never points at a file that is still on disk.
+  Future<Result<void>> deleteTrack(Track track);
+
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();
 

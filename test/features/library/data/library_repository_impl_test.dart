@@ -30,6 +30,7 @@ void main() {
     repository = LibraryRepositoryImpl(
       database: database,
       source: LocalMusicSource(database: database, files: files),
+      files: files,
       folderPicker: picker,
       permission: permission,
       folderStore: const NoopFolderStore(),
