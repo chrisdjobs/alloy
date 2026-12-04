@@ -148,7 +148,7 @@ Future<void> _pickLanguage(BuildContext context, WidgetRef ref) {
   );
 }
 
-/// One option of the language picker; the active one carries a check.
+/// One option of the language picker; the active one carries a full radio.
 class _LanguageOption extends StatelessWidget {
   const new({required this.label, required this.selected, required this.onTap});
 
@@ -167,13 +167,9 @@ class _LanguageOption extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Expanded(child: Text(label, style: AppTextStyles.title)),
-            if (selected)
-              Icon(
-                context.icons.check,
-                size: AppSizing.settingsRowIcon,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+            _SelectionRadio(selected: selected),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: Text(label, style: AppTextStyles.trackTitle)),
           ],
         ),
       ),
@@ -273,16 +269,43 @@ class _TranslationLanguageOption extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Expanded(child: Text(label, style: AppTextStyles.title)),
-            if (selected)
-              Icon(
-                context.icons.check,
-                size: AppSizing.settingsRowIcon,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+            _SelectionRadio(selected: selected),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: Text(label, style: AppTextStyles.trackTitle)),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Radio mark of a language option: hollow when off, filled when on.
+class _SelectionRadio extends StatelessWidget {
+  const new({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Container(
+      width: AppSizing.selectionDot,
+      height: AppSizing.selectionDot,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? color : AppColors.textMuted,
+          width: AppSizing.selectionDotStroke,
+        ),
+      ),
+      child: selected
+          ? Container(
+              width: AppSizing.selectionDot / 2,
+              height: AppSizing.selectionDot / 2,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+            )
+          : null,
     );
   }
 }
