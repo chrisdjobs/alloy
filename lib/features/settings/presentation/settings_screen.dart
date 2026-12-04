@@ -8,6 +8,7 @@ import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/widgets/alloy_page_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,16 +49,19 @@ class SettingsScreen extends ConsumerWidget {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.only(
-          top: AppSpacing.xl,
-          bottom: AppSpacing.xl,
-        ),
+      child: Column(
         children: [
-          // Identity card, parked for now: it only repeated the app name and
-          // the library counts, so it stays out until it gets a real, useful
-          // purpose. Restore it together with its imports at the top.
-          /*
+          // Top-level destination, so the header carries no back arrow, like
+          // Home and Discover.
+          AlloyPageHeader(title: l10n.settingsTitle),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              children: [
+                // Identity card, parked for now: it only repeated the app name and
+                // the library counts, so it stays out until it gets a real, useful
+                // purpose. Restore it together with its imports at the top.
+                /*
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: _IdentityCard(
@@ -72,58 +76,61 @@ class SettingsScreen extends ConsumerWidget {
                     ),
             ),
           ),*/
-          const SizedBox(height: AppSpacing.xl),
-          SettingsRow(
-            icon: context.icons.appearance,
-            title: l10n.appearanceTitle,
-            subtitle: l10n.appearanceSummary(
-              iconPackName(l10n, settings.iconPack),
+                const SizedBox(height: AppSpacing.xl),
+                SettingsRow(
+                  icon: context.icons.appearance,
+                  title: l10n.appearanceTitle,
+                  subtitle: l10n.appearanceSummary(
+                    iconPackName(l10n, settings.iconPack),
+                  ),
+                  onTap: () => context.push('/settings/appearance'),
+                ),
+                SettingsRow(
+                  icon: context.icons.language,
+                  title: l10n.languageTitle,
+                  subtitle: languageName(l10n, settings.localeCode),
+                  onTap: () => context.push('/settings/language'),
+                ),
+                SettingsRow(
+                  icon: context.icons.audio,
+                  title: l10n.audioTitle,
+                  subtitle: equalizerPresetName(l10n, settings.equalizerPreset),
+                  onTap: () => context.push('/settings/audio'),
+                ),
+                SettingsRow(
+                  icon: context.icons.folder,
+                  title: l10n.musicAndStorageTitle,
+                  subtitle: l10n.musicStorageSummary(
+                    l10n.trackCount(library?.length ?? 0),
+                    l10n.albumCount(_albumCount(library ?? const [])),
+                    librarySize,
+                  ),
+                  onTap: () => context.push('/settings/storage'),
+                ),
+                SettingsRow(
+                  icon: context.icons.privacy,
+                  title: l10n.privacyTitle,
+                  subtitle: l10n.privacySummary,
+                  onTap: () => context.push('/settings/privacy'),
+                ),
+                SettingsRow(
+                  icon: context.icons.about,
+                  title: l10n.aboutTitle,
+                  subtitle: packageInfo == null
+                      ? l10n.comingSoon
+                      : '${l10n.versionLabel} '
+                            '${packageInfo.version}+${packageInfo.buildNumber}',
+                  onTap: () => context.push('/settings/about'),
+                ),
+                SettingsSection(title: l10n.developerSection),
+                SettingsRow(
+                  icon: context.icons.logs,
+                  title: l10n.logsTitle,
+                  subtitle: l10n.comingSoon,
+                  onTap: () => context.push('/settings/logs'),
+                ),
+              ],
             ),
-            onTap: () => context.push('/settings/appearance'),
-          ),
-          SettingsRow(
-            icon: context.icons.language,
-            title: l10n.languageTitle,
-            subtitle: languageName(l10n, settings.localeCode),
-            onTap: () => context.push('/settings/language'),
-          ),
-          SettingsRow(
-            icon: context.icons.audio,
-            title: l10n.audioTitle,
-            subtitle: equalizerPresetName(l10n, settings.equalizerPreset),
-            onTap: () => context.push('/settings/audio'),
-          ),
-          SettingsRow(
-            icon: context.icons.folder,
-            title: l10n.musicAndStorageTitle,
-            subtitle: l10n.musicStorageSummary(
-              l10n.trackCount(library?.length ?? 0),
-              l10n.albumCount(_albumCount(library ?? const [])),
-              librarySize,
-            ),
-            onTap: () => context.push('/settings/storage'),
-          ),
-          SettingsRow(
-            icon: context.icons.privacy,
-            title: l10n.privacyTitle,
-            subtitle: l10n.privacySummary,
-            onTap: () => context.push('/settings/privacy'),
-          ),
-          SettingsRow(
-            icon: context.icons.about,
-            title: l10n.aboutTitle,
-            subtitle: packageInfo == null
-                ? l10n.comingSoon
-                : '${l10n.versionLabel} '
-                      '${packageInfo.version}+${packageInfo.buildNumber}',
-            onTap: () => context.push('/settings/about'),
-          ),
-          SettingsSection(title: l10n.developerSection),
-          SettingsRow(
-            icon: context.icons.logs,
-            title: l10n.logsTitle,
-            subtitle: l10n.comingSoon,
-            onTap: () => context.push('/settings/logs'),
           ),
         ],
       ),
