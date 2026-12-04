@@ -1,6 +1,7 @@
 import 'package:alloy/core/utils/byte_format.dart';
 import 'package:alloy/features/library/domain/duplicate_tracks.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/settings/presentation/about_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_labels.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
@@ -35,6 +36,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
+    final packageInfo = ref.watch(packageInfoProvider).value;
     // Identity card: parked with the card below.
     // final preset = ref.watch(activeGradientPresetProvider);
     final library = tracks.value;
@@ -110,7 +112,10 @@ class SettingsScreen extends ConsumerWidget {
           SettingsRow(
             icon: context.icons.about,
             title: l10n.aboutTitle,
-            subtitle: l10n.comingSoon,
+            subtitle: packageInfo == null
+                ? l10n.comingSoon
+                : '${l10n.versionLabel} '
+                      '${packageInfo.version}+${packageInfo.buildNumber}',
             onTap: () => context.push('/settings/about'),
           ),
           SettingsSection(title: l10n.developerSection),
