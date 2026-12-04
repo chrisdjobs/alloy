@@ -281,6 +281,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String get duplicatesEmpty => 'No hay duplicados';
 
   @override
+  String duplicatesCopies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copias',
+      one: '1 copia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duplicatesKeep => 'No borrar';
+
+  @override
+  String duplicatesDeleteCopies(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminar $count copias',
+      one: 'Eliminar 1 copia',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get duplicatesDeleteTitle => '¿Eliminar copias?';
+
+  @override
+  String duplicatesDeleteConfirm(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '¿Borrar $count archivos ($size) de este dispositivo? No se puede deshacer.',
+      one:
+          '¿Borrar 1 archivo ($size) de este dispositivo? No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duplicatesVersionsNote =>
+      'Las versiones distintas («Live», «Remix», «Acústico»...) no cuentan como duplicados.';
+
+  @override
+  String get duplicatesKeptNote =>
+      'Las listas, los favoritos y las reproducciones se quedan con la que se queda';
+
+  @override
   String get notListenedTitle => 'Sin escuchar';
 
   @override

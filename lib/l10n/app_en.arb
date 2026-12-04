@@ -360,6 +360,55 @@
   "@duplicatesEmpty": {
     "description": "Shown when the library has no duplicate tracks"
   },
+  "duplicatesCopies": "{count, plural, =1{1 copy} other{{count} copies}}",
+  "@duplicatesCopies": {
+    "description": "Number of copies of the same song in a duplicate group",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesKeep": "Don't delete",
+  "@duplicatesKeep": {
+    "description": "Marks the copy of a duplicate group that is always kept"
+  },
+  "duplicatesDeleteCopies": "{count, plural, =1{Delete 1 copy} other{Delete {count} copies}} · {size}",
+  "@duplicatesDeleteCopies": {
+    "description": "Button that deletes the selected duplicate copies",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDeleteTitle": "Delete copies?",
+  "@duplicatesDeleteTitle": {
+    "description": "Title of the confirmation dialog before deleting duplicate files"
+  },
+  "duplicatesDeleteConfirm": "{count, plural, =1{Delete 1 file ({size}) from this device? This cannot be undone.} other{Delete {count} files ({size}) from this device? This cannot be undone.}}",
+  "@duplicatesDeleteConfirm": {
+    "description": "Confirmation text before deleting duplicate files",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesVersionsNote": "Different versions («Live», «Remix», «Acoustic»...) don't count as duplicates.",
+  "@duplicatesVersionsNote": {
+    "description": "Note on the duplicates screen about versions that are not duplicates"
+  },
+  "duplicatesKeptNote": "Lists, favorites and plays go to the one that stays",
+  "@duplicatesKeptNote": {
+    "description": "Note on the duplicates screen about what keeps pointing at the kept copy"
+  },
   "notListenedTitle": "Not listened to",
   "@notListenedTitle": {
     "description": "Row that lists tracks with no counted play"

@@ -549,6 +549,48 @@ abstract class AppLocalizations {
   /// **'No duplicates found'**
   String get duplicatesEmpty;
 
+  /// Number of copies of the same song in a duplicate group
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 copy} other{{count} copies}}'**
+  String duplicatesCopies(int count);
+
+  /// Marks the copy of a duplicate group that is always kept
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t delete'**
+  String get duplicatesKeep;
+
+  /// Button that deletes the selected duplicate copies
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 copy} other{Delete {count} copies}} · {size}'**
+  String duplicatesDeleteCopies(int count, String size);
+
+  /// Title of the confirmation dialog before deleting duplicate files
+  ///
+  /// In en, this message translates to:
+  /// **'Delete copies?'**
+  String get duplicatesDeleteTitle;
+
+  /// Confirmation text before deleting duplicate files
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 file ({size}) from this device? This cannot be undone.} other{Delete {count} files ({size}) from this device? This cannot be undone.}}'**
+  String duplicatesDeleteConfirm(int count, String size);
+
+  /// Note on the duplicates screen about versions that are not duplicates
+  ///
+  /// In en, this message translates to:
+  /// **'Different versions («Live», «Remix», «Acoustic»...) don\'t count as duplicates.'**
+  String get duplicatesVersionsNote;
+
+  /// Note on the duplicates screen about what keeps pointing at the kept copy
+  ///
+  /// In en, this message translates to:
+  /// **'Lists, favorites and plays go to the one that stays'**
+  String get duplicatesKeptNote;
+
   /// Row that lists tracks with no counted play
   ///
   /// In en, this message translates to:
