@@ -22,6 +22,9 @@ typedef ShareOrigin = ({double left, double top, double width, double height});
 
 /// Opens the platform share sheet with the prepared files.
 abstract interface class ShareGateway {
+  /// Whether the platform can share files through a share sheet.
+  bool get supported;
+
   /// Shares [files] together, with an optional [text] and [subject].
   ///
   /// [origin] is ignored where the platform anchors the sheet itself.

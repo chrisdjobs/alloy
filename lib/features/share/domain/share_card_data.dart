@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/share/domain/share_card_labels.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
 
 /// Everything a share card needs to be drawn.
@@ -10,6 +11,7 @@ final class ShareCardData {
   const new({
     required this.track,
     required this.config,
+    this.labels = const ShareCardLabels(),
     this.lines = const <LyricLine>[],
     this.coverBytes,
     this.backdropBytes,
@@ -21,6 +23,9 @@ final class ShareCardData {
 
   /// Listener choices that shape the card.
   final ShareConfig config;
+
+  /// Localized text drawn on the card.
+  final ShareCardLabels labels;
 
   /// Lyric lines drawn on the card, in order.
   final List<LyricLine> lines;
