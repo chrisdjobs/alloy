@@ -2,6 +2,7 @@ import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/library_search.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
 import 'package:alloy/features/library/presentation/track_tile.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -17,6 +18,8 @@ class SearchResultsView extends StatelessWidget {
   const new({
     required this.results,
     required this.onPlay,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     required this.onOpenAlbum,
     required this.onOpenArtist,
     this.currentTrackId,
@@ -29,6 +32,12 @@ class SearchResultsView extends StatelessWidget {
 
   /// Opens a track from the list.
   final PlayTracksCallback onPlay;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Opens the detail of an album.
   final ValueChanged<Album> onOpenAlbum;
@@ -60,6 +69,8 @@ class SearchResultsView extends StatelessWidget {
                 isCurrent: track.id == currentTrackId,
                 isPlaying: isPlaying,
                 onTap: () => onPlay(results.tracks, index),
+                onPlayNext: onPlayNext,
+                onAddToQueue: onAddToQueue,
               );
             },
           ),

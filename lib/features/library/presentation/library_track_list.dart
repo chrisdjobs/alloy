@@ -21,6 +21,8 @@ class LibraryTrackList extends StatelessWidget {
     required this.tracks,
     required this.onPlay,
     required this.onShuffleAll,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     required this.controller,
     this.showDuration = false,
     this.currentTrackId,
@@ -39,6 +41,12 @@ class LibraryTrackList extends StatelessWidget {
 
   /// Starts [tracks] in shuffle mode.
   final ShuffleTracksCallback onShuffleAll;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Whether every row shows the track length.
   final bool showDuration;
@@ -67,6 +75,8 @@ class LibraryTrackList extends StatelessWidget {
           isCurrent: track.id == currentTrackId,
           isPlaying: isPlaying,
           onTap: () => onPlay(tracks, trackIndex),
+          onPlayNext: onPlayNext,
+          onAddToQueue: onAddToQueue,
         );
       },
     );
@@ -83,6 +93,8 @@ class LibraryTrackSliver extends StatelessWidget {
     required this.tracks,
     required this.onPlay,
     required this.onShuffleAll,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     this.showDuration = false,
     this.currentTrackId,
     this.isPlaying = false,
@@ -97,6 +109,12 @@ class LibraryTrackSliver extends StatelessWidget {
 
   /// Starts [tracks] in shuffle mode.
   final ShuffleTracksCallback onShuffleAll;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Whether every row shows the track length.
   final bool showDuration;
@@ -125,6 +143,8 @@ class LibraryTrackSliver extends StatelessWidget {
             isCurrent: track.id == currentTrackId,
             isPlaying: isPlaying,
             onTap: () => onPlay(tracks, trackIndex),
+            onPlayNext: onPlayNext,
+            onAddToQueue: onAddToQueue,
           );
         },
       ),

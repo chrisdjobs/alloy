@@ -21,6 +21,8 @@ class PlaylistScreen extends ConsumerWidget {
     required this.onBack,
     required this.onPlay,
     required this.onShuffleAll,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     this.currentTrackId,
     this.isPlaying = false,
     super.key,
@@ -37,6 +39,12 @@ class PlaylistScreen extends ConsumerWidget {
 
   /// Starts the playlist in shuffle mode.
   final ShuffleTracksCallback onShuffleAll;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Id of the track loaded in the player; its row marks itself.
   final String? currentTrackId;
@@ -137,6 +145,8 @@ class PlaylistScreen extends ConsumerWidget {
               isCurrent: track.id == currentTrackId,
               isPlaying: isPlaying,
               onTap: () => onPlay(value, index),
+              onPlayNext: onPlayNext,
+              onAddToQueue: onAddToQueue,
             );
           },
         ),

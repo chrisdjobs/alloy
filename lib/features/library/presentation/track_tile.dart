@@ -2,15 +2,19 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:alloy/core/utils/duration_format.dart';
+import 'package:alloy/features/library/domain/album.dart';
+import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
+import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
+import 'package:alloy/features/library/presentation/track_options_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
-import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One row of the library list.
@@ -22,6 +26,8 @@ class TrackTile extends ConsumerWidget {
   const new({
     required this.track,
     required this.onTap,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     this.leading,
     this.showDuration = false,
     this.isCurrent = false,
@@ -34,6 +40,12 @@ class TrackTile extends ConsumerWidget {
 
   /// Opens the track in the player.
   final VoidCallback onTap;
+
+  /// Inserts the track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends the track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Cover slot; defaults to the track's [ArtworkImage].
   final Widget? leading;
@@ -49,10 +61,8 @@ class TrackTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final cover = leading ?? ArtworkImage(artworkRef: track.artworkRef);
-    final favorite = track.isFavorite;
 
     return InkWell(
       onTap: onTap,
@@ -112,64 +122,9 @@ class TrackTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-              PopupMenuButton<_TrackAction>(
-                icon: Icon(context.icons.more),
-                onSelected: (action) {
-                  switch (action) {
-                    case _TrackAction.play:
-                      onTap();
-                    case _TrackAction.addToPlaylist:
-                      unawaited(showAddToPlaylistSheet(context, track));
-                    case _TrackAction.toggleFavorite:
-                      unawaited(
-                        ref
-                            .read(playlistsProvider.notifier)
-                            .toggleFavorite(track.id),
-                      );
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _TrackAction.play,
-                    child: Row(
-                      children: [
-                        Icon(context.icons.play, size: 18, color: accent),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(l10n.play),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: _TrackAction.addToPlaylist,
-                    child: Row(
-                      children: [
-                        Icon(
-                          context.icons.add,
-                          size: 18,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(l10n.addToPlaylist),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: _TrackAction.toggleFavorite,
-                    child: Row(
-                      children: [
-                        Icon(
-                          favorite
-                              ? context.icons.favoriteFilled
-                              : context.icons.favorite,
-                          size: 18,
-                          color: favorite ? accent : AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(favorite ? l10n.unfavorite : l10n.favorite),
-                      ],
-                    ),
-                  ),
-                ],
+              TrackOptionsMenu(
+                track: track,
+                onSelected: (action) => _onAction(context, ref, action),
               ),
             ],
           ),
@@ -177,9 +132,118 @@ class TrackTile extends ConsumerWidget {
       ),
     );
   }
-}
 
-enum _TrackAction { play, addToPlaylist, toggleFavorite }
+  void _onAction(BuildContext context, WidgetRef ref, TrackMenuAction action) {
+    final l10n = AppLocalizations.of(context);
+    switch (action) {
+      case TrackMenuAction.play:
+        onTap();
+      case TrackMenuAction.playNext:
+        onPlayNext(track);
+      case TrackMenuAction.addToQueue:
+        onAddToQueue(track);
+      case TrackMenuAction.addToPlaylist:
+        unawaited(showAddToPlaylistSheet(context, track));
+      case TrackMenuAction.toggleFavorite:
+        unawaited(
+          ref.read(playlistsProvider.notifier).toggleFavorite(track.id),
+        );
+      case TrackMenuAction.viewAlbum:
+        _openAlbum(context, ref);
+      case TrackMenuAction.viewArtist:
+        _openArtist(context, ref);
+      case TrackMenuAction.deleteFromPhone:
+        unawaited(_deleteFromPhone(context, ref, l10n));
+      case TrackMenuAction.share:
+      case TrackMenuAction.edit:
+      case TrackMenuAction.details:
+      case TrackMenuAction.useAsRingtone:
+      case TrackMenuAction.hideFromLibrary:
+      case TrackMenuAction.hideFromStatistics:
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+    }
+  }
+
+  /// Opens the album of the track over the albums section.
+  void _openAlbum(BuildContext context, WidgetRef ref) {
+    final title = track.album?.trim();
+    if (title == null || title.isEmpty) return;
+    final id = albumKey(artist: track.artist, title: title);
+    final tracks = ref.read(libraryProvider).value ?? const <Track>[];
+    Album? album;
+    for (final candidate in albumsFromTracks(tracks)) {
+      if (candidate.id == id) {
+        album = candidate;
+        break;
+      }
+    }
+    if (album == null) return;
+    ref.read(libraryTabProvider.notifier).select(LibraryTab.albums);
+    ref.read(libraryOpenDetailProvider.notifier).openAlbum(album);
+    context.go('/library');
+  }
+
+  /// Opens the artist of the track over the artists section.
+  void _openArtist(BuildContext context, WidgetRef ref) {
+    final name = track.artist?.trim();
+    if (name == null || name.isEmpty) return;
+    final id = artistKey(name);
+    final tracks = ref.read(libraryProvider).value ?? const <Track>[];
+    Artist? artist;
+    for (final candidate in artistsFromTracks(tracks)) {
+      if (candidate.id == id) {
+        artist = candidate;
+        break;
+      }
+    }
+    if (artist == null) return;
+    ref.read(libraryTabProvider.notifier).select(LibraryTab.artists);
+    ref.read(libraryOpenDetailProvider.notifier).openArtist(artist);
+    context.go('/library');
+  }
+
+  /// Asks for confirmation and deletes the file from the device.
+  Future<void> _deleteFromPhone(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteFromPhone),
+        content: Text(
+          l10n.deleteFromPhoneConfirm(track.title),
+          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.onAccent,
+            ),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final result = await ref.read(libraryRepositoryProvider).deleteTracks([
+      track,
+    ]);
+    if (!context.mounted) return;
+    if (result.failureOrNull != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.error)));
+    }
+  }
+}
 
 /// Equalizer drawn over the cover of the track loaded in the player.
 ///

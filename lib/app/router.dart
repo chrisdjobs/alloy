@@ -164,16 +164,13 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                               (state) => state.value?.playing ?? false,
                             ),
                           );
+                          final player = ref.read(playerProvider.notifier);
                           return LyricsScreen(
                             currentTrackId: currentTrackId,
                             isPlaying: isPlaying,
-                            onPlay: (tracks, index) {
-                              unawaited(
-                                ref
-                                    .read(playerProvider.notifier)
-                                    .loadQueueAndPlay(tracks, index),
-                              );
-                            },
+                            onPlay: player.loadQueueAndPlay,
+                            onPlayNext: player.playNext,
+                            onAddToQueue: player.addToQueue,
                           );
                         },
                       ),
@@ -276,6 +273,7 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           (state) => state.value?.playing ?? false,
                         ),
                       );
+                      final player = ref.read(playerProvider.notifier);
                       return LibraryScreen(
                         currentTrackId: currentTrackId,
                         isPlaying: isPlaying,
@@ -288,20 +286,10 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           panel.collapse();
                           return true;
                         },
-                        onPlay: (tracks, index) {
-                          unawaited(
-                            ref
-                                .read(playerProvider.notifier)
-                                .loadQueueAndPlay(tracks, index),
-                          );
-                        },
-                        onShuffleAll: (tracks) {
-                          unawaited(
-                            ref
-                                .read(playerProvider.notifier)
-                                .shuffleAll(tracks),
-                          );
-                        },
+                        onPlay: player.loadQueueAndPlay,
+                        onShuffleAll: player.shuffleAll,
+                        onPlayNext: player.playNext,
+                        onAddToQueue: player.addToQueue,
                       );
                     },
                   ),
@@ -322,16 +310,13 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                               (state) => state.value?.playing ?? false,
                             ),
                           );
+                          final player = ref.read(playerProvider.notifier);
                           return SearchScreen(
                             currentTrackId: currentTrackId,
                             isPlaying: isPlaying,
-                            onPlay: (tracks, index) {
-                              unawaited(
-                                ref
-                                    .read(playerProvider.notifier)
-                                    .loadQueueAndPlay(tracks, index),
-                              );
-                            },
+                            onPlay: player.loadQueueAndPlay,
+                            onPlayNext: player.playNext,
+                            onAddToQueue: player.addToQueue,
                           );
                         },
                       ),

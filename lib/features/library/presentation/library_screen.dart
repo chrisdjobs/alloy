@@ -36,6 +36,8 @@ class LibraryScreen extends ConsumerStatefulWidget {
   const new({
     required this.onPlay,
     required this.onShuffleAll,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     this.currentTrackId,
     this.isPlaying = false,
     this.closePanelIfOpen,
@@ -47,6 +49,12 @@ class LibraryScreen extends ConsumerStatefulWidget {
 
   /// Starts the whole library in shuffle mode.
   final ShuffleTracksCallback onShuffleAll;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Id of the track loaded in the player; its row marks itself.
   final String? currentTrackId;
@@ -188,6 +196,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           onBack: _closeDetail,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
+          onPlayNext: widget.onPlayNext,
+          onAddToQueue: widget.onAddToQueue,
           onOpenAlbum: _openAlbum,
         ),
       );
@@ -202,6 +212,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           onBack: _closeDetail,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
+          onPlayNext: widget.onPlayNext,
+          onAddToQueue: widget.onAddToQueue,
           currentTrackId: widget.currentTrackId,
           isPlaying: widget.isPlaying,
         ),
@@ -216,6 +228,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           onBack: _closeDetail,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
+          onPlayNext: widget.onPlayNext,
+          onAddToQueue: widget.onAddToQueue,
           currentTrackId: widget.currentTrackId,
           isPlaying: widget.isPlaying,
         ),
@@ -381,6 +395,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         tracks: sorted,
         onPlay: widget.onPlay,
         onShuffleAll: widget.onShuffleAll,
+        onPlayNext: widget.onPlayNext,
+        onAddToQueue: widget.onAddToQueue,
         controller: _trackController,
         showDuration: options.showDuration,
         currentTrackId: widget.currentTrackId,

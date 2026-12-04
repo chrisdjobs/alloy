@@ -23,6 +23,8 @@ class SearchScreen extends ConsumerStatefulWidget {
   /// Creates the search screen.
   const new({
     required this.onPlay,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     this.currentTrackId,
     this.isPlaying = false,
     super.key,
@@ -30,6 +32,12 @@ class SearchScreen extends ConsumerStatefulWidget {
 
   /// Opens a track from the results.
   final PlayTracksCallback onPlay;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Id of the track loaded in the player; its row marks itself.
   final String? currentTrackId;
@@ -152,6 +160,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ? SearchResultsView(
                     results: searchLibrary(library, _query),
                     onPlay: _playTracks,
+                    onPlayNext: widget.onPlayNext,
+                    onAddToQueue: widget.onAddToQueue,
                     onOpenAlbum: _openAlbum,
                     onOpenArtist: _openArtist,
                     currentTrackId: widget.currentTrackId,

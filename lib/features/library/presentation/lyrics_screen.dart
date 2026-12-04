@@ -1,4 +1,5 @@
 import 'package:alloy/features/library/domain/lyrics_categories.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
 import 'package:alloy/features/library/presentation/track_tile.dart';
@@ -20,6 +21,8 @@ class LyricsScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
   const new({
     required this.onPlay,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     this.currentTrackId,
     this.isPlaying = false,
     super.key,
@@ -27,6 +30,12 @@ class LyricsScreen extends ConsumerStatefulWidget {
 
   /// Opens a track from the filtered list.
   final PlayTracksCallback onPlay;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Id of the track loaded in the player; its row marks itself.
   final String? currentTrackId;
@@ -64,6 +73,8 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                 filter: _filter,
                 onFilterChanged: (filter) => setState(() => _filter = filter),
                 onPlay: widget.onPlay,
+                onPlayNext: widget.onPlayNext,
+                onAddToQueue: widget.onAddToQueue,
                 currentTrackId: widget.currentTrackId,
                 isPlaying: widget.isPlaying,
               ),
@@ -89,6 +100,8 @@ class _LyricsBody extends StatelessWidget {
     required this.filter,
     required this.onFilterChanged,
     required this.onPlay,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     required this.currentTrackId,
     required this.isPlaying,
   });
@@ -97,6 +110,8 @@ class _LyricsBody extends StatelessWidget {
   final LyricsFilter? filter;
   final ValueChanged<LyricsFilter> onFilterChanged;
   final PlayTracksCallback onPlay;
+  final ValueChanged<Track> onPlayNext;
+  final ValueChanged<Track> onAddToQueue;
   final String? currentTrackId;
   final bool isPlaying;
 
@@ -148,6 +163,8 @@ class _LyricsBody extends StatelessWidget {
                       isCurrent: track.id == currentTrackId,
                       isPlaying: isPlaying,
                       onTap: () => onPlay(visible, index),
+                      onPlayNext: onPlayNext,
+                      onAddToQueue: onAddToQueue,
                     );
                   },
                 ),

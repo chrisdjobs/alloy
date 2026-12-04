@@ -18,6 +18,8 @@ class AlbumScreen extends StatelessWidget {
     required this.onBack,
     required this.onPlay,
     required this.onShuffleAll,
+    required this.onPlayNext,
+    required this.onAddToQueue,
     this.currentTrackId,
     this.isPlaying = false,
     super.key,
@@ -37,6 +39,12 @@ class AlbumScreen extends StatelessWidget {
 
   /// Starts the album's tracks in shuffle mode.
   final ShuffleTracksCallback onShuffleAll;
+
+  /// Inserts a track right after the current one.
+  final ValueChanged<Track> onPlayNext;
+
+  /// Appends a track to the end of the queue.
+  final ValueChanged<Track> onAddToQueue;
 
   /// Id of the track loaded in the player; its row marks itself.
   final String? currentTrackId;
@@ -90,6 +98,8 @@ class AlbumScreen extends StatelessWidget {
               tracks: ordered,
               onPlay: onPlay,
               onShuffleAll: onShuffleAll,
+              onPlayNext: onPlayNext,
+              onAddToQueue: onAddToQueue,
               currentTrackId: currentTrackId,
               isPlaying: isPlaying,
             ),

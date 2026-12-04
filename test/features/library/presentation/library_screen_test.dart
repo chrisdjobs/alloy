@@ -113,7 +113,7 @@ void main() {
     await _pump(tester, repository, played, shuffled);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Show menu'));
+    await tester.tap(find.byTooltip('More options').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Play').last);
     await tester.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
     await _pump(tester, repository, played, shuffled);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('More options'));
+    await tester.tap(find.byTooltip('More options').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rescan library'));
     await tester.pump();
@@ -178,6 +178,8 @@ Future<void> _pump(
           body: LibraryScreen(
             onPlay: (tracks, index) => played.add((tracks, index)),
             onShuffleAll: shuffled.add,
+            onPlayNext: (_) {},
+            onAddToQueue: (_) {},
           ),
         ),
       ),
