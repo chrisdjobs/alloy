@@ -53,6 +53,9 @@ abstract final class AppColors {
   /// stays readable on bright covers.
   static const Color backdropScrim = Color(0x73000000);
 
+  /// Same tone as [surface] with no opacity, used by the fade of a scroll hint.
+  static const Color surfaceTransparent = Color(0x001A1A1A);
+
   /// Minimum contrast ratio for text drawn over a cover-derived background.
   ///
   /// Not a color, but it belongs with the palette: Phase 6 derives gradients
@@ -229,6 +232,9 @@ abstract final class AppSizing {
   ///
   /// Taller menus scroll instead of running past the edge of the screen.
   static const double trackMenuMaxHeightFactor = 0.6;
+
+  /// Widest the track options menu may get on wide layouts.
+  static const double trackMenuMaxWidth = 320;
 
   /// Height of a divider between two groups of the track options menu.
   static const double trackMenuDividerHeight = 8;
