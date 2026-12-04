@@ -5,6 +5,7 @@ import 'package:alloy/app/shell.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
+import 'package:alloy/features/home/presentation/top_played_screen.dart';
 import 'package:alloy/features/library/presentation/duplicates_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
@@ -118,6 +119,7 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                             .select(LibraryTab.playlists);
                         context.go('/library');
                       },
+                      onOpenTopPlayed: () => context.push('/home/top-played'),
                       onOpenLyrics: () => context.push('/home/lyrics'),
                       onChooseFolder: () {
                         unawaited(
@@ -129,6 +131,24 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                   ),
                 ),
                 routes: [
+                  GoRoute(
+                    path: 'top-played',
+                    builder: (context, state) => panelScope(
+                      child: Consumer(
+                        builder: (context, ref, _) => TopPlayedScreen(
+                          tracks: ref.watch(libraryProvider),
+                          repository: ref.watch(libraryRepositoryProvider),
+                          onPlay: (tracks, index) {
+                            unawaited(
+                              ref
+                                  .read(playerProvider.notifier)
+                                  .loadQueueAndPlay(tracks, index),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
                   GoRoute(
                     path: 'lyrics',
                     builder: (context, state) => panelScope(

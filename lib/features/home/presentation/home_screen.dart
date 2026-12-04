@@ -29,6 +29,7 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onPlay,
     required this.onShuffleAll,
     required this.onOpenFavorites,
+    required this.onOpenTopPlayed,
     required this.onOpenLyrics,
     required this.onChooseFolder,
     required this.onRetry,
@@ -50,6 +51,9 @@ class HomeScreen extends ConsumerStatefulWidget {
   /// Opens the favorites destination.
   final VoidCallback onOpenFavorites;
 
+  /// Opens the full top played ranking.
+  final VoidCallback onOpenTopPlayed;
+
   /// Opens the full Lyrics screen.
   final VoidCallback onOpenLyrics;
 
@@ -64,18 +68,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final GlobalKey _recentKey = GlobalKey();
   HomePeriod _period = HomePeriod.week;
-
-  Future<void> _scrollTo(GlobalKey key) async {
-    final target = key.currentContext;
-    if (target == null) return;
-    await Scrollable.ensureVisible(
-      target,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,9 +115,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onTap: widget.onOpenFavorites,
                   ),
                   QuickAccessCard(
-                    label: l10n.recentlyAdded,
-                    icon: context.icons.recent,
-                    onTap: () => _scrollTo(_recentKey),
+                    label: l10n.topPlayed,
+                    icon: context.icons.topPlayed,
+                    onTap: widget.onOpenTopPlayed,
                   ),
                 ],
         ),
@@ -147,7 +140,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onPlay: (mix) => widget.onPlay(mix.tracks, 0),
               ),
             ],
-            SectionHeader(key: _recentKey, title: l10n.recentlyAdded),
+            SectionHeader(title: l10n.recentlyAdded),
             TrackCarousel(tracks: recent, onPlay: widget.onPlay),
             if (albums.isNotEmpty) ...[
               SectionHeader(title: l10n.libraryAlbums),
