@@ -481,6 +481,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equalizerPresetJazz => 'Jazz';
 
   @override
+  String get equalizerPresetFlat => 'Plana';
+
+  @override
   String get equalizerPresetCustom => 'Personalizada';
 
   @override

@@ -122,6 +122,7 @@
   "equalizerPresetRock": "Rock",
   "equalizerPresetPop": "Pop",
   "equalizerPresetJazz": "Jazz",
+  "equalizerPresetFlat": "Plana",
   "equalizerPresetCustom": "Personalizada",
   "audioPendingHint": "Las opciones de reproducción de abajo están diseñadas, pero aún no están conectadas al reproductor.",
   "audioSpeedSection": "Velocidad",

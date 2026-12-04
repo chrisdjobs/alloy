@@ -831,6 +831,12 @@ abstract class AppLocalizations {
   /// **'Jazz'**
   String get equalizerPresetJazz;
 
+  /// Equalizer preset name for the neutral curve
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get equalizerPresetFlat;
+
   /// Equalizer preset name shown once a band is moved
   ///
   /// In en, this message translates to:

@@ -613,6 +613,10 @@
   "@equalizerPresetJazz": {
     "description": "Equalizer preset name"
   },
+  "equalizerPresetFlat": "Flat",
+  "@equalizerPresetFlat": {
+    "description": "Equalizer preset name for the neutral curve"
+  },
   "equalizerPresetCustom": "Custom",
   "@equalizerPresetCustom": {
     "description": "Equalizer preset name shown once a band is moved"

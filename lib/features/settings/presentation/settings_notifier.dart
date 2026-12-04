@@ -141,11 +141,11 @@ class SettingsNotifier extends _$SettingsNotifier {
   /// Stores the equalizer curve as it stands.
   Future<void> persistEqualizer() => replace(state);
 
-  /// Flattens every band; with no preset left the curve becomes custom.
+  /// Flattens every band and selects the flat preset.
   Future<void> resetEqualizer() {
     return replace(
       state.copyWith(
-        equalizerPreset: EqualizerPreset.custom,
+        equalizerPreset: EqualizerPreset.flat,
         equalizerGainsDb: EqualizerBands.flatGains,
       ),
     );

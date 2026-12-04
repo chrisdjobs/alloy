@@ -29,6 +29,7 @@ String equalizerPresetName(AppLocalizations l10n, EqualizerPreset preset) {
     EqualizerPreset.rock => l10n.equalizerPresetRock,
     EqualizerPreset.pop => l10n.equalizerPresetPop,
     EqualizerPreset.jazz => l10n.equalizerPresetJazz,
+    EqualizerPreset.flat => l10n.equalizerPresetFlat,
     EqualizerPreset.custom => l10n.equalizerPresetCustom,
   };
 }

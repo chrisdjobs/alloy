@@ -1,8 +1,7 @@
 /// Presets the equalizer offers.
 ///
-/// [custom] is not a curve of its own but the state a preset turns into once a
-/// band is moved by hand or the bands are reset, so a flat curve needs no
-/// preset of its own.
+/// [flat] is the neutral curve of seven zero gains. [custom] is not a curve of
+/// its own but the state a preset turns into once a band is moved by hand.
 enum EqualizerPreset {
   /// Low end lifted.
   bassBoost,
@@ -25,7 +24,10 @@ enum EqualizerPreset {
   /// Warm mids with a lifted top.
   jazz,
 
-  /// Curve the user moved by hand, or a reset one.
+  /// Neutral curve: no band is lifted or cut.
+  flat,
+
+  /// Curve the user moved by hand.
   custom,
 }
 
@@ -65,6 +67,7 @@ extension EqualizerPresetCurves on EqualizerPreset {
       EqualizerPreset.rock => const [5, 4, -1, -2, 0.5, 2.5, 4],
       EqualizerPreset.pop => const [-1, 2, 4, 4, 1, -1, -1],
       EqualizerPreset.jazz => const [3, 2, 1, 2, 3, 4, 3],
+      EqualizerPreset.flat => EqualizerBands.flatGains,
       EqualizerPreset.custom => current,
     };
   }
