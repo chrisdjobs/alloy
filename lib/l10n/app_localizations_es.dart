@@ -858,6 +858,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unfavorite => 'Quitar de favoritos';
 
   @override
+  String get viewAlbum => 'Ver álbum';
+
+  @override
+  String get viewArtist => 'Ver artista';
+
+  @override
+  String get shareSong => 'Compartir canción';
+
+  @override
+  String get editTrack => 'Editar pista';
+
+  @override
+  String get details => 'Detalles';
+
+  @override
+  String get useAsRingtone => 'Usar como tono de llamada';
+
+  @override
+  String get hideFromLibrary => 'Ocultar de la biblioteca';
+
+  @override
+  String get hideFromStatistics => 'Ocultar de las estadísticas';
+
+  @override
+  String get deleteFromPhone => 'Eliminar del teléfono';
+
+  @override
+  String deleteFromPhoneConfirm(String title) {
+    return '¿Eliminar «$title» de este dispositivo? No se puede deshacer.';
+  }
+
+  @override
   String get onboardingSkip => 'Saltar';
 
   @override

@@ -1121,6 +1121,51 @@
   "@unfavorite": {
     "description": "Toggle that unmarks a favorite track"
   },
+  "viewAlbum": "View album",
+  "@viewAlbum": {
+    "description": "Track menu action that opens the album detail"
+  },
+  "viewArtist": "View artist",
+  "@viewArtist": {
+    "description": "Track menu action that opens the artist detail"
+  },
+  "shareSong": "Share song",
+  "@shareSong": {
+    "description": "Track menu action that shares the track"
+  },
+  "editTrack": "Edit track",
+  "@editTrack": {
+    "description": "Track menu action that edits the track metadata; not wired yet"
+  },
+  "details": "Details",
+  "@details": {
+    "description": "Track menu action that shows the technical details; not wired yet"
+  },
+  "useAsRingtone": "Use as ringtone",
+  "@useAsRingtone": {
+    "description": "Track menu action that sets the track as the phone ringtone; not wired yet"
+  },
+  "hideFromLibrary": "Hide from Library",
+  "@hideFromLibrary": {
+    "description": "Track menu action that hides the track from the library; not wired yet"
+  },
+  "hideFromStatistics": "Hide from statistics",
+  "@hideFromStatistics": {
+    "description": "Track menu action that hides the track from the statistics; not wired yet"
+  },
+  "deleteFromPhone": "Delete from phone",
+  "@deleteFromPhone": {
+    "description": "Track menu action that deletes the file from the device"
+  },
+  "deleteFromPhoneConfirm": "Delete \"{title}\" from this device? This cannot be undone.",
+  "@deleteFromPhoneConfirm": {
+    "description": "Confirmation of the track menu action that deletes the file",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingSkip": "Skip",
   "@onboardingSkip": {
     "description": "Leaves the onboarding from the intermediate screens"

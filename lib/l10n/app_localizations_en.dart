@@ -857,6 +857,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unfavorite => 'Remove from favorites';
 
   @override
+  String get viewAlbum => 'View album';
+
+  @override
+  String get viewArtist => 'View artist';
+
+  @override
+  String get shareSong => 'Share song';
+
+  @override
+  String get editTrack => 'Edit track';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get useAsRingtone => 'Use as ringtone';
+
+  @override
+  String get hideFromLibrary => 'Hide from Library';
+
+  @override
+  String get hideFromStatistics => 'Hide from statistics';
+
+  @override
+  String get deleteFromPhone => 'Delete from phone';
+
+  @override
+  String deleteFromPhoneConfirm(String title) {
+    return 'Delete \"$title\" from this device? This cannot be undone.';
+  }
+
+  @override
   String get onboardingSkip => 'Skip';
 
   @override

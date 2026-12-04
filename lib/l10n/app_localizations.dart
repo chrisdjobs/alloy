@@ -1503,6 +1503,66 @@ abstract class AppLocalizations {
   /// **'Remove from favorites'**
   String get unfavorite;
 
+  /// Track menu action that opens the album detail
+  ///
+  /// In en, this message translates to:
+  /// **'View album'**
+  String get viewAlbum;
+
+  /// Track menu action that opens the artist detail
+  ///
+  /// In en, this message translates to:
+  /// **'View artist'**
+  String get viewArtist;
+
+  /// Track menu action that shares the track
+  ///
+  /// In en, this message translates to:
+  /// **'Share song'**
+  String get shareSong;
+
+  /// Track menu action that edits the track metadata; not wired yet
+  ///
+  /// In en, this message translates to:
+  /// **'Edit track'**
+  String get editTrack;
+
+  /// Track menu action that shows the technical details; not wired yet
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// Track menu action that sets the track as the phone ringtone; not wired yet
+  ///
+  /// In en, this message translates to:
+  /// **'Use as ringtone'**
+  String get useAsRingtone;
+
+  /// Track menu action that hides the track from the library; not wired yet
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from Library'**
+  String get hideFromLibrary;
+
+  /// Track menu action that hides the track from the statistics; not wired yet
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from statistics'**
+  String get hideFromStatistics;
+
+  /// Track menu action that deletes the file from the device
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from phone'**
+  String get deleteFromPhone;
+
+  /// Confirmation of the track menu action that deletes the file
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\" from this device? This cannot be undone.'**
+  String deleteFromPhoneConfirm(String title);
+
   /// Leaves the onboarding from the intermediate screens
   ///
   /// In en, this message translates to:
