@@ -352,8 +352,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String notListenedTabPlayed(int count) {
-    return 'Reproducidas $count';
+  String notListenedTabPassed(int count) {
+    return 'Pasadas $count';
   }
 
   @override
@@ -403,7 +403,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notListenedEmptyAll => 'Sin pistas';
 
   @override
-  String get notListenedEmptyPlayed => 'Aún no se ha reproducido ninguna pista';
+  String get notListenedEmptyPassed => 'Aún no hay pistas pasadas';
 
   @override
   String get meTitle => 'Yo';

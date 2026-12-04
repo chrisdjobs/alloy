@@ -13,6 +13,7 @@ class AppChoiceChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.icon,
+    this.labelStyle,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class AppChoiceChip extends StatelessWidget {
 
   /// Optional glyph before the label.
   final IconData? icon;
+
+  /// Text style of the label; defaults to the body style.
+  final TextStyle? labelStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +64,7 @@ class AppChoiceChip extends StatelessWidget {
               ],
               Text(
                 label,
-                style: AppTextStyles.body.copyWith(
+                style: (labelStyle ?? AppTextStyles.body).copyWith(
                   color: selected ? AppColors.onAccent : AppColors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),

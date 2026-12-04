@@ -49,7 +49,7 @@ enum _NotListenedTab {
   all,
 
   /// Tracks with at least one counted play.
-  played,
+  passed,
 
   /// Tracks with no counted play.
   unfinished,
@@ -150,7 +150,7 @@ class _NotListenedScreenState extends State<NotListenedScreen> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final library = libraryAsync.requireValue;
     final neverPlayed = neverPlayedAsync.requireValue;
-    final played = [
+    final passed = [
       for (final track in library)
         if (!neverPlayed.contains(track.id)) track,
     ];
@@ -160,12 +160,12 @@ class _NotListenedScreenState extends State<NotListenedScreen> {
     ];
     final counts = {
       _NotListenedTab.all: library.length,
-      _NotListenedTab.played: played.length,
+      _NotListenedTab.passed: passed.length,
       _NotListenedTab.unfinished: unfinished.length,
     };
     final filtered = switch (_tab) {
       _NotListenedTab.all => library,
-      _NotListenedTab.played => played,
+      _NotListenedTab.passed => passed,
       _NotListenedTab.unfinished => unfinished,
     };
     final visible = [...filtered]..sort(_biggestFirst);
@@ -194,6 +194,7 @@ class _NotListenedScreenState extends State<NotListenedScreen> {
                 AppChoiceChip(
                   label: _tabLabel(l10n, tab, counts[tab]!),
                   selected: _tab == tab,
+                  labelStyle: AppTextStyles.trackArtist,
                   onTap: () => setState(() => _tab = tab),
                 ),
               ],
@@ -249,7 +250,7 @@ int _biggestFirst(Track left, Track right) {
 String _tabLabel(AppLocalizations l10n, _NotListenedTab tab, int count) {
   return switch (tab) {
     _NotListenedTab.all => l10n.notListenedTabAll(count),
-    _NotListenedTab.played => l10n.notListenedTabPlayed(count),
+    _NotListenedTab.passed => l10n.notListenedTabPassed(count),
     _NotListenedTab.unfinished => l10n.notListenedTabUnfinished(count),
   };
 }
@@ -257,7 +258,7 @@ String _tabLabel(AppLocalizations l10n, _NotListenedTab tab, int count) {
 String _emptyLabel(AppLocalizations l10n, _NotListenedTab tab) {
   return switch (tab) {
     _NotListenedTab.all => l10n.notListenedEmptyAll,
-    _NotListenedTab.played => l10n.notListenedEmptyPlayed,
+    _NotListenedTab.passed => l10n.notListenedEmptyPassed,
     _NotListenedTab.unfinished => l10n.notListenedEmpty,
   };
 }

@@ -446,8 +446,8 @@
       }
     }
   },
-  "notListenedTabPlayed": "Played {count}",
-  "@notListenedTabPlayed": {
+  "notListenedTabPassed": "Passed {count}",
+  "@notListenedTabPassed": {
     "description": "Not listened to tab with the tracks played at least once",
     "placeholders": {
       "count": {
@@ -513,9 +513,9 @@
   "@notListenedEmptyAll": {
     "description": "Empty state of the All tab on the not listened to screen"
   },
-  "notListenedEmptyPlayed": "No track has been played yet",
-  "@notListenedEmptyPlayed": {
-    "description": "Empty state of the Played tab on the not listened to screen"
+  "notListenedEmptyPassed": "No tracks passed yet",
+  "@notListenedEmptyPassed": {
+    "description": "Empty state of the Passed tab on the not listened to screen"
   },
   "meTitle": "Me",
   "@meTitle": {

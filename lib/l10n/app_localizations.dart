@@ -630,8 +630,8 @@ abstract class AppLocalizations {
   /// Not listened to tab with the tracks played at least once
   ///
   /// In en, this message translates to:
-  /// **'Played {count}'**
-  String notListenedTabPlayed(int count);
+  /// **'Passed {count}'**
+  String notListenedTabPassed(int count);
 
   /// Not listened to tab with the tracks that never counted a play
   ///
@@ -681,11 +681,11 @@ abstract class AppLocalizations {
   /// **'No tracks'**
   String get notListenedEmptyAll;
 
-  /// Empty state of the Played tab on the not listened to screen
+  /// Empty state of the Passed tab on the not listened to screen
   ///
   /// In en, this message translates to:
-  /// **'No track has been played yet'**
-  String get notListenedEmptyPlayed;
+  /// **'No tracks passed yet'**
+  String get notListenedEmptyPassed;
 
   /// Label of the settings hub destination in the navigation bar
   ///
