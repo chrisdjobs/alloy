@@ -517,12 +517,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionLabel => 'Version';
 
   @override
-  String get developerSection => 'Developer';
-
-  @override
-  String get logsTitle => 'Logs';
-
-  @override
   String get comingSoon => 'Coming soon';
 
   @override

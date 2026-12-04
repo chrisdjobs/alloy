@@ -127,13 +127,6 @@ class SettingsScreen extends ConsumerWidget {
                             '${packageInfo.version}+${packageInfo.buildNumber}',
                   onTap: () => context.push('/settings/about'),
                 ),
-                SettingsSection(title: l10n.developerSection),
-                SettingsRow(
-                  icon: context.icons.logs,
-                  title: l10n.logsTitle,
-                  subtitle: l10n.comingSoon,
-                  onTap: () => context.push('/settings/logs'),
-                ),
               ],
             ),
           ),

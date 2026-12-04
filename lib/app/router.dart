@@ -28,7 +28,6 @@ import 'package:alloy/features/settings/presentation/not_listened_screen.dart';
 import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
-import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -429,14 +428,6 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                     path: 'about',
                     builder: (context, state) =>
                         panelScope(child: const AboutScreen()),
-                  ),
-                  GoRoute(
-                    path: 'logs',
-                    builder: (context, state) => panelScope(
-                      child: SettingsPlaceholderScreen(
-                        title: AppLocalizations.of(context).logsTitle,
-                      ),
-                    ),
                   ),
                 ],
               ),

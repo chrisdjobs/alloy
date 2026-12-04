@@ -897,18 +897,6 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get versionLabel;
 
-  /// Settings section with the tools for development
-  ///
-  /// In en, this message translates to:
-  /// **'Developer'**
-  String get developerSection;
-
-  /// Settings screen with the app logs; not built yet
-  ///
-  /// In en, this message translates to:
-  /// **'Logs'**
-  String get logsTitle;
-
   /// Caption of a destination that is designed but not built yet
   ///
   /// In en, this message translates to:

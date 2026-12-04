@@ -518,12 +518,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionLabel => 'Versión';
 
   @override
-  String get developerSection => 'Desarrollador';
-
-  @override
-  String get logsTitle => 'Registros';
-
-  @override
   String get comingSoon => 'Próximamente';
 
   @override

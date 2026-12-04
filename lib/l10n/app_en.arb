@@ -657,14 +657,6 @@
   "@versionLabel": {
     "description": "Label before the app version on the About screen"
   },
-  "developerSection": "Developer",
-  "@developerSection": {
-    "description": "Settings section with the tools for development"
-  },
-  "logsTitle": "Logs",
-  "@logsTitle": {
-    "description": "Settings screen with the app logs; not built yet"
-  },
   "comingSoon": "Coming soon",
   "@comingSoon": {
     "description": "Caption of a destination that is designed but not built yet"

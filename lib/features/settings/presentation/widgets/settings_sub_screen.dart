@@ -1,9 +1,7 @@
-import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
-import 'package:alloy/shared/widgets/coming_soon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,33 +29,6 @@ class SettingsSubScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
               children: children,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Settings destination whose content is not built yet.
-///
-/// Keeps the row structure of the reference ready: the navigation works and
-/// the body is the shared coming-soon placeholder until the section is built.
-class SettingsPlaceholderScreen extends StatelessWidget {
-  /// Creates the placeholder page titled [title].
-  const new({required this.title, super.key});
-
-  /// Title shown next to the back arrow.
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          _SettingsHeader(title: title),
-          Expanded(
-            child: ComingSoon(label: AppLocalizations.of(context).comingSoon),
           ),
         ],
       ),
