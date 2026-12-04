@@ -59,6 +59,12 @@ final class AppIconSet {
     required this.equalizer,
     required this.duplicates,
     required this.notListened,
+    required this.album,
+    required this.artist,
+    required this.playNext,
+    required this.ringtone,
+    required this.hide,
+    required this.details,
   });
 
   /// Library destination.
@@ -213,6 +219,24 @@ final class AppIconSet {
 
   /// Tracks with no counted play.
   final IconData notListened;
+
+  /// Opens the album of a track.
+  final IconData album;
+
+  /// Opens the artist of a track.
+  final IconData artist;
+
+  /// Inserts a track right after the current one.
+  final IconData playNext;
+
+  /// Sets a track as the phone ringtone.
+  final IconData ringtone;
+
+  /// Hides a track from a surface.
+  final IconData hide;
+
+  /// Technical details of a track.
+  final IconData details;
 }
 
 /// Single swap point for functional icons.
@@ -374,6 +398,24 @@ abstract final class AppIcons {
   /// Tracks with no counted play (Lucide).
   static const IconData notListened = LucideIcons.eyeOff;
 
+  /// Opens the album of a track (Lucide).
+  static const IconData album = LucideIcons.disc3;
+
+  /// Opens the artist of a track (Lucide).
+  static const IconData artist = LucideIcons.user;
+
+  /// Inserts a track right after the current one (Lucide).
+  static const IconData playNext = LucideIcons.listStart;
+
+  /// Sets a track as the phone ringtone (Lucide).
+  static const IconData ringtone = LucideIcons.bell;
+
+  /// Hides a track from a surface (Lucide).
+  static const IconData hide = LucideIcons.eyeOff;
+
+  /// Technical details of a track (Lucide).
+  static const IconData details = LucideIcons.info;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -427,6 +469,12 @@ abstract final class AppIcons {
     equalizer: AppIcons.equalizer,
     duplicates: AppIcons.duplicates,
     notListened: AppIcons.notListened,
+    album: AppIcons.album,
+    artist: AppIcons.artist,
+    playNext: AppIcons.playNext,
+    ringtone: AppIcons.ringtone,
+    hide: AppIcons.hide,
+    details: AppIcons.details,
   );
 
   /// Material pack.
@@ -482,5 +530,11 @@ abstract final class AppIcons {
     equalizer: Icons.equalizer_rounded,
     duplicates: Icons.copy_all_rounded,
     notListened: Icons.visibility_off_outlined,
+    album: Icons.album_outlined,
+    artist: Icons.person_outline_rounded,
+    playNext: Icons.playlist_play_rounded,
+    ringtone: Icons.notifications_none_rounded,
+    hide: Icons.visibility_off_outlined,
+    details: Icons.info_outline_rounded,
   );
 }

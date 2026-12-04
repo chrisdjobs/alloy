@@ -225,6 +225,20 @@ abstract final class AppSizing {
   /// Height of the grab handle at the top of a bottom sheet.
   static const double sheetHandleHeight = 4;
 
+  /// Share of the screen height the track options menu may cover.
+  ///
+  /// Taller menus scroll instead of running past the edge of the screen.
+  static const double trackMenuMaxHeightFactor = 0.6;
+
+  /// Height of a divider between two groups of the track options menu.
+  static const double trackMenuDividerHeight = 8;
+
+  /// Height of the chevron hint at the end of the track options menu.
+  static const double trackMenuHintHeight = 28;
+
+  /// Icon size of one action in the track options menu.
+  static const double trackMenuIcon = 18;
+
   /// Icon size inside a filter chip.
   static const double chipIcon = 16;
 
