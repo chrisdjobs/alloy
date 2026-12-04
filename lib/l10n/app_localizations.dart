@@ -1071,6 +1071,18 @@ abstract class AppLocalizations {
   /// **'Recently added'**
   String get recentlyAdded;
 
+  /// Home shortcut and screen title for the most played tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Top played'**
+  String get topPlayed;
+
+  /// Empty state of the top played screen
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks played yet'**
+  String get topPlayedEmpty;
+
   /// Discover action that goes to the previous track
   ///
   /// In en, this message translates to:

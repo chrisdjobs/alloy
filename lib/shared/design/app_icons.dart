@@ -33,6 +33,7 @@ final class AppIconSet {
     required this.lyrics,
     required this.queue,
     required this.recent,
+    required this.topPlayed,
     required this.mixes,
     required this.favorite,
     required this.favoriteFilled,
@@ -134,6 +135,9 @@ final class AppIconSet {
 
   /// Recently added shortcut.
   final IconData recent;
+
+  /// Top played shortcut.
+  final IconData topPlayed;
 
   /// Generated mixes shortcut.
   final IconData mixes;
@@ -291,6 +295,9 @@ abstract final class AppIcons {
   /// Recently added shortcut (Lucide).
   static const IconData recent = LucideIcons.clock;
 
+  /// Top played shortcut (Lucide).
+  static const IconData topPlayed = LucideIcons.trendingUp;
+
   /// Generated mixes shortcut (Lucide).
   static const IconData mixes = LucideIcons.layers;
 
@@ -394,6 +401,7 @@ abstract final class AppIcons {
     lyrics: AppIcons.lyrics,
     queue: AppIcons.queue,
     recent: AppIcons.recent,
+    topPlayed: AppIcons.topPlayed,
     mixes: AppIcons.mixes,
     favorite: AppIcons.favorite,
     favoriteFilled: AppIcons.favoriteFilled,
@@ -448,6 +456,7 @@ abstract final class AppIcons {
     lyrics: Icons.mic_none_rounded,
     queue: Icons.queue_music_rounded,
     recent: Icons.schedule_rounded,
+    topPlayed: Icons.trending_up_rounded,
     mixes: Icons.layers_outlined,
     favorite: Icons.favorite_border_rounded,
     favoriteFilled: Icons.favorite_rounded,

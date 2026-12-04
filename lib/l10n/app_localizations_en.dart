@@ -608,6 +608,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentlyAdded => 'Recently added';
 
   @override
+  String get topPlayed => 'Top played';
+
+  @override
+  String get topPlayedEmpty => 'No tracks played yet';
+
+  @override
   String get discoverBack => 'Back';
 
   @override

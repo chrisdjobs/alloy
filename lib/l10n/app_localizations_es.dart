@@ -609,6 +609,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recentlyAdded => 'Añadidos recientes';
 
   @override
+  String get topPlayed => 'Más reproducidas';
+
+  @override
+  String get topPlayedEmpty => 'Aún no hay reproducciones';
+
+  @override
   String get discoverBack => 'Anterior';
 
   @override

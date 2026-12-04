@@ -162,6 +162,8 @@
   "favorites": "Favoritos",
   "rescanLibrary": "Volver a escanear la biblioteca",
   "recentlyAdded": "Añadidos recientes",
+  "topPlayed": "Más reproducidas",
+  "topPlayedEmpty": "Aún no hay reproducciones",
   "discoverBack": "Anterior",
   "discoverPass": "Pasar",
   "discoverSave": "Guardar",
