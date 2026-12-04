@@ -52,8 +52,13 @@ class SettingsScreen extends ConsumerWidget {
       child: Column(
         children: [
           // Top-level destination, so the header carries no back arrow, like
-          // Home and Discover.
-          AlloyPageHeader(title: l10n.settingsTitle),
+          // Home and Discover. Library and Discover center the title against
+          // their 48px action buttons; without actions the row is only as tall
+          // as the text, so this extra space keeps the title at the same height.
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: AlloyPageHeader(title: l10n.settingsTitle),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.xl),
