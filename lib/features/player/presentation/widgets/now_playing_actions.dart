@@ -20,7 +20,7 @@ class NowPlayingActions extends StatelessWidget {
     super.key,
   });
 
-  /// Shares the current track; disabled while sharing is not built.
+  /// Shares the current track.
   final VoidCallback? onShare;
 
   /// Toggles the lyrics view of the current track.

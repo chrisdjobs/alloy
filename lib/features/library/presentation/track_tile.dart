@@ -155,6 +155,7 @@ class TrackTile extends ConsumerWidget {
       case TrackMenuAction.deleteFromPhone:
         unawaited(_deleteFromPhone(context, ref, l10n));
       case TrackMenuAction.share:
+        unawaited(context.push('/share', extra: track));
       case TrackMenuAction.edit:
       case TrackMenuAction.details:
       case TrackMenuAction.useAsRingtone:

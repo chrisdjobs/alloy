@@ -30,7 +30,7 @@ enum TrackMenuAction {
   /// Opens the artist of the track.
   viewArtist,
 
-  /// Shares the track; not wired yet.
+  /// Shares the track.
   share,
 
   /// Edits the track metadata; not wired yet.

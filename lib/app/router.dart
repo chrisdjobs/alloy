@@ -6,6 +6,7 @@ import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
 import 'package:alloy/features/home/presentation/top_played_screen.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/duplicates_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
@@ -29,6 +30,7 @@ import 'package:alloy/features/settings/presentation/not_listened_screen.dart';
 import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
+import 'package:alloy/features/share/presentation/share_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -440,6 +442,16 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/share',
+        builder: (context, state) {
+          final track = state.extra;
+          // The screen is only reachable from the player and the library,
+          // which always pass the track they are showing.
+          if (track is! Track) return const SizedBox.shrink();
+          return ShareScreen(track: track);
+        },
       ),
     ],
   );
