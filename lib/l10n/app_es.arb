@@ -158,8 +158,6 @@
   "repeatOff": "Repetir desactivado",
   "playNext": "Reproducir a continuación",
   "addToQueue": "Añadir a la cola",
-  "playNextNotice": "A continuación: {title}",
-  "addToQueueNotice": "Añadida a la cola: {title}",
   "queuePosition": "{position} de {total}",
   "audioQuality": "{sampleRate} kHz · {bitrate} kbps · {format}",
   "shuffleAll": "Aleatorio",

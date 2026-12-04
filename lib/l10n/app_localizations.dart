@@ -1047,18 +1047,6 @@ abstract class AppLocalizations {
   /// **'Add to queue'**
   String get addToQueue;
 
-  /// Confirmation shown after a track is queued right after the current one
-  ///
-  /// In en, this message translates to:
-  /// **'Playing next: {title}'**
-  String playNextNotice(String title);
-
-  /// Confirmation shown after a track is appended to the queue
-  ///
-  /// In en, this message translates to:
-  /// **'Added to queue: {title}'**
-  String addToQueueNotice(String title);
-
   /// Position of the current track inside the queue
   ///
   /// In en, this message translates to:
