@@ -1,0 +1,436 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:alloy/core/logger.dart';
+import 'package:alloy/features/library/domain/lyrics_provider.dart';
+import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
+import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/share/domain/share_card.dart';
+import 'package:alloy/features/share/domain/share_card_labels.dart';
+import 'package:alloy/features/share/domain/share_config.dart';
+import 'package:alloy/features/share/domain/share_format.dart';
+import 'package:alloy/features/share/domain/share_service.dart';
+import 'package:alloy/features/share/domain/share_service_ref.dart';
+import 'package:alloy/features/share/domain/share_style.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'share_session.g.dart';
+
+/// Result of a share, save or copy action.
+enum ShareActionOutcome {
+  /// The platform sheet opened, the file was saved or the text was copied.
+  done,
+
+  /// The card or the audio could not be built, or the platform refused.
+  failed,
+
+  /// The listener asked for audio and the track could not provide it.
+  noAudio,
+
+  /// Another action is still running; nothing was attempted.
+  busy,
+}
+
+/// Editor state of the share screen of one track.
+///
+/// The preview is rendered by the same service that exports the file, so what
+/// the listener sees is what gets shared. Renders are debounced and stale
+/// results are dropped, so dragging a time control never paints an old card.
+@riverpod
+class ShareSession extends _$ShareSession {
+  /// Longest lyric line range the card accepts.
+  static const int maxLines = 4;
+
+  /// Width of the preview render; height follows the chosen format.
+  static const int _previewWidth = 720;
+
+  /// Wait after the last change before rendering again.
+  static const Duration _renderDelay = Duration(milliseconds: 160);
+
+  /// Shortest segment the time controls allow.
+  static const Duration _minSegment = Duration(seconds: 1);
+
+  /// Longest default segment; matches the 30 s preset.
+  static const Duration _defaultSegment = Duration(seconds: 30);
+
+  late final Track _track;
+  var _alive = true;
+  var _ready = false;
+
+  /// Generation of the running render, so older results are dropped.
+  var _renderGeneration = 0;
+  Timer? _renderTimer;
+
+  @override
+  ShareState build(Track track) {
+    _track = track;
+    ref.onDispose(() {
+      _alive = false;
+      _renderTimer?.cancel();
+    });
+
+    final duration = track.duration;
+    final end = duration == null || duration > _defaultSegment
+        ? _defaultSegment
+        : duration;
+    unawaited(Future.microtask(_load));
+    return ShareState(config: ShareConfig(end: end));
+  }
+
+  /// Localized strings drawn on the card, refreshed when the locale changes.
+  ///
+  /// The renderer has no `BuildContext`, so the screen hands the labels over
+  /// instead of the notifier reaching for the l10n bundle.
+  void updateLabels({required String listening, required String tagline}) {
+    final quality = _quality;
+    final current = state.labels;
+    if (current.listening == listening &&
+        current.tagline == tagline &&
+        current.quality == quality) {
+      return;
+    }
+    state = state.copyWith(
+      labels: ShareCardLabels(
+        listening: listening,
+        tagline: tagline,
+        quality: quality,
+      ),
+    );
+    if (_ready) _scheduleRender();
+  }
+
+  /// Lyrics the card draws for [config] out of [synced].
+  ///
+  /// An explicit range wins; otherwise the lines that start inside the chosen
+  /// segment are used, capped at [maxLines].
+  List<LyricLine> _linesFor(ShareConfig config, List<LyricLine> synced) {
+    if (synced.isEmpty) return const <LyricLine>[];
+    if (config.hasLineRange) {
+      final first = config.firstLine.clamp(0, synced.length - 1);
+      final last = config.lastLine.clamp(first, synced.length - 1);
+      return synced.sublist(first, last + 1);
+    }
+    if (_track.duration == null) {
+      return synced.take(maxLines).toList(growable: false);
+    }
+    final lines = <LyricLine>[];
+    for (final line in synced) {
+      if (line.start >= config.end) break;
+      if (line.start < config.start) continue;
+      lines.add(line);
+      if (lines.length == maxLines) break;
+    }
+    return lines;
+  }
+
+  /// Picks the card template.
+  void setCard(ShareCard card) => _update(state.config.copyWith(card: card));
+
+  /// Picks the card shape.
+  void setFormat(ShareFormat format) =>
+      _update(state.config.copyWith(format: format));
+
+  /// Picks the background treatment.
+  void setStyle(ShareStyle style) =>
+      _update(state.config.copyWith(style: style));
+
+  /// Turns the audio attachment on or off.
+  void setWithAudio(bool value) {
+    if (value && !state.canExtractAudio) return;
+    _update(state.config.copyWith(withAudio: value));
+  }
+
+  /// Applies one of the 10, 15 or 30 second presets.
+  void setSegmentCap(Duration cap) {
+    final config = state.config;
+    final duration = _track.duration;
+    var end = config.start + cap;
+    if (duration != null && end > duration) end = duration;
+    if (end - config.start < _minSegment) {
+      end = config.start + _minSegment;
+      if (duration != null && end > duration) end = duration;
+    }
+    _update(config.copyWith(segmentCap: cap, end: end));
+  }
+
+  /// Moves the start of the segment by [seconds], keeping its end fixed.
+  void shiftStart(int seconds) {
+    final config = state.config;
+    final duration = _track.duration;
+    var next = config.start + Duration(seconds: seconds);
+    if (next < Duration.zero) next = Duration.zero;
+    final latest = config.end - _minSegment;
+    if (next > latest) next = latest < Duration.zero ? Duration.zero : latest;
+    if (duration != null && next > duration) next = duration;
+    if (next == config.start) return;
+    _update(config.copyWith(start: next));
+  }
+
+  /// Moves the end of the segment by [seconds], keeping its start fixed.
+  void shiftEnd(int seconds) {
+    final config = state.config;
+    final duration = _track.duration;
+    var next = config.end + Duration(seconds: seconds);
+    final earliest = config.start + _minSegment;
+    if (next < earliest) next = earliest;
+    if (duration != null && next > duration) next = duration;
+    if (next < earliest) next = earliest;
+    if (next == config.end) return;
+    _update(config.copyWith(end: next));
+  }
+
+  /// Draws only the lyric lines between [first] and [last].
+  ///
+  /// The range never exceeds [maxLines] and never leaves the loaded lyrics.
+  void setLineRange(int first, int last) {
+    final synced = state.lyrics;
+    if (synced.isEmpty) return;
+    var from = first.clamp(0, synced.length - 1);
+    var to = last.clamp(0, synced.length - 1);
+    if (to < from) {
+      final swap = from;
+      from = to;
+      to = swap;
+    }
+    if (to - from + 1 > maxLines) to = from + maxLines - 1;
+    _update(state.config.copyWith(firstLine: from, lastLine: to));
+  }
+
+  /// Goes back to the lines that fall inside the chosen segment.
+  void clearLineRange() {
+    if (!state.config.hasLineRange) return;
+    _update(state.config.copyWith(clearLineRange: true));
+  }
+
+  /// Builds the card and opens the platform share sheet with its audio.
+  Future<ShareActionOutcome> share() async {
+    if (state.busy) return ShareActionOutcome.busy;
+    final config = state.config;
+    final prepared = await _prepare(config);
+    if (prepared == null) return ShareActionOutcome.failed;
+    if (config.withAudio && !prepared.hasAudio) {
+      state = state.copyWith(busy: false);
+      return ShareActionOutcome.noAudio;
+    }
+    return await _shareFiles(prepared, audioOnly: false);
+  }
+
+  /// Builds the segment and opens the platform share sheet with only audio.
+  Future<ShareActionOutcome> shareAudio() async {
+    if (state.busy) return ShareActionOutcome.busy;
+    if (!state.canExtractAudio) return ShareActionOutcome.noAudio;
+    final prepared = await _prepare(state.config.copyWith(withAudio: true));
+    if (prepared == null) return ShareActionOutcome.failed;
+    if (!prepared.hasAudio) {
+      state = state.copyWith(busy: false);
+      return ShareActionOutcome.noAudio;
+    }
+    return await _shareFiles(prepared, audioOnly: true);
+  }
+
+  /// Saves the card as a PNG where the listener can find it.
+  Future<ShareActionOutcome> save() async {
+    if (state.busy) return ShareActionOutcome.busy;
+    final prepared = await _prepare(state.config);
+    if (prepared == null) return ShareActionOutcome.failed;
+    final saved = await ref.read(shareServiceProvider).saveImage(prepared);
+    if (!_alive) return ShareActionOutcome.busy;
+    final path = saved.valueOrNull;
+    state = state.copyWith(busy: false, savedPath: path);
+    return path == null ? ShareActionOutcome.failed : ShareActionOutcome.done;
+  }
+
+  Future<ShareArtifacts?> _prepare(ShareConfig config) async {
+    state = state.copyWith(busy: true);
+    final result = await ref
+        .read(shareServiceProvider)
+        .prepare(
+          track: _track,
+          config: config,
+          labels: state.labels,
+          lines: state.lines,
+        );
+    if (!_alive) return null;
+    final artifacts = result.valueOrNull;
+    if (artifacts == null) {
+      state = state.copyWith(busy: false);
+      return null;
+    }
+    return artifacts;
+  }
+
+  Future<ShareActionOutcome> _shareFiles(
+    ShareArtifacts artifacts, {
+    required bool audioOnly,
+  }) async {
+    final service = ref.read(shareServiceProvider);
+    final result = audioOnly
+        ? await service.shareAudio(artifacts, text: _shareText())
+        : await service.share(artifacts, text: _shareText());
+    if (!_alive) return ShareActionOutcome.busy;
+    state = state.copyWith(busy: false);
+    return result.isOk ? ShareActionOutcome.done : ShareActionOutcome.failed;
+  }
+
+  /// Text the copy action puts on the clipboard.
+  String _shareText() {
+    final artist = _track.artist?.trim();
+    final heading = artist == null || artist.isEmpty
+        ? _track.title
+        : '${_track.title} — $artist';
+    final lyrics = [
+      for (final line in state.lines)
+        if (line.text.trim().isNotEmpty) line.text.trim(),
+    ];
+    return [heading, ...lyrics].join('\n');
+  }
+
+  /// Loads the lyrics and checks whether the track can provide audio.
+  Future<void> _load() async {
+    _ready = true;
+    final service = ref.read(shareServiceProvider);
+    final lyricsFuture = ref.read(lyricsProvider).lyricsFor(_track);
+    final audioFuture = service.canExtractAudio(_track);
+    unawaited(_render());
+
+    final lyrics = await lyricsFuture;
+    if (!_alive) return;
+    final canAudio = await audioFuture;
+    if (!_alive) return;
+
+    final synced = lyrics.valueOrNull?.synced ?? const <LyricLine>[];
+    final config = canAudio
+        ? state.config
+        : state.config.copyWith(withAudio: false);
+    state = state.copyWith(
+      lyrics: synced,
+      lines: _linesFor(config, synced),
+      loadingLyrics: false,
+      canExtractAudio: canAudio,
+      config: config,
+    );
+    unawaited(_render());
+  }
+
+  void _update(ShareConfig config) {
+    state = state.copyWith(
+      config: config,
+      lines: _linesFor(config, state.lyrics),
+    );
+    _scheduleRender();
+  }
+
+  void _scheduleRender() {
+    _renderTimer?.cancel();
+    _renderTimer = Timer(_renderDelay, () => unawaited(_render()));
+  }
+
+  Future<void> _render() async {
+    _renderTimer?.cancel();
+    final generation = ++_renderGeneration;
+    state = state.copyWith(rendering: true);
+    final result = await ref
+        .read(shareServiceProvider)
+        .renderCard(
+          track: _track,
+          config: state.config,
+          width: _previewWidth,
+          labels: state.labels,
+          lines: state.lines,
+        );
+    if (!_alive || generation != _renderGeneration) return;
+    final bytes = result.valueOrNull;
+    if (bytes == null) {
+      Logger.warning('Could not draw the share card of ${_track.id}');
+    }
+    state = state.copyWith(preview: bytes, rendering: false);
+  }
+
+  /// Technical line of the file, such as `44.1 kHz · 320 kbps · MP3`.
+  String? get _quality {
+    final parts = <String>[];
+    final rate = _track.sampleRateHz;
+    if (rate != null && rate > 0) {
+      parts.add('${(rate / 1000).toStringAsFixed(1)} kHz');
+    }
+    final bitrate = _track.bitrateKbps;
+    if (bitrate != null && bitrate > 0) parts.add('$bitrate kbps');
+    final format = _track.format?.trim().toUpperCase();
+    if (format != null && format.isNotEmpty) parts.add(format);
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+}
+
+/// Values of [ShareSession].
+final class ShareState {
+  /// Creates the state of a freshly opened share screen.
+  const new({
+    required this.config,
+    this.labels = const ShareCardLabels(),
+    this.lyrics = const <LyricLine>[],
+    this.lines = const <LyricLine>[],
+    this.loadingLyrics = true,
+    this.canExtractAudio = false,
+    this.preview,
+    this.rendering = false,
+    this.busy = false,
+    this.savedPath,
+  });
+
+  /// Listener choices.
+  final ShareConfig config;
+
+  /// Localized strings the card draws.
+  final ShareCardLabels labels;
+
+  /// Synced lyrics of the track; empty while loading or when it has none.
+  final List<LyricLine> lyrics;
+
+  /// Lines the card draws, already capped and chosen from [lyrics].
+  final List<LyricLine> lines;
+
+  /// Whether the lyrics are still being resolved.
+  final bool loadingLyrics;
+
+  /// Whether the track can provide an MP3 segment.
+  final bool canExtractAudio;
+
+  /// Latest rendered card, or null before the first render.
+  final Uint8List? preview;
+
+  /// Whether a newer preview is being drawn.
+  final bool rendering;
+
+  /// Whether a share or save action is running.
+  final bool busy;
+
+  /// Folder of the last saved image, when the save succeeded.
+  final String? savedPath;
+
+  /// Returns a copy with the given values replaced.
+  ShareState copyWith({
+    ShareConfig? config,
+    ShareCardLabels? labels,
+    List<LyricLine>? lyrics,
+    List<LyricLine>? lines,
+    bool? loadingLyrics,
+    bool? canExtractAudio,
+    Uint8List? preview,
+    bool? rendering,
+    bool? busy,
+    String? savedPath,
+  }) {
+    return ShareState(
+      config: config ?? this.config,
+      labels: labels ?? this.labels,
+      lyrics: lyrics ?? this.lyrics,
+      lines: lines ?? this.lines,
+      loadingLyrics: loadingLyrics ?? this.loadingLyrics,
+      canExtractAudio: canExtractAudio ?? this.canExtractAudio,
+      preview: preview ?? this.preview,
+      rendering: rendering ?? this.rendering,
+      busy: busy ?? this.busy,
+      savedPath: savedPath ?? this.savedPath,
+    );
+  }
+}

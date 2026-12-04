@@ -30,6 +30,7 @@ final class AppIconSet {
     required this.more,
     required this.close,
     required this.share,
+    required this.save,
     required this.lyrics,
     required this.queue,
     required this.recent,
@@ -132,6 +133,9 @@ final class AppIconSet {
 
   /// Shares the current track.
   final IconData share;
+
+  /// Saves a file to the device.
+  final IconData save;
 
   /// Shows the lyrics of the current track.
   final IconData lyrics;
@@ -310,6 +314,9 @@ abstract final class AppIcons {
   /// Shares the current track (Lucide).
   static const IconData share = LucideIcons.share2;
 
+  /// Saves a file to the device (Lucide).
+  static const IconData save = LucideIcons.download;
+
   /// Shows the lyrics of the current track (Lucide).
   static const IconData lyrics = LucideIcons.micVocal;
 
@@ -440,6 +447,7 @@ abstract final class AppIcons {
     more: AppIcons.more,
     close: AppIcons.close,
     share: AppIcons.share,
+    save: AppIcons.save,
     lyrics: AppIcons.lyrics,
     queue: AppIcons.queue,
     recent: AppIcons.recent,
@@ -501,6 +509,7 @@ abstract final class AppIcons {
     more: Icons.more_vert_rounded,
     close: Icons.close_rounded,
     share: Icons.share_rounded,
+    save: Icons.download_rounded,
     lyrics: Icons.mic_none_rounded,
     queue: Icons.queue_music_rounded,
     recent: Icons.schedule_rounded,
