@@ -84,6 +84,9 @@ class TrackOptionsMenu extends StatelessWidget {
       icon: Icon(context.icons.more),
       tooltip: l10n.moreOptions,
       menuPadding: EdgeInsets.zero,
+      // Opening and closing are the whole interaction; the default scale and
+      // fade adds a beat between the tap and the action.
+      popUpAnimationStyle: AnimationStyle.noAnimation,
       onSelected: onSelected,
       itemBuilder: (context) => [
         _TrackMenuBody(

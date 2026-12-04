@@ -233,8 +233,11 @@ abstract final class AppSizing {
   /// Taller menus scroll instead of running past the edge of the screen.
   static const double trackMenuMaxHeightFactor = 0.6;
 
-  /// Widest the track options menu may get on wide layouts.
-  static const double trackMenuMaxWidth = 320;
+  /// Widest the track options menu may get.
+  ///
+  /// Narrow enough to read as a context menu on top of the list instead of a
+  /// panel covering the row it belongs to.
+  static const double trackMenuMaxWidth = 240;
 
   /// Height of a divider between two groups of the track options menu.
   static const double trackMenuDividerHeight = 8;
