@@ -337,7 +337,7 @@ class _TrackMenuRow extends StatelessWidget {
         child: SizedBox(
           height: kMinInteractiveDimension,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Row(
               children: [
                 Icon(

@@ -235,9 +235,9 @@ abstract final class AppSizing {
 
   /// Widest the track options menu may get.
   ///
-  /// Narrow enough to read as a context menu on top of the list instead of a
-  /// panel covering the row it belongs to.
-  static const double trackMenuMaxWidth = 240;
+  /// Narrow enough to read as a context menu on top of the list, and wide
+  /// enough for the longest action label at the body size.
+  static const double trackMenuMaxWidth = 260;
 
   /// Height of a divider between two groups of the track options menu.
   static const double trackMenuDividerHeight = 8;
