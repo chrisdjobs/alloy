@@ -517,6 +517,10 @@
   "@notListenedEmptyPassed": {
     "description": "Empty state of the Passed tab on the not listened to screen"
   },
+  "notListenedEmptyUnfinished": "Nothing left unfinished",
+  "@notListenedEmptyUnfinished": {
+    "description": "Empty state of the Unfinished tab on the not listened to screen"
+  },
   "meTitle": "Me",
   "@meTitle": {
     "description": "Label of the settings hub destination in the navigation bar"

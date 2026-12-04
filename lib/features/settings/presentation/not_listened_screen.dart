@@ -271,7 +271,7 @@ String _emptyLabel(AppLocalizations l10n, _NotListenedTab tab) {
   return switch (tab) {
     _NotListenedTab.all => l10n.notListenedEmptyAll,
     _NotListenedTab.passed => l10n.notListenedEmptyPassed,
-    _NotListenedTab.unfinished => l10n.notListenedEmpty,
+    _NotListenedTab.unfinished => l10n.notListenedEmptyUnfinished,
   };
 }
 

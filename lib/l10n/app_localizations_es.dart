@@ -406,6 +406,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notListenedEmptyPassed => 'Aún no hay pistas pasadas';
 
   @override
+  String get notListenedEmptyUnfinished => 'No queda nada sin terminar';
+
+  @override
   String get meTitle => 'Yo';
 
   @override

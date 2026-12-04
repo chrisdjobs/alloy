@@ -405,6 +405,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notListenedEmptyPassed => 'No tracks passed yet';
 
   @override
+  String get notListenedEmptyUnfinished => 'Nothing left unfinished';
+
+  @override
   String get meTitle => 'Me';
 
   @override

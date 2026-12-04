@@ -98,6 +98,7 @@
   "notListenedDeleteConfirm": "{count, plural, =1{¿Borrar 1 pista ({size}) de este dispositivo? No se puede deshacer.} other{¿Borrar {count} pistas ({size}) de este dispositivo? No se puede deshacer.}}",
   "notListenedEmptyAll": "Sin pistas",
   "notListenedEmptyPassed": "Aún no hay pistas pasadas",
+  "notListenedEmptyUnfinished": "No queda nada sin terminar",
   "meTitle": "Yo",
   "settingsTitle": "Ajustes",
   "privacyTitle": "Privacidad",

@@ -687,6 +687,12 @@ abstract class AppLocalizations {
   /// **'No tracks passed yet'**
   String get notListenedEmptyPassed;
 
+  /// Empty state of the Unfinished tab on the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left unfinished'**
+  String get notListenedEmptyUnfinished;
+
   /// Label of the settings hub destination in the navigation bar
   ///
   /// In en, this message translates to:
