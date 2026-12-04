@@ -148,20 +148,27 @@ final class AlloyAudioHandler extends BaseAudioHandler
         ),
       );
     _artworkRefs[track.id] = track.artworkRef;
-    await updateQueue(items);
     _shuffleOrder.insertAt = effectiveIndex;
     try {
+      // The sequence is updated before the first await of this method, so the
+      // engine queue and the player sequence change together and no snapshot
+      // can show one of them ahead of the other.
       await player.insertAudioSource(
         sequenceIndex,
         AudioSource.uri(resolveUri(track), tag: track.id),
       );
     } on Object {
-      // The sequence is already changed by then, but the session metadata and
-      // the chosen row at least stay consistent with the old queue.
       _shuffleOrder.insertAt = null;
-      await updateQueue(previous);
+      // The platform call can fail after the source joined the sequence;
+      // drop it so the player keeps matching the session queue again.
+      try {
+        await player.removeAudioSourceAt(sequenceIndex);
+      } on Object {
+        // The player is already unusable; the original error is the useful one.
+      }
       rethrow;
     }
+    await updateQueue(items);
     // A track added near the head of the queue gets its cover ready before it
     // starts, like the tracks a playlist load warms.
     unawaited(_warmArtwork(sequenceIndex, _playlistRequest));

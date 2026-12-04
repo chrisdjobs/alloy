@@ -107,6 +107,71 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   var _platformActive = false;
 
   @override
+  Future<Result<void>> insertAfterCurrent(Track track) {
+    // Serialized with the other queue edits so a quick second tap sees the
+    // order the first one already published.
+    final operation = _queueOp.then((_) => _insertAfterCurrent(track));
+    _queueOp = operation.then<void>((_) {}, onError: (_) {});
+    return operation;
+  }
+
+  Future<Result<void>> _insertAfterCurrent(Track track) {
+    final length = _queue.length;
+    if (length == 0) return loadQueue([track]);
+    final effective = _player.effectiveIndices;
+    final current = _player.currentIndex;
+    final row = effective.length == length && current != null
+        ? effective.indexOf(current)
+        : -1;
+    // A missing or unknown current track appends, which is also what an
+    // insertion after the last row means.
+    return _insertTrack(track, row < 0 ? length : row + 1);
+  }
+
+  @override
+  Future<Result<void>> appendToQueue(Track track) {
+    final operation = _queueOp.then((_) => _appendToQueue(track));
+    _queueOp = operation.then<void>((_) {}, onError: (_) {});
+    return operation;
+  }
+
+  Future<Result<void>> _appendToQueue(Track track) {
+    if (_queue.isEmpty) return loadQueue([track]);
+    return _insertTrack(track, _queue.length);
+  }
+
+  /// Inserts [track] at [row] of the order the UI paints.
+  ///
+  /// With shuffle on the row and the loaded position differ, so the source is
+  /// inserted before the track holding that row and the custom shuffle order
+  /// moves it to the same row of the playing order.
+  Future<Result<void>> _insertTrack(Track track, int row) async {
+    final length = _queue.length;
+    final at = row < 0 ? 0 : (row > length ? length : row);
+    final effective = _player.effectiveIndices;
+    final int sequenceIndex;
+    if (at == length) {
+      sequenceIndex = length;
+    } else if (effective.length == length) {
+      sequenceIndex = effective[at];
+    } else {
+      sequenceIndex = at;
+    }
+    final previous = _queue;
+    final inserted = List<Track>.of(_queue)..insert(sequenceIndex, track);
+    _queue = List.unmodifiable(inserted);
+    final result = await _guard(
+      () => handler.insertTrack(
+        track,
+        sequenceIndex: sequenceIndex,
+        effectiveIndex: at,
+      ),
+    );
+    if (result.isErr) _queue = previous;
+    return result;
+  }
+
+  @override
   Future<Result<void>> reorderQueue(int oldIndex, int newIndex) {
     final operation = _queueOp.then((_) => _reorderQueue(oldIndex, newIndex));
     _queueOp = operation.then<void>((_) {}, onError: (_) {});
