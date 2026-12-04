@@ -37,12 +37,16 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final l10n = AppLocalizations.of(context);
+    final listening = l10n.shareCardListening;
+    final tagline = l10n.shareJustFound;
     // The renderer has no context, so the localized card labels are pushed
-    // here and refreshed whenever the locale changes.
-    _session.updateLabels(
-      listening: l10n.shareCardListening,
-      tagline: l10n.shareJustFound,
-    );
+    // here and refreshed whenever the locale changes. It has to wait for the
+    // frame: writing the session during `didChangeDependencies` would modify
+    // a provider while the tree is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _session.updateLabels(listening: listening, tagline: tagline);
+    });
   }
 
   Future<void> _pickLines() async {
