@@ -75,4 +75,10 @@ abstract interface class LocalAudioFiles {
   /// Unreadable files still produce an entry with a file-name title so a scan
   /// never silently drops them.
   Future<List<LocalAudioTags>> readTags(List<String> paths);
+
+  /// Deletes the audio file at [path].
+  ///
+  /// Throws when the file is missing or cannot be removed; the caller turns
+  /// that into a failure instead of assuming the deletion worked.
+  Future<void> deleteFile(String path);
 }

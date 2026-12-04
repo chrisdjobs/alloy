@@ -122,6 +122,9 @@ final class LocalMusicSource implements MusicSource {
   @override
   Uri resolveUri(Track track) => Uri.file(track.sourceItemId);
 
+  /// Deletes the audio file at [path] from the local file system.
+  Future<void> deleteFile(String path) => files.deleteFile(path);
+
   TracksCompanion _toCompanion(LocalAudioTags tags) {
     return TracksCompanion.insert(
       id: '$sourceId:${tags.path}',

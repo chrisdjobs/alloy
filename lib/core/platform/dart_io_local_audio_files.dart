@@ -50,6 +50,9 @@ final class DartIoLocalAudioFiles implements LocalAudioFiles {
     }
     return tags;
   }
+
+  @override
+  Future<void> deleteFile(String path) => File(path).delete();
 }
 
 List<LocalAudioTags> _readTagsInIsolate(List<String> paths) {
