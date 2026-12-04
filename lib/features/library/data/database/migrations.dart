@@ -26,7 +26,12 @@ import 'package:drift/drift.dart';
 ///   change, so the same song is only sent to the translator once.
 /// - 8: `tracks.file_size`, the size of the source item in bytes. Existing
 ///   libraries fill it on the next rescan.
-/// - 9+: reserved for future browsing.
+/// - 9: `track_starts` and `track_completions`, one row per time a track
+///   started sounding and per time it reached its end. They let the "not
+///   listened to" screen tell passed tracks from unfinished ones; existing
+///   libraries start empty, so tracks played before this version show as
+///   unfinished.
+/// - 10+: reserved for future browsing.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -112,6 +117,27 @@ MigrationStrategy buildMigrationStrategy() {
       if (from < 8) {
         await migrator.database.customStatement(
           'ALTER TABLE tracks ADD COLUMN file_size INTEGER',
+        );
+      }
+      if (from < 9) {
+        await migrator.database.customStatement(
+          'CREATE TABLE track_starts ( '
+          'id TEXT NOT NULL PRIMARY KEY, '
+          'track_id TEXT NOT NULL REFERENCES tracks (id), '
+          'started_at INTEGER NOT NULL DEFAULT (unixepoch()))',
+        );
+        await migrator.database.customStatement(
+          'CREATE INDEX track_starts_track_id_idx ON track_starts (track_id)',
+        );
+        await migrator.database.customStatement(
+          'CREATE TABLE track_completions ( '
+          'id TEXT NOT NULL PRIMARY KEY, '
+          'track_id TEXT NOT NULL REFERENCES tracks (id), '
+          'completed_at INTEGER NOT NULL DEFAULT (unixepoch()))',
+        );
+        await migrator.database.customStatement(
+          'CREATE INDEX track_completions_track_id_idx '
+          'ON track_completions (track_id)',
         );
       }
     },

@@ -114,6 +114,12 @@ final class LibraryRepositoryImpl implements LibraryRepository {
           database.playHistory,
         )..where((row) => row.trackId.equals(track.id))).go();
         await (database.delete(
+          database.trackStarts,
+        )..where((row) => row.trackId.equals(track.id))).go();
+        await (database.delete(
+          database.trackCompletions,
+        )..where((row) => row.trackId.equals(track.id))).go();
+        await (database.delete(
           database.skips,
         )..where((row) => row.trackId.equals(track.id))).go();
         await (database.delete(
@@ -150,6 +156,12 @@ final class LibraryRepositoryImpl implements LibraryRepository {
         await (database.update(database.playHistory)
               ..where((row) => row.trackId.equals(track.id)))
             .write(PlayHistoryCompanion(trackId: Value(successor)));
+        await (database.update(database.trackStarts)
+              ..where((row) => row.trackId.equals(track.id)))
+            .write(TrackStartsCompanion(trackId: Value(successor)));
+        await (database.update(database.trackCompletions)
+              ..where((row) => row.trackId.equals(track.id)))
+            .write(TrackCompletionsCompanion(trackId: Value(successor)));
         await (database.update(database.skips)
               ..where((row) => row.trackId.equals(track.id)))
             .write(SkipsCompanion(trackId: Value(successor)));
@@ -265,6 +277,32 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   @override
+  Future<void> recordStart(String trackId) async {
+    await database
+        .into(database.trackStarts)
+        .insert(
+          TrackStartsCompanion.insert(
+            id: '$trackId:${DateTime.now().microsecondsSinceEpoch}',
+            trackId: trackId,
+          ),
+        );
+    if (!_playHistoryChanges.isClosed) _playHistoryChanges.add(null);
+  }
+
+  @override
+  Future<void> recordComplete(String trackId) async {
+    await database
+        .into(database.trackCompletions)
+        .insert(
+          TrackCompletionsCompanion.insert(
+            id: '$trackId:${DateTime.now().microsecondsSinceEpoch}',
+            trackId: trackId,
+          ),
+        );
+    if (!_playHistoryChanges.isClosed) _playHistoryChanges.add(null);
+  }
+
+  @override
   Future<Map<String, int>> playCounts(DateTime from) async {
     final rows = await (database.select(
       database.playHistory,
@@ -325,6 +363,47 @@ final class LibraryRepositoryImpl implements LibraryRepository {
         await (database.selectOnly(database.tracks)
               ..addColumns([database.tracks.id])
               ..where(notExistsQuery(played)))
+            .get();
+    return {for (final row in rows) row.read(database.tracks.id)!};
+  }
+
+  @override
+  Future<Set<String>> passedTrackIds() async {
+    final started = database.selectOnly(database.trackStarts)
+      ..addColumns([database.trackStarts.id])
+      ..where(database.trackStarts.trackId.equalsExp(database.tracks.id));
+    final completed = database.selectOnly(database.trackCompletions)
+      ..addColumns([database.trackCompletions.id])
+      ..where(database.trackCompletions.trackId.equalsExp(database.tracks.id));
+    final rows =
+        await (database.selectOnly(database.tracks)
+              ..addColumns([database.tracks.id])
+              ..where(existsQuery(started) & notExistsQuery(completed)))
+            .get();
+    return {for (final row in rows) row.read(database.tracks.id)!};
+  }
+
+  @override
+  Future<Set<String>> unfinishedTrackIds() async {
+    final played = database.selectOnly(database.playHistory)
+      ..addColumns([database.playHistory.id])
+      ..where(database.playHistory.trackId.equalsExp(database.tracks.id));
+    final started = database.selectOnly(database.trackStarts)
+      ..addColumns([database.trackStarts.id])
+      ..where(database.trackStarts.trackId.equalsExp(database.tracks.id));
+    final completed = database.selectOnly(database.trackCompletions)
+      ..addColumns([database.trackCompletions.id])
+      ..where(database.trackCompletions.trackId.equalsExp(database.tracks.id));
+    // Passed wins over unfinished: a track that started and then passed the
+    // threshold is offered as passed, not as both.
+    final rows =
+        await (database.selectOnly(database.tracks)
+              ..addColumns([database.tracks.id])
+              ..where(
+                existsQuery(played) &
+                    notExistsQuery(started) &
+                    notExistsQuery(completed),
+              ))
             .get();
     return {for (final row in rows) row.read(database.tracks.id)!};
   }

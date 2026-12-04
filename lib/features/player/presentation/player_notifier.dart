@@ -90,6 +90,12 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// Whether the counted track already recorded its play.
   bool _playRecorded = false;
 
+  /// Track whose start was already recorded in this session.
+  String? _startedTrackId;
+
+  /// Track whose completion was already recorded in this session.
+  String? _completedTrackId;
+
   /// Last position seen, used to spot seeks.
   Duration? _lastPosition;
 
@@ -168,12 +174,28 @@ class PlayerNotifier extends _$PlayerNotifier {
 
     void playbackChanged(PlaybackState next) {
       if (next.playing) {
+        // A restored session that sits paused never gets here, so only a
+        // track that actually sounded counts as started.
+        final track = next.track;
+        if (track != null && track.id != _startedTrackId) {
+          _startedTrackId = track.id;
+          unawaited(recorder.recordStart(track.id));
+        }
         if (!_listening.isRunning) _listening.start();
       } else {
         // A seek while paused must not count as listening; the next position
         // event starts a fresh baseline.
         _listening.stop();
         _lastPosition = null;
+      }
+      // The end of the whole queue is the last chance to see a completion;
+      // per-track ends are caught by the position check instead.
+      final completedTrack = next.track;
+      if (next.processingState == PlaybackProcessingState.completed &&
+          completedTrack != null &&
+          completedTrack.id != _completedTrackId) {
+        _completedTrackId = completedTrack.id;
+        unawaited(recorder.recordComplete(completedTrack.id));
       }
     }
 
@@ -201,6 +223,19 @@ class PlayerNotifier extends _$PlayerNotifier {
       if (moved > playSeekTolerance) {
         _listening.reset();
         return;
+      }
+      // Position updates stop a fraction of a second short of the duration,
+      // so the last events of a track that played to the end still count.
+      final current = engine.currentState;
+      final duration = current.duration;
+      final track = current.track;
+      if (duration != null &&
+          duration > Duration.zero &&
+          position >= duration - playCompletionTolerance &&
+          track != null &&
+          track.id != _completedTrackId) {
+        _completedTrackId = track.id;
+        unawaited(recorder.recordComplete(track.id));
       }
       if (_playRecorded || _countedTrackId == null) return;
       if (_listening.elapsed < playCountThreshold) return;

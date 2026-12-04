@@ -76,7 +76,8 @@ abstract interface class LibraryRepository
     Iterable<String> excludedFolders = const [],
   });
 
-  /// Emits whenever a play is recorded, so history views can reload.
+  /// Emits whenever a play, start or completion is recorded, so history
+  /// views can reload.
   Stream<void> get playHistoryChanges;
 
   /// Plays of every track since [from], keyed by track id.
@@ -96,6 +97,18 @@ abstract interface class LibraryRepository
 
   /// Ids of the tracks with no counted play ever.
   Future<Set<String>> neverPlayedTrackIds();
+
+  /// Ids of the tracks that started sounding but never reached the end.
+  ///
+  /// A track with a completion is finished, so it belongs to neither this set
+  /// nor [unfinishedTrackIds].
+  Future<Set<String>> passedTrackIds();
+
+  /// Ids of the tracks played past the threshold but never finished.
+  ///
+  /// A started track belongs to [passedTrackIds] even when it also passed the
+  /// threshold, so both sets never overlap.
+  Future<Set<String>> unfinishedTrackIds();
 
   /// Ids of the tracks skipped between [from] and [to] that have no play
   /// recorded after their skip.

@@ -127,6 +127,28 @@ final class FakeLibraryRepository implements LibraryRepository {
     _playHistoryChanges.add(null);
   }
 
+  /// Starts recorded through [recordStart], keyed by track id.
+  final Map<String, int> recordedStarts = {};
+
+  /// Completions recorded through [recordComplete], keyed by track id.
+  final Map<String, int> recordedCompletions = {};
+
+  @override
+  Future<void> recordStart(String trackId) async {
+    recordedStarts.update(trackId, (count) => count + 1, ifAbsent: () => 1);
+    _playHistoryChanges.add(null);
+  }
+
+  @override
+  Future<void> recordComplete(String trackId) async {
+    recordedCompletions.update(
+      trackId,
+      (count) => count + 1,
+      ifAbsent: () => 1,
+    );
+    _playHistoryChanges.add(null);
+  }
+
   @override
   Future<Map<String, int>> playCounts(DateTime from) async => playCountsResult;
 
@@ -146,6 +168,12 @@ final class FakeLibraryRepository implements LibraryRepository {
   /// Value returned by [neverPlayedTrackIds].
   Set<String> neverPlayedTrackIdsResult = const {};
 
+  /// Value returned by [passedTrackIds].
+  Set<String> passedTrackIdsResult = const {};
+
+  /// Value returned by [unfinishedTrackIds].
+  Set<String> unfinishedTrackIdsResult = const {};
+
   @override
   Future<void> recordSkip(String trackId) async {
     recordedSkips.update(trackId, (count) => count + 1, ifAbsent: () => 1);
@@ -157,6 +185,12 @@ final class FakeLibraryRepository implements LibraryRepository {
 
   @override
   Future<Set<String>> neverPlayedTrackIds() async => neverPlayedTrackIdsResult;
+
+  @override
+  Future<Set<String>> passedTrackIds() async => passedTrackIdsResult;
+
+  @override
+  Future<Set<String>> unfinishedTrackIds() async => unfinishedTrackIdsResult;
 
   @override
   Future<Set<String>> abandonedTrackIds(DateTime from, DateTime to) async =>

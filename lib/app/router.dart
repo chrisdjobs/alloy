@@ -415,8 +415,9 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                           child: Consumer(
                             builder: (context, ref, _) => NotListenedScreen(
                               tracks: ref.watch(libraryProvider),
-                              neverPlayedIds: ref.watch(
-                                neverPlayedTrackIdsProvider,
+                              passedIds: ref.watch(passedTrackIdsProvider),
+                              unfinishedIds: ref.watch(
+                                unfinishedTrackIdsProvider,
                               ),
                               onDelete: (tracks) => ref
                                   .read(libraryRepositoryProvider)

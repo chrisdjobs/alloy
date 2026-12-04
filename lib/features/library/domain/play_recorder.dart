@@ -1,10 +1,20 @@
-/// Records counted plays in the library history.
+/// Records what the player does with tracks in the library history.
 ///
-/// The player only calls it once a track has been listened to for
-/// [playCountThreshold], so skipping around never inflates the counts.
+/// Starts and completions are written as they happen; a play is only written
+/// once a track has been listened to for [playCountThreshold], so skipping
+/// around never inflates the counts.
 abstract interface class PlayRecorder {
   /// Records one play of [trackId].
   Future<void> recordPlay(String trackId);
+
+  /// Records that [trackId] started sounding.
+  ///
+  /// Written once the engine is actually playing the track, so a restored
+  /// session that sits paused never counts as started.
+  Future<void> recordStart(String trackId);
+
+  /// Records that [trackId] reached its end.
+  Future<void> recordComplete(String trackId);
 }
 
 /// Listening time a track needs before it counts as a play.
@@ -16,6 +26,12 @@ const Duration playCountThreshold = Duration(seconds: 30);
 /// listener moving inside the track, which must not count as listening.
 const Duration playSeekTolerance = Duration(seconds: 2);
 
+/// Distance to the end of the track that counts as finishing it.
+///
+/// Position updates land a fraction of a second short of the duration, so the
+/// last event of a track that played to the end still needs to count.
+const Duration playCompletionTolerance = Duration(milliseconds: 500);
+
 /// [PlayRecorder] that drops every play.
 ///
 /// The default before bootstrap wires the library, so tests and previews keep
@@ -26,4 +42,10 @@ final class NoopPlayRecorder implements PlayRecorder {
 
   @override
   Future<void> recordPlay(String trackId) async {}
+
+  @override
+  Future<void> recordStart(String trackId) async {}
+
+  @override
+  Future<void> recordComplete(String trackId) async {}
 }

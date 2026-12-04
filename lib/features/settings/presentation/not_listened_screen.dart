@@ -16,16 +16,19 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tracks grouped by whether they ever counted a play, with batch deletion.
+/// Tracks grouped by how the listener left them, with batch deletion.
 ///
-/// Every row can be marked and the marked ones are deleted from the device in
-/// one call. The delete footer stays pinned above the mini-player while only
-/// the rows scroll.
+/// Passed tracks started and never finished; unfinished ones passed the play
+/// threshold and never finished either. Finished tracks belong to neither, so
+/// only "All" shows them. Every row can be marked and the marked ones are
+/// deleted from the device in one call. The delete footer stays pinned above
+/// the mini-player while only the rows scroll.
 class NotListenedScreen extends StatefulWidget {
   /// Creates the screen.
   const new({
     required this.tracks,
-    required this.neverPlayedIds,
+    required this.passedIds,
+    required this.unfinishedIds,
     required this.onDelete,
     super.key,
   });
@@ -33,8 +36,11 @@ class NotListenedScreen extends StatefulWidget {
   /// Library tracks and their load state.
   final AsyncValue<List<Track>> tracks;
 
-  /// Ids of the tracks with no counted play.
-  final AsyncValue<Set<String>> neverPlayedIds;
+  /// Ids of the tracks started but never finished.
+  final AsyncValue<Set<String>> passedIds;
+
+  /// Ids of the tracks played past the threshold but never finished.
+  final AsyncValue<Set<String>> unfinishedIds;
 
   /// Deletes [tracks] from the device; returns the ids that were removed.
   final Future<Result<Set<String>>> Function(Iterable<Track> tracks) onDelete;
@@ -48,10 +54,10 @@ enum _NotListenedTab {
   /// Every track in the library.
   all,
 
-  /// Tracks with at least one counted play.
+  /// Tracks that started sounding and were left before the end.
   passed,
 
-  /// Tracks with no counted play.
+  /// Tracks played past the threshold and left before the end.
   unfinished,
 }
 
@@ -133,9 +139,12 @@ class _NotListenedScreenState extends State<NotListenedScreen> {
 
   Widget _body(AppLocalizations l10n) {
     final libraryAsync = widget.tracks;
-    final neverPlayedAsync = widget.neverPlayedIds;
+    final passedAsync = widget.passedIds;
+    final unfinishedAsync = widget.unfinishedIds;
 
-    if (libraryAsync.hasError || neverPlayedAsync.hasError) {
+    if (libraryAsync.hasError ||
+        passedAsync.hasError ||
+        unfinishedAsync.hasError) {
       return Center(
         child: Text(
           l10n.error,
@@ -143,20 +152,23 @@ class _NotListenedScreenState extends State<NotListenedScreen> {
         ),
       );
     }
-    if (!libraryAsync.hasValue || !neverPlayedAsync.hasValue) {
+    if (!libraryAsync.hasValue ||
+        !passedAsync.hasValue ||
+        !unfinishedAsync.hasValue) {
       return const Center(child: CircularProgressIndicator());
     }
 
     final locale = Localizations.localeOf(context).toLanguageTag();
     final library = libraryAsync.requireValue;
-    final neverPlayed = neverPlayedAsync.requireValue;
+    final passedIds = passedAsync.requireValue;
+    final unfinishedIds = unfinishedAsync.requireValue;
     final passed = [
       for (final track in library)
-        if (!neverPlayed.contains(track.id)) track,
+        if (passedIds.contains(track.id)) track,
     ];
     final unfinished = [
       for (final track in library)
-        if (neverPlayed.contains(track.id)) track,
+        if (unfinishedIds.contains(track.id)) track,
     ];
     final counts = {
       _NotListenedTab.all: library.length,
@@ -224,7 +236,7 @@ class _NotListenedScreenState extends State<NotListenedScreen> {
                       track: track,
                       locale: locale,
                       selected: _selected.contains(track.id),
-                      neverFinished: neverPlayed.contains(track.id),
+                      neverFinished: unfinishedIds.contains(track.id),
                       onToggle: () => _toggle(track.id),
                     );
                   },

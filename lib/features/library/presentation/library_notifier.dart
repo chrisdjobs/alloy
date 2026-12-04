@@ -109,6 +109,26 @@ Stream<Set<String>> neverPlayedTrackIds(Ref ref) async* {
   }
 }
 
+/// Ids of the tracks started but never finished, refreshed on play changes.
+@Riverpod(keepAlive: true)
+Stream<Set<String>> passedTrackIds(Ref ref) async* {
+  final repository = ref.watch(libraryRepositoryProvider);
+  yield await repository.passedTrackIds();
+  await for (final _ in repository.playHistoryChanges) {
+    yield await repository.passedTrackIds();
+  }
+}
+
+/// Ids of the tracks played but never finished, refreshed on play changes.
+@Riverpod(keepAlive: true)
+Stream<Set<String>> unfinishedTrackIds(Ref ref) async* {
+  final repository = ref.watch(libraryRepositoryProvider);
+  yield await repository.unfinishedTrackIds();
+  await for (final _ in repository.playHistoryChanges) {
+    yield await repository.unfinishedTrackIds();
+  }
+}
+
 /// Section shown by the library screen.
 @Riverpod(keepAlive: true)
 class LibraryTabNotifier extends _$LibraryTabNotifier {

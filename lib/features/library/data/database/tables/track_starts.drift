@@ -1,0 +1,14 @@
+import 'tracks.drift';
+
+-- One row per track that started sounding.
+--
+-- Written when playback is actually playing a track, so a restored session
+-- that sits paused never counts as listened. The "not listened to" screen
+-- treats a start without a completion as a track the listener passed on.
+CREATE TABLE track_starts (
+    id TEXT NOT NULL PRIMARY KEY,
+    track_id TEXT NOT NULL REFERENCES tracks (id),
+    started_at DATETIME NOT NULL DEFAULT (unixepoch())
+) AS TrackStartRow;
+
+CREATE INDEX track_starts_track_id_idx ON track_starts (track_id);

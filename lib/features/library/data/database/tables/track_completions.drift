@@ -1,0 +1,14 @@
+import 'tracks.drift';
+
+-- One row per track played to the end.
+--
+-- Written when the position reaches the duration of the track, so a finished
+-- track is never offered as passed or unfinished again. Rows are kept across
+-- replays; the screens only ask whether one exists.
+CREATE TABLE track_completions (
+    id TEXT NOT NULL PRIMARY KEY,
+    track_id TEXT NOT NULL REFERENCES tracks (id),
+    completed_at DATETIME NOT NULL DEFAULT (unixepoch())
+) AS TrackCompletionRow;
+
+CREATE INDEX track_completions_track_id_idx ON track_completions (track_id);
