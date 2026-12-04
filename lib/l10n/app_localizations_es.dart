@@ -593,6 +593,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addToQueue => 'Añadir a la cola';
 
   @override
+  String playNextNotice(String title) {
+    return 'A continuación: $title';
+  }
+
+  @override
+  String addToQueueNotice(String title) {
+    return 'Añadida a la cola: $title';
+  }
+
+  @override
   String queuePosition(int position, int total) {
     return '$position de $total';
   }

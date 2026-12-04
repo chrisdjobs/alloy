@@ -757,6 +757,24 @@
   "@addToQueue": {
     "description": "Queue action that appends the track to the end"
   },
+  "playNextNotice": "Playing next: {title}",
+  "@playNextNotice": {
+    "description": "Confirmation shown after a track is queued right after the current one",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addToQueueNotice": "Added to queue: {title}",
+  "@addToQueueNotice": {
+    "description": "Confirmation shown after a track is appended to the queue",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "queuePosition": "{position} of {total}",
   "@queuePosition": {
     "description": "Position of the current track inside the queue",

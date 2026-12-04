@@ -592,6 +592,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addToQueue => 'Add to queue';
 
   @override
+  String playNextNotice(String title) {
+    return 'Playing next: $title';
+  }
+
+  @override
+  String addToQueueNotice(String title) {
+    return 'Added to queue: $title';
+  }
+
+  @override
   String queuePosition(int position, int total) {
     return '$position of $total';
   }

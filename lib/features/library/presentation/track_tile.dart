@@ -140,8 +140,10 @@ class TrackTile extends ConsumerWidget {
         onTap();
       case TrackMenuAction.playNext:
         onPlayNext(track);
+        _showNotice(context, l10n.playNextNotice(track.title));
       case TrackMenuAction.addToQueue:
         onAddToQueue(track);
+        _showNotice(context, l10n.addToQueueNotice(track.title));
       case TrackMenuAction.addToPlaylist:
         unawaited(showAddToPlaylistSheet(context, track));
       case TrackMenuAction.toggleFavorite:
@@ -160,9 +162,18 @@ class TrackTile extends ConsumerWidget {
       case TrackMenuAction.useAsRingtone:
       case TrackMenuAction.hideFromLibrary:
       case TrackMenuAction.hideFromStatistics:
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+        _showNotice(context, l10n.comingSoon);
     }
+  }
+
+  /// Shows the outcome of the last menu action, replacing the previous notice.
+  ///
+  /// Adding several tracks in a row would otherwise queue one snackbar per
+  /// track and answer long after the tap.
+  void _showNotice(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Opens the album of the track over the albums section.
@@ -239,8 +250,7 @@ class TrackTile extends ConsumerWidget {
     ]);
     if (!context.mounted) return;
     if (result.failureOrNull != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.error)));
+      _showNotice(context, l10n.error);
     }
   }
 }
