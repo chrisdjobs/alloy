@@ -295,6 +295,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duplicatesKeep => 'Don\'t delete';
 
   @override
+  String get duplicatesInclude => 'Include';
+
+  @override
   String duplicatesDeleteCopies(int count, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -326,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duplicatesKeptNote =>
-      'Lists, favorites and plays go to the one that stays';
+      'Playlists, favorites and play history belong to each copy. When you delete one, they move to the copy that stays; if you delete them all, they\'re gone.';
 
   @override
   String get notListenedTitle => 'Not listened to';

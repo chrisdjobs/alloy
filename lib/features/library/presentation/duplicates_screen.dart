@@ -15,10 +15,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Duplicate copies grouped by song, with the copies to delete selected.
+/// Duplicate copies grouped by song, with the copies to delete marked.
 ///
-/// The first copy of every group is kept and cannot be selected; the button
-/// counts and sizes only the copies that were ticked.
+/// The first copy of every group starts marked for deletion and any copy can
+/// be marked or unmarked. The delete footer stays pinned above the mini-player
+/// while only the groups scroll.
 class DuplicatesScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
   const new({super.key});
@@ -78,7 +79,7 @@ class _DuplicatesScreenState extends ConsumerState<DuplicatesScreen> {
     final selectedIds = ref.watch(duplicatesProvider);
     final selected = [
       for (final group in groups)
-        for (final track in group.tracks.skip(1))
+        for (final track in group.tracks)
           if (selectedIds.contains(track.id)) track,
     ];
 
@@ -98,7 +99,7 @@ class _DuplicatesScreenState extends ConsumerState<DuplicatesScreen> {
             child: groups.isEmpty
                 ? _Empty(label: l10n.duplicatesEmpty)
                 : ListView(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                     children: [
                       for (final group in groups) ...[
                         DuplicateGroupCard(
@@ -108,6 +109,12 @@ class _DuplicatesScreenState extends ConsumerState<DuplicatesScreen> {
                           onToggle: (track) => ref
                               .read(duplicatesProvider.notifier)
                               .toggle(track.id),
+                          onKeepGroup: () => ref
+                              .read(duplicatesProvider.notifier)
+                              .keepGroup(group.tracks),
+                          onIncludeFirst: () => ref
+                              .read(duplicatesProvider.notifier)
+                              .includeFirst(group.tracks),
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],
@@ -125,73 +132,86 @@ class _DuplicatesScreenState extends ConsumerState<DuplicatesScreen> {
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.page,
-                          AppSpacing.lg,
-                          AppSpacing.page,
-                          0,
-                        ),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: selected.isEmpty || _deleting
-                                ? null
-                                : () => unawaited(_delete(selected)),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.error,
-                              foregroundColor: AppColors.onAccent,
-                              disabledBackgroundColor: AppColors.error
-                                  .withValues(alpha: 0.4),
-                              disabledForegroundColor: AppColors.onAccent,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.lg,
-                                horizontal: AppSpacing.xl,
-                              ),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: AppRadii.pill,
-                              ),
-                              textStyle: AppTextStyles.body.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            child: _deleting
-                                ? const SizedBox.square(
-                                    dimension: AppSizing.inlineProgress,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.onAccent,
-                                    ),
-                                  )
-                                : Text(
-                                    l10n.duplicatesDeleteCopies(
-                                      selected.length,
-                                      formatBytes(
-                                        tracksSizeBytes(selected),
-                                        locale: locale,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.page,
-                          AppSpacing.md,
-                          AppSpacing.page,
-                          0,
-                        ),
-                        child: Text(
-                          l10n.duplicatesKeptNote,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.trackArtist.copyWith(
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
+          ),
+          if (groups.isNotEmpty)
+            _DeleteFooter(
+              count: selected.length,
+              size: formatBytes(tracksSizeBytes(selected), locale: locale),
+              deleting: _deleting,
+              onPressed: selected.isEmpty || _deleting
+                  ? null
+                  : () => unawaited(_delete(selected)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fixed bottom section: the kept-copy note and the delete action.
+class _DeleteFooter extends StatelessWidget {
+  const new({
+    required this.count,
+    required this.size,
+    required this.deleting,
+    required this.onPressed,
+  });
+
+  final int count;
+  final String size;
+  final bool deleting;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.md,
+        AppSpacing.page,
+        AppSpacing.md,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.onAccent,
+              disabledBackgroundColor: AppColors.error.withValues(alpha: 0.4),
+              disabledForegroundColor: AppColors.onAccent,
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.lg,
+                horizontal: AppSpacing.xl,
+              ),
+              shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
+              textStyle: AppTextStyles.body.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: deleting
+                ? const SizedBox.square(
+                    dimension: AppSizing.inlineProgress,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.onAccent,
+                    ),
+                  )
+                : Text(l10n.duplicatesDeleteCopies(count, size)),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.duplicatesKeptNote,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.trackArtist.copyWith(
+              color: AppColors.textMuted,
+            ),
           ),
         ],
       ),

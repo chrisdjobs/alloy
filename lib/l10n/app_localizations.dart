@@ -555,11 +555,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 copy} other{{count} copies}}'**
   String duplicatesCopies(int count);
 
-  /// Marks the copy of a duplicate group that is always kept
+  /// Unmarks every copy of a duplicate group
   ///
   /// In en, this message translates to:
   /// **'Don\'t delete'**
   String get duplicatesKeep;
+
+  /// Marks the first copy of an unselected duplicate group again
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get duplicatesInclude;
 
   /// Button that deletes the selected duplicate copies
   ///
@@ -585,10 +591,10 @@ abstract class AppLocalizations {
   /// **'Different versions («Live», «Remix», «Acoustic»...) don\'t count as duplicates.'**
   String get duplicatesVersionsNote;
 
-  /// Note on the duplicates screen about what keeps pointing at the kept copy
+  /// Note on the duplicates screen explaining that lists, favorites and play history move to the surviving copy
   ///
   /// In en, this message translates to:
-  /// **'Lists, favorites and plays go to the one that stays'**
+  /// **'Playlists, favorites and play history belong to each copy. When you delete one, they move to the copy that stays; if you delete them all, they\'re gone.'**
   String get duplicatesKeptNote;
 
   /// Row that lists tracks with no counted play

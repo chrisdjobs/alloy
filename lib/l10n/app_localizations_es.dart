@@ -295,6 +295,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get duplicatesKeep => 'No borrar';
 
   @override
+  String get duplicatesInclude => 'Incluir';
+
+  @override
   String duplicatesDeleteCopies(int count, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -327,7 +330,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get duplicatesKeptNote =>
-      'Las listas, los favoritos y las reproducciones se quedan con la que se queda';
+      'Las listas, los favoritos y el historial de reproducciones pertenecen a cada copia. Al borrar una, pasan a la copia que se queda; si borras todas, se pierden.';
 
   @override
   String get notListenedTitle => 'Sin escuchar';

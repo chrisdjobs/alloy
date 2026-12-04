@@ -53,7 +53,7 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   Stream<List<Track>> tracksStream() => source.listTracks();
 
   @override
-  Future<Result<void>> deleteTrack(Track track) async {
+  Future<Result<void>> deleteTrack(Track track, {String? keepId}) async {
     try {
       await files.deleteFile(track.sourceItemId);
     } on Exception catch (error, stackTrace) {
@@ -67,9 +67,7 @@ final class LibraryRepositoryImpl implements LibraryRepository {
     }
 
     try {
-      await (database.delete(
-        database.tracks,
-      )..where((row) => row.id.equals(track.id))).go();
+      await _deleteStoredData(track, keepId);
     } on Exception catch (error, stackTrace) {
       return Err(
         Failure.io(
@@ -80,6 +78,91 @@ final class LibraryRepositoryImpl implements LibraryRepository {
       );
     }
     return const Ok<void>(null);
+  }
+
+  /// Moves what points at [track] to [keepId] and deletes its row.
+  ///
+  /// Without a surviving copy the dependent rows are removed with it, so the
+  /// database never keeps playlists, history or translations of a track that
+  /// no longer exists.
+  Future<void> _deleteStoredData(Track track, String? keepId) {
+    final successor = keepId == track.id ? null : keepId;
+    return database.transaction(() async {
+      if (successor == null) {
+        await (database.delete(
+          database.playlistTracks,
+        )..where((row) => row.trackId.equals(track.id))).go();
+        await (database.delete(
+          database.playHistory,
+        )..where((row) => row.trackId.equals(track.id))).go();
+        await (database.delete(
+          database.skips,
+        )..where((row) => row.trackId.equals(track.id))).go();
+        await (database.delete(
+          database.lyricsTranslations,
+        )..where((row) => row.trackId.equals(track.id))).go();
+      } else {
+        if (track.isFavorite) {
+          await (database.update(database.tracks)
+                ..where((row) => row.id.equals(successor)))
+              .write(const TracksCompanion(isFavorite: Value(true)));
+        }
+
+        // A list that already holds the surviving copy keeps its position;
+        // the membership of the deleted copy is dropped below.
+        final memberships = await (database.select(
+          database.playlistTracks,
+        )..where((row) => row.trackId.equals(track.id))).get();
+        for (final membership in memberships) {
+          await database
+              .into(database.playlistTracks)
+              .insert(
+                PlaylistTracksCompanion.insert(
+                  playlistId: membership.playlistId,
+                  trackId: successor,
+                  position: membership.position,
+                ),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
+        await (database.delete(
+          database.playlistTracks,
+        )..where((row) => row.trackId.equals(track.id))).go();
+
+        await (database.update(database.playHistory)
+              ..where((row) => row.trackId.equals(track.id)))
+            .write(PlayHistoryCompanion(trackId: Value(successor)));
+        await (database.update(database.skips)
+              ..where((row) => row.trackId.equals(track.id)))
+            .write(SkipsCompanion(trackId: Value(successor)));
+
+        final translations = await (database.select(
+          database.lyricsTranslations,
+        )..where((row) => row.trackId.equals(track.id))).get();
+        for (final translation in translations) {
+          await database
+              .into(database.lyricsTranslations)
+              .insert(
+                LyricsTranslationsCompanion.insert(
+                  trackId: successor,
+                  language: translation.language,
+                  lyricsHash: translation.lyricsHash,
+                  translation: translation.translation,
+                  lineCount: translation.lineCount,
+                  updatedAt: Value(translation.updatedAt),
+                ),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
+        await (database.delete(
+          database.lyricsTranslations,
+        )..where((row) => row.trackId.equals(track.id))).go();
+      }
+
+      await (database.delete(
+        database.tracks,
+      )..where((row) => row.id.equals(track.id))).go();
+    });
   }
 
   @override

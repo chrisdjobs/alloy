@@ -74,7 +74,7 @@ final class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
-  Future<Result<void>> deleteTrack(Track track) async {
+  Future<Result<void>> deleteTrack(Track track, {String? keepId}) async {
     emitTracks([
       for (final existing in tracks)
         if (existing.id != track.id) existing,

@@ -371,7 +371,11 @@
   },
   "duplicatesKeep": "Don't delete",
   "@duplicatesKeep": {
-    "description": "Marks the copy of a duplicate group that is always kept"
+    "description": "Unmarks every copy of a duplicate group"
+  },
+  "duplicatesInclude": "Include",
+  "@duplicatesInclude": {
+    "description": "Marks the first copy of an unselected duplicate group again"
   },
   "duplicatesDeleteCopies": "{count, plural, =1{Delete 1 copy} other{Delete {count} copies}} · {size}",
   "@duplicatesDeleteCopies": {
@@ -405,9 +409,9 @@
   "@duplicatesVersionsNote": {
     "description": "Note on the duplicates screen about versions that are not duplicates"
   },
-  "duplicatesKeptNote": "Lists, favorites and plays go to the one that stays",
+  "duplicatesKeptNote": "Playlists, favorites and play history belong to each copy. When you delete one, they move to the copy that stays; if you delete them all, they're gone.",
   "@duplicatesKeptNote": {
-    "description": "Note on the duplicates screen about what keeps pointing at the kept copy"
+    "description": "Note on the duplicates screen explaining that lists, favorites and play history move to the surviving copy"
   },
   "notListenedTitle": "Not listened to",
   "@notListenedTitle": {

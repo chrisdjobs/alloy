@@ -34,10 +34,13 @@ abstract interface class LibraryRepository
 
   /// Deletes [track] from the library.
   ///
-  /// Removes the stored row and the file behind a local track. Completes with
-  /// [Err] when the file cannot be removed; the row is kept in that case so the
-  /// library never points at a file that is still on disk.
-  Future<Result<void>> deleteTrack(Track track);
+  /// Removes the stored row and the file behind a local track. When [keepId]
+  /// is given, the favorite flag, playlist entries, play history, skips and
+  /// lyric translations of [track] move to that track, so removing a duplicate
+  /// copy does not lose them. Completes with [Err] when the file cannot be
+  /// removed; the row is kept in that case so the library never points at a
+  /// file that is still on disk.
+  Future<Result<void>> deleteTrack(Track track, {String? keepId});
 
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();
