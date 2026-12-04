@@ -594,7 +594,7 @@ abstract class AppLocalizations {
   /// Note on the duplicates screen explaining that lists, favorites and play history move to the surviving copy
   ///
   /// In en, this message translates to:
-  /// **'Playlists, favorites and play history belong to each copy. When you delete one, they move to the copy that stays; if you delete them all, they\'re gone.'**
+  /// **'Playlists, favorites and play history move to the copy you keep.'**
   String get duplicatesKeptNote;
 
   /// Row that lists tracks with no counted play

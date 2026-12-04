@@ -329,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duplicatesKeptNote =>
-      'Playlists, favorites and play history belong to each copy. When you delete one, they move to the copy that stays; if you delete them all, they\'re gone.';
+      'Playlists, favorites and play history move to the copy you keep.';
 
   @override
   String get notListenedTitle => 'Not listened to';

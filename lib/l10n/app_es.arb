@@ -82,7 +82,7 @@
   "duplicatesDeleteTitle": "¿Eliminar copias?",
   "duplicatesDeleteConfirm": "{count, plural, =1{¿Borrar 1 archivo ({size}) de este dispositivo? No se puede deshacer.} other{¿Borrar {count} archivos ({size}) de este dispositivo? No se puede deshacer.}}",
   "duplicatesVersionsNote": "Las versiones distintas («Live», «Remix», «Acústico»...) no cuentan como duplicados.",
-  "duplicatesKeptNote": "Las listas, los favoritos y el historial de reproducciones pertenecen a cada copia. Al borrar una, pasan a la copia que se queda; si borras todas, se pierden.",
+  "duplicatesKeptNote": "Las listas, los favoritos y el historial de reproducciones pasan a la copia que se queda.",
   "notListenedTitle": "Sin escuchar",
   "notListenedSubtitle": "Las que te saltas o nunca terminas",
   "notListenedSummary": "{count} · {size}",

@@ -409,7 +409,7 @@
   "@duplicatesVersionsNote": {
     "description": "Note on the duplicates screen about versions that are not duplicates"
   },
-  "duplicatesKeptNote": "Playlists, favorites and play history belong to each copy. When you delete one, they move to the copy that stays; if you delete them all, they're gone.",
+  "duplicatesKeptNote": "Playlists, favorites and play history move to the copy you keep.",
   "@duplicatesKeptNote": {
     "description": "Note on the duplicates screen explaining that lists, favorites and play history move to the surviving copy"
   },

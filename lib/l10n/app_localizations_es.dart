@@ -330,7 +330,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get duplicatesKeptNote =>
-      'Las listas, los favoritos y el historial de reproducciones pertenecen a cada copia. Al borrar una, pasan a la copia que se queda; si borras todas, se pierden.';
+      'Las listas, los favoritos y el historial de reproducciones pasan a la copia que se queda.';
 
   @override
   String get notListenedTitle => 'Sin escuchar';
