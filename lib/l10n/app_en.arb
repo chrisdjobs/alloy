@@ -1133,6 +1133,169 @@
   "@shareSong": {
     "description": "Track menu action that shares the track"
   },
+  "shareCardCover": "Cover",
+  "@shareCardCover": {
+    "description": "Share card template with the cover, title and artist"
+  },
+  "shareCardListening": "Your listening",
+  "@shareCardListening": {
+    "description": "Share card template with the cover, metadata and audio quality"
+  },
+  "shareFormatStory": "Story",
+  "@shareFormatStory": {
+    "description": "Share format with a 9:16 vertical card"
+  },
+  "shareFormatSquare": "Square",
+  "@shareFormatSquare": {
+    "description": "Share format with a 1:1 square card"
+  },
+  "shareWithAudio": "With audio",
+  "@shareWithAudio": {
+    "description": "Toggle that attaches the chosen audio segment to the share"
+  },
+  "sharePickLines": "Pick lines",
+  "@sharePickLines": {
+    "description": "Opens the sheet that chooses the lyric lines of the card"
+  },
+  "sharePickLinesHint": "Tap the first line, then the last one. Up to 4 lines.",
+  "@sharePickLinesHint": {
+    "description": "Explanation at the top of the pick lines sheet"
+  },
+  "shareDone": "Done",
+  "@shareDone": {
+    "description": "Confirms the lyric lines chosen in the sheet"
+  },
+  "shareStarts": "Starts",
+  "@shareStarts": {
+    "description": "Label above the start time of the shared audio segment"
+  },
+  "shareEnds": "Ends",
+  "@shareEnds": {
+    "description": "Label above the end time of the shared audio segment"
+  },
+  "shareSeconds": "{seconds} s",
+  "@shareSeconds": {
+    "description": "Audio segment length preset, such as 10 s",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSegmentSummary": "{seconds} s of {total}",
+  "@shareSegmentSummary": {
+    "description": "Length of the chosen audio segment against the preset cap",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareLinesCount": "{count, plural, =0{No lines} =1{1 line} other{{count} lines}}",
+  "@shareLinesCount": {
+    "description": "Number of lyric lines inside the shared segment",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareLineHint": "Or tap lines: outside the stretch they extend it; on an end, they shorten it.",
+  "@shareLineHint": {
+    "description": "Explains how tapping lyric lines changes the audio segment"
+  },
+  "shareCopyText": "Copy text",
+  "@shareCopyText": {
+    "description": "Share action that copies the track and lyrics as text"
+  },
+  "shareAudioFile": "Audio file",
+  "@shareAudioFile": {
+    "description": "Share action that shares only the audio segment"
+  },
+  "shareCopied": "Text copied",
+  "@shareCopied": {
+    "description": "Confirmation after copying the share text"
+  },
+  "shareSaved": "Image saved",
+  "@shareSaved": {
+    "description": "Confirmation after saving the share image"
+  },
+  "shareSavedTo": "Saved to {path}",
+  "@shareSavedTo": {
+    "description": "Confirmation with the folder of the saved share image",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSaveFailed": "Could not save the image",
+  "@shareSaveFailed": {
+    "description": "Error shown when the share image cannot be saved"
+  },
+  "shareShareFailed": "Could not share",
+  "@shareShareFailed": {
+    "description": "Error shown when the share sheet cannot open"
+  },
+  "sharePreparing": "Preparing…",
+  "@sharePreparing": {
+    "description": "Shown while the share image and audio are built"
+  },
+  "shareNoLyrics": "No lyrics to pick",
+  "@shareNoLyrics": {
+    "description": "Empty state of the pick lines sheet"
+  },
+  "shareNoAudio": "This track has no local audio file",
+  "@shareNoAudio": {
+    "description": "Error shown when the track cannot provide an audio segment"
+  },
+  "shareJustFound": "Just found it",
+  "@shareJustFound": {
+    "description": "Tagline of the your listening share card"
+  },
+  "shareEarlier": "One second earlier",
+  "@shareEarlier": {
+    "description": "Tooltip of the button that moves the segment start back"
+  },
+  "shareLater": "One second later",
+  "@shareLater": {
+    "description": "Tooltip of the button that moves the segment end forward"
+  },
+  "sharePickLinesCount": "{selected} of {max}",
+  "@sharePickLinesCount": {
+    "description": "Chosen lyric lines against the cap, such as 4 of 4",
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shareStyleVivid": "Vivid",
+  "@shareStyleVivid": {
+    "description": "Share card style with a vivid cover-derived gradient"
+  },
+  "shareStyleMuted": "Muted",
+  "@shareStyleMuted": {
+    "description": "Share card style with a desaturated gradient"
+  },
+  "shareStyleDark": "Dark",
+  "@shareStyleDark": {
+    "description": "Share card style with a near-black background"
+  },
+  "shareStyleDusk": "Dusk",
+  "@shareStyleDusk": {
+    "description": "Share card style with a deep indigo gradient"
+  },
+  "shareOpen": "Open",
+  "@shareOpen": {
+    "description": "Opens the folder of a saved share image"
+  },
   "editTrack": "Edit track",
   "@editTrack": {
     "description": "Track menu action that edits the track metadata; not wired yet"

@@ -866,6 +866,124 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareSong => 'Share song';
 
   @override
+  String get shareCardCover => 'Cover';
+
+  @override
+  String get shareCardListening => 'Your listening';
+
+  @override
+  String get shareFormatStory => 'Story';
+
+  @override
+  String get shareFormatSquare => 'Square';
+
+  @override
+  String get shareWithAudio => 'With audio';
+
+  @override
+  String get sharePickLines => 'Pick lines';
+
+  @override
+  String get sharePickLinesHint =>
+      'Tap the first line, then the last one. Up to 4 lines.';
+
+  @override
+  String get shareDone => 'Done';
+
+  @override
+  String get shareStarts => 'Starts';
+
+  @override
+  String get shareEnds => 'Ends';
+
+  @override
+  String shareSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String shareSegmentSummary(int seconds, int total) {
+    return '$seconds s of $total';
+  }
+
+  @override
+  String shareLinesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+      zero: 'No lines',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLineHint =>
+      'Or tap lines: outside the stretch they extend it; on an end, they shorten it.';
+
+  @override
+  String get shareCopyText => 'Copy text';
+
+  @override
+  String get shareAudioFile => 'Audio file';
+
+  @override
+  String get shareCopied => 'Text copied';
+
+  @override
+  String get shareSaved => 'Image saved';
+
+  @override
+  String shareSavedTo(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String get shareSaveFailed => 'Could not save the image';
+
+  @override
+  String get shareShareFailed => 'Could not share';
+
+  @override
+  String get sharePreparing => 'Preparing…';
+
+  @override
+  String get shareNoLyrics => 'No lyrics to pick';
+
+  @override
+  String get shareNoAudio => 'This track has no local audio file';
+
+  @override
+  String get shareJustFound => 'Just found it';
+
+  @override
+  String get shareEarlier => 'One second earlier';
+
+  @override
+  String get shareLater => 'One second later';
+
+  @override
+  String sharePickLinesCount(int selected, int max) {
+    return '$selected of $max';
+  }
+
+  @override
+  String get shareStyleVivid => 'Vivid';
+
+  @override
+  String get shareStyleMuted => 'Muted';
+
+  @override
+  String get shareStyleDark => 'Dark';
+
+  @override
+  String get shareStyleDusk => 'Dusk';
+
+  @override
+  String get shareOpen => 'Open';
+
+  @override
   String get editTrack => 'Edit track';
 
   @override

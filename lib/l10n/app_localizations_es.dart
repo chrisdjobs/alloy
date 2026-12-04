@@ -867,6 +867,124 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareSong => 'Compartir canción';
 
   @override
+  String get shareCardCover => 'Portada';
+
+  @override
+  String get shareCardListening => 'Tu escucha';
+
+  @override
+  String get shareFormatStory => 'Story';
+
+  @override
+  String get shareFormatSquare => 'Cuadrado';
+
+  @override
+  String get shareWithAudio => 'Con audio';
+
+  @override
+  String get sharePickLines => 'Elegir líneas';
+
+  @override
+  String get sharePickLinesHint =>
+      'Toca la primera línea y luego la última. Hasta 4 líneas.';
+
+  @override
+  String get shareDone => 'Listo';
+
+  @override
+  String get shareStarts => 'Empieza';
+
+  @override
+  String get shareEnds => 'Termina';
+
+  @override
+  String shareSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String shareSegmentSummary(int seconds, int total) {
+    return '$seconds s de $total';
+  }
+
+  @override
+  String shareLinesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count líneas',
+      one: '1 línea',
+      zero: 'Sin líneas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLineHint =>
+      'O toca las líneas: fuera del tramo lo amplían; en un extremo, lo acortan.';
+
+  @override
+  String get shareCopyText => 'Copiar texto';
+
+  @override
+  String get shareAudioFile => 'Archivo de audio';
+
+  @override
+  String get shareCopied => 'Texto copiado';
+
+  @override
+  String get shareSaved => 'Imagen guardada';
+
+  @override
+  String shareSavedTo(String path) {
+    return 'Guardada en $path';
+  }
+
+  @override
+  String get shareSaveFailed => 'No se pudo guardar la imagen';
+
+  @override
+  String get shareShareFailed => 'No se pudo compartir';
+
+  @override
+  String get sharePreparing => 'Preparando…';
+
+  @override
+  String get shareNoLyrics => 'No hay letras para elegir';
+
+  @override
+  String get shareNoAudio => 'Esta pista no tiene archivo de audio local';
+
+  @override
+  String get shareJustFound => 'Recién descubierta';
+
+  @override
+  String get shareEarlier => 'Un segundo antes';
+
+  @override
+  String get shareLater => 'Un segundo después';
+
+  @override
+  String sharePickLinesCount(int selected, int max) {
+    return '$selected de $max';
+  }
+
+  @override
+  String get shareStyleVivid => 'Vivo';
+
+  @override
+  String get shareStyleMuted => 'Apagado';
+
+  @override
+  String get shareStyleDark => 'Oscuro';
+
+  @override
+  String get shareStyleDusk => 'Ocaso';
+
+  @override
+  String get shareOpen => 'Abrir';
+
+  @override
   String get editTrack => 'Editar pista';
 
   @override
