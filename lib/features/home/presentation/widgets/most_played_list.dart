@@ -74,7 +74,7 @@ class _MostPlayedListState extends State<MostPlayedList> {
           ),
         ),
         for (var i = 0; i < visible.length; i++)
-          _MostPlayedRow(
+          MostPlayedRow(
             rank: i + 1,
             entry: visible[i],
             onTap: () => widget.onPlay(tracks, i),
@@ -98,11 +98,23 @@ class _MostPlayedListState extends State<MostPlayedList> {
   }
 }
 
-class _MostPlayedRow extends StatelessWidget {
-  const new({required this.rank, required this.entry, required this.onTap});
+/// One ranked row: position, cover, title, artist and play count.
+class MostPlayedRow extends StatelessWidget {
+  /// Creates the row of [entry] at [rank].
+  const new({
+    required this.rank,
+    required this.entry,
+    required this.onTap,
+    super.key,
+  });
 
+  /// Position of the row inside the ranking, starting at one.
   final int rank;
+
+  /// Ranked entry shown by the row.
   final MostPlayedEntry entry;
+
+  /// Plays the ranking from this row.
   final VoidCallback onTap;
 
   @override
