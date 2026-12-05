@@ -194,7 +194,6 @@ class _TrackEditScreenState extends ConsumerState<TrackEditScreen> {
                       controller: _title,
                       label: l10n.trackTitle,
                       enabled: !_saving,
-                      autofocus: true,
                       textCapitalization: TextCapitalization.sentences,
                       onChanged: _changed,
                       onSubmitted: (_) => _save(),
@@ -367,7 +366,7 @@ class _CoverRow extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               TextButton(
                 onPressed: picking ? null : onPick,
                 style: TextButton.styleFrom(
@@ -375,7 +374,7 @@ class _CoverRow extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   foregroundColor: Theme.of(context).colorScheme.primary,
-                  textStyle: AppTextStyles.trackTitle,
+                  textStyle: AppTextStyles.title,
                 ),
                 child: Text(l10n.trackCoverChange),
               ),
@@ -394,7 +393,6 @@ class _EditField extends StatelessWidget {
     required this.label,
     required this.enabled,
     required this.onChanged,
-    this.autofocus = false,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
     this.onSubmitted,
@@ -404,7 +402,6 @@ class _EditField extends StatelessWidget {
   final String label;
   final bool enabled;
   final ValueChanged<String> onChanged;
-  final bool autofocus;
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final ValueChanged<String>? onSubmitted;
@@ -414,7 +411,6 @@ class _EditField extends StatelessWidget {
     return TextField(
       controller: controller,
       enabled: enabled,
-      autofocus: autofocus,
       keyboardType: keyboardType,
       textCapitalization: textCapitalization,
       textInputAction: onSubmitted == null
@@ -425,9 +421,10 @@ class _EditField extends StatelessWidget {
       style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
+        border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          vertical: AppSpacing.lg,
         ),
       ),
     );

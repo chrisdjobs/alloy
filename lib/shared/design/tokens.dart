@@ -252,7 +252,7 @@ abstract final class AppSizing {
   static const double trackDetailsLabelWidth = 96;
 
   /// Cover shown in the cover row of the track editor.
-  static const double trackEditCover = 64;
+  static const double trackEditCover = 80;
 
   /// Height of the save button of the track editor.
   static const double trackEditSave = 48;
