@@ -87,6 +87,15 @@ final class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> updateTrack(Track track) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == track.id) track else existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
   Stream<List<Artist>> artistsStream() => tracksStream().map(artistsFromTracks);
 
   @override

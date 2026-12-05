@@ -47,6 +47,12 @@ abstract interface class LibraryRepository
     Map<String, String?> keepByTrack = const {},
   });
 
+  /// Stores the editable metadata of [track] over the existing row.
+  ///
+  /// Only the fields the listener can edit (title, artist, album and track
+  /// number) change; encoding data, artwork and history stay as they were.
+  Future<Result<void>> updateTrack(Track track);
+
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();
 

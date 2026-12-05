@@ -196,6 +196,31 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> updateTrack(Track track) async {
+    try {
+      await (database.update(
+        database.tracks,
+      )..where((row) => row.id.equals(track.id))).write(
+        TracksCompanion(
+          title: Value(track.title),
+          artist: Value(track.artist),
+          album: Value(track.album),
+          trackNumber: Value(track.trackNumber),
+        ),
+      );
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track changes',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<List<Track>> tracksByIds(List<String> ids) => source.tracksByIds(ids);
 
   @override
