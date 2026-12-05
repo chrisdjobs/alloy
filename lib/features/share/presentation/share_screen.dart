@@ -294,9 +294,7 @@ class _LyricsSection extends StatelessWidget {
         ),
       );
     }
-    final text = state.config.hasLineRange
-        ? l10n.sharePickLinesCount(selectedCount, ShareSession.maxLines)
-        : l10n.shareLinesCount(selectedCount);
+    final text = l10n.shareLinesCount(selectedCount);
     return Text(
       text,
       style: AppTextStyles.trackArtist.copyWith(color: AppColors.textSecondary),

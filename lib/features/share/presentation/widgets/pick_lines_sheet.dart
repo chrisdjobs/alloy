@@ -1,6 +1,5 @@
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
-import 'package:alloy/features/share/presentation/share_session.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -70,8 +69,9 @@ class _PickLinesSheetState extends State<_PickLinesSheet> {
   /// Applies one tap to the range.
   ///
   /// The first tap picks a line. A tap outside the stretch extends it to the
-  /// tapped line, keeping at most [ShareSession.maxLines] lines. A tap on an
-  /// end shortens the stretch, and tapping the only selected line clears it.
+  /// tapped line. A tap on an end shortens the stretch, and tapping the only
+  /// selected line clears it. Lines that do not fit in the segment are dropped
+  /// when the choice is applied.
   void _tap(int index) {
     setState(() {
       if (_first < 0) {
@@ -81,16 +81,10 @@ class _PickLinesSheetState extends State<_PickLinesSheet> {
       }
       if (index < _first) {
         _first = index;
-        if (_last - _first + 1 > ShareSession.maxLines) {
-          _last = _first + ShareSession.maxLines - 1;
-        }
         return;
       }
       if (index > _last) {
         _last = index;
-        if (_last - _first + 1 > ShareSession.maxLines) {
-          _first = _last - ShareSession.maxLines + 1;
-        }
         return;
       }
       if (_first == _last) {
@@ -153,7 +147,7 @@ class _PickLinesSheetState extends State<_PickLinesSheet> {
                         ),
                       ),
                       Text(
-                        l10n.sharePickLinesCount(count, ShareSession.maxLines),
+                        l10n.shareLinesCount(count),
                         style: AppTextStyles.playerMeta.copyWith(
                           color: AppColors.textSecondary,
                         ),

@@ -887,8 +887,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePickLines => 'Pick lines';
 
   @override
-  String get sharePickLinesHint =>
-      'Tap the first line, then the last one. Up to 4 lines.';
+  String get sharePickLinesHint => 'Tap the first line, then the last one.';
 
   @override
   String get shareDone => 'Done';
@@ -969,11 +968,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareLater => 'One second later';
-
-  @override
-  String sharePickLinesCount(int selected, int max) {
-    return '$selected of $max';
-  }
 
   @override
   String get shareStyleVivid => 'Vivid';

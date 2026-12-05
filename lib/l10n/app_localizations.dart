@@ -1566,7 +1566,7 @@ abstract class AppLocalizations {
   /// Explanation at the top of the pick lines sheet
   ///
   /// In en, this message translates to:
-  /// **'Tap the first line, then the last one. Up to 4 lines.'**
+  /// **'Tap the first line, then the last one.'**
   String get sharePickLinesHint;
 
   /// Confirms the lyric lines chosen in the sheet
@@ -1694,12 +1694,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One second later'**
   String get shareLater;
-
-  /// Chosen lyric lines against the cap, such as 4 of 4
-  ///
-  /// In en, this message translates to:
-  /// **'{selected} of {max}'**
-  String sharePickLinesCount(int selected, int max);
 
   /// Share card style with a vivid cover-derived gradient
   ///

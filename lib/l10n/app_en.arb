@@ -1161,7 +1161,7 @@
   "@sharePickLines": {
     "description": "Opens the sheet that chooses the lyric lines of the card"
   },
-  "sharePickLinesHint": "Tap the first line, then the last one. Up to 4 lines.",
+  "sharePickLinesHint": "Tap the first line, then the last one.",
   "@sharePickLinesHint": {
     "description": "Explanation at the top of the pick lines sheet"
   },
@@ -1271,18 +1271,6 @@
   "shareLater": "One second later",
   "@shareLater": {
     "description": "Tooltip of the button that moves the segment end forward"
-  },
-  "sharePickLinesCount": "{selected} of {max}",
-  "@sharePickLinesCount": {
-    "description": "Chosen lyric lines against the cap, such as 4 of 4",
-    "placeholders": {
-      "selected": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
   },
   "shareStyleVivid": "Vivid",
   "@shareStyleVivid": {

@@ -38,9 +38,6 @@ enum ShareActionOutcome {
 /// results are dropped, so dragging a time control never paints an old card.
 @riverpod
 class ShareSession extends _$ShareSession {
-  /// Longest lyric line range the card accepts.
-  static const int maxLines = 4;
-
   /// Width of the preview render; height follows the chosen format.
   static const int _previewWidth = 720;
 
@@ -99,16 +96,14 @@ class ShareSession extends _$ShareSession {
   ///
   /// An explicit range wins. Otherwise the lines inside the chosen segment are
   /// used when audio travels with the card; without audio the default 0-30 s
-  /// window is used. Never more than [maxLines].
+  /// window is used. Every line that starts inside the window is drawn, so the
+  /// count follows the segment length instead of a fixed cap.
   List<LyricLine> _linesFor(ShareConfig config, List<LyricLine> synced) {
     if (synced.isEmpty) return const <LyricLine>[];
     if (config.hasLineRange) {
       final first = config.firstLine.clamp(0, synced.length - 1);
       final last = config.lastLine.clamp(first, synced.length - 1);
       return synced.sublist(first, last + 1);
-    }
-    if (_track.duration == null) {
-      return synced.take(maxLines).toList(growable: false);
     }
     final start = config.withAudio ? config.start : Duration.zero;
     final end = config.withAudio ? config.end : _defaultEnd;
@@ -117,7 +112,6 @@ class ShareSession extends _$ShareSession {
       if (line.start >= end) break;
       if (line.start < start) continue;
       lines.add(line);
-      if (lines.length == maxLines) break;
     }
     return lines;
   }
@@ -259,10 +253,11 @@ class ShareSession extends _$ShareSession {
 
   /// Draws only the lyric lines between [first] and [last].
   ///
-  /// The range never exceeds [maxLines] and never leaves the loaded lyrics.
-  /// Choosing lines also moves the time: the segment starts at the first
-  /// chosen line, so a listener at the beginning can pick lines from the
-  /// middle and the audio follows.
+  /// The range never leaves the loaded lyrics. Choosing lines also moves the
+  /// time: the segment starts at the first chosen line, so a listener at the
+  /// beginning can pick lines from the middle and the audio follows. Lines
+  /// that start past the segment end are dropped, keeping the card and the
+  /// audio on the same stretch.
   void setLineRange(int first, int last) {
     final synced = state.lyrics;
     if (synced.isEmpty) return;
@@ -273,11 +268,11 @@ class ShareSession extends _$ShareSession {
       from = to;
       to = swap;
     }
-    if (to - from + 1 > maxLines) to = from + maxLines - 1;
-    _update(
-      _segmentStartingAt(synced[from].start)
-          .copyWith(firstLine: from, lastLine: to),
-    );
+    final segment = _segmentStartingAt(synced[from].start);
+    while (to > from && synced[to].start >= segment.end) {
+      to--;
+    }
+    _update(segment.copyWith(firstLine: from, lastLine: to));
   }
 
   /// The current segment moved so it starts at [start], keeping its length.
@@ -498,7 +493,7 @@ final class ShareState {
   /// Synced lyrics of the track; empty while loading or when it has none.
   final List<LyricLine> lyrics;
 
-  /// Lines the card draws, already capped and chosen from [lyrics].
+  /// Lines the card draws: the chosen range or those inside the segment.
   final List<LyricLine> lines;
 
   /// Whether the lyrics are still being resolved.

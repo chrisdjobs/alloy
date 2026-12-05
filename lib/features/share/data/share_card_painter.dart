@@ -171,11 +171,17 @@ final class ShareCardPainter {
           if (artist != null) _CardItem(painter: artist, gap: 10 * _s),
         ];
       case ShareCard.lyrics:
-        final lyrics = _lyrics();
+        final footer = _footer();
+        final top = size.height * (_story ? 0.15 : 0.13);
+        final bottom = size.height * (_story ? 0.87 : 0.85);
+        final footerGap = 64 * _s;
+        final lyrics = _lyrics(
+          math.max(0, bottom - top - footer.height - footerGap),
+        );
         return [
           for (var index = 0; index < lyrics.length; index++)
             _CardItem(painter: lyrics[index], gap: (index == 0 ? 0 : 12) * _s),
-          _CardItem(custom: _footer(), gap: lyrics.isEmpty ? 0 : 64 * _s),
+          _CardItem(custom: footer, gap: lyrics.isEmpty ? 0 : footerGap),
         ];
       case ShareCard.listening:
         final artist = _artist();
@@ -314,24 +320,47 @@ final class ShareCardPainter {
     );
   }
 
-  List<TextPainter> _lyrics() {
-    final painters = <TextPainter>[];
-    for (final line in data.lines) {
-      final text = line.text.trim();
-      if (text.isEmpty) continue;
-      painters.add(
+  /// Draws every line of the segment and shrinks the type until they fit.
+  ///
+  /// The segment caps the duration, not the number of lines: a fast verse can
+  /// fill the card, so the font scales down instead of dropping lines.
+  List<TextPainter> _lyrics(double maxHeight) {
+    final texts = [
+      for (final line in data.lines)
+        if (line.text.trim().isNotEmpty) line.text.trim(),
+    ];
+    if (texts.isEmpty) return const <TextPainter>[];
+    const gapRatio = 12;
+    final gap = gapRatio * _s;
+    final baseSize = (_story ? 50 : 34) * _s;
+    final base = _layoutLyrics(texts, baseSize);
+    final baseHeight = _lyricsHeight(base, gap);
+    if (baseHeight <= maxHeight || baseHeight <= 0) return base;
+    // Heights scale with the font size while the gaps stay fixed, so only the
+    // glyph height has to fit in what the gaps leave.
+    final glyphs = base.fold<double>(0, (sum, painter) => sum + painter.height);
+    final glyphRoom = math
+        .max(1, maxHeight - gap * (texts.length - 1))
+        .toDouble();
+    final scale = (glyphRoom / glyphs).clamp(0.45, 1.0);
+    return _layoutLyrics(texts, baseSize * scale);
+  }
+
+  List<TextPainter> _layoutLyrics(List<String> texts, double fontSize) {
+    return [
+      for (var index = 0; index < texts.length; index++)
         _text(
-          text,
-          fontSize: (_story ? 50 : 34) * _s,
+          texts[index],
+          fontSize: fontSize,
           weight: FontWeight.w500,
-          color: painters.isEmpty
-              ? const Color(0xF2FFFFFF)
-              : const Color(0xA6FFFFFF),
+          color: index == 0 ? const Color(0xF2FFFFFF) : const Color(0xA6FFFFFF),
         ),
-      );
-      if (painters.length == 4) break;
-    }
-    return painters;
+    ];
+  }
+
+  double _lyricsHeight(List<TextPainter> painters, double gap) {
+    return painters.fold<double>(0, (sum, painter) => sum + painter.height) +
+        gap * math.max(0, painters.length - 1);
   }
 
   void _paintCover(ui.Rect rect) {
