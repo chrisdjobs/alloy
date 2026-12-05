@@ -86,7 +86,12 @@ LocalAudioTags _readTags(String path, Map<String, Uint8List?> folderCovers) {
           : title,
       artist: _clean(metadata.artist),
       album: _clean(metadata.album),
+      albumArtist: _clean(metadata.albumArtist),
+      genre: metadata.genres.isEmpty ? null : _clean(metadata.genres.first),
+      year: metadata.year?.year,
       trackNumber: metadata.trackNumber,
+      trackTotal: metadata.trackTotal,
+      discNumber: metadata.discNumber,
       durationMs: metadata.duration?.inMilliseconds,
       sampleRateHz: metadata.sampleRate,
       // The reader reports bits per second across formats.

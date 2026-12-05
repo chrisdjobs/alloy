@@ -10,9 +10,17 @@ CREATE TABLE tracks (
     title TEXT NOT NULL,
     artist TEXT,
     album TEXT,
+    album_artist TEXT,
+    genre TEXT,
+    year INTEGER,
     track_number INTEGER,
+    track_total INTEGER,
+    disc_number INTEGER,
     duration_ms INTEGER,
     artwork_ref TEXT,
+    -- Cover picked by the listener; wins over the embedded one and survives
+    -- rescans. Kept in the app, never written to the file.
+    custom_artwork_ref TEXT,
     sample_rate_hz INTEGER,
     bitrate_kbps INTEGER,
     format TEXT,

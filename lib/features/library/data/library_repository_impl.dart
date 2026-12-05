@@ -205,7 +205,12 @@ final class LibraryRepositoryImpl implements LibraryRepository {
           title: Value(track.title),
           artist: Value(track.artist),
           album: Value(track.album),
+          albumArtist: Value(track.albumArtist),
+          genre: Value(track.genre),
+          year: Value(track.year),
           trackNumber: Value(track.trackNumber),
+          trackTotal: Value(track.trackTotal),
+          discNumber: Value(track.discNumber),
         ),
       );
       return const Ok<void>(null);
