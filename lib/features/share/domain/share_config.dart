@@ -7,7 +7,7 @@ final class ShareConfig {
   /// Creates a configuration with the feed defaults.
   const new({
     this.card = ShareCard.cover,
-    this.format = ShareFormat.square,
+    this.format = ShareFormat.story,
     this.style = ShareStyle.vivid,
     this.withAudio = true,
     this.start = Duration.zero,

@@ -244,13 +244,17 @@ class _SegmentWaveformState extends State<_SegmentWaveform> {
     final x = details.localPosition.dx;
     final left = _x(widget.start);
     final right = _x(widget.end);
-    if ((x - left).abs() <= _handleHit) {
+    final span = right - left;
+    // The middle of a short stretch must stay draggable: an end only takes
+    // over the outer quarter of the selection.
+    final edge = math.min(_handleHit, span / 4);
+    if ((x - left).abs() <= edge) {
       _mode = _DragMode.start;
-    } else if ((x - right).abs() <= _handleHit) {
+    } else if ((x - right).abs() <= edge) {
       _mode = _DragMode.end;
     } else {
       _mode = _DragMode.move;
-      _grab = x >= left && x <= right ? x - left : (right - left) / 2;
+      _grab = x >= left && x <= right ? x - left : span / 2;
     }
   }
 
@@ -281,6 +285,7 @@ class _SegmentWaveformState extends State<_SegmentWaveform> {
           onHorizontalDragUpdate: _onDragUpdate,
           onHorizontalDragEnd: (_) => _endDrag(),
           onHorizontalDragCancel: _endDrag,
+          onTapUp: (details) => widget.onMove(_time(details.localPosition.dx)),
           child: SizedBox(
             height: AppSizing.waveformHeight,
             child: CustomPaint(
@@ -329,6 +334,19 @@ class _WaveformPainter extends CustomPainter {
     final total = duration.inMilliseconds;
     if (total <= 0 || size.width <= 0) return;
 
+    final from = size.width * start.inMilliseconds / total;
+    final to = size.width * end.inMilliseconds / total;
+    final hasSelection = to - from > 2;
+
+    // Rectangular band under the bars: the stretch reads as a range inside
+    // the seek bar, not as a pill floating on top of it.
+    if (hasSelection) {
+      canvas.drawRect(
+        Rect.fromLTRB(from, 0, to, size.height),
+        Paint()..color = accent.withValues(alpha: 0.16),
+      );
+    }
+
     final random = math.Random(seed);
     const step = _barWidth + _barGap;
     final count = math.max(1, (size.width / step).floor());
@@ -349,34 +367,15 @@ class _WaveformPainter extends CustomPainter {
       );
     }
 
-    final from = size.width * start.inMilliseconds / total;
-    final to = size.width * end.inMilliseconds / total;
-    if (to - from <= 2) return;
+    if (!hasSelection) return;
 
+    // Square end handles; rounded caps made the selection look like a bubble.
+    final handle = Paint()..color = accent;
     canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(from, 0, to, size.height),
-          radius,
-        ),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = accent,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(from, 0, _handleWidth, size.height),
-          const Radius.circular(_handleWidth / 2),
-        ),
-        Paint()..color = accent,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(to - _handleWidth, 0, _handleWidth, size.height),
-          const Radius.circular(_handleWidth / 2),
-        ),
-        Paint()..color = accent,
+      ..drawRect(Rect.fromLTWH(from, 0, _handleWidth, size.height), handle)
+      ..drawRect(
+        Rect.fromLTWH(to - _handleWidth, 0, _handleWidth, size.height),
+        handle,
       );
   }
 
