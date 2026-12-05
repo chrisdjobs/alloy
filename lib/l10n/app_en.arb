@@ -1219,7 +1219,7 @@
   },
   "useAsRingtone": "Use as ringtone",
   "@useAsRingtone": {
-    "description": "Track menu action that sets the track as the phone ringtone; shows a coming-soon notice for now"
+    "description": "Track menu action that sets the track as the phone ringtone"
   },
   "hideFromLibrary": "Hide from Library",
   "@hideFromLibrary": {
@@ -1229,14 +1229,22 @@
   "@hideFromStatistics": {
     "description": "Track menu action that hides the track from the statistics"
   },
-  "useAsRingtoneComingSoon": "Setting \"{title}\" as your ringtone is coming soon.",
-  "@useAsRingtoneComingSoon": {
-    "description": "Notice shown when the ringtone action is not available yet",
+  "ringtoneApplied": "\"{title}\" is now your ringtone.",
+  "@ringtoneApplied": {
+    "description": "Confirmation after the track becomes the system ringtone",
     "placeholders": {
       "title": {
         "type": "String"
       }
     }
+  },
+  "ringtonePermissionRequired": "Allow Alloy to change system settings, then choose the track again.",
+  "@ringtonePermissionRequired": {
+    "description": "Notice after sending the user to grant the WRITE_SETTINGS capability"
+  },
+  "ringtoneUnsupported": "Changing the ringtone is only available on Android 10 and later.",
+  "@ringtoneUnsupported": {
+    "description": "Notice when the host cannot change the system ringtone"
   },
   "trackHiddenFromLibrary": "\"{title}\" is hidden from the library.",
   "@trackHiddenFromLibrary": {

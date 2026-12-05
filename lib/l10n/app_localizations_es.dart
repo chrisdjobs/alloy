@@ -940,9 +940,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hideFromStatistics => 'Ocultar de las estadísticas';
 
   @override
-  String useAsRingtoneComingSoon(String title) {
-    return 'Usar «$title» como tono de llamada llegará pronto.';
+  String ringtoneApplied(String title) {
+    return '«$title» es ahora tu tono de llamada.';
   }
+
+  @override
+  String get ringtonePermissionRequired =>
+      'Permite que Alloy cambie los ajustes del sistema y vuelve a elegir la pista.';
+
+  @override
+  String get ringtoneUnsupported =>
+      'Cambiar el tono de llamada solo está disponible en Android 10 o posterior.';
 
   @override
   String trackHiddenFromLibrary(String title) {

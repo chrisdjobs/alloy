@@ -939,9 +939,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideFromStatistics => 'Hide from statistics';
 
   @override
-  String useAsRingtoneComingSoon(String title) {
-    return 'Setting \"$title\" as your ringtone is coming soon.';
+  String ringtoneApplied(String title) {
+    return '\"$title\" is now your ringtone.';
   }
+
+  @override
+  String get ringtonePermissionRequired =>
+      'Allow Alloy to change system settings, then choose the track again.';
+
+  @override
+  String get ringtoneUnsupported =>
+      'Changing the ringtone is only available on Android 10 and later.';
 
   @override
   String trackHiddenFromLibrary(String title) {

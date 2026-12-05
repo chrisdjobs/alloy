@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
@@ -8,6 +9,7 @@ import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
+import 'package:alloy/features/library/presentation/ringtone_setter_provider.dart';
 import 'package:alloy/features/library/presentation/track_details_sheet.dart';
 import 'package:alloy/features/library/presentation/track_options_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -168,12 +170,7 @@ class TrackTile extends ConsumerWidget {
           message: l10n.comingSoon,
         );
       case TrackMenuAction.useAsRingtone:
-        _showNotice(
-          ScaffoldMessenger.of(context),
-          icon: context.icons.ringtone,
-          color: Theme.of(context).colorScheme.primary,
-          message: l10n.useAsRingtoneComingSoon(track.title),
-        );
+        unawaited(_setRingtone(context, ref, l10n));
       case TrackMenuAction.hideFromLibrary:
         unawaited(_setHidden(context, ref, l10n, library: true));
       case TrackMenuAction.hideFromStatistics:
@@ -221,6 +218,38 @@ class TrackTile extends ConsumerWidget {
       color: accent,
       message: failed ? l10n.error : message,
     );
+  }
+
+  /// Makes [track] the system ringtone when the host allows it.
+  ///
+  /// The messenger is taken before the platform round trip: on Android the
+  /// answer can arrive after the user comes back from the settings screen.
+  Future<void> _setRingtone(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final icons = context.icons;
+    final accent = Theme.of(context).colorScheme.primary;
+    final outcome = await ref
+        .read(ringtoneSetterProvider)
+        .setRingtone(path: track.sourceItemId, title: track.title);
+    if (!messenger.mounted) return;
+
+    final (icon, message) = switch (outcome) {
+      RingtoneOutcome.applied => (
+        icons.ringtone,
+        l10n.ringtoneApplied(track.title),
+      ),
+      RingtoneOutcome.permissionRequired => (
+        icons.settings,
+        l10n.ringtonePermissionRequired,
+      ),
+      RingtoneOutcome.unsupported => (icons.error, l10n.ringtoneUnsupported),
+      RingtoneOutcome.failed => (icons.error, l10n.error),
+    };
+    _showNotice(messenger, icon: icon, color: accent, message: message);
   }
 
   /// Shows a short notice with one leading icon.

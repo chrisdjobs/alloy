@@ -1647,7 +1647,7 @@ abstract class AppLocalizations {
   /// **'Never yet'**
   String get detailNever;
 
-  /// Track menu action that sets the track as the phone ringtone; shows a coming-soon notice for now
+  /// Track menu action that sets the track as the phone ringtone
   ///
   /// In en, this message translates to:
   /// **'Use as ringtone'**
@@ -1665,11 +1665,23 @@ abstract class AppLocalizations {
   /// **'Hide from statistics'**
   String get hideFromStatistics;
 
-  /// Notice shown when the ringtone action is not available yet
+  /// Confirmation after the track becomes the system ringtone
   ///
   /// In en, this message translates to:
-  /// **'Setting \"{title}\" as your ringtone is coming soon.'**
-  String useAsRingtoneComingSoon(String title);
+  /// **'\"{title}\" is now your ringtone.'**
+  String ringtoneApplied(String title);
+
+  /// Notice after sending the user to grant the WRITE_SETTINGS capability
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Alloy to change system settings, then choose the track again.'**
+  String get ringtonePermissionRequired;
+
+  /// Notice when the host cannot change the system ringtone
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the ringtone is only available on Android 10 and later.'**
+  String get ringtoneUnsupported;
 
   /// Confirmation after hiding a track from the library browse
   ///
