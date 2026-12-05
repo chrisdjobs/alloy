@@ -83,6 +83,9 @@ abstract interface class LibraryRepository
   /// Plays of every track since [from], keyed by track id.
   Future<Map<String, int>> playCounts(DateTime from);
 
+  /// Number of plays ever recorded for [trackId].
+  Future<int> playCount(String trackId);
+
   /// Plays per local day between [from] and [to], keyed by midnight of the day.
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to);
 

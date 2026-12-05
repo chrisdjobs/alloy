@@ -315,6 +315,17 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   @override
+  Future<int> playCount(String trackId) async {
+    final rows = await database
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM play_history WHERE track_id = ?',
+          variables: [Variable.withString(trackId)],
+        )
+        .get();
+    return rows.first.read<int>('c');
+  }
+
+  @override
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async {
     final rows =
         await (database.select(database.playHistory)..where(

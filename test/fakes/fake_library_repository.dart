@@ -153,6 +153,9 @@ final class FakeLibraryRepository implements LibraryRepository {
   Future<Map<String, int>> playCounts(DateTime from) async => playCountsResult;
 
   @override
+  Future<int> playCount(String trackId) async => recordedPlays[trackId] ?? 0;
+
+  @override
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async =>
       dailyPlaysResult;
 
