@@ -914,6 +914,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Arrastra la selección para moverla y sus extremos para recortarla.';
 
   @override
+  String get sharePreview => 'Escuchar';
+
+  @override
+  String get shareStopPreview => 'Detener';
+
+  @override
+  String get sharePreviewUnavailable =>
+      'Reproduce este tema para escuchar el tramo';
+
+  @override
   String shareLinesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

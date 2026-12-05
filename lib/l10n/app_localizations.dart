@@ -1605,6 +1605,24 @@ abstract class AppLocalizations {
   /// **'Drag the selection to move it; drag its ends to trim it.'**
   String get shareSegmentHint;
 
+  /// Plays the chosen audio segment before sharing
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get sharePreview;
+
+  /// Stops the audio segment preview
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get shareStopPreview;
+
+  /// Snackbar shown when the shared track is not the one loaded in the player
+  ///
+  /// In en, this message translates to:
+  /// **'Play this track to preview its segment'**
+  String get sharePreviewUnavailable;
+
   /// Number of lyric lines inside the shared segment
   ///
   /// In en, this message translates to:

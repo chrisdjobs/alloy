@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/share/domain/segment_preview.dart';
 import 'package:alloy/features/share/domain/share_card.dart';
 import 'package:alloy/features/share/domain/share_service_ref.dart';
 import 'package:alloy/features/share/presentation/share_session.dart';
@@ -24,13 +25,26 @@ class ShareScreen extends ConsumerStatefulWidget {
   ///
   /// [startAt] is where playback was when the screen opened; the segment
   /// starts a couple of seconds before it. Null when [track] is not playing.
-  const new({required this.track, this.startAt, super.key});
+  /// [canPreview] says whether [segmentPreview] can sound [track] right now.
+  const new({
+    required this.track,
+    this.startAt,
+    this.canPreview = false,
+    this.segmentPreview,
+    super.key,
+  });
 
   /// Track that is shared.
   final Track track;
 
   /// Playback position when the screen opened, or null without one.
   final Duration? startAt;
+
+  /// Whether the player holds [track], so its segment can be previewed.
+  final bool canPreview;
+
+  /// Preview of the chosen audio stretch; null when the screen cannot play.
+  final SegmentPreview? segmentPreview;
 
   @override
   ConsumerState<ShareScreen> createState() => _ShareScreenState();
@@ -43,8 +57,45 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   /// afterwards must not be overridden.
   var _anchored = false;
 
+  /// Whether the chosen stretch is sounding through the preview.
+  var _previewing = false;
+  StreamSubscription<bool>? _previewSubscription;
+
   ShareSession get _session =>
       ref.read(shareSessionProvider(widget.track).notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _listenToPreview();
+  }
+
+  @override
+  void didUpdateWidget(ShareScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.segmentPreview != widget.segmentPreview) {
+      unawaited(_previewSubscription?.cancel());
+      _listenToPreview();
+    }
+  }
+
+  @override
+  void dispose() {
+    final preview = widget.segmentPreview;
+    if (preview != null) unawaited(preview.stop());
+    unawaited(_previewSubscription?.cancel());
+    super.dispose();
+  }
+
+  void _listenToPreview() {
+    _previewing = widget.segmentPreview?.playing ?? false;
+    _previewSubscription = widget.segmentPreview?.playingStream.listen((
+      playing,
+    ) {
+      if (!mounted) return;
+      setState(() => _previewing = playing);
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -74,7 +125,41 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     _session.startFromPosition(startAt);
   }
 
+  /// Plays or stops the chosen stretch.
+  Future<void> _togglePreview() async {
+    final preview = widget.segmentPreview;
+    if (preview == null) return;
+    if (_previewing) {
+      await preview.stop();
+      return;
+    }
+    final config = ref.read(shareSessionProvider(widget.track)).config;
+    final started = await preview.play(
+      widget.track,
+      start: config.start,
+      end: config.end,
+    );
+    if (!started && mounted) {
+      _show(AppLocalizations.of(context).sharePreviewUnavailable);
+    }
+  }
+
+  /// Stops a running preview before the stretch it was playing changes.
+  Future<void> _stopPreview() async {
+    final preview = widget.segmentPreview;
+    if (preview == null || !_previewing) return;
+    setState(() => _previewing = false);
+    await preview.stop();
+  }
+
+  /// Applies a time change; moving the stretch also ends its preview.
+  void _changeTime(void Function() change) {
+    unawaited(_stopPreview());
+    change();
+  }
+
   Future<void> _pickLines() async {
+    unawaited(_stopPreview());
     final state = ref.read(shareSessionProvider(widget.track));
     final picked = await showPickLinesSheet(
       context,
@@ -205,7 +290,10 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                   ShareAudioSwitch(
                     value: state.config.withAudio,
                     enabled: state.canExtractAudio,
-                    onChanged: _session.setWithAudio,
+                    onChanged: (value) {
+                      if (!value) unawaited(_stopPreview());
+                      _session.setWithAudio(value);
+                    },
                   ),
                   if (state.config.withAudio && duration != null) ...[
                     const SizedBox(height: AppSpacing.lg),
@@ -213,10 +301,18 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                       trackId: widget.track.id,
                       duration: duration,
                       config: state.config,
-                      onCap: _session.setSegmentCap,
-                      onStart: _session.setSegmentStart,
-                      onEnd: _session.setSegmentEnd,
-                      onMove: _session.moveSegment,
+                      previewing: _previewing,
+                      canPreview:
+                          widget.canPreview && widget.segmentPreview != null,
+                      onPreview: () => unawaited(_togglePreview()),
+                      onCap: (cap) =>
+                          _changeTime(() => _session.setSegmentCap(cap)),
+                      onStart: (time) =>
+                          _changeTime(() => _session.setSegmentStart(time)),
+                      onEnd: (time) =>
+                          _changeTime(() => _session.setSegmentEnd(time)),
+                      onMove: (time) =>
+                          _changeTime(() => _session.moveSegment(time)),
                     ),
                   ],
                   if (state.config.card == ShareCard.lyrics) ...[

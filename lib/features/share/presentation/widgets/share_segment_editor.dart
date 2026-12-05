@@ -22,6 +22,9 @@ class ShareSegmentEditor extends StatelessWidget {
     required this.trackId,
     required this.duration,
     required this.config,
+    required this.previewing,
+    required this.canPreview,
+    required this.onPreview,
     required this.onCap,
     required this.onStart,
     required this.onEnd,
@@ -37,6 +40,15 @@ class ShareSegmentEditor extends StatelessWidget {
 
   /// Chosen range and preset cap.
   final ShareConfig config;
+
+  /// Whether the stretch is sounding right now.
+  final bool previewing;
+
+  /// Whether playback can sound the stretch.
+  final bool canPreview;
+
+  /// Plays or stops the preview of the stretch.
+  final VoidCallback onPreview;
 
   /// Picked a new length preset.
   final ValueChanged<Duration> onCap;
@@ -57,6 +69,7 @@ class ShareSegmentEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
+    final icons = context.icons;
     final selectedCap = config.segmentCap.inSeconds;
     final length = config.length;
     final atMin = length <= ShareSession.minSegment;
@@ -118,11 +131,28 @@ class ShareSegmentEditor extends StatelessWidget {
             ),
           ],
         ),
-        Text(
-          l10n.shareSegmentSummary(length.inSeconds, selectedCap),
-          style: AppTextStyles.trackArtist.copyWith(
-            color: AppColors.textSecondary,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.shareSegmentSummary(length.inSeconds, selectedCap),
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            if (canPreview)
+              TextButton.icon(
+                onPressed: onPreview,
+                icon: Icon(
+                  previewing ? icons.stop : icons.play,
+                  size: AppSizing.chipIcon,
+                ),
+                label: Text(
+                  previewing ? l10n.shareStopPreview : l10n.sharePreview,
+                ),
+              ),
+          ],
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(

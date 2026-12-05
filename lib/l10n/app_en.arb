@@ -1202,6 +1202,18 @@
   "@shareSegmentHint": {
     "description": "Explanation under the audio segment waveform"
   },
+  "sharePreview": "Preview",
+  "@sharePreview": {
+    "description": "Plays the chosen audio segment before sharing"
+  },
+  "shareStopPreview": "Stop",
+  "@shareStopPreview": {
+    "description": "Stops the audio segment preview"
+  },
+  "sharePreviewUnavailable": "Play this track to preview its segment",
+  "@sharePreviewUnavailable": {
+    "description": "Snackbar shown when the shared track is not the one loaded in the player"
+  },
   "shareLinesCount": "{count, plural, =0{No lines} =1{1 line} other{{count} lines}}",
   "@shareLinesCount": {
     "description": "Number of lyric lines inside the shared segment",

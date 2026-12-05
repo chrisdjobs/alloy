@@ -913,6 +913,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag the selection to move it; drag its ends to trim it.';
 
   @override
+  String get sharePreview => 'Preview';
+
+  @override
+  String get shareStopPreview => 'Stop';
+
+  @override
+  String get sharePreviewUnavailable =>
+      'Play this track to preview its segment';
+
+  @override
   String shareLinesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

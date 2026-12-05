@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alloy/app/branch_fade.dart';
+import 'package:alloy/app/player_segment_preview.dart';
 import 'package:alloy/app/shell.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
@@ -456,7 +457,19 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
               final startAt = playback?.track?.id == track.id
                   ? playback?.position
                   : null;
-              return ShareScreen(track: track, startAt: startAt);
+              // Following the loaded track hides the preview as soon as
+              // playback moves on; position ticks do not rebuild the route.
+              final canPreview = ref.watch(
+                playerProvider.select(
+                  (value) => value.value?.track?.id == track.id,
+                ),
+              );
+              return ShareScreen(
+                track: track,
+                startAt: startAt,
+                canPreview: canPreview,
+                segmentPreview: ref.read(segmentPreviewProvider),
+              );
             },
           );
         },
