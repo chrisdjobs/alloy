@@ -878,7 +878,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackAlbum => 'Album';
 
   @override
-  String get trackNumber => 'Track number';
+  String get trackAlbumArtist => 'Album artist';
+
+  @override
+  String get trackGenre => 'Genre';
+
+  @override
+  String get trackYear => 'Year';
+
+  @override
+  String get trackNumber => 'Track';
+
+  @override
+  String get trackDisc => 'Disc';
+
+  @override
+  String get trackCover => 'Cover';
+
+  @override
+  String get trackCoverHint =>
+      'Only this song; kept in Alloy, the file isn\'t changed.';
+
+  @override
+  String get trackCoverChange => 'Change';
 
   @override
   String get details => 'Details';

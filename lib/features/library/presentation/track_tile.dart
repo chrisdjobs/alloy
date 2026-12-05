@@ -9,7 +9,6 @@ import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/track_details_sheet.dart';
-import 'package:alloy/features/library/presentation/track_edit_sheet.dart';
 import 'package:alloy/features/library/presentation/track_options_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
@@ -159,7 +158,7 @@ class TrackTile extends ConsumerWidget {
       case TrackMenuAction.details:
         unawaited(showTrackDetailsSheet(context, track));
       case TrackMenuAction.edit:
-        unawaited(showTrackEditSheet(context, track));
+        unawaited(context.push('/track-edit', extra: track));
       case TrackMenuAction.share:
       case TrackMenuAction.useAsRingtone:
       case TrackMenuAction.hideFromLibrary:

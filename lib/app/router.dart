@@ -6,12 +6,14 @@ import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
 import 'package:alloy/features/home/presentation/top_played_screen.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/duplicates_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
 import 'package:alloy/features/library/presentation/lyrics_screen.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/search_screen.dart';
+import 'package:alloy/features/library/presentation/track_edit_screen.dart';
 import 'package:alloy/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -77,6 +79,15 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
             );
           },
         ),
+      ),
+      // The editor covers the whole shell, so the bottom bar and the player
+      // stay out of the way while the listener types.
+      GoRoute(
+        path: '/track-edit',
+        builder: (context, state) => switch (state.extra) {
+          final Track track => TrackEditScreen(track: track),
+          _ => const Scaffold(),
+        },
       ),
       StatefulShellRoute(
         navigatorContainerBuilder: fadeBranchContainer,

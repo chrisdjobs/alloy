@@ -1521,35 +1521,77 @@ abstract class AppLocalizations {
   /// **'Share song'**
   String get shareSong;
 
-  /// Track menu action that opens the track metadata editor
+  /// Title of the screen that edits the metadata of a track
   ///
   /// In en, this message translates to:
   /// **'Edit track'**
   String get editTrack;
 
-  /// Label of the title field of the track edit sheet
+  /// Label of the title field of the track editor
   ///
   /// In en, this message translates to:
   /// **'Title'**
   String get trackTitle;
 
-  /// Label of the artist field of the track edit sheet
+  /// Label of the artist field of the track editor
   ///
   /// In en, this message translates to:
   /// **'Artist'**
   String get trackArtist;
 
-  /// Label of the album field of the track edit sheet
+  /// Label of the album field of the track editor
   ///
   /// In en, this message translates to:
   /// **'Album'**
   String get trackAlbum;
 
-  /// Label of the track number field of the track edit sheet
+  /// Label of the album artist field of the track editor
   ///
   /// In en, this message translates to:
-  /// **'Track number'**
+  /// **'Album artist'**
+  String get trackAlbumArtist;
+
+  /// Label of the genre field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get trackGenre;
+
+  /// Label of the release year field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get trackYear;
+
+  /// Label of the track field, written as number/total
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
   String get trackNumber;
+
+  /// Label of the disc number field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Disc'**
+  String get trackDisc;
+
+  /// Title of the cover row of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get trackCover;
+
+  /// Explains that a picked cover stays in the app and never rewrites the file
+  ///
+  /// In en, this message translates to:
+  /// **'Only this song; kept in Alloy, the file isn\'t changed.'**
+  String get trackCoverHint;
+
+  /// Action that picks a new cover for the track
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get trackCoverChange;
 
   /// Track menu action that shows the technical details of the track
   ///

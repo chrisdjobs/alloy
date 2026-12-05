@@ -251,6 +251,12 @@ abstract final class AppSizing {
   /// Width of the label column of the track details sheet.
   static const double trackDetailsLabelWidth = 96;
 
+  /// Cover shown in the cover row of the track editor.
+  static const double trackEditCover = 64;
+
+  /// Height of the save button of the track editor.
+  static const double trackEditSave = 48;
+
   /// Icon size inside a filter chip.
   static const double chipIcon = 16;
 
