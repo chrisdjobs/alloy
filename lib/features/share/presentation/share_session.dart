@@ -50,6 +50,10 @@ class ShareSession extends _$ShareSession {
   /// Shortest segment the time controls allow.
   static const Duration minSegment = Duration(seconds: 1);
 
+  /// How far before the playback position the segment starts when the share
+  /// screen opens.
+  static const Duration _positionLeadIn = Duration(seconds: 2);
+
   /// Longest default segment; matches the 30 s preset.
   static const Duration _defaultSegment = Duration(seconds: 30);
 
@@ -142,6 +146,29 @@ class ShareSession extends _$ShareSession {
     _update(state.config.copyWith(withAudio: value));
   }
 
+  /// Anchors the segment to [position], where playback currently is.
+  ///
+  /// The segment starts a couple of seconds before the listener and keeps the
+  /// chosen cap, clamped to the track. This is a time choice, so an explicit
+  /// line range is dropped and the lines follow the segment again.
+  void startFromPosition(Duration position) {
+    final config = state.config;
+    final duration = _track.duration;
+    var start = position - _positionLeadIn;
+    if (start < Duration.zero) start = Duration.zero;
+    var end = start + config.segmentCap;
+    if (duration != null && end > duration) {
+      end = duration;
+      start = end - config.segmentCap;
+      if (start < Duration.zero) start = Duration.zero;
+    }
+    if (end - start < minSegment) {
+      end = start + minSegment;
+      if (duration != null && end > duration) end = duration;
+    }
+    _update(config.copyWith(start: start, end: end, clearLineRange: true));
+  }
+
   /// Applies one of the 10, 15 or 30 second presets.
   ///
   /// The segment takes the whole preset length unless the track is shorter;
@@ -160,7 +187,10 @@ class ShareSession extends _$ShareSession {
       end = start + minSegment;
       if (duration != null && end > duration) end = duration;
     }
-    _update(config.copyWith(segmentCap: cap, start: start, end: end));
+    _update(
+      config.copyWith(segmentCap: cap, start: start, end: end),
+      dropLineRange: true,
+    );
   }
 
   /// Moves the whole segment so it starts at [start], keeping its length.
@@ -175,7 +205,10 @@ class ShareSession extends _$ShareSession {
       if (next < Duration.zero) next = Duration.zero;
     }
     if (next == config.start) return;
-    _update(config.copyWith(start: next, end: next + length));
+    _update(
+      config.copyWith(start: next, end: next + length),
+      dropLineRange: true,
+    );
   }
 
   /// Moves the start of the segment to [time], keeping its end.
@@ -185,7 +218,7 @@ class ShareSession extends _$ShareSession {
     final config = state.config;
     final start = _clampStart(time, config.end);
     if (start == config.start) return;
-    _update(config.copyWith(start: start));
+    _update(config.copyWith(start: start), dropLineRange: true);
   }
 
   /// Moves the end of the segment to [time], keeping its start.
@@ -195,7 +228,7 @@ class ShareSession extends _$ShareSession {
     final config = state.config;
     final end = _clampEnd(time, config.start);
     if (end == config.end) return;
-    _update(config.copyWith(end: end));
+    _update(config.copyWith(end: end), dropLineRange: true);
   }
 
   Duration _clampStart(Duration start, Duration end) {
@@ -359,11 +392,15 @@ class ShareSession extends _$ShareSession {
     unawaited(_render());
   }
 
-  void _update(ShareConfig config) {
-    state = state.copyWith(
-      config: config,
-      lines: _linesFor(config, state.lyrics),
-    );
+  /// Publishes [config] and the lines it draws.
+  ///
+  /// [dropLineRange] clears an explicit line range first: changing the time
+  /// puts the lines back under the segment.
+  void _update(ShareConfig config, {bool dropLineRange = false}) {
+    final next = dropLineRange && config.hasLineRange
+        ? config.copyWith(clearLineRange: true)
+        : config;
+    state = state.copyWith(config: next, lines: _linesFor(next, state.lyrics));
     _scheduleRender();
   }
 
