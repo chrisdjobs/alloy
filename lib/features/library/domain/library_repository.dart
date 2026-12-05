@@ -1,3 +1,4 @@
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
@@ -53,6 +54,12 @@ abstract interface class LibraryRepository
   /// artist, genre, year, track and disc numbers) change; encoding data,
   /// artwork and history stay as they were.
   Future<Result<void>> updateTrack(Track track);
+
+  /// Stores [ref] as the cover of [trackId], replacing the embedded one.
+  ///
+  /// The picked image lives in the app; the audio file is never rewritten and
+  /// the choice survives rescans.
+  Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref);
 
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();

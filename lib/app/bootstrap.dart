@@ -7,6 +7,7 @@ import 'package:alloy/app/theme.dart';
 import 'package:alloy/app/translation_bridge.dart';
 import 'package:alloy/core/artwork/artwork_providers.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
+import 'package:alloy/core/artwork/track_cover_store.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
@@ -18,6 +19,7 @@ import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
 import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
 import 'package:alloy/core/platform/disk_space.dart';
+import 'package:alloy/core/platform/file_picker_cover_picker.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
 import 'package:alloy/core/platform/media_store_audio_files.dart';
 import 'package:alloy/core/platform/media_store_file_deleter.dart';
@@ -41,6 +43,7 @@ import 'package:alloy/features/library/data/lyrics_repository.dart';
 import 'package:alloy/features/library/data/playlist_repository_impl.dart';
 import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
 import 'package:alloy/features/library/domain/translation_service_ref.dart';
+import 'package:alloy/features/library/presentation/cover_picker_provider.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/onboarding/data/settings_onboarding_repository.dart';
@@ -128,11 +131,15 @@ Future<void> bootstrap() async {
     folderStore: const DartIoFolderStore(),
   );
   final playlistRepository = PlaylistRepositoryImpl(database: database);
+  final trackCoverStore = TrackCoverStore(
+    store: DartIoArtworkStore(folder: 'track-covers', persistent: true),
+  );
   final artworkRepository = ArtworkRepositoryImpl(
     cache: ArtworkCache(store: DartIoArtworkStore()),
     loadBytes: LocalArtworkSource(
       database: database,
       reader: const DartIoLocalCoverReader(),
+      coverStore: trackCoverStore,
     ).coverBytes,
   );
   final artworkExporter = DartIoArtworkFileExporter();
@@ -230,6 +237,8 @@ Future<void> bootstrap() async {
         trackLookupProvider.overrideWithValue(libraryRepository),
         playlistsRepositoryProvider.overrideWithValue(playlistRepository),
         artworkRepositoryProvider.overrideWithValue(artworkRepository),
+        trackCoverStoreProvider.overrideWithValue(trackCoverStore),
+        coverPickerProvider.overrideWithValue(const FilePickerCoverPicker()),
         libraryRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {
             unawaited(libraryRepository.dispose());

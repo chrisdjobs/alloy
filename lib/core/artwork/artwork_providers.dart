@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
+import 'package:alloy/core/artwork/track_cover_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -11,6 +12,14 @@ part 'artwork_providers.g.dart';
 final artworkRepositoryProvider = Provider<ArtworkRepository>((ref) {
   throw UnimplementedError(
     'artworkRepositoryProvider must be overridden during bootstrap',
+  );
+});
+
+/// Covers picked by the listener; bootstrap overrides it with the persistent
+/// store, so a chosen cover survives the artwork cache.
+final trackCoverStoreProvider = Provider<TrackCoverStore>((ref) {
+  throw UnimplementedError(
+    'trackCoverStoreProvider must be overridden during bootstrap',
   );
 });
 

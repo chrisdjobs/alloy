@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
@@ -218,6 +219,24 @@ final class LibraryRepositoryImpl implements LibraryRepository {
       return Err(
         Failure.io(
           message: 'Could not save the track changes',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref) async {
+    try {
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(customArtworkRef: Value(ref.hash)));
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track cover',
           cause: error,
           stackTrace: stackTrace,
         ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
@@ -91,6 +92,18 @@ final class FakeLibraryRepository implements LibraryRepository {
     emitTracks([
       for (final existing in tracks)
         if (existing.id == track.id) track else existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == trackId)
+          existing.copyWith(artworkRef: ref)
+        else
+          existing,
     ]);
     return const Ok<void>(null);
   }
