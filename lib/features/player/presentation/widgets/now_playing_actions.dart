@@ -50,16 +50,17 @@ class NowPlayingActions extends StatelessWidget {
           onPressed: onShare,
         ),
         _Action(
+          icon: context.icons.queue,
+          tooltip: l10n.queue,
+          onPressed: onQueue,
+        ),
+        _Action(
           icon: context.icons.lyrics,
           tooltip: l10n.lyrics,
           onPressed: onLyrics,
           selected: lyricsSelected,
         ),
-        _Action(
-          icon: context.icons.queue,
-          tooltip: l10n.queue,
-          onPressed: onQueue,
-        ),
+
         Expanded(
           child: Center(
             child: IconTheme.merge(
