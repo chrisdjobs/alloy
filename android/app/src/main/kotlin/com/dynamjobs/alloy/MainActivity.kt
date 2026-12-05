@@ -16,6 +16,7 @@ import android.os.StatFs
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.MimeTypeMap
+import android.widget.Toast
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -90,17 +91,33 @@ class MainActivity : AudioServiceActivity() {
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, RINGTONE_CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method != "setRingtone") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
+                when (call.method) {
+                    "setRingtone" -> {
+                        val path = call.argument<String>("path")
+                        val title = call.argument<String>("title")
+                        if (path == null || title == null) {
+                            result.error("invalid", "Missing ringtone path or title", null)
+                        } else {
+                            setRingtone(path, title, result)
+                        }
+                    }
+                    else -> result.notImplemented()
                 }
-                val path = call.argument<String>("path")
-                val title = call.argument<String>("title")
-                if (path == null || title == null) {
-                    result.error("invalid", "Missing ringtone path or title", null)
-                    return@setMethodCallHandler
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TOAST_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "showToast" -> {
+                        val message = call.argument<String>("message")
+                        if (message == null) {
+                            result.error("invalid", "Missing toast message", null)
+                        } else {
+                            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
                 }
-                setRingtone(path, title, result)
             }
     }
 
@@ -478,6 +495,7 @@ class MainActivity : AudioServiceActivity() {
         const val STORAGE_CHANNEL = "com.dynamjobs.alloy/storage"
         const val MEDIA_STORE_CHANNEL = "com.dynamjobs.alloy/media_store"
         const val RINGTONE_CHANNEL = "com.dynamjobs.alloy/ringtone"
+        const val TOAST_CHANNEL = "com.dynamjobs.alloy/toast"
 
         /** Channel answers of the ringtone request. */
         const val RINGTONE_APPLIED = "applied"

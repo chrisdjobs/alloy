@@ -31,6 +31,7 @@ import 'package:alloy/core/platform/permission_handler_notification_permission.d
 import 'package:alloy/core/platform/platform_info.dart';
 import 'package:alloy/core/platform/process_disk_space.dart';
 import 'package:alloy/core/platform/ringtone_setter.dart';
+import 'package:alloy/core/platform/toast_presenter.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
 import 'package:alloy/features/library/data/cached_translation_service.dart';
@@ -74,6 +75,7 @@ import 'package:alloy/shared/design/gradient_presets.dart';
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -128,6 +130,9 @@ Future<void> bootstrap() async {
   final ringtoneSetter = platform.isAndroid
       ? const MethodChannelRingtoneSetter()
       : const UnsupportedRingtoneSetter();
+  final toastPresenter = platform.isAndroid
+      ? const MethodChannelToastPresenter()
+      : const UnsupportedToastPresenter();
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
@@ -277,6 +282,7 @@ Future<void> bootstrap() async {
         audioPermissionProvider.overrideWithValue(audioPermission),
         diskSpaceProvider.overrideWithValue(diskSpace),
         ringtoneSetterProvider.overrideWithValue(ringtoneSetter),
+        toastPresenterProvider.overrideWithValue(toastPresenter),
         notificationPermissionProvider.overrideWithValue(
           notificationPermission,
         ),

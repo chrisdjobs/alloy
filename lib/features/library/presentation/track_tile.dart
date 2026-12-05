@@ -15,7 +15,7 @@ import 'package:alloy/features/library/presentation/track_options_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
-import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -163,12 +163,7 @@ class TrackTile extends ConsumerWidget {
       case TrackMenuAction.edit:
         unawaited(context.push('/track-edit', extra: track));
       case TrackMenuAction.share:
-        _showNotice(
-          ScaffoldMessenger.of(context),
-          icon: context.icons.share,
-          color: Theme.of(context).colorScheme.primary,
-          message: l10n.comingSoon,
-        );
+        unawaited(AppToast.of(context, ref).show(l10n.comingSoon));
       case TrackMenuAction.useAsRingtone:
         unawaited(_setRingtone(context, ref, l10n));
       case TrackMenuAction.hideFromLibrary:
@@ -180,17 +175,15 @@ class TrackTile extends ConsumerWidget {
 
   /// Hides or shows the track in the library browse or the statistics.
   ///
-  /// The messenger is captured before the write: hiding a track removes its
-  /// row from the library, so [context] may be gone when the write completes.
+  /// The toast is captured before the write: hiding a track removes its row
+  /// from the library, so [context] may be gone when the write completes.
   Future<void> _setHidden(
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n, {
     required bool library,
   }) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final icons = context.icons;
-    final accent = Theme.of(context).colorScheme.primary;
+    final toast = AppToast.of(context, ref);
     final repository = ref.read(libraryRepositoryProvider);
 
     final hidden = library
@@ -199,7 +192,6 @@ class TrackTile extends ConsumerWidget {
     final result = library
         ? await repository.setTrackHiddenFromLibrary(track.id, hidden)
         : await repository.setTrackHiddenFromStatistics(track.id, hidden);
-    if (!messenger.mounted) return;
 
     final failed = result.failureOrNull != null;
     final message = switch ((library, hidden)) {
@@ -208,68 +200,30 @@ class TrackTile extends ConsumerWidget {
       (false, true) => l10n.trackHiddenFromStatistics(track.title),
       (false, false) => l10n.trackShownInStatistics(track.title),
     };
-    _showNotice(
-      messenger,
-      icon: failed
-          ? icons.error
-          : hidden
-          ? icons.hide
-          : icons.check,
-      color: accent,
-      message: failed ? l10n.error : message,
-    );
+    await toast.show(failed ? l10n.error : message);
   }
 
   /// Makes [track] the system ringtone when the host allows it.
   ///
-  /// The messenger is taken before the platform round trip: on Android the
-  /// answer can arrive after the user comes back from the settings screen.
+  /// The toast is taken before the platform round trip: on Android the answer
+  /// can arrive after the user comes back from the settings screen.
   Future<void> _setRingtone(
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final icons = context.icons;
-    final accent = Theme.of(context).colorScheme.primary;
+    final toast = AppToast.of(context, ref);
     final outcome = await ref
         .read(ringtoneSetterProvider)
         .setRingtone(path: track.sourceItemId, title: track.title);
-    if (!messenger.mounted) return;
 
-    final (icon, message) = switch (outcome) {
-      RingtoneOutcome.applied => (
-        icons.ringtone,
-        l10n.ringtoneApplied(track.title),
-      ),
-      RingtoneOutcome.permissionRequired => (
-        icons.settings,
-        l10n.ringtonePermissionRequired,
-      ),
-      RingtoneOutcome.unsupported => (icons.error, l10n.ringtoneUnsupported),
-      RingtoneOutcome.failed => (icons.error, l10n.error),
+    final message = switch (outcome) {
+      RingtoneOutcome.applied => l10n.ringtoneApplied(track.title),
+      RingtoneOutcome.permissionRequired => l10n.ringtonePermissionRequired,
+      RingtoneOutcome.unsupported => l10n.ringtoneUnsupported,
+      RingtoneOutcome.failed => l10n.error,
     };
-    _showNotice(messenger, icon: icon, color: accent, message: message);
-  }
-
-  /// Shows a short notice with one leading icon.
-  void _showNotice(
-    ScaffoldMessengerState messenger, {
-    required IconData icon,
-    required Color color,
-    required String message,
-  }) {
-    messenger.showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(icon, size: AppSizing.trackMenuIcon, color: color),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(message)),
-          ],
-        ),
-      ),
-    );
+    await toast.show(message);
   }
 
   /// Opens the album of the track over the albums section.
@@ -341,13 +295,12 @@ class TrackTile extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    final toast = AppToast.of(context, ref);
     final result = await ref.read(libraryRepositoryProvider).deleteTracks([
       track,
     ]);
-    if (!context.mounted) return;
     if (result.failureOrNull != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.error)));
+      await toast.show(l10n.error);
     }
   }
 }

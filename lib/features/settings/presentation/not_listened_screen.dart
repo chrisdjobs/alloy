@@ -8,6 +8,7 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
 import 'package:alloy/shared/widgets/app_choice_chip.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
@@ -23,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// only "All" shows them. Every row can be marked and the marked ones are
 /// deleted from the device in one call. The delete footer stays pinned above
 /// the mini-player while only the rows scroll.
-class NotListenedScreen extends StatefulWidget {
+class NotListenedScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
   const new({
     required this.tracks,
@@ -46,7 +47,7 @@ class NotListenedScreen extends StatefulWidget {
   final Future<Result<Set<String>>> Function(Iterable<Track> tracks) onDelete;
 
   @override
-  State<NotListenedScreen> createState() => _NotListenedScreenState();
+  ConsumerState<NotListenedScreen> createState() => _NotListenedScreenState();
 }
 
 /// Filters of the not listened to list.
@@ -61,7 +62,7 @@ enum _NotListenedTab {
   unfinished,
 }
 
-class _NotListenedScreenState extends State<NotListenedScreen> {
+class _NotListenedScreenState extends ConsumerState<NotListenedScreen> {
   _NotListenedTab _tab = _NotListenedTab.all;
   final _selected = <String>{};
   var _deleting = false;
@@ -110,8 +111,7 @@ class _NotListenedScreenState extends State<NotListenedScreen> {
       _selected.removeAll(result.valueOrNull ?? const <String>{});
     });
     if (result.failureOrNull != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.error)));
+      await AppToast.of(context, ref).show(l10n.error);
     }
   }
 

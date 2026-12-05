@@ -67,6 +67,7 @@ Pragmatic Clean Architecture: feature-first folders, with domain/data/presentati
 One visual identity on every platform: dark, minimal, gradients generated in code (no gradient PNGs).
 Layout adapts to width: bottom navigation when compact, sidebar when wide.
 No Cupertino theme. On iOS, only platform behaviors (scroll physics, back swipe).
+Transient messages (confirmations, errors, placeholders) use the native toast through `AppToast` (`lib/shared/toast/app_toast.dart`); never call `ScaffoldMessenger.showSnackBar` directly. The snackbar inside `AppToast` is only the fallback for hosts without a toast (Linux, tests).
 Assets that are not designed yet (logo, intro animation, illustrations, custom icons) use the `TbdPlaceholder` widget showing `TBD`. Do not invent brand assets. Functional icons come from `shared/design/app_icons.dart`.
 If `memory/references/` exists, UI tasks start with its `INDEX.md` (and `design-notes.md`). Open screenshots only when needed, and only the relevant ones. Never copy names, logos, icons or assets from them.
 The emulator is the visual source of truth. Every visual change is proven with a before/after capture compared against `memory/references/`, not from memory.

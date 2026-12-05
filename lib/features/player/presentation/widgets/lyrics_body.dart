@@ -9,6 +9,7 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderBox, ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -622,20 +623,18 @@ class _NoLyricsState extends StatelessWidget {
 }
 
 /// One way to add lyrics; every one of them is still a placeholder.
-class _LyricsOption extends StatelessWidget {
+class _LyricsOption extends ConsumerWidget {
   const new({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
 
     return InkWell(
-      onTap: () =>
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.comingSoon))),
+      onTap: () => unawaited(AppToast.of(context, ref).show(l10n.comingSoon)),
       borderRadius: AppRadii.card,
       child: Padding(
         padding: const EdgeInsets.symmetric(
