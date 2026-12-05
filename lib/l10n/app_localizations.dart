@@ -1743,7 +1743,6 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get shareOpen;
 
-  /// Track menu action that edits the track metadata; not wired yet
   /// Title of the screen that edits the metadata of a track
   ///
   /// In en, this message translates to:
