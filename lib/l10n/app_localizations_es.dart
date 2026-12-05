@@ -920,8 +920,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareStopPreview => 'Detener';
 
   @override
-  String get sharePreviewUnavailable =>
-      'Reproduce este tema para escuchar el tramo';
+  String get sharePreviewUnavailable => 'No se pudo reproducir el tramo';
 
   @override
   String shareLinesCount(int count) {

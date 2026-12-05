@@ -1210,9 +1210,9 @@
   "@shareStopPreview": {
     "description": "Stops the audio segment preview"
   },
-  "sharePreviewUnavailable": "Play this track to preview its segment",
+  "sharePreviewUnavailable": "Could not play this segment",
   "@sharePreviewUnavailable": {
-    "description": "Snackbar shown when the shared track is not the one loaded in the player"
+    "description": "Snackbar shown when the chosen audio segment cannot be played"
   },
   "shareLinesCount": "{count, plural, =0{No lines} =1{1 line} other{{count} lines}}",
   "@shareLinesCount": {

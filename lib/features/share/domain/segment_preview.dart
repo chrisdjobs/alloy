@@ -3,8 +3,8 @@ import 'package:alloy/features/library/domain/track.dart';
 /// Plays the audio stretch chosen on the share screen so it can be heard
 /// before sharing.
 ///
-/// The preview borrows the player that already holds the track: the queue is
-/// never replaced just to hear a clip.
+/// The preview uses the live player. When it holds another track, the shared
+/// one is loaded for the clip and the previous queue comes back afterwards.
 abstract interface class SegmentPreview {
   /// Whether a preview is sounding right now.
   bool get playing;
@@ -14,7 +14,7 @@ abstract interface class SegmentPreview {
 
   /// Plays [track] between [start] and [end].
   ///
-  /// Returns false when [track] is not the one the player has loaded.
+  /// Returns false when the track cannot be loaded or seeked.
   Future<bool> play(
     Track track, {
     required Duration start,

@@ -15,6 +15,7 @@ class ShareFormatPicker extends StatelessWidget {
   const new({
     required this.format,
     required this.card,
+    required this.showLyrics,
     required this.onFormat,
     required this.onCard,
     super.key,
@@ -25,6 +26,9 @@ class ShareFormatPicker extends StatelessWidget {
 
   /// Chosen template.
   final ShareCard card;
+
+  /// Whether the track has synced lyrics, so the lyrics template is offered.
+  final bool showLyrics;
 
   /// Picked a shape.
   final ValueChanged<ShareFormat> onFormat;
@@ -60,15 +64,16 @@ class ShareFormatPicker extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           children: [
             for (final option in ShareCard.values)
-              AppChoiceChip(
-                label: switch (option) {
-                  ShareCard.cover => l10n.shareCardCover,
-                  ShareCard.lyrics => l10n.shareCardLyrics,
-                  ShareCard.listening => l10n.shareCardListening,
-                },
-                selected: option == card,
-                onTap: () => onCard(option),
-              ),
+              if (option != ShareCard.lyrics || showLyrics)
+                AppChoiceChip(
+                  label: switch (option) {
+                    ShareCard.cover => l10n.shareCardCover,
+                    ShareCard.lyrics => l10n.shareCardLyrics,
+                    ShareCard.listening => l10n.shareCardListening,
+                  },
+                  selected: option == card,
+                  onTap: () => onCard(option),
+                ),
           ],
         ),
       ],

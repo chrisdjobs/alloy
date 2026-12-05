@@ -25,11 +25,10 @@ class ShareScreen extends ConsumerStatefulWidget {
   ///
   /// [startAt] is where playback was when the screen opened; the segment
   /// starts a couple of seconds before it. Null when [track] is not playing.
-  /// [canPreview] says whether [segmentPreview] can sound [track] right now.
+  /// [segmentPreview] sounds the chosen stretch before sharing.
   const new({
     required this.track,
     this.startAt,
-    this.canPreview = false,
     this.segmentPreview,
     super.key,
   });
@@ -39,9 +38,6 @@ class ShareScreen extends ConsumerStatefulWidget {
 
   /// Playback position when the screen opened, or null without one.
   final Duration? startAt;
-
-  /// Whether the player holds [track], so its segment can be previewed.
-  final bool canPreview;
 
   /// Preview of the chosen audio stretch; null when the screen cannot play.
   final SegmentPreview? segmentPreview;
@@ -277,6 +273,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                   ShareFormatPicker(
                     format: state.config.format,
                     card: state.config.card,
+                    showLyrics: state.loadingLyrics || state.lyrics.isNotEmpty,
                     onFormat: _session.setFormat,
                     onCard: _session.setCard,
                   ),
@@ -295,15 +292,17 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                       _session.setWithAudio(value);
                     },
                   ),
-                  if (state.config.withAudio && duration != null) ...[
+                  // Without audio the stretch still picks the lyric lines of
+                  // the card and lets them be heard before sharing.
+                  if (duration != null &&
+                      (state.config.withAudio || state.lyrics.isNotEmpty)) ...[
                     const SizedBox(height: AppSpacing.lg),
                     ShareSegmentEditor(
                       trackId: widget.track.id,
                       duration: duration,
                       config: state.config,
                       previewing: _previewing,
-                      canPreview:
-                          widget.canPreview && widget.segmentPreview != null,
+                      canPreview: widget.segmentPreview != null,
                       onPreview: () => unawaited(_togglePreview()),
                       onCap: (cap) =>
                           _changeTime(() => _session.setSegmentCap(cap)),

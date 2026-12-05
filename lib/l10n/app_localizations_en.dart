@@ -919,8 +919,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareStopPreview => 'Stop';
 
   @override
-  String get sharePreviewUnavailable =>
-      'Play this track to preview its segment';
+  String get sharePreviewUnavailable => 'Could not play this segment';
 
   @override
   String shareLinesCount(int count) {

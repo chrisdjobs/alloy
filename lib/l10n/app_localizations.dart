@@ -1617,10 +1617,10 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get shareStopPreview;
 
-  /// Snackbar shown when the shared track is not the one loaded in the player
+  /// Snackbar shown when the chosen audio segment cannot be played
   ///
   /// In en, this message translates to:
-  /// **'Play this track to preview its segment'**
+  /// **'Could not play this segment'**
   String get sharePreviewUnavailable;
 
   /// Number of lyric lines inside the shared segment

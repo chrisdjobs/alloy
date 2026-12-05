@@ -18,9 +18,9 @@ final segmentPreviewProvider = Provider<SegmentPreview>((ref) {
 
 /// Plays the chosen stretch through the live player.
 ///
-/// Only the track the player already holds can be previewed. When the stretch
-/// ends, or the listener stops it, playback returns to the position and play
-/// state it had before the preview.
+/// The shared track is loaded when the player holds another one, so the
+/// segment can be heard from any screen. The queue, position and play state
+/// found before the preview come back when it ends or is stopped.
 final class PlayerSegmentPreview implements SegmentPreview {
   /// Creates the preview over the engine returned by [engine].
   new({required PlaybackEngine Function() engine}) : _engineOf = engine;
@@ -28,13 +28,20 @@ final class PlayerSegmentPreview implements SegmentPreview {
   final PlaybackEngine Function() _engineOf;
   final _playing = StreamController<bool>.broadcast();
 
+  /// Serializes play and stop, so a load never overlaps a restore.
+  Future<void> _chain = Future<void>.value();
+
   PlaybackEngine? _engine;
   StreamSubscription<PlaybackState>? _stateSubscription;
   StreamSubscription<Duration>? _positionSubscription;
   var _active = false;
+  var _disposed = false;
 
   /// Whether playback has actually sounded since the seek.
   var _sounding = false;
+
+  /// Snapshot replaced to preview another track, restored when the clip ends.
+  PlaybackState? _previous;
 
   String? _trackId;
   Duration _end = Duration.zero;
@@ -52,46 +59,73 @@ final class PlayerSegmentPreview implements SegmentPreview {
     Track track, {
     required Duration start,
     required Duration end,
-  }) async {
-    final engine = _engineOf();
-    // A previous clip has to restore its position before the new one starts.
-    await stop();
-    final current = engine.currentState;
-    if (current.track?.id != track.id) return false;
+  }) {
+    return _enqueue(() async {
+      if (_disposed) return false;
+      // A previous clip has to restore its position before the new one starts.
+      await _finish();
+      if (_disposed) return false;
+      final engine = _engineOf();
+      final current = engine.currentState;
+      final holds = current.queue.isNotEmpty && current.track?.id == track.id;
 
-    _engine = engine;
-    _trackId = track.id;
-    _end = end;
-    _origin = current.position;
-    _wasPlaying = current.playing;
-    _active = true;
-    _sounding = false;
-    _emit(true);
-    _stateSubscription = engine.stateStream.listen(_onState);
+      _engine = engine;
+      _trackId = track.id;
+      _end = end;
+      _origin = holds ? current.position : Duration.zero;
+      _wasPlaying = holds && current.playing;
+      _previous = holds ? null : current;
+      _active = true;
+      _sounding = false;
 
-    final sought = await engine.seek(start);
-    if (!_active) return true;
-    if (sought.isErr) {
-      _cancel();
-      return false;
-    }
-    // Only positions read after the seek are watched, so a tick queued from
-    // the old position can never end the clip early.
-    _positionSubscription = engine.positionStream.listen(_onPosition);
-    if (!engine.currentState.playing) {
-      // `play` completes when playback stops on some backends, so it is not
-      // awaited; a failure only has to end the preview.
-      unawaited(
-        engine.play().then((played) {
-          if (played.isErr && _active) _cancel();
-        }),
-      );
-    }
-    return true;
+      if (!holds) {
+        // Loading keeps the old source audible on some backends; pausing first
+        // keeps the clip from starting at zero for a moment.
+        if (current.playing) await engine.pause();
+        final loaded = await engine.loadQueue([track]);
+        if (_disposed) return true;
+        if (loaded.isErr) {
+          final restore = _previous;
+          _deactivate();
+          if (restore != null && restore.originalQueue.isNotEmpty) {
+            await _restore(engine, restore);
+          }
+          return false;
+        }
+      }
+
+      _emit(true);
+      _stateSubscription = engine.stateStream.listen(_onState);
+      final sought = await engine.seek(start);
+      if (!_active) return false;
+      if (sought.isErr) {
+        _cancel();
+        return false;
+      }
+      // Only positions read after the seek are watched, so a tick queued from
+      // the old position can never end the clip early.
+      _positionSubscription = engine.positionStream.listen(_onPosition);
+      if (!engine.currentState.playing) {
+        // `play` completes when playback stops on some backends, so it is not
+        // awaited; a failure only has to end the preview.
+        unawaited(
+          engine.play().then((played) {
+            if (played.isErr && _active) _cancel();
+          }),
+        );
+      }
+      return true;
+    });
   }
 
   @override
-  Future<void> stop() => _finish();
+  Future<void> stop() => _enqueue(_finish);
+
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final result = _chain.then((_) => action());
+    _chain = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return result;
+  }
 
   void _onState(PlaybackState state) {
     if (!_active) return;
@@ -101,25 +135,32 @@ final class PlayerSegmentPreview implements SegmentPreview {
     }
     if (state.playing) {
       _sounding = true;
-    } else if (_sounding) {
-      _cancel();
+      return;
     }
+    if (!_sounding) return;
+    // Reaching the end is the clip finishing, not the listener stopping it.
+    _cancel(resume: state.processingState == PlaybackProcessingState.completed);
   }
 
   void _onPosition(Duration position) {
     if (!_active) return;
-    if (position >= _end) unawaited(_finish());
+    if (position >= _end) unawaited(stop());
   }
 
   /// Ends the clip and returns playback to where the listener was.
   Future<void> _finish() async {
     if (!_active) return;
     final engine = _engine;
+    final previous = _previous;
     final trackId = _trackId;
     final origin = _origin;
     final wasPlaying = _wasPlaying;
     _deactivate();
     if (engine == null) return;
+    if (previous != null && previous.originalQueue.isNotEmpty) {
+      await _restore(engine, previous);
+      return;
+    }
     await engine.pause();
     // The track may have ended at the edge of the clip; never seek the next
     // song to a position that belongs to this one.
@@ -128,17 +169,51 @@ final class PlayerSegmentPreview implements SegmentPreview {
     if (wasPlaying) unawaited(engine.play());
   }
 
+  /// Puts back the queue, position and play state found before the preview.
+  ///
+  /// [resume] is false when the listener moved on their own; then the restored
+  /// track stays paused instead of taking playback over again.
+  Future<void> _restore(
+    PlaybackEngine engine,
+    PlaybackState previous, {
+    bool resume = true,
+  }) async {
+    await engine.pause();
+    var index = previous.originalIndex ?? 0;
+    if (index >= previous.originalQueue.length) {
+      index = previous.originalQueue.length - 1;
+    }
+    if (index < 0) index = 0;
+    final loaded = await engine.loadQueue(
+      previous.originalQueue,
+      initialIndex: index,
+    );
+    if (loaded.isErr) return;
+    await engine.setShuffle(previous.shuffle);
+    await engine.setRepeatMode(previous.repeatMode);
+    await engine.seek(previous.position);
+    if (resume && previous.playing) unawaited(engine.play());
+  }
+
   /// Drops the clip because playback moved on its own; the listener's new
-  /// state wins and nothing is restored.
-  void _cancel() {
+  /// state wins. [resume] brings the replaced queue back only when the clip
+  /// simply reached its end.
+  void _cancel({bool resume = false}) {
     if (!_active) return;
+    final engine = _engine;
+    final previous = _previous;
     _deactivate();
+    if (engine == null) return;
+    if (previous != null && previous.originalQueue.isNotEmpty) {
+      unawaited(_enqueue(() => _restore(engine, previous, resume: resume)));
+    }
   }
 
   void _deactivate() {
     _active = false;
     _sounding = false;
     _engine = null;
+    _previous = null;
     unawaited(_stateSubscription?.cancel());
     _stateSubscription = null;
     unawaited(_positionSubscription?.cancel());
@@ -153,7 +228,8 @@ final class PlayerSegmentPreview implements SegmentPreview {
 
   /// Releases the preview; an active clip is stopped before the stream closes.
   void dispose() {
-    if (_active) unawaited(_finish());
+    _disposed = true;
+    unawaited(_enqueue(_finish));
     unawaited(_stateSubscription?.cancel());
     _stateSubscription = null;
     unawaited(_positionSubscription?.cancel());

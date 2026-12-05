@@ -253,7 +253,7 @@
   "shareSegmentHint": "Arrastra la selección para moverla y sus extremos para recortarla.",
   "sharePreview": "Escuchar",
   "shareStopPreview": "Detener",
-  "sharePreviewUnavailable": "Reproduce este tema para escuchar el tramo",
+  "sharePreviewUnavailable": "No se pudo reproducir el tramo",
   "shareLinesCount": "{count, plural, =0{Sin líneas} =1{1 línea} other{{count} líneas}}",
   "shareLineHint": "O toca las líneas: fuera del tramo lo amplían; en un extremo, lo acortan.",
   "shareCopyText": "Copiar texto",

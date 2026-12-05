@@ -94,10 +94,9 @@ class ShareSession extends _$ShareSession {
 
   /// Lyrics the card draws for [config] out of [synced].
   ///
-  /// An explicit range wins. Otherwise the lines inside the chosen segment are
-  /// used when audio travels with the card; without audio the default 0-30 s
-  /// window is used. Every line that starts inside the window is drawn, so the
-  /// count follows the segment length instead of a fixed cap.
+  /// An explicit range wins. Otherwise every line that starts inside the
+  /// chosen segment is drawn, so the count follows the segment length instead
+  /// of a fixed cap.
   List<LyricLine> _linesFor(ShareConfig config, List<LyricLine> synced) {
     if (synced.isEmpty) return const <LyricLine>[];
     if (config.hasLineRange) {
@@ -105,8 +104,8 @@ class ShareSession extends _$ShareSession {
       final last = config.lastLine.clamp(first, synced.length - 1);
       return synced.sublist(first, last + 1);
     }
-    final start = config.withAudio ? config.start : Duration.zero;
-    final end = config.withAudio ? config.end : _defaultEnd;
+    final start = config.start;
+    final end = config.end;
     final lines = <LyricLine>[];
     for (final line in synced) {
       if (line.start >= end) break;
@@ -114,13 +113,6 @@ class ShareSession extends _$ShareSession {
       lines.add(line);
     }
     return lines;
-  }
-
-  /// End of the window the card uses when no audio is attached.
-  Duration get _defaultEnd {
-    final duration = _track.duration;
-    if (duration == null) return _defaultSegment;
-    return duration < _defaultSegment ? duration : _defaultSegment;
   }
 
   /// Picks the card template.
@@ -135,9 +127,26 @@ class ShareSession extends _$ShareSession {
       _update(state.config.copyWith(style: style));
 
   /// Turns the audio attachment on or off.
+  ///
+  /// Only the stretch travels, so turning audio back on trims an explicit line
+  /// range that reaches past its end.
   void setWithAudio(bool value) {
     if (value && !state.canExtractAudio) return;
-    _update(state.config.copyWith(withAudio: value));
+    final config = state.config;
+    if (!value || !config.hasLineRange) {
+      _update(config.copyWith(withAudio: value));
+      return;
+    }
+    final synced = state.lyrics;
+    if (synced.isEmpty) {
+      _update(config.copyWith(withAudio: value, clearLineRange: true));
+      return;
+    }
+    var last = config.lastLine.clamp(0, synced.length - 1);
+    while (last > config.firstLine && synced[last].start >= config.end) {
+      last--;
+    }
+    _update(config.copyWith(withAudio: value, lastLine: last));
   }
 
   /// Anchors the segment to [position], where playback currently is.
@@ -255,9 +264,10 @@ class ShareSession extends _$ShareSession {
   ///
   /// The range never leaves the loaded lyrics. Choosing lines also moves the
   /// time: the segment starts at the first chosen line, so a listener at the
-  /// beginning can pick lines from the middle and the audio follows. Lines
-  /// that start past the segment end are dropped, keeping the card and the
-  /// audio on the same stretch.
+  /// beginning can pick lines from the middle and the audio follows. When the
+  /// audio travels with the card, lines that start past the segment end are
+  /// dropped so both cover the same stretch; an image-only share keeps every
+  /// chosen line.
   void setLineRange(int first, int last) {
     final synced = state.lyrics;
     if (synced.isEmpty) return;
@@ -269,8 +279,10 @@ class ShareSession extends _$ShareSession {
       to = swap;
     }
     final segment = _segmentStartingAt(synced[from].start);
-    while (to > from && synced[to].start >= segment.end) {
-      to--;
+    if (state.config.withAudio) {
+      while (to > from && synced[to].start >= segment.end) {
+        to--;
+      }
     }
     _update(segment.copyWith(firstLine: from, lastLine: to));
   }
@@ -402,9 +414,14 @@ class ShareSession extends _$ShareSession {
     if (!_alive) return;
 
     final synced = lyrics.valueOrNull?.synced ?? const <LyricLine>[];
-    final config = canAudio
+    var config = canAudio
         ? state.config
         : state.config.copyWith(withAudio: false);
+    // A lyrics card without lines would be an empty cover with extra steps;
+    // the template also disappears from the picker.
+    if (synced.isEmpty && config.card == ShareCard.lyrics) {
+      config = config.copyWith(card: ShareCard.cover, clearLineRange: true);
+    }
     state = state.copyWith(
       lyrics: synced,
       lines: _linesFor(config, synced),
@@ -417,10 +434,11 @@ class ShareSession extends _$ShareSession {
 
   /// Publishes [config] and the lines it draws.
   ///
-  /// [dropLineRange] clears an explicit line range first: changing the time
-  /// puts the lines back under the segment.
+  /// [dropLineRange] clears an explicit line range first, but only while audio
+  /// travels: the card has to follow the stretch then. An image-only card
+  /// keeps the lines the listener chose while the preview moves.
   void _update(ShareConfig config, {bool dropLineRange = false}) {
-    final next = dropLineRange && config.hasLineRange
+    final next = dropLineRange && config.hasLineRange && config.withAudio
         ? config.copyWith(clearLineRange: true)
         : config;
     state = state.copyWith(config: next, lines: _linesFor(next, state.lyrics));
