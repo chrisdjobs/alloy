@@ -12,6 +12,11 @@
         android:maxSdkVersion="32"/>
     <!-- Post the media notification with the playback controls. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Change the system ringtone. The user grants this capability from the
+         system settings screen, not from a runtime permission prompt. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions"/>
     <!-- Reach the online lyrics source (LRCLIB) and the translation service. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application

@@ -24,11 +24,13 @@ import 'package:alloy/core/platform/folder_picker.dart';
 import 'package:alloy/core/platform/media_store_audio_files.dart';
 import 'package:alloy/core/platform/media_store_file_deleter.dart';
 import 'package:alloy/core/platform/method_channel_disk_space.dart';
+import 'package:alloy/core/platform/method_channel_ringtone_setter.dart';
 import 'package:alloy/core/platform/notification_permission.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
 import 'package:alloy/core/platform/permission_handler_notification_permission.dart';
 import 'package:alloy/core/platform/platform_info.dart';
 import 'package:alloy/core/platform/process_disk_space.dart';
+import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
 import 'package:alloy/features/library/data/cached_translation_service.dart';
@@ -46,6 +48,7 @@ import 'package:alloy/features/library/domain/translation_service_ref.dart';
 import 'package:alloy/features/library/presentation/cover_picker_provider.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
+import 'package:alloy/features/library/presentation/ringtone_setter_provider.dart';
 import 'package:alloy/features/onboarding/data/settings_onboarding_repository.dart';
 import 'package:alloy/features/onboarding/presentation/notification_permission_provider.dart';
 import 'package:alloy/features/onboarding/presentation/onboarding_notifier.dart';
@@ -122,6 +125,9 @@ Future<void> bootstrap() async {
       : platform.isLinux
       ? const ProcessDiskSpace()
       : const NoopDiskSpace();
+  final ringtoneSetter = platform.isAndroid
+      ? const MethodChannelRingtoneSetter()
+      : const UnsupportedRingtoneSetter();
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
@@ -270,6 +276,7 @@ Future<void> bootstrap() async {
         onboardingRepositoryProvider.overrideWithValue(onboardingRepository),
         audioPermissionProvider.overrideWithValue(audioPermission),
         diskSpaceProvider.overrideWithValue(diskSpace),
+        ringtoneSetterProvider.overrideWithValue(ringtoneSetter),
         notificationPermissionProvider.overrideWithValue(
           notificationPermission,
         ),
