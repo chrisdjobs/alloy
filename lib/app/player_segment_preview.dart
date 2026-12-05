@@ -27,6 +27,7 @@ final class PlayerSegmentPreview implements SegmentPreview {
 
   final PlaybackEngine Function() _engineOf;
   final _playing = StreamController<bool>.broadcast();
+  final _position = StreamController<Duration>.broadcast();
 
   /// Serializes play and stop, so a load never overlaps a restore.
   Future<void> _chain = Future<void>.value();
@@ -53,6 +54,9 @@ final class PlayerSegmentPreview implements SegmentPreview {
 
   @override
   Stream<bool> get playingStream => _playing.stream;
+
+  @override
+  Stream<Duration> get positionStream => _position.stream;
 
   @override
   Future<bool> play(
@@ -105,6 +109,7 @@ final class PlayerSegmentPreview implements SegmentPreview {
       // Only positions read after the seek are watched, so a tick queued from
       // the old position can never end the clip early.
       _positionSubscription = engine.positionStream.listen(_onPosition);
+      _emitPosition(start);
       if (!engine.currentState.playing) {
         // `play` completes when playback stops on some backends, so it is not
         // awaited; a failure only has to end the preview.
@@ -144,7 +149,13 @@ final class PlayerSegmentPreview implements SegmentPreview {
 
   void _onPosition(Duration position) {
     if (!_active) return;
+    _emitPosition(position);
     if (position >= _end) unawaited(stop());
+  }
+
+  void _emitPosition(Duration position) {
+    if (_position.isClosed) return;
+    _position.add(position);
   }
 
   /// Ends the clip and returns playback to where the listener was.
@@ -235,5 +246,6 @@ final class PlayerSegmentPreview implements SegmentPreview {
     unawaited(_positionSubscription?.cancel());
     _positionSubscription = null;
     unawaited(_playing.close());
+    unawaited(_position.close());
   }
 }

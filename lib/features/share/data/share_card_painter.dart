@@ -323,17 +323,26 @@ final class ShareCardPainter {
   /// Draws every line of the segment and shrinks the type until they fit.
   ///
   /// The segment caps the duration, not the number of lines: a fast verse can
-  /// fill the card, so the font scales down instead of dropping lines.
+  /// fill the card, so the font scales down instead of dropping lines. The line
+  /// being previewed takes the accent and the weight of the Now Playing one.
   List<TextPainter> _lyrics(double maxHeight) {
-    final texts = [
-      for (final line in data.lines)
-        if (line.text.trim().isNotEmpty) line.text.trim(),
-    ];
+    final texts = <String>[];
+    final sourceIndexes = <int>[];
+    for (var index = 0; index < data.lines.length; index++) {
+      final text = data.lines[index].text.trim();
+      if (text.isEmpty) continue;
+      texts.add(text);
+      sourceIndexes.add(index);
+    }
     if (texts.isEmpty) return const <TextPainter>[];
+    final activeIndex = data.activeLine == null
+        ? -1
+        : sourceIndexes.indexOf(data.activeLine!);
+    final active = activeIndex < 0 ? null : activeIndex;
     const gapRatio = 12;
     final gap = gapRatio * _s;
     final baseSize = (_story ? 50 : 34) * _s;
-    final base = _layoutLyrics(texts, baseSize);
+    final base = _layoutLyrics(texts, baseSize, active);
     final baseHeight = _lyricsHeight(base, gap);
     if (baseHeight <= maxHeight || baseHeight <= 0) return base;
     // Heights scale with the font size while the gaps stay fixed, so only the
@@ -343,17 +352,25 @@ final class ShareCardPainter {
         .max(1, maxHeight - gap * (texts.length - 1))
         .toDouble();
     final scale = (glyphRoom / glyphs).clamp(0.45, 1.0);
-    return _layoutLyrics(texts, baseSize * scale);
+    return _layoutLyrics(texts, baseSize * scale, active);
   }
 
-  List<TextPainter> _layoutLyrics(List<String> texts, double fontSize) {
+  List<TextPainter> _layoutLyrics(
+    List<String> texts,
+    double fontSize,
+    int? active,
+  ) {
     return [
       for (var index = 0; index < texts.length; index++)
         _text(
           texts[index],
           fontSize: fontSize,
-          weight: FontWeight.w500,
-          color: index == 0 ? const Color(0xF2FFFFFF) : const Color(0xA6FFFFFF),
+          weight: index == active ? FontWeight.w700 : FontWeight.w500,
+          color: index == active
+              ? _palette.accent
+              : active == null && index == 0
+              ? const Color(0xF2FFFFFF)
+              : const Color(0xA6FFFFFF),
         ),
     ];
   }

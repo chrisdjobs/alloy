@@ -30,6 +30,8 @@ class ShareScreen extends ConsumerStatefulWidget {
     required this.track,
     this.startAt,
     this.segmentPreview,
+    this.livePosition,
+    this.liveTrack,
     super.key,
   });
 
@@ -41,6 +43,13 @@ class ShareScreen extends ConsumerStatefulWidget {
 
   /// Preview of the chosen audio stretch; null when the screen cannot play.
   final SegmentPreview? segmentPreview;
+
+  /// Positions of the live player while it holds [track], or null when it
+  /// holds another one.
+  final Stream<Duration>? livePosition;
+
+  /// Current track of the live player, or null when it is not shared.
+  final Stream<Track?>? liveTrack;
 
   @override
   ConsumerState<ShareScreen> createState() => _ShareScreenState();
@@ -56,6 +65,11 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   /// Whether the chosen stretch is sounding through the preview.
   var _previewing = false;
   StreamSubscription<bool>? _previewSubscription;
+  StreamSubscription<Duration>? _positionSubscription;
+  StreamSubscription<Duration>? _livePositionSubscription;
+  StreamSubscription<Track?>? _liveTrackSubscription;
+  Track? _liveTrack;
+  Duration? _livePosition;
 
   ShareSession get _session =>
       ref.read(shareSessionProvider(widget.track).notifier);
@@ -63,7 +77,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   @override
   void initState() {
     super.initState();
+    _livePosition = widget.startAt;
     _listenToPreview();
+    _listenToLivePlayback();
   }
 
   @override
@@ -71,7 +87,14 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.segmentPreview != widget.segmentPreview) {
       unawaited(_previewSubscription?.cancel());
+      unawaited(_positionSubscription?.cancel());
       _listenToPreview();
+    }
+    if (oldWidget.livePosition != widget.livePosition ||
+        oldWidget.liveTrack != widget.liveTrack) {
+      unawaited(_livePositionSubscription?.cancel());
+      unawaited(_liveTrackSubscription?.cancel());
+      _listenToLivePlayback();
     }
   }
 
@@ -80,17 +103,70 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     final preview = widget.segmentPreview;
     if (preview != null) unawaited(preview.stop());
     unawaited(_previewSubscription?.cancel());
+    unawaited(_positionSubscription?.cancel());
+    unawaited(_livePositionSubscription?.cancel());
+    unawaited(_liveTrackSubscription?.cancel());
     super.dispose();
   }
 
   void _listenToPreview() {
-    _previewing = widget.segmentPreview?.playing ?? false;
-    _previewSubscription = widget.segmentPreview?.playingStream.listen((
-      playing,
-    ) {
+    final preview = widget.segmentPreview;
+    _previewing = preview?.playing ?? false;
+    _previewSubscription = preview?.playingStream.listen((playing) {
       if (!mounted) return;
       setState(() => _previewing = playing);
+      if (!playing) _clearActiveLine();
     });
+    _positionSubscription = preview?.positionStream.listen(_syncActiveLine);
+  }
+
+  /// Follows the live player while it holds the shared track.
+  ///
+  /// The share screen opens over the player, so the card can mark the lyric
+  /// line that is sounding even before the listener previews the stretch.
+  void _listenToLivePlayback() {
+    final positions = widget.livePosition;
+    final track = widget.liveTrack;
+    if (positions == null || track == null) return;
+    _liveTrackSubscription = track.listen((value) {
+      if (!mounted) return;
+      _liveTrack = value;
+      final position = _livePosition;
+      if (value?.id != widget.track.id) {
+        _livePosition = null;
+        _clearActiveLine();
+      } else if (position != null) {
+        _syncActiveLine(position);
+      }
+    });
+    _livePositionSubscription = positions.listen((value) {
+      if (!mounted || _previewing) return;
+      if (_liveTrack?.id != widget.track.id) return;
+      _livePosition = value;
+      _syncActiveLine(value);
+    });
+  }
+
+  /// Highlights the lyric line at [position] inside the chosen stretch.
+  void _syncActiveLine(Duration position) {
+    if (!mounted) return;
+    final state = ref.read(shareSessionProvider(widget.track));
+    if (state.config.card != ShareCard.lyrics ||
+        position < state.config.start ||
+        position >= state.config.end) {
+      _session.setActiveLine(null);
+      return;
+    }
+    var line = -1;
+    for (var index = 0; index < state.lines.length; index++) {
+      if (state.lines[index].start > position) break;
+      line = index;
+    }
+    _session.setActiveLine(line < 0 ? null : line);
+  }
+
+  void _clearActiveLine() {
+    _session.setActiveLine(null);
   }
 
   @override
@@ -126,7 +202,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     final preview = widget.segmentPreview;
     if (preview == null) return;
     if (_previewing) {
-      await preview.stop();
+      await _stopPreview();
       return;
     }
     final config = ref.read(shareSessionProvider(widget.track)).config;
@@ -145,6 +221,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     final preview = widget.segmentPreview;
     if (preview == null || !_previewing) return;
     setState(() => _previewing = false);
+    _clearActiveLine();
     await preview.stop();
   }
 
@@ -157,11 +234,12 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   Future<void> _pickLines() async {
     unawaited(_stopPreview());
     final state = ref.read(shareSessionProvider(widget.track));
+    final range = state.lineRange;
     final picked = await showPickLinesSheet(
       context,
       lines: state.lyrics,
-      first: state.config.firstLine,
-      last: state.config.lastLine,
+      first: range.first,
+      last: range.last,
     );
     if (!mounted || picked == null) return;
     if (picked.first < 0) {

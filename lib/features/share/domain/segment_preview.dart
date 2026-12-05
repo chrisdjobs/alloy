@@ -12,6 +12,9 @@ abstract interface class SegmentPreview {
   /// Emits whenever [playing] changes.
   Stream<bool> get playingStream;
 
+  /// Emits the position of the clip while it sounds, about every 200 ms.
+  Stream<Duration> get positionStream;
+
   /// Plays [track] between [start] and [end].
   ///
   /// Returns false when the track cannot be loaded or seeked.

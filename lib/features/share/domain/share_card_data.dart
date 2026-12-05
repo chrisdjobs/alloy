@@ -13,6 +13,7 @@ final class ShareCardData {
     required this.config,
     this.labels = const ShareCardLabels(),
     this.lines = const <LyricLine>[],
+    this.activeLine,
     this.coverBytes,
     this.backdropBytes,
     this.backdropColorArgb,
@@ -29,6 +30,11 @@ final class ShareCardData {
 
   /// Lyric lines drawn on the card, in order.
   final List<LyricLine> lines;
+
+  /// Index in [lines] of the line the editor marks as playing, or null.
+  ///
+  /// Only the editor marks it; the exported card leaves it null.
+  final int? activeLine;
 
   /// Encoded cover image, when the track has one.
   final Uint8List? coverBytes;

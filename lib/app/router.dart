@@ -454,13 +454,15 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
           return Consumer(
             builder: (context, ref, _) {
               final playback = ref.read(playerProvider).value;
-              final startAt = playback?.track?.id == track.id
-                  ? playback?.position
-                  : null;
+              final engine = ref.read(playbackEngineProvider);
+              final onTrack = playback?.track?.id == track.id;
+              final startAt = onTrack ? playback?.position : null;
               return ShareScreen(
                 track: track,
                 startAt: startAt,
                 segmentPreview: ref.read(segmentPreviewProvider),
+                livePosition: onTrack ? engine.positionStream : null,
+                liveTrack: onTrack ? engine.currentTrackStream : null,
               );
             },
           );

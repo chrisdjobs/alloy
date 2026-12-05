@@ -309,6 +309,22 @@ class ShareSession extends _$ShareSession {
     return config.copyWith(start: from, end: to);
   }
 
+  /// Marks the lyric line being heard while the share is edited.
+  ///
+  /// Only the lyrics card can mark a line. The card is redrawn without the
+  /// small busy indicator, since the highlight changes every few seconds and
+  /// the listener is already listening.
+  void setActiveLine(int? line) {
+    final live = state.config.card == ShareCard.lyrics;
+    final next = live && line != null && line >= 0 && line < state.lines.length
+        ? line
+        : null;
+    if (next == state.activeLine) return;
+    state = state.copyWith(activeLine: next, clearActiveLine: next == null);
+    // The highlight has to land with the line, not after the drag debounce.
+    if (_ready) unawaited(_render(quiet: true));
+  }
+
   /// Goes back to the lines that fall inside the chosen segment.
   void clearLineRange() {
     if (!state.config.hasLineRange) return;
@@ -441,7 +457,11 @@ class ShareSession extends _$ShareSession {
     final next = dropLineRange && config.hasLineRange && config.withAudio
         ? config.copyWith(clearLineRange: true)
         : config;
-    state = state.copyWith(config: next, lines: _linesFor(next, state.lyrics));
+    state = state.copyWith(
+      config: next,
+      lines: _linesFor(next, state.lyrics),
+      clearActiveLine: true,
+    );
     _scheduleRender();
   }
 
@@ -450,10 +470,10 @@ class ShareSession extends _$ShareSession {
     _renderTimer = Timer(_renderDelay, () => unawaited(_render()));
   }
 
-  Future<void> _render() async {
+  Future<void> _render({bool quiet = false}) async {
     _renderTimer?.cancel();
     final generation = ++_renderGeneration;
-    state = state.copyWith(rendering: true);
+    if (!quiet) state = state.copyWith(rendering: true);
     final result = await ref
         .read(shareServiceProvider)
         .renderCard(
@@ -462,6 +482,7 @@ class ShareSession extends _$ShareSession {
           width: _previewWidth,
           labels: state.labels,
           lines: state.lines,
+          activeLine: state.activeLine,
         );
     if (!_alive || generation != _renderGeneration) return;
     final bytes = result.valueOrNull;
@@ -494,6 +515,7 @@ final class ShareState {
     this.labels = const ShareCardLabels(),
     this.lyrics = const <LyricLine>[],
     this.lines = const <LyricLine>[],
+    this.activeLine,
     this.loadingLyrics = true,
     this.canExtractAudio = false,
     this.preview,
@@ -513,6 +535,26 @@ final class ShareState {
 
   /// Lines the card draws: the chosen range or those inside the segment.
   final List<LyricLine> lines;
+
+  /// Index in [lines] of the line being heard in the editor, or null when
+  /// nothing is sounding or the card is not the lyrics one.
+  final int? activeLine;
+
+  /// Range of [lyrics] covered by [lines], or `(-1, -1)` when there is none.
+  ///
+  /// The picker starts from it, so it opens on the lines the card is drawing
+  /// instead of at the top of the track.
+  ({int first, int last}) get lineRange {
+    if (config.hasLineRange) {
+      return (first: config.firstLine, last: config.lastLine);
+    }
+    if (lines.isEmpty) return (first: -1, last: -1);
+    final first = lyrics.indexOf(lines.first);
+    final last = lyrics.indexOf(lines.last);
+    return first < 0 || last < first
+        ? (first: -1, last: -1)
+        : (first: first, last: last);
+  }
 
   /// Whether the lyrics are still being resolved.
   final bool loadingLyrics;
@@ -538,6 +580,8 @@ final class ShareState {
     ShareCardLabels? labels,
     List<LyricLine>? lyrics,
     List<LyricLine>? lines,
+    int? activeLine,
+    bool clearActiveLine = false,
     bool? loadingLyrics,
     bool? canExtractAudio,
     Uint8List? preview,
@@ -550,6 +594,7 @@ final class ShareState {
       labels: labels ?? this.labels,
       lyrics: lyrics ?? this.lyrics,
       lines: lines ?? this.lines,
+      activeLine: clearActiveLine ? null : (activeLine ?? this.activeLine),
       loadingLyrics: loadingLyrics ?? this.loadingLyrics,
       canExtractAudio: canExtractAudio ?? this.canExtractAudio,
       preview: preview ?? this.preview,

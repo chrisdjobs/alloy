@@ -49,13 +49,15 @@ abstract interface class ShareService {
   /// Draws only the card at [width], for the on-screen preview.
   ///
   /// The height follows the aspect ratio of [ShareConfig.format]. No audio is
-  /// cut here; [prepare] does that for the final share.
+  /// cut here; [prepare] does that for the final share. [activeLine] marks the
+  /// lyric line playing in the preview; exported cards leave it null.
   Future<Result<Uint8List>> renderCard({
     required Track track,
     required ShareConfig config,
     required int width,
     ShareCardLabels labels = const ShareCardLabels(),
     List<LyricLine> lines = const <LyricLine>[],
+    int? activeLine,
   });
 
   /// Draws the card and cuts the audio segment of [track] for [config].

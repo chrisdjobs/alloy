@@ -66,6 +66,7 @@ final class ShareServiceImpl implements ShareService {
     required int width,
     ShareCardLabels labels = const ShareCardLabels(),
     List<LyricLine> lines = const <LyricLine>[],
+    int? activeLine,
   }) async {
     try {
       return Ok(
@@ -74,6 +75,7 @@ final class ShareServiceImpl implements ShareService {
           config: config,
           labels: labels,
           lines: lines,
+          activeLine: activeLine,
           width: width,
         ),
       );
@@ -168,6 +170,7 @@ final class ShareServiceImpl implements ShareService {
     required ShareCardLabels labels,
     required List<LyricLine> lines,
     required int width,
+    int? activeLine,
   }) async {
     final visual = track.artworkRef == null
         ? null
@@ -177,6 +180,7 @@ final class ShareServiceImpl implements ShareService {
       config: config,
       labels: labels,
       lines: lines,
+      activeLine: activeLine,
       coverBytes: visual?.cover,
       backdropBytes: visual?.backdrop,
       backdropColorArgb: visual?.backdropColorArgb,
