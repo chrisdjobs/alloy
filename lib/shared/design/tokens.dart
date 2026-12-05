@@ -248,6 +248,9 @@ abstract final class AppSizing {
   /// Icon size of one action in the track options menu.
   static const double trackMenuIcon = 18;
 
+  /// Width of the label column of the track details sheet.
+  static const double trackDetailsLabelWidth = 96;
+
   /// Icon size inside a filter chip.
   static const double chipIcon = 16;
 
