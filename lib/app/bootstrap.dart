@@ -17,7 +17,9 @@ import 'package:alloy/core/platform/dart_io_artwork_store.dart';
 import 'package:alloy/core/platform/dart_io_folder_store.dart';
 import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
 import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
+import 'package:alloy/core/platform/dart_io_local_file_reader.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
+import 'package:alloy/core/platform/dart_io_user_file_saver.dart';
 import 'package:alloy/core/platform/disk_space.dart';
 import 'package:alloy/core/platform/file_picker_cover_picker.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
@@ -70,6 +72,12 @@ import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/audio_permission_provider.dart';
 import 'package:alloy/features/settings/presentation/disk_space_provider.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
+import 'package:alloy/features/share/data/dart_ui_share_card_renderer.dart';
+import 'package:alloy/features/share/data/local_share_image_saver.dart';
+import 'package:alloy/features/share/data/share_plus_gateway.dart';
+import 'package:alloy/features/share/data/share_service_impl.dart';
+import 'package:alloy/features/share/data/unavailable_share_gateway.dart';
+import 'package:alloy/features/share/domain/share_service_ref.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/gradient_presets.dart';
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
@@ -248,6 +256,21 @@ Future<void> bootstrap() async {
         trackLookupProvider.overrideWithValue(libraryRepository),
         playlistsRepositoryProvider.overrideWithValue(playlistRepository),
         artworkRepositoryProvider.overrideWithValue(artworkRepository),
+        shareServiceProvider.overrideWithValue(
+          ShareServiceImpl(
+            renderer: const DartUiShareCardRenderer(),
+            artwork: artworkRepository,
+            resolveUri: source.resolveUri,
+            files: const DartIoLocalFileReader(),
+            // Linux cannot share files; the screen keeps only save there.
+            gateway: platform.isLinux
+                ? const UnavailableShareGateway()
+                : const SharePlusGateway(),
+            saver: LocalShareImageSaver(
+              saver: DartIoUserFileSaver(useDownloads: !platform.isAndroid),
+            ),
+          ),
+        ),
         trackCoverStoreProvider.overrideWithValue(trackCoverStore),
         coverPickerProvider.overrideWithValue(const FilePickerCoverPicker()),
         libraryRepositoryProvider.overrideWith((ref) {

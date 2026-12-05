@@ -158,6 +158,9 @@ class TrackTile extends ConsumerWidget {
         _openArtist(context, ref);
       case TrackMenuAction.deleteFromPhone:
         unawaited(_deleteFromPhone(context, ref, l10n));
+      case TrackMenuAction.share:
+        unawaited(context.push('/share', extra: track));
+      case TrackMenuAction.edit:
       case TrackMenuAction.details:
         unawaited(showTrackDetailsSheet(context, track));
       case TrackMenuAction.edit:

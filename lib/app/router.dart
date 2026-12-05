@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alloy/app/branch_fade.dart';
+import 'package:alloy/app/player_segment_preview.dart';
 import 'package:alloy/app/shell.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
@@ -31,6 +32,7 @@ import 'package:alloy/features/settings/presentation/not_listened_screen.dart';
 import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
+import 'package:alloy/features/share/presentation/share_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -451,6 +453,30 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/share',
+        builder: (context, state) {
+          final track = state.extra;
+          // The screen is only reachable from the player and the library,
+          // which always pass the track they are showing.
+          if (track is! Track) return const SizedBox.shrink();
+          return Consumer(
+            builder: (context, ref, _) {
+              final playback = ref.read(playerProvider).value;
+              final engine = ref.read(playbackEngineProvider);
+              final onTrack = playback?.track?.id == track.id;
+              final startAt = onTrack ? playback?.position : null;
+              return ShareScreen(
+                track: track,
+                startAt: startAt,
+                segmentPreview: ref.read(segmentPreviewProvider),
+                livePosition: onTrack ? engine.positionStream : null,
+                liveTrack: onTrack ? engine.currentTrackStream : null,
+              );
+            },
+          );
+        },
       ),
     ],
   );

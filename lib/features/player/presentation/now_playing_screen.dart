@@ -21,6 +21,7 @@ import 'package:alloy/shared/widgets/marquee_text.dart';
 import 'package:alloy/shared/widgets/no_cover_tile.dart';
 import 'package:alloy/shared/widgets/seek_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 // Flutter also exports a RepeatMode; playback has the one that matters here.
 import 'package:material_ui/material_ui.dart' hide RepeatMode;
 
@@ -370,6 +371,7 @@ class _PanelContent extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.sm),
                 NowPlayingActions(
                   onEqualizer: onEqualizer,
+                  onShare: () => context.push('/share', extra: loadedTrack),
                   lyricsSelected: showLyrics,
                   onLyrics: onToggleLyrics,
                   onQueue: () => unawaited(

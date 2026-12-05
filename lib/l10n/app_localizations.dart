@@ -1521,6 +1521,229 @@ abstract class AppLocalizations {
   /// **'Share song'**
   String get shareSong;
 
+  /// Share card template with the cover, title and artist
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get shareCardCover;
+
+  /// Share card template with the cover, track details and audio quality
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get shareCardDetails;
+
+  /// Share card template with the chosen lyric lines
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get shareCardLyrics;
+
+  /// Share format with a 9:16 vertical card
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get shareFormatStory;
+
+  /// Share format with a 1:1 square card
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get shareFormatSquare;
+
+  /// Toggle that attaches the chosen audio segment to the share
+  ///
+  /// In en, this message translates to:
+  /// **'With audio'**
+  String get shareWithAudio;
+
+  /// Opens the sheet that chooses the lyric lines of the card
+  ///
+  /// In en, this message translates to:
+  /// **'Pick lines'**
+  String get sharePickLines;
+
+  /// Explanation at the top of the pick lines sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the first line, then the last one.'**
+  String get sharePickLinesHint;
+
+  /// Confirms the lyric lines chosen in the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get shareDone;
+
+  /// Label above the start time of the shared audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get shareStarts;
+
+  /// Label above the end time of the shared audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get shareEnds;
+
+  /// Audio segment length preset, such as 10 s
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String shareSeconds(int seconds);
+
+  /// Length of the chosen audio segment against the preset cap
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s of {total}'**
+  String shareSegmentSummary(int seconds, int total);
+
+  /// Explanation under the audio segment waveform
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the selection to move it; drag its ends to trim it.'**
+  String get shareSegmentHint;
+
+  /// Plays the chosen audio segment before sharing
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get sharePreview;
+
+  /// Stops the audio segment preview
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get shareStopPreview;
+
+  /// Snackbar shown when the chosen audio segment cannot be played
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this segment'**
+  String get sharePreviewUnavailable;
+
+  /// Number of lyric lines inside the shared segment
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No lines} =1{1 line} other{{count} lines}}'**
+  String shareLinesCount(int count);
+
+  /// Explains how tapping lyric lines changes the audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Or tap lines: outside the stretch they extend it; on an end, they shorten it.'**
+  String get shareLineHint;
+
+  /// Share action that copies the track and lyrics as text
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get shareCopyText;
+
+  /// Share action that shares only the audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Audio file'**
+  String get shareAudioFile;
+
+  /// Confirmation after copying the share text
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied'**
+  String get shareCopied;
+
+  /// Confirmation after saving the share image
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved'**
+  String get shareSaved;
+
+  /// Confirmation with the folder of the saved share image
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String shareSavedTo(String path);
+
+  /// Error shown when the share image cannot be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the image'**
+  String get shareSaveFailed;
+
+  /// Error shown when the share sheet cannot open
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share'**
+  String get shareShareFailed;
+
+  /// Shown while the share image and audio are built
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get sharePreparing;
+
+  /// Empty state of the pick lines sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics to pick'**
+  String get shareNoLyrics;
+
+  /// Error shown when the track cannot provide an audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'This track has no local audio file'**
+  String get shareNoAudio;
+
+  /// Tagline of the details share card
+  ///
+  /// In en, this message translates to:
+  /// **'Just found it'**
+  String get shareJustFound;
+
+  /// Tooltip of the button that moves the segment start back
+  ///
+  /// In en, this message translates to:
+  /// **'One second earlier'**
+  String get shareEarlier;
+
+  /// Tooltip of the button that moves the segment end forward
+  ///
+  /// In en, this message translates to:
+  /// **'One second later'**
+  String get shareLater;
+
+  /// Share card style with a vivid cover-derived gradient
+  ///
+  /// In en, this message translates to:
+  /// **'Vivid'**
+  String get shareStyleVivid;
+
+  /// Share card style with a desaturated gradient
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get shareStyleMuted;
+
+  /// Share card style with a near-black background
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get shareStyleDark;
+
+  /// Share card style with a deep indigo gradient
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get shareStyleDusk;
+
+  /// Opens the folder of a saved share image
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get shareOpen;
+
+  /// Track menu action that edits the track metadata; not wired yet
   /// Title of the screen that edits the metadata of a track
   ///
   /// In en, this message translates to:
