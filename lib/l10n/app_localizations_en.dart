@@ -869,7 +869,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCardCover => 'Cover';
 
   @override
-  String get shareCardListening => 'Your listening';
+  String get shareCardDetails => 'Details';
 
   @override
   String get shareCardLyrics => 'Lyrics';

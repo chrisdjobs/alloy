@@ -1137,9 +1137,9 @@
   "@shareCardCover": {
     "description": "Share card template with the cover, title and artist"
   },
-  "shareCardListening": "Your listening",
-  "@shareCardListening": {
-    "description": "Share card template with the cover, metadata and audio quality"
+  "shareCardDetails": "Details",
+  "@shareCardDetails": {
+    "description": "Share card template with the cover, track details and audio quality"
   },
   "shareCardLyrics": "Lyrics",
   "@shareCardLyrics": {
@@ -1274,7 +1274,7 @@
   },
   "shareJustFound": "Just found it",
   "@shareJustFound": {
-    "description": "Tagline of the your listening share card"
+    "description": "Tagline of the details share card"
   },
   "shareEarlier": "One second earlier",
   "@shareEarlier": {

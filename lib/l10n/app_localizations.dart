@@ -1527,11 +1527,11 @@ abstract class AppLocalizations {
   /// **'Cover'**
   String get shareCardCover;
 
-  /// Share card template with the cover, metadata and audio quality
+  /// Share card template with the cover, track details and audio quality
   ///
   /// In en, this message translates to:
-  /// **'Your listening'**
-  String get shareCardListening;
+  /// **'Details'**
+  String get shareCardDetails;
 
   /// Share card template with the chosen lyric lines
   ///
@@ -1695,7 +1695,7 @@ abstract class AppLocalizations {
   /// **'This track has no local audio file'**
   String get shareNoAudio;
 
-  /// Tagline of the your listening share card
+  /// Tagline of the details share card
   ///
   /// In en, this message translates to:
   /// **'Just found it'**

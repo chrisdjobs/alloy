@@ -183,7 +183,7 @@ final class ShareCardPainter {
             _CardItem(painter: lyrics[index], gap: (index == 0 ? 0 : 12) * _s),
           _CardItem(custom: footer, gap: lyrics.isEmpty ? 0 : footerGap),
         ];
-      case ShareCard.listening:
+      case ShareCard.details:
         final artist = _artist();
         final album = _album();
         final quality = labels.quality;

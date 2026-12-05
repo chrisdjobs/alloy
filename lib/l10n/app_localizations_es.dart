@@ -870,7 +870,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareCardCover => 'Portada';
 
   @override
-  String get shareCardListening => 'Tu escucha';
+  String get shareCardDetails => 'Detalles';
 
   @override
   String get shareCardLyrics => 'Letras';
