@@ -260,6 +260,9 @@ class ShareSession extends _$ShareSession {
   /// Draws only the lyric lines between [first] and [last].
   ///
   /// The range never exceeds [maxLines] and never leaves the loaded lyrics.
+  /// Choosing lines also moves the time: the segment starts at the first
+  /// chosen line, so a listener at the beginning can pick lines from the
+  /// middle and the audio follows.
   void setLineRange(int first, int last) {
     final synced = state.lyrics;
     if (synced.isEmpty) return;
@@ -271,7 +274,32 @@ class ShareSession extends _$ShareSession {
       to = swap;
     }
     if (to - from + 1 > maxLines) to = from + maxLines - 1;
-    _update(state.config.copyWith(firstLine: from, lastLine: to));
+    _update(
+      _segmentStartingAt(synced[from].start)
+          .copyWith(firstLine: from, lastLine: to),
+    );
+  }
+
+  /// The current segment moved so it starts at [start], keeping its length.
+  ///
+  /// Near the end of the track it shifts back to fit, and it never gets
+  /// shorter than [minSegment].
+  ShareConfig _segmentStartingAt(Duration start) {
+    final config = state.config;
+    final duration = _track.duration;
+    final length = config.length;
+    var from = start;
+    var to = from + length;
+    if (duration != null && to > duration) {
+      to = duration;
+      from = to - length;
+      if (from < Duration.zero) from = Duration.zero;
+    }
+    if (to - from < minSegment) {
+      to = from + minSegment;
+      if (duration != null && to > duration) to = duration;
+    }
+    return config.copyWith(start: from, end: to);
   }
 
   /// Goes back to the lines that fall inside the chosen segment.
