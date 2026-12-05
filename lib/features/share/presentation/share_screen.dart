@@ -21,16 +21,28 @@ import 'package:material_ui/material_ui.dart';
 /// Editor that builds and sends the share of one track.
 class ShareScreen extends ConsumerStatefulWidget {
   /// Creates the screen for [track].
-  const new({required this.track, super.key});
+  ///
+  /// [startAt] is where playback was when the screen opened; the segment
+  /// starts a couple of seconds before it. Null when [track] is not playing.
+  const new({required this.track, this.startAt, super.key});
 
   /// Track that is shared.
   final Track track;
+
+  /// Playback position when the screen opened, or null without one.
+  final Duration? startAt;
 
   @override
   ConsumerState<ShareScreen> createState() => _ShareScreenState();
 }
 
 class _ShareScreenState extends ConsumerState<ShareScreen> {
+  /// Whether the segment was already anchored to the playback position.
+  ///
+  /// Anchoring runs once per screen open; a listener who moves the segment
+  /// afterwards must not be overridden.
+  var _anchored = false;
+
   ShareSession get _session =>
       ref.read(shareSessionProvider(widget.track).notifier);
 
@@ -46,7 +58,20 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _session.updateLabels(tagline: tagline);
+      _anchorToPlayback();
     });
+  }
+
+  /// Starts the segment a couple of seconds before the point playback is at.
+  ///
+  /// [ShareScreen.startAt] is only set when playback is on this track, so a
+  /// track opened from the library keeps the default window.
+  void _anchorToPlayback() {
+    if (_anchored) return;
+    final startAt = widget.startAt;
+    if (startAt == null) return;
+    _anchored = true;
+    _session.startFromPosition(startAt);
   }
 
   Future<void> _pickLines() async {

@@ -450,7 +450,15 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
           // The screen is only reachable from the player and the library,
           // which always pass the track they are showing.
           if (track is! Track) return const SizedBox.shrink();
-          return ShareScreen(track: track);
+          return Consumer(
+            builder: (context, ref, _) {
+              final playback = ref.read(playerProvider).value;
+              final startAt = playback?.track?.id == track.id
+                  ? playback?.position
+                  : null;
+              return ShareScreen(track: track, startAt: startAt);
+            },
+          );
         },
       ),
     ],
