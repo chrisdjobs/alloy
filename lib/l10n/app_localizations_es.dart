@@ -870,6 +870,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editTrack => 'Editar pista';
 
   @override
+  String get trackTitle => 'Título';
+
+  @override
+  String get trackArtist => 'Artista';
+
+  @override
+  String get trackAlbum => 'Álbum';
+
+  @override
+  String get trackNumber => 'Número de pista';
+
+  @override
   String get details => 'Detalles';
 
   @override

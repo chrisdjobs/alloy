@@ -1135,7 +1135,23 @@
   },
   "editTrack": "Edit track",
   "@editTrack": {
-    "description": "Track menu action that edits the track metadata; not wired yet"
+    "description": "Track menu action that opens the track metadata editor"
+  },
+  "trackTitle": "Title",
+  "@trackTitle": {
+    "description": "Label of the title field of the track edit sheet"
+  },
+  "trackArtist": "Artist",
+  "@trackArtist": {
+    "description": "Label of the artist field of the track edit sheet"
+  },
+  "trackAlbum": "Album",
+  "@trackAlbum": {
+    "description": "Label of the album field of the track edit sheet"
+  },
+  "trackNumber": "Track number",
+  "@trackNumber": {
+    "description": "Label of the track number field of the track edit sheet"
   },
   "details": "Details",
   "@details": {

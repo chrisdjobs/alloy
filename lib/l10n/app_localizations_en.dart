@@ -869,6 +869,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTrack => 'Edit track';
 
   @override
+  String get trackTitle => 'Title';
+
+  @override
+  String get trackArtist => 'Artist';
+
+  @override
+  String get trackAlbum => 'Album';
+
+  @override
+  String get trackNumber => 'Track number';
+
+  @override
   String get details => 'Details';
 
   @override

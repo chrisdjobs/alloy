@@ -1521,11 +1521,35 @@ abstract class AppLocalizations {
   /// **'Share song'**
   String get shareSong;
 
-  /// Track menu action that edits the track metadata; not wired yet
+  /// Track menu action that opens the track metadata editor
   ///
   /// In en, this message translates to:
   /// **'Edit track'**
   String get editTrack;
+
+  /// Label of the title field of the track edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get trackTitle;
+
+  /// Label of the artist field of the track edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get trackArtist;
+
+  /// Label of the album field of the track edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get trackAlbum;
+
+  /// Label of the track number field of the track edit sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Track number'**
+  String get trackNumber;
 
   /// Track menu action that shows the technical details of the track
   ///
