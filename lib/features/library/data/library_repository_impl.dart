@@ -245,6 +245,48 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> setTrackHiddenFromLibrary(
+    String trackId,
+    bool hidden,
+  ) async {
+    try {
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(isHiddenFromLibrary: Value(hidden)));
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track visibility',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> setTrackHiddenFromStatistics(
+    String trackId,
+    bool hidden,
+  ) async {
+    try {
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(isHiddenFromStatistics: Value(hidden)));
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track statistics visibility',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<List<Track>> tracksByIds(List<String> ids) => source.tracksByIds(ids);
 
   @override

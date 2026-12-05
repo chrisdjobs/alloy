@@ -109,6 +109,36 @@ final class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> setTrackHiddenFromLibrary(
+    String trackId,
+    bool hidden,
+  ) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == trackId)
+          existing.copyWith(isHiddenFromLibrary: hidden)
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setTrackHiddenFromStatistics(
+    String trackId,
+    bool hidden,
+  ) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == trackId)
+          existing.copyWith(isHiddenFromStatistics: hidden)
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
   Stream<List<Artist>> artistsStream() => tracksStream().map(artistsFromTracks);
 
   @override

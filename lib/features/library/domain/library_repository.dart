@@ -61,6 +61,21 @@ abstract interface class LibraryRepository
   /// the choice survives rescans.
   Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref);
 
+  /// Hides or shows [trackId] in the library browse.
+  ///
+  /// A hidden track keeps its row, playlists and history, so showing it again
+  /// restores it everywhere.
+  Future<Result<void>> setTrackHiddenFromLibrary(String trackId, bool hidden);
+
+  /// Hides or shows [trackId] in the statistics.
+  ///
+  /// A hidden track keeps its play history; the statistics just stop counting
+  /// it until it is shown again.
+  Future<Result<void>> setTrackHiddenFromStatistics(
+    String trackId,
+    bool hidden,
+  );
+
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();
 
