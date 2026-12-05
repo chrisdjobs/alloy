@@ -27,6 +27,10 @@ CREATE TABLE tracks (
     file_size INTEGER,
     lyrics TEXT,
     is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Hidden by the listener from the library browse and the statistics.
+    -- The row, playlists and history stay, so unhiding restores the track.
+    is_hidden_from_library BOOLEAN NOT NULL DEFAULT FALSE,
+    is_hidden_from_statistics BOOLEAN NOT NULL DEFAULT FALSE,
     date_added DATETIME NOT NULL DEFAULT (unixepoch()),
     UNIQUE (source_id, source_item_id)
 ) AS TrackRow;

@@ -42,6 +42,12 @@ abstract class Track with _$Track {
 
     /// Whether the listener marked the track as favorite.
     @Default(false) bool isFavorite,
+
+    /// Whether the listener hid the track from the library browse.
+    @Default(false) bool isHiddenFromLibrary,
+
+    /// Whether the listener hid the track from the statistics.
+    @Default(false) bool isHiddenFromStatistics,
   }) = _Track;
 }
 

@@ -19,14 +19,14 @@ void main() {
     ''');
 
     final database = AppDatabase.withExecutor(schema.newConnection());
-    await verifier.migrateAndValidate(database, 10);
+    await verifier.migrateAndValidate(database, 11);
 
     final rows = await database.select(database.tracks).get();
     expect(rows.single.title, 'Kept');
     expect(rows.single.artworkRef, isNull);
     expect(rows.single.customArtworkRef, isNull);
     expect(rows.single.lyrics, isNull);
-    expect(database.schemaVersion, 10);
+    expect(database.schemaVersion, 11);
 
     final indexes = await database
         .customSelect(

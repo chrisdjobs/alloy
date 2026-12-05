@@ -174,6 +174,8 @@ final class LocalMusicSource implements MusicSource {
       lyrics: row.lyrics,
       dateAdded: row.dateAdded,
       isFavorite: row.isFavorite,
+      isHiddenFromLibrary: row.isHiddenFromLibrary,
+      isHiddenFromStatistics: row.isHiddenFromStatistics,
     );
   }
 }
