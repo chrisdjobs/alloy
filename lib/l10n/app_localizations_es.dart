@@ -873,6 +873,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get details => 'Detalles';
 
   @override
+  String get detailFile => 'Archivo';
+
+  @override
+  String get detailFolder => 'Carpeta';
+
+  @override
+  String get detailFormat => 'Formato';
+
+  @override
+  String get detailSize => 'Tamaño';
+
+  @override
+  String get detailLength => 'Duración';
+
+  @override
+  String get detailAdded => 'Añadido';
+
+  @override
+  String get detailPlayed => 'Reproducido';
+
+  @override
+  String get detailNever => 'Nunca';
+
+  @override
   String get useAsRingtone => 'Usar como tono de llamada';
 
   @override

@@ -1139,7 +1139,39 @@
   },
   "details": "Details",
   "@details": {
-    "description": "Track menu action that shows the technical details; not wired yet"
+    "description": "Track menu action that shows the technical details of the track"
+  },
+  "detailFile": "File",
+  "@detailFile": {
+    "description": "Label of the file name row of the track details dialog"
+  },
+  "detailFolder": "Folder",
+  "@detailFolder": {
+    "description": "Label of the folder row of the track details dialog"
+  },
+  "detailFormat": "Format",
+  "@detailFormat": {
+    "description": "Label of the audio format row of the track details dialog"
+  },
+  "detailSize": "Size",
+  "@detailSize": {
+    "description": "Label of the file size row of the track details dialog"
+  },
+  "detailLength": "Length",
+  "@detailLength": {
+    "description": "Label of the duration row of the track details dialog"
+  },
+  "detailAdded": "Added",
+  "@detailAdded": {
+    "description": "Label of the date added row of the track details dialog"
+  },
+  "detailPlayed": "Played",
+  "@detailPlayed": {
+    "description": "Label of the play count row of the track details dialog"
+  },
+  "detailNever": "Never yet",
+  "@detailNever": {
+    "description": "Play count shown for a track that was never played"
   },
   "useAsRingtone": "Use as ringtone",
   "@useAsRingtone": {

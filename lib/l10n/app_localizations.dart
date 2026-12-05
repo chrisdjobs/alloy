@@ -1527,11 +1527,59 @@ abstract class AppLocalizations {
   /// **'Edit track'**
   String get editTrack;
 
-  /// Track menu action that shows the technical details; not wired yet
+  /// Track menu action that shows the technical details of the track
   ///
   /// In en, this message translates to:
   /// **'Details'**
   String get details;
+
+  /// Label of the file name row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get detailFile;
+
+  /// Label of the folder row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get detailFolder;
+
+  /// Label of the audio format row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get detailFormat;
+
+  /// Label of the file size row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get detailSize;
+
+  /// Label of the duration row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get detailLength;
+
+  /// Label of the date added row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get detailAdded;
+
+  /// Label of the play count row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get detailPlayed;
+
+  /// Play count shown for a track that was never played
+  ///
+  /// In en, this message translates to:
+  /// **'Never yet'**
+  String get detailNever;
 
   /// Track menu action that sets the track as the phone ringtone; not wired yet
   ///
