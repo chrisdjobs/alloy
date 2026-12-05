@@ -4,6 +4,7 @@ import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/share/domain/share_card_labels.dart';
+import 'package:alloy/features/share/domain/share_card_preview.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
 
 /// Image and optional audio built for one share action.
@@ -46,31 +47,33 @@ abstract interface class ShareService {
   /// `prepare` will drop.
   Future<bool> canExtractAudio(Track track);
 
-  /// Draws only the card at [width], for the on-screen preview.
+  /// Draws the frame of the on-screen preview at [width].
   ///
-  /// The height follows the aspect ratio of [ShareConfig.format]. No audio is
-  /// cut here; [prepare] does that for the final share. [activeLine] marks the
-  /// lyric line playing in the preview; exported cards leave it null.
-  Future<Result<Uint8List>> renderCard({
+  /// The height follows the aspect ratio of [ShareConfig.format]. The
+  /// background is the card without lyrics; the screen draws the lines as live
+  /// text, so the highlight can follow the clip without rasterizing the card
+  /// again. No audio is cut here; [prepare] does that for the final share.
+  Future<Result<ShareCardPreview>> renderCard({
     required Track track,
     required ShareConfig config,
     required int width,
     ShareCardLabels labels = const ShareCardLabels(),
     List<LyricLine> lines = const <LyricLine>[],
-    int? activeLine,
   });
 
   /// Draws the card and cuts the audio segment of [track] for [config].
   ///
   /// [labels] are the localized strings drawn on the card and [lines] the
-  /// lyric lines it shows. A missing audio segment does not fail the
-  /// preparation: [ShareArtifacts.hasAudio] stays false and the listener is
-  /// told when the audio was expected.
+  /// lyric lines it shows. [activeLine] keeps the lyrics window on the line
+  /// that is sounding when the listener shares. A missing audio segment does
+  /// not fail the preparation: [ShareArtifacts.hasAudio] stays false and the
+  /// listener is told when the audio was expected.
   Future<Result<ShareArtifacts>> prepare({
     required Track track,
     required ShareConfig config,
     ShareCardLabels labels = const ShareCardLabels(),
     List<LyricLine> lines = const <LyricLine>[],
+    int? activeLine,
   });
 
   /// Opens the platform share sheet with the image and its audio.

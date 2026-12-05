@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/share/domain/segment_preview.dart';
 import 'package:alloy/features/share/domain/share_card.dart';
@@ -346,6 +347,10 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                     format: state.config.format,
                     preview: state.preview,
                     rendering: state.rendering,
+                    lines: state.config.card == ShareCard.lyrics
+                        ? state.lines
+                        : const <LyricLine>[],
+                    activeLine: state.activeLine,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   ShareFormatPicker(

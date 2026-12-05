@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
@@ -7,6 +6,7 @@ import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/share/domain/share_card.dart';
 import 'package:alloy/features/share/domain/share_card_labels.dart';
+import 'package:alloy/features/share/domain/share_card_preview.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
 import 'package:alloy/features/share/domain/share_format.dart';
 import 'package:alloy/features/share/domain/share_service.dart';
@@ -311,9 +311,8 @@ class ShareSession extends _$ShareSession {
 
   /// Marks the lyric line being heard while the share is edited.
   ///
-  /// Only the lyrics card can mark a line. The card is redrawn without the
-  /// small busy indicator, since the highlight changes every few seconds and
-  /// the listener is already listening.
+  /// Only the lyrics card can mark a line. The preview draws the highlight as
+  /// live text, so it lands with the sound without rasterizing the card again.
   void setActiveLine(int? line) {
     final live = state.config.card == ShareCard.lyrics;
     final next = live && line != null && line >= 0 && line < state.lines.length
@@ -321,8 +320,6 @@ class ShareSession extends _$ShareSession {
         : null;
     if (next == state.activeLine) return;
     state = state.copyWith(activeLine: next, clearActiveLine: next == null);
-    // The highlight has to land with the line, not after the drag debounce.
-    if (_ready) unawaited(_render(quiet: true));
   }
 
   /// Goes back to the lines that fall inside the chosen segment.
@@ -378,6 +375,8 @@ class ShareSession extends _$ShareSession {
           config: config,
           labels: state.labels,
           lines: state.lines,
+          // The still keeps the window that is on screen when sharing.
+          activeLine: state.activeLine,
         );
     if (!_alive) return null;
     final artifacts = result.valueOrNull;
@@ -470,10 +469,11 @@ class ShareSession extends _$ShareSession {
     _renderTimer = Timer(_renderDelay, () => unawaited(_render()));
   }
 
-  Future<void> _render({bool quiet = false}) async {
+  /// Draws the card background again.
+  Future<void> _render() async {
     _renderTimer?.cancel();
     final generation = ++_renderGeneration;
-    if (!quiet) state = state.copyWith(rendering: true);
+    state = state.copyWith(rendering: true);
     final result = await ref
         .read(shareServiceProvider)
         .renderCard(
@@ -482,14 +482,13 @@ class ShareSession extends _$ShareSession {
           width: _previewWidth,
           labels: state.labels,
           lines: state.lines,
-          activeLine: state.activeLine,
         );
     if (!_alive || generation != _renderGeneration) return;
-    final bytes = result.valueOrNull;
-    if (bytes == null) {
+    final frame = result.valueOrNull;
+    if (frame == null) {
       Logger.warning('Could not draw the share card of ${_track.id}');
     }
-    state = state.copyWith(preview: bytes, rendering: false);
+    state = state.copyWith(preview: frame, rendering: false);
   }
 
   /// Technical line of the file, such as `44.1 kHz · 320 kbps · MP3`.
@@ -562,8 +561,8 @@ final class ShareState {
   /// Whether the track can provide an MP3 segment.
   final bool canExtractAudio;
 
-  /// Latest rendered card, or null before the first render.
-  final Uint8List? preview;
+  /// Latest rendered card layers, or null before the first render.
+  final ShareCardPreview? preview;
 
   /// Whether a newer preview is being drawn.
   final bool rendering;
@@ -584,7 +583,7 @@ final class ShareState {
     bool clearActiveLine = false,
     bool? loadingLyrics,
     bool? canExtractAudio,
-    Uint8List? preview,
+    ShareCardPreview? preview,
     bool? rendering,
     bool? busy,
     String? savedPath,

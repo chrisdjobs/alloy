@@ -5,6 +5,7 @@ import 'package:alloy/features/share/data/share_card_palette.dart';
 import 'package:alloy/features/share/domain/share_card.dart';
 import 'package:alloy/features/share/domain/share_card_data.dart';
 import 'package:alloy/features/share/domain/share_format.dart';
+import 'package:alloy/features/share/domain/share_lyrics_window.dart';
 import 'package:alloy/features/share/domain/share_style.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:flutter/painting.dart';
@@ -38,6 +39,9 @@ final class ShareCardPainter {
   /// Tiny pre-blurred cover used by the cover background style.
   final ui.Image? backdrop;
 
+  /// Line box of every text, as a multiple of its font size.
+  static const double _lineHeight = 1.16;
+
   late final double _s = size.width / 1080;
   late final bool _story = data.config.format == ShareFormat.story;
   late final double _margin = 84 * _s;
@@ -47,10 +51,14 @@ final class ShareCardPainter {
   );
 
   /// Paints the whole card.
-  void paint() {
+  ///
+  /// [withLyrics] is false for the background layer of the on-screen preview,
+  /// which draws the lines as live text so the highlight follows the clip. The
+  /// exported card always keeps them.
+  void paint({bool withLyrics = true}) {
     _background();
     _wordmark();
-    _content();
+    _content(withLyrics);
     _audioChip();
   }
 
@@ -130,7 +138,11 @@ final class ShareCardPainter {
     );
   }
 
-  void _content() {
+  void _content(bool withLyrics) {
+    if (data.config.card == ShareCard.lyrics) {
+      _lyricsCard(withLyrics);
+      return;
+    }
     final items = _items();
     final top = size.height * (_story ? 0.15 : 0.13);
     final bottom = size.height * (_story ? 0.87 : 0.85);
@@ -171,18 +183,9 @@ final class ShareCardPainter {
           if (artist != null) _CardItem(painter: artist, gap: 10 * _s),
         ];
       case ShareCard.lyrics:
-        final footer = _footer();
-        final top = size.height * (_story ? 0.15 : 0.13);
-        final bottom = size.height * (_story ? 0.87 : 0.85);
-        final footerGap = 64 * _s;
-        final lyrics = _lyrics(
-          math.max(0, bottom - top - footer.height - footerGap),
-        );
-        return [
-          for (var index = 0; index < lyrics.length; index++)
-            _CardItem(painter: lyrics[index], gap: (index == 0 ? 0 : 12) * _s),
-          _CardItem(custom: footer, gap: lyrics.isEmpty ? 0 : footerGap),
-        ];
+        // Drawn by _lyricsCard; the lyrics are a scrolling window, not a
+        // centered column of items.
+        return const <_CardItem>[];
       case ShareCard.details:
         final artist = _artist();
         final album = _album();
@@ -320,64 +323,110 @@ final class ShareCardPainter {
     );
   }
 
-  /// Draws every line of the segment and shrinks the type until they fit.
+  /// Paints the footer and the scrolling window of lyric lines.
+  void _lyricsCard(bool withLyrics) {
+    final footer = _footer();
+    final footerBottom = size.height * (_story ? 0.87 : 0.85);
+    footer.paint(canvas, footerBottom - footer.height);
+    if (withLyrics) _paintLyricsWindow();
+  }
+
+  /// Draws the active line and its neighbours inside the window.
+  void _paintLyricsWindow() {
+    final rows = _lyricsRows;
+    if (rows.isEmpty) return;
+    final viewport = _lyricsViewport();
+    final anchorTop = viewport.top + viewport.height * ShareLyricsWindow.anchor;
+    final anchor = _anchorRow(rows);
+    canvas
+      ..save()
+      ..clipRect(viewport)
+      ..saveLayer(viewport, ui.Paint());
+    for (final row in rows) {
+      final top = anchorTop + row.top - anchor.top;
+      if (top + row.painter.height < viewport.top || top > viewport.bottom) {
+        continue;
+      }
+      row.painter.paint(canvas, ui.Offset(_margin, top));
+    }
+    // Fade the open edges so the window reads as a viewport, not a hard clip.
+    canvas
+      ..saveLayer(viewport, ui.Paint())
+      ..drawRect(
+        viewport,
+        ui.Paint()
+          ..blendMode = ui.BlendMode.dstIn
+          ..shader = ui.Gradient.linear(
+            viewport.topCenter,
+            viewport.bottomCenter,
+            const [
+              Color(0x00FFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0x00FFFFFF),
+            ],
+            const [0, ShareLyricsWindow.fade, 1 - ShareLyricsWindow.fade, 1],
+          ),
+      )
+      ..restore()
+      ..restore()
+      ..restore();
+  }
+
+  /// Accent color the card uses for the active lyric line.
+  int get accentArgb => _palette.accent.toARGB32();
+
+  /// Window of the card that shows lyrics, top to bottom.
+  ui.Rect _lyricsViewport() {
+    final top = size.height * ShareLyricsWindow.top(story: _story);
+    final bottom = size.height * ShareLyricsWindow.bottom(story: _story);
+    return ui.Rect.fromLTRB(0, top, size.width, bottom);
+  }
+
+  /// Every lyric line with its top inside the window layout.
   ///
-  /// The segment caps the duration, not the number of lines: a fast verse can
-  /// fill the card, so the font scales down instead of dropping lines. The line
-  /// being previewed takes the accent and the weight of the Now Playing one.
-  List<TextPainter> _lyrics(double maxHeight) {
-    final texts = <String>[];
-    final sourceIndexes = <int>[];
+  /// Lines wrap when they do not fit in the width instead of being cut, as in
+  /// the Now Playing lyrics, so an entry may take more than one row.
+  late final List<_LyricRow> _lyricsRows = _layOutLyrics();
+
+  List<_LyricRow> _layOutLyrics() {
+    final viewport = _lyricsViewport();
+    final row = viewport.height / ShareLyricsWindow.rows;
+    final fontSize = row * ShareLyricsWindow.fontShare;
+    final gap = row * ShareLyricsWindow.gapShare;
+    final active = data.activeLine;
+    final rows = <_LyricRow>[];
+    var top = 0.0;
     for (var index = 0; index < data.lines.length; index++) {
       final text = data.lines[index].text.trim();
       if (text.isEmpty) continue;
-      texts.add(text);
-      sourceIndexes.add(index);
+      final highlighted = active != null && index == active;
+      final painter = _text(
+        text,
+        fontSize: fontSize,
+        weight: highlighted ? FontWeight.w700 : FontWeight.w500,
+        color: highlighted
+            ? _palette.accent
+            : active == null && rows.isEmpty
+            ? const Color(0xF2FFFFFF)
+            : const Color(0xA6FFFFFF),
+        align: TextAlign.left,
+        maxLines: null,
+      );
+      rows.add(_LyricRow(line: index, top: top, painter: painter));
+      top += painter.height + gap;
     }
-    if (texts.isEmpty) return const <TextPainter>[];
-    final activeIndex = data.activeLine == null
-        ? -1
-        : sourceIndexes.indexOf(data.activeLine!);
-    final active = activeIndex < 0 ? null : activeIndex;
-    const gapRatio = 12;
-    final gap = gapRatio * _s;
-    final baseSize = (_story ? 50 : 34) * _s;
-    final base = _layoutLyrics(texts, baseSize, active);
-    final baseHeight = _lyricsHeight(base, gap);
-    if (baseHeight <= maxHeight || baseHeight <= 0) return base;
-    // Heights scale with the font size while the gaps stay fixed, so only the
-    // glyph height has to fit in what the gaps leave.
-    final glyphs = base.fold<double>(0, (sum, painter) => sum + painter.height);
-    final glyphRoom = math
-        .max(1, maxHeight - gap * (texts.length - 1))
-        .toDouble();
-    final scale = (glyphRoom / glyphs).clamp(0.45, 1.0);
-    return _layoutLyrics(texts, baseSize * scale, active);
+    return rows;
   }
 
-  List<TextPainter> _layoutLyrics(
-    List<String> texts,
-    double fontSize,
-    int? active,
-  ) {
-    return [
-      for (var index = 0; index < texts.length; index++)
-        _text(
-          texts[index],
-          fontSize: fontSize,
-          weight: index == active ? FontWeight.w700 : FontWeight.w500,
-          color: index == active
-              ? _palette.accent
-              : active == null && index == 0
-              ? const Color(0xF2FFFFFF)
-              : const Color(0xA6FFFFFF),
-        ),
-    ];
-  }
-
-  double _lyricsHeight(List<TextPainter> painters, double gap) {
-    return painters.fold<double>(0, (sum, painter) => sum + painter.height) +
-        gap * math.max(0, painters.length - 1);
+  /// Row the window keeps at the anchor.
+  _LyricRow _anchorRow(List<_LyricRow> rows) {
+    final active = data.activeLine;
+    if (active == null) return rows.first;
+    return rows.firstWhere(
+      (row) => row.line == active,
+      orElse: () => rows.first,
+    );
   }
 
   void _paintCover(ui.Rect rect) {
@@ -549,7 +598,7 @@ final class ShareCardPainter {
     FontWeight weight = FontWeight.w400,
     Color color = const Color(0xFFFFFFFF),
     double letterSpacing = 0,
-    int maxLines = 1,
+    int? maxLines = 1,
     double? maxWidth,
     TextAlign align = TextAlign.center,
   }) {
@@ -562,13 +611,13 @@ final class ShareCardPainter {
           fontWeight: weight,
           color: color,
           letterSpacing: letterSpacing,
-          height: 1.16,
+          height: _lineHeight,
         ),
       ),
       textAlign: align,
       textDirection: TextDirection.ltr,
       maxLines: maxLines,
-      ellipsis: '…',
+      ellipsis: maxLines == null ? null : '…',
     )..layout(maxWidth: maxWidth ?? size.width - 2 * _margin);
     return painter;
   }
@@ -588,6 +637,20 @@ final class _CardItem {
   final double gap;
 
   double get height => custom?.height ?? coverSide ?? painter!.height;
+}
+
+/// One lyric entry inside the window layout.
+final class _LyricRow {
+  const new({required this.line, required this.top, required this.painter});
+
+  /// Index of the line in the card data.
+  final int line;
+
+  /// Top of the entry after the previous one, in card pixels.
+  final double top;
+
+  /// Text of the entry, already laid out at the window width.
+  final TextPainter painter;
 }
 
 /// Drawing that does not fit the centered text or cover items.

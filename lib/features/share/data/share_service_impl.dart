@@ -11,6 +11,7 @@ import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/share/data/mp3_segment_cutter.dart';
 import 'package:alloy/features/share/domain/share_card_data.dart';
 import 'package:alloy/features/share/domain/share_card_labels.dart';
+import 'package:alloy/features/share/domain/share_card_preview.dart';
 import 'package:alloy/features/share/domain/share_card_renderer.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
 import 'package:alloy/features/share/domain/share_gateway.dart';
@@ -60,24 +61,23 @@ final class ShareServiceImpl implements ShareService {
   }
 
   @override
-  Future<Result<Uint8List>> renderCard({
+  Future<Result<ShareCardPreview>> renderCard({
     required Track track,
     required ShareConfig config,
     required int width,
     ShareCardLabels labels = const ShareCardLabels(),
     List<LyricLine> lines = const <LyricLine>[],
-    int? activeLine,
   }) async {
     try {
+      final data = await _data(
+        track: track,
+        config: config,
+        labels: labels,
+        lines: lines,
+      );
+      final height = (width / config.format.aspectRatio).round();
       return Ok(
-        await _render(
-          track: track,
-          config: config,
-          labels: labels,
-          lines: lines,
-          activeLine: activeLine,
-          width: width,
-        ),
+        await renderer.renderPreview(data, width: width, height: height),
       );
     } on Exception catch (error, stackTrace) {
       return Err(
@@ -96,6 +96,7 @@ final class ShareServiceImpl implements ShareService {
     required ShareConfig config,
     ShareCardLabels labels = const ShareCardLabels(),
     List<LyricLine> lines = const <LyricLine>[],
+    int? activeLine,
   }) async {
     try {
       final audio = config.withAudio ? await _cutAudio(track, config) : null;
@@ -104,6 +105,7 @@ final class ShareServiceImpl implements ShareService {
         config: config.copyWith(withAudio: audio != null),
         labels: labels,
         lines: lines,
+        activeLine: activeLine,
         width: config.format.exportWidth,
       );
       final name = _baseName(track);
@@ -164,18 +166,17 @@ final class ShareServiceImpl implements ShareService {
     return saver.save(name: artifacts.imageName, bytes: artifacts.imageBytes);
   }
 
-  Future<Uint8List> _render({
+  Future<ShareCardData> _data({
     required Track track,
     required ShareConfig config,
     required ShareCardLabels labels,
     required List<LyricLine> lines,
-    required int width,
     int? activeLine,
   }) async {
     final visual = track.artworkRef == null
         ? null
         : await artwork.visualFor(track.artworkRef!, ArtworkSize.large);
-    final data = ShareCardData(
+    return ShareCardData(
       track: track,
       config: config,
       labels: labels,
@@ -184,6 +185,23 @@ final class ShareServiceImpl implements ShareService {
       coverBytes: visual?.cover,
       backdropBytes: visual?.backdrop,
       backdropColorArgb: visual?.backdropColorArgb,
+    );
+  }
+
+  Future<Uint8List> _render({
+    required Track track,
+    required ShareConfig config,
+    required ShareCardLabels labels,
+    required List<LyricLine> lines,
+    required int width,
+    int? activeLine,
+  }) async {
+    final data = await _data(
+      track: track,
+      config: config,
+      labels: labels,
+      lines: lines,
+      activeLine: activeLine,
     );
     final height = (width / config.format.aspectRatio).round();
     return await renderer.renderPng(data, width: width, height: height);
