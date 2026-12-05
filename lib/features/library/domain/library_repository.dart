@@ -1,3 +1,4 @@
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
@@ -47,6 +48,34 @@ abstract interface class LibraryRepository
     Map<String, String?> keepByTrack = const {},
   });
 
+  /// Stores the editable metadata of [track] over the existing row.
+  ///
+  /// Only the fields the listener can edit (title, artist, album, album
+  /// artist, genre, year, track and disc numbers) change; encoding data,
+  /// artwork and history stay as they were.
+  Future<Result<void>> updateTrack(Track track);
+
+  /// Stores [ref] as the cover of [trackId], replacing the embedded one.
+  ///
+  /// The picked image lives in the app; the audio file is never rewritten and
+  /// the choice survives rescans.
+  Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref);
+
+  /// Hides or shows [trackId] in the library browse.
+  ///
+  /// A hidden track keeps its row, playlists and history, so showing it again
+  /// restores it everywhere.
+  Future<Result<void>> setTrackHiddenFromLibrary(String trackId, bool hidden);
+
+  /// Hides or shows [trackId] in the statistics.
+  ///
+  /// A hidden track keeps its play history; the statistics just stop counting
+  /// it until it is shown again.
+  Future<Result<void>> setTrackHiddenFromStatistics(
+    String trackId,
+    bool hidden,
+  );
+
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();
 
@@ -82,6 +111,9 @@ abstract interface class LibraryRepository
 
   /// Plays of every track since [from], keyed by track id.
   Future<Map<String, int>> playCounts(DateTime from);
+
+  /// Number of plays ever recorded for [trackId].
+  Future<int> playCount(String trackId);
 
   /// Plays per local day between [from] and [to], keyed by midnight of the day.
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to);

@@ -10,6 +10,7 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -66,8 +67,7 @@ class _DuplicatesScreenState extends ConsumerState<DuplicatesScreen> {
     if (!mounted) return;
     setState(() => _deleting = false);
     if (failure == null) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.error)));
+    unawaited(AppToast.of(context, ref).show(l10n.error));
   }
 
   @override

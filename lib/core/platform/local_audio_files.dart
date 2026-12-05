@@ -9,7 +9,12 @@ class LocalAudioTags {
     required this.title,
     this.artist,
     this.album,
+    this.albumArtist,
+    this.genre,
+    this.year,
     this.trackNumber,
+    this.trackTotal,
+    this.discNumber,
     this.durationMs,
     this.sampleRateHz,
     this.bitrateKbps,
@@ -31,8 +36,23 @@ class LocalAudioTags {
   /// Album from the tags.
   final String? album;
 
+  /// Artist credited for the whole album, such as on a compilation.
+  final String? albumArtist;
+
+  /// First genre of the tags.
+  final String? genre;
+
+  /// Release year of the album.
+  final int? year;
+
   /// Track order inside the album.
   final int? trackNumber;
+
+  /// Number of tracks in the album, when the tags report it.
+  final int? trackTotal;
+
+  /// Disc number on a multi-disc release.
+  final int? discNumber;
 
   /// Track length in milliseconds.
   final int? durationMs;

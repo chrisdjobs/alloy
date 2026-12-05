@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
@@ -196,6 +197,96 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> updateTrack(Track track) async {
+    try {
+      await (database.update(
+        database.tracks,
+      )..where((row) => row.id.equals(track.id))).write(
+        TracksCompanion(
+          title: Value(track.title),
+          artist: Value(track.artist),
+          album: Value(track.album),
+          albumArtist: Value(track.albumArtist),
+          genre: Value(track.genre),
+          year: Value(track.year),
+          trackNumber: Value(track.trackNumber),
+          trackTotal: Value(track.trackTotal),
+          discNumber: Value(track.discNumber),
+        ),
+      );
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track changes',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref) async {
+    try {
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(customArtworkRef: Value(ref.hash)));
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track cover',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> setTrackHiddenFromLibrary(
+    String trackId,
+    bool hidden,
+  ) async {
+    try {
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(isHiddenFromLibrary: Value(hidden)));
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track visibility',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> setTrackHiddenFromStatistics(
+    String trackId,
+    bool hidden,
+  ) async {
+    try {
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(isHiddenFromStatistics: Value(hidden)));
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the track statistics visibility',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<List<Track>> tracksByIds(List<String> ids) => source.tracksByIds(ids);
 
   @override
@@ -304,18 +395,33 @@ final class LibraryRepositoryImpl implements LibraryRepository {
 
   @override
   Future<Map<String, int>> playCounts(DateTime from) async {
+    final hidden = await _hiddenFromStatisticsIds();
     final rows = await (database.select(
       database.playHistory,
     )..where((row) => row.playedAt.isBiggerOrEqualValue(from))).get();
     final counts = <String, int>{};
     for (final row in rows) {
+      if (hidden.contains(row.trackId)) continue;
       counts.update(row.trackId, (count) => count + 1, ifAbsent: () => 1);
     }
     return counts;
   }
 
   @override
+  Future<int> playCount(String trackId) async {
+    if ((await _hiddenFromStatisticsIds()).contains(trackId)) return 0;
+    final rows = await database
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM play_history WHERE track_id = ?',
+          variables: [Variable.withString(trackId)],
+        )
+        .get();
+    return rows.first.read<int>('c');
+  }
+
+  @override
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async {
+    final hidden = await _hiddenFromStatisticsIds();
     final rows =
         await (database.select(database.playHistory)..where(
               (row) =>
@@ -325,6 +431,7 @@ final class LibraryRepositoryImpl implements LibraryRepository {
             .get();
     final counts = <DateTime, int>{};
     for (final row in rows) {
+      if (hidden.contains(row.trackId)) continue;
       final local = row.playedAt.toLocal();
       final day = DateTime(local.year, local.month, local.day);
       counts.update(day, (count) => count + 1, ifAbsent: () => 1);
@@ -346,16 +453,22 @@ final class LibraryRepositoryImpl implements LibraryRepository {
 
   @override
   Future<Set<String>> playedTrackIds(DateTime from) async {
+    final hidden = await _hiddenFromStatisticsIds();
     final rows =
         await (database.selectOnly(database.playHistory)
               ..addColumns([database.playHistory.trackId])
               ..where(database.playHistory.playedAt.isBiggerOrEqualValue(from)))
             .get();
-    return {for (final row in rows) row.read(database.playHistory.trackId)!};
+    return {
+      for (final row in rows)
+        if (!hidden.contains(row.read(database.playHistory.trackId)))
+          row.read(database.playHistory.trackId)!,
+    };
   }
 
   @override
   Future<Set<String>> neverPlayedTrackIds() async {
+    final hidden = await _hiddenFromStatisticsIds();
     final played = database.selectOnly(database.playHistory)
       ..addColumns([database.playHistory.id])
       ..where(database.playHistory.trackId.equalsExp(database.tracks.id));
@@ -364,11 +477,16 @@ final class LibraryRepositoryImpl implements LibraryRepository {
               ..addColumns([database.tracks.id])
               ..where(notExistsQuery(played)))
             .get();
-    return {for (final row in rows) row.read(database.tracks.id)!};
+    return {
+      for (final row in rows)
+        if (!hidden.contains(row.read(database.tracks.id)))
+          row.read(database.tracks.id)!,
+    };
   }
 
   @override
   Future<Set<String>> passedTrackIds() async {
+    final hidden = await _hiddenFromStatisticsIds();
     final started = database.selectOnly(database.trackStarts)
       ..addColumns([database.trackStarts.id])
       ..where(database.trackStarts.trackId.equalsExp(database.tracks.id));
@@ -380,11 +498,16 @@ final class LibraryRepositoryImpl implements LibraryRepository {
               ..addColumns([database.tracks.id])
               ..where(existsQuery(started) & notExistsQuery(completed)))
             .get();
-    return {for (final row in rows) row.read(database.tracks.id)!};
+    return {
+      for (final row in rows)
+        if (!hidden.contains(row.read(database.tracks.id)))
+          row.read(database.tracks.id)!,
+    };
   }
 
   @override
   Future<Set<String>> unfinishedTrackIds() async {
+    final hidden = await _hiddenFromStatisticsIds();
     final played = database.selectOnly(database.playHistory)
       ..addColumns([database.playHistory.id])
       ..where(database.playHistory.trackId.equalsExp(database.tracks.id));
@@ -405,11 +528,16 @@ final class LibraryRepositoryImpl implements LibraryRepository {
                     notExistsQuery(completed),
               ))
             .get();
-    return {for (final row in rows) row.read(database.tracks.id)!};
+    return {
+      for (final row in rows)
+        if (!hidden.contains(row.read(database.tracks.id)))
+          row.read(database.tracks.id)!,
+    };
   }
 
   @override
   Future<Set<String>> abandonedTrackIds(DateTime from, DateTime to) async {
+    final hidden = await _hiddenFromStatisticsIds();
     // A skip only counts as abandoned while no play follows it, so the
     // condition is a NOT EXISTS over the play history of the same track.
     final playedAfter = database.selectOnly(database.playHistory)
@@ -429,7 +557,21 @@ final class LibraryRepositoryImpl implements LibraryRepository {
                     notExistsQuery(playedAfter),
               ))
             .get();
-    return {for (final row in rows) row.read(database.skips.trackId)!};
+    return {
+      for (final row in rows)
+        if (!hidden.contains(row.read(database.skips.trackId)))
+          row.read(database.skips.trackId)!,
+    };
+  }
+
+  /// Ids of the tracks the listener hid from the statistics.
+  Future<Set<String>> _hiddenFromStatisticsIds() async {
+    final rows =
+        await (database.selectOnly(database.tracks)
+              ..addColumns([database.tracks.id])
+              ..where(database.tracks.isHiddenFromStatistics.equals(true)))
+            .get();
+    return {for (final row in rows) row.read(database.tracks.id)!};
   }
 
   Future<Result<void>> _scan(String folder) async {

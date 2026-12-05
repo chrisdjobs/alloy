@@ -31,7 +31,14 @@ import 'package:drift/drift.dart';
 ///   listened to" screen tell passed tracks from unfinished ones; existing
 ///   libraries start empty, so tracks played before this version show as
 ///   unfinished.
-/// - 10+: reserved for future browsing.
+/// - 10: the rest of the editable metadata (`album_artist`, `genre`, `year`,
+///   `track_total`, `disc_number`) and `custom_artwork_ref`, a cover picked in
+///   the editor that wins over the embedded one. Existing libraries fill the
+///   tags on the next rescan; the custom cover survives it.
+/// - 11: `tracks.is_hidden_from_library` and
+///   `tracks.is_hidden_from_statistics`. Hidden tracks leave the library
+///   browse and the statistics queries, but keep their row, playlists and
+///   history so unhiding restores them.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -138,6 +145,36 @@ MigrationStrategy buildMigrationStrategy() {
         await migrator.database.customStatement(
           'CREATE INDEX track_completions_track_id_idx '
           'ON track_completions (track_id)',
+        );
+      }
+      if (from < 10) {
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN album_artist TEXT',
+        );
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN genre TEXT',
+        );
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN year INTEGER',
+        );
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN track_total INTEGER',
+        );
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN disc_number INTEGER',
+        );
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN custom_artwork_ref TEXT',
+        );
+      }
+      if (from < 11) {
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN is_hidden_from_library '
+          'INTEGER NOT NULL DEFAULT FALSE',
+        );
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN is_hidden_from_statistics '
+          'INTEGER NOT NULL DEFAULT FALSE',
         );
       }
     },

@@ -10,15 +10,27 @@ CREATE TABLE tracks (
     title TEXT NOT NULL,
     artist TEXT,
     album TEXT,
+    album_artist TEXT,
+    genre TEXT,
+    year INTEGER,
     track_number INTEGER,
+    track_total INTEGER,
+    disc_number INTEGER,
     duration_ms INTEGER,
     artwork_ref TEXT,
+    -- Cover picked by the listener; wins over the embedded one and survives
+    -- rescans. Kept in the app, never written to the file.
+    custom_artwork_ref TEXT,
     sample_rate_hz INTEGER,
     bitrate_kbps INTEGER,
     format TEXT,
     file_size INTEGER,
     lyrics TEXT,
     is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Hidden by the listener from the library browse and the statistics.
+    -- The row, playlists and history stay, so unhiding restores the track.
+    is_hidden_from_library BOOLEAN NOT NULL DEFAULT FALSE,
+    is_hidden_from_statistics BOOLEAN NOT NULL DEFAULT FALSE,
     date_added DATETIME NOT NULL DEFAULT (unixepoch()),
     UNIQUE (source_id, source_item_id)
 ) AS TrackRow;

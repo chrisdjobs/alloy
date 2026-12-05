@@ -375,7 +375,10 @@ class MediaKitPlayer extends AudioPlayerPlatform {
       if (length == 0 || length == 1) continue;
 
       if (request.index < (length - 1) && request.index >= 0) {
-        await _player.move(length, request.index);
+        // The appended source sits at [length - 1]; upstream moved from
+        // [length], an index that does not exist, so the insertion was lost
+        // and the media_kit playlist drifted from just_audio's sequence.
+        await _player.move(length - 1, request.index);
       }
     }
 

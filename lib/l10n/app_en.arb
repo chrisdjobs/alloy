@@ -1306,23 +1306,152 @@
   },
   "editTrack": "Edit track",
   "@editTrack": {
-    "description": "Track menu action that edits the track metadata; not wired yet"
+    "description": "Title of the screen that edits the metadata of a track"
+  },
+  "trackTitle": "Title",
+  "@trackTitle": {
+    "description": "Label of the title field of the track editor"
+  },
+  "trackArtist": "Artist",
+  "@trackArtist": {
+    "description": "Label of the artist field of the track editor"
+  },
+  "trackAlbum": "Album",
+  "@trackAlbum": {
+    "description": "Label of the album field of the track editor"
+  },
+  "trackAlbumArtist": "Album artist",
+  "@trackAlbumArtist": {
+    "description": "Label of the album artist field of the track editor"
+  },
+  "trackGenre": "Genre",
+  "@trackGenre": {
+    "description": "Label of the genre field of the track editor"
+  },
+  "trackYear": "Year",
+  "@trackYear": {
+    "description": "Label of the release year field of the track editor"
+  },
+  "trackNumber": "Track",
+  "@trackNumber": {
+    "description": "Label of the track field, written as number/total"
+  },
+  "trackDisc": "Disc",
+  "@trackDisc": {
+    "description": "Label of the disc number field of the track editor"
+  },
+  "trackCover": "Cover",
+  "@trackCover": {
+    "description": "Title of the cover row of the track editor"
+  },
+  "trackCoverHint": "Only this song; kept in Alloy, the file isn't changed.",
+  "@trackCoverHint": {
+    "description": "Explains that a picked cover stays in the app and never rewrites the file"
+  },
+  "trackCoverChange": "Change",
+  "@trackCoverChange": {
+    "description": "Action that picks a new cover for the track"
   },
   "details": "Details",
   "@details": {
-    "description": "Track menu action that shows the technical details; not wired yet"
+    "description": "Track menu action that shows the technical details of the track"
+  },
+  "detailFile": "File",
+  "@detailFile": {
+    "description": "Label of the file name row of the track details dialog"
+  },
+  "detailFolder": "Folder",
+  "@detailFolder": {
+    "description": "Label of the folder row of the track details dialog"
+  },
+  "detailFormat": "Format",
+  "@detailFormat": {
+    "description": "Label of the audio format row of the track details dialog"
+  },
+  "detailSize": "Size",
+  "@detailSize": {
+    "description": "Label of the file size row of the track details dialog"
+  },
+  "detailLength": "Length",
+  "@detailLength": {
+    "description": "Label of the duration row of the track details dialog"
+  },
+  "detailAdded": "Added",
+  "@detailAdded": {
+    "description": "Label of the date added row of the track details dialog"
+  },
+  "detailPlayed": "Played",
+  "@detailPlayed": {
+    "description": "Label of the play count row of the track details dialog"
+  },
+  "detailNever": "Never yet",
+  "@detailNever": {
+    "description": "Play count shown for a track that was never played"
   },
   "useAsRingtone": "Use as ringtone",
   "@useAsRingtone": {
-    "description": "Track menu action that sets the track as the phone ringtone; not wired yet"
+    "description": "Track menu action that sets the track as the phone ringtone"
   },
   "hideFromLibrary": "Hide from Library",
   "@hideFromLibrary": {
-    "description": "Track menu action that hides the track from the library; not wired yet"
+    "description": "Track menu action that hides the track from the library"
   },
   "hideFromStatistics": "Hide from statistics",
   "@hideFromStatistics": {
-    "description": "Track menu action that hides the track from the statistics; not wired yet"
+    "description": "Track menu action that hides the track from the statistics"
+  },
+  "ringtoneApplied": "\"{title}\" is now your ringtone.",
+  "@ringtoneApplied": {
+    "description": "Confirmation after the track becomes the system ringtone",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ringtonePermissionRequired": "Allow Alloy to change system settings, then choose the track again.",
+  "@ringtonePermissionRequired": {
+    "description": "Notice after sending the user to grant the WRITE_SETTINGS capability"
+  },
+  "ringtoneUnsupported": "Changing the ringtone is only available on Android 10 and later.",
+  "@ringtoneUnsupported": {
+    "description": "Notice when the host cannot change the system ringtone"
+  },
+  "trackHiddenFromLibrary": "\"{title}\" is hidden from the library.",
+  "@trackHiddenFromLibrary": {
+    "description": "Confirmation after hiding a track from the library browse",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackShownInLibrary": "\"{title}\" is back in the library.",
+  "@trackShownInLibrary": {
+    "description": "Confirmation after showing a hidden track in the library browse",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackHiddenFromStatistics": "\"{title}\" is hidden from the statistics.",
+  "@trackHiddenFromStatistics": {
+    "description": "Confirmation after hiding a track from the statistics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackShownInStatistics": "\"{title}\" is back in the statistics.",
+  "@trackShownInStatistics": {
+    "description": "Confirmation after showing a hidden track in the statistics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "deleteFromPhone": "Delete from phone",
   "@deleteFromPhone": {

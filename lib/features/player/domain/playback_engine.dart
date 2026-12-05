@@ -26,6 +26,21 @@ abstract interface class PlaybackEngine {
   /// Loads [tracks] and positions the queue at [initialIndex].
   Future<Result<void>> loadQueue(List<Track> tracks, {int initialIndex = 0});
 
+  /// Inserts [track] right after the one that is playing.
+  ///
+  /// The queue never holds the same track twice: when [track] is already
+  /// queued it is moved right after the current one instead of being added
+  /// again, and when it is already playing or already next nothing changes.
+  /// The track is added or moved in place, so the current one keeps sounding
+  /// and a shuffled queue keeps its order. With an empty queue [track] is
+  /// loaded alone, without starting playback.
+  Future<Result<void>> insertAfterCurrent(Track track);
+
+  /// Appends [track] to the end of the queue unless it is already queued.
+  ///
+  /// With an empty queue [track] is loaded alone, without starting playback.
+  Future<Result<void>> appendToQueue(Track track);
+
   /// Moves the queue item at [oldIndex] to [newIndex] without reloading.
   Future<Result<void>> reorderQueue(int oldIndex, int newIndex);
 

@@ -2,14 +2,21 @@ package com.dynamjobs.alloy
 
 import android.annotation.TargetApi
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.StatFs
 import android.provider.MediaStore
+import android.provider.Settings
+import android.webkit.MimeTypeMap
+import android.widget.Toast
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -80,6 +87,36 @@ class MainActivity : AudioServiceActivity() {
                     result.success(null)
                 } catch (error: Exception) {
                     result.error("icon", error.message, null)
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, RINGTONE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setRingtone" -> {
+                        val path = call.argument<String>("path")
+                        val title = call.argument<String>("title")
+                        if (path == null || title == null) {
+                            result.error("invalid", "Missing ringtone path or title", null)
+                        } else {
+                            setRingtone(path, title, result)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TOAST_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "showToast" -> {
+                        val message = call.argument<String>("message")
+                        if (message == null) {
+                            result.error("invalid", "Missing toast message", null)
+                        } else {
+                            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
                 }
             }
     }
@@ -248,6 +285,127 @@ class MainActivity : AudioServiceActivity() {
     }
 
     /**
+     * Copies the audio at [path] into the shared Ringtones folder and makes it
+     * the default ringtone.
+     *
+     * Only Android 10+ is covered: scoped storage lets the app publish the
+     * copy without the legacy storage permission. The copy and the settings
+     * write run off the platform thread, so a large track does not stall the
+     * UI while the file is duplicated.
+     */
+    private fun setRingtone(path: String, title: String, result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            result.success(RINGTONE_UNSUPPORTED)
+            return
+        }
+        if (!Settings.System.canWrite(this)) {
+            try {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                        Uri.parse("package:$packageName"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                result.success(RINGTONE_PERMISSION_REQUIRED)
+            } catch (error: ActivityNotFoundException) {
+                result.error("ringtone", "No screen grants the settings capability", error)
+            }
+            return
+        }
+        Thread {
+            try {
+                publishRingtone(path, title)
+                runOnUiThread { result.success(RINGTONE_APPLIED) }
+            } catch (error: Exception) {
+                runOnUiThread { result.error("ringtone", error.message, null) }
+            }
+        }.start()
+    }
+
+    /**
+     * Publishes [path] as the default ringtone.
+     *
+     * The media index marks whatever lives in the Ringtones folder as a
+     * ringtone, so `is_ringtone` is left alone: it is a derived, read-only
+     * column. The previous copy of the same track is replaced so repeated taps
+     * do not pile files up in the folder.
+     */
+    @TargetApi(Build.VERSION_CODES.Q)
+    private fun publishRingtone(path: String, title: String) {
+        val source = File(path)
+        require(source.isFile) { "Missing audio file: $path" }
+        val extension = source.extension.ifEmpty { "mp3" }
+        val displayName = "${safeRingtoneName(title)}.$extension"
+        val collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        removeOwnRingtone(collection, displayName)
+
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+            put(MediaStore.MediaColumns.TITLE, title)
+            put(MediaStore.MediaColumns.MIME_TYPE, ringtoneMimeType(extension))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_RINGTONES)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = contentResolver.insert(collection, values)
+            ?: error("The media index rejected the ringtone copy")
+        try {
+            contentResolver.openOutputStream(uri)?.use { output ->
+                source.inputStream().use { input -> input.copyTo(output) }
+            } ?: error("Could not open the ringtone copy for writing")
+            val published = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+            contentResolver.update(uri, published, null, null)
+        } catch (error: Exception) {
+            // A pending row that never finished would show up as a broken
+            // ringtone, so the copy is rolled back before reporting the error.
+            contentResolver.delete(uri, null, null)
+            throw error
+        }
+        RingtoneManager.setActualDefaultRingtoneUri(
+            this,
+            RingtoneManager.TYPE_RINGTONE,
+            uri,
+        )
+    }
+
+    /** Deletes the copies this app published under [displayName]. */
+    @TargetApi(Build.VERSION_CODES.Q)
+    private fun removeOwnRingtone(collection: Uri, displayName: String) {
+        val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND " +
+            "${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ?"
+        contentResolver.query(
+            collection,
+            arrayOf(MediaStore.MediaColumns._ID),
+            selection,
+            arrayOf(displayName, packageName),
+            null,
+        )?.use { cursor ->
+            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
+            while (cursor.moveToNext()) {
+                val uri = ContentUris.withAppendedId(collection, cursor.getLong(idColumn))
+                contentResolver.delete(uri, null, null)
+            }
+        }
+    }
+
+    /** Filesystem-safe name for the copy; the system picker shows the title. */
+    private fun safeRingtoneName(title: String): String {
+        val safe = title
+            .map { if (it.isISOControl() || it in "/\\:*?\"<>|") ' ' else it }
+            .joinToString("")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .trim('.')
+        return safe.take(60).ifEmpty { "Alloy ringtone" }
+    }
+
+    /** MIME type of the copy, guessed from the source extension. */
+    private fun ringtoneMimeType(extension: String): String =
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.lowercase())
+            ?: "audio/mpeg"
+
+    /**
      * Enables the launcher alias of [id] and hides the rest.
      *
      * Safe while the app runs: the aliases start [LauncherActivity], so no
@@ -336,6 +494,13 @@ class MainActivity : AudioServiceActivity() {
         const val APP_ICON_CHANNEL = "com.dynamjobs.alloy/app_icon"
         const val STORAGE_CHANNEL = "com.dynamjobs.alloy/storage"
         const val MEDIA_STORE_CHANNEL = "com.dynamjobs.alloy/media_store"
+        const val RINGTONE_CHANNEL = "com.dynamjobs.alloy/ringtone"
+        const val TOAST_CHANNEL = "com.dynamjobs.alloy/toast"
+
+        /** Channel answers of the ringtone request. */
+        const val RINGTONE_APPLIED = "applied"
+        const val RINGTONE_PERMISSION_REQUIRED = "permissionRequired"
+        const val RINGTONE_UNSUPPORTED = "unsupported"
 
         /** Kept away from the codes the Flutter plugins use. */
         const val DELETE_REQUEST_CODE = 41103

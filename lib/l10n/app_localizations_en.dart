@@ -997,7 +997,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTrack => 'Edit track';
 
   @override
+  String get trackTitle => 'Title';
+
+  @override
+  String get trackArtist => 'Artist';
+
+  @override
+  String get trackAlbum => 'Album';
+
+  @override
+  String get trackAlbumArtist => 'Album artist';
+
+  @override
+  String get trackGenre => 'Genre';
+
+  @override
+  String get trackYear => 'Year';
+
+  @override
+  String get trackNumber => 'Track';
+
+  @override
+  String get trackDisc => 'Disc';
+
+  @override
+  String get trackCover => 'Cover';
+
+  @override
+  String get trackCoverHint =>
+      'Only this song; kept in Alloy, the file isn\'t changed.';
+
+  @override
+  String get trackCoverChange => 'Change';
+
+  @override
   String get details => 'Details';
+
+  @override
+  String get detailFile => 'File';
+
+  @override
+  String get detailFolder => 'Folder';
+
+  @override
+  String get detailFormat => 'Format';
+
+  @override
+  String get detailSize => 'Size';
+
+  @override
+  String get detailLength => 'Length';
+
+  @override
+  String get detailAdded => 'Added';
+
+  @override
+  String get detailPlayed => 'Played';
+
+  @override
+  String get detailNever => 'Never yet';
 
   @override
   String get useAsRingtone => 'Use as ringtone';
@@ -1007,6 +1065,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideFromStatistics => 'Hide from statistics';
+
+  @override
+  String ringtoneApplied(String title) {
+    return '\"$title\" is now your ringtone.';
+  }
+
+  @override
+  String get ringtonePermissionRequired =>
+      'Allow Alloy to change system settings, then choose the track again.';
+
+  @override
+  String get ringtoneUnsupported =>
+      'Changing the ringtone is only available on Android 10 and later.';
+
+  @override
+  String trackHiddenFromLibrary(String title) {
+    return '\"$title\" is hidden from the library.';
+  }
+
+  @override
+  String trackShownInLibrary(String title) {
+    return '\"$title\" is back in the library.';
+  }
+
+  @override
+  String trackHiddenFromStatistics(String title) {
+    return '\"$title\" is hidden from the statistics.';
+  }
+
+  @override
+  String trackShownInStatistics(String title) {
+    return '\"$title\" is back in the statistics.';
+  }
 
   @override
   String get deleteFromPhone => 'Delete from phone';

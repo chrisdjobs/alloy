@@ -92,6 +92,7 @@ final class LocalMusicSource implements MusicSource {
   @override
   Stream<List<Track>> listTracks() {
     final query = database.select(database.tracks)
+      ..where((row) => row.isHiddenFromLibrary.equals(false))
       ..orderBy([
         (row) => OrderingTerm(expression: row.title.collate(Collate.noCase)),
       ]);
@@ -130,7 +131,12 @@ final class LocalMusicSource implements MusicSource {
       title: tags.title,
       artist: Value(tags.artist),
       album: Value(tags.album),
+      albumArtist: Value(tags.albumArtist),
+      genre: Value(tags.genre),
+      year: Value(tags.year),
       trackNumber: Value(tags.trackNumber),
+      trackTotal: Value(tags.trackTotal),
+      discNumber: Value(tags.discNumber),
       durationMs: Value(tags.durationMs),
       sampleRateHz: Value(tags.sampleRateHz),
       bitrateKbps: Value(tags.bitrateKbps),
@@ -150,9 +156,18 @@ final class LocalMusicSource implements MusicSource {
       title: row.title,
       artist: row.artist,
       album: row.album,
+      albumArtist: row.albumArtist,
+      genre: row.genre,
+      year: row.year,
       trackNumber: row.trackNumber,
+      trackTotal: row.trackTotal,
+      discNumber: row.discNumber,
       durationMs: row.durationMs,
-      artworkRef: row.artworkRef == null ? null : ArtworkRef(row.artworkRef!),
+      // A cover picked in the editor wins over the embedded one.
+      artworkRef: switch (row.customArtworkRef ?? row.artworkRef) {
+        final hash? => ArtworkRef(hash),
+        null => null,
+      },
       sampleRateHz: row.sampleRateHz,
       bitrateKbps: row.bitrateKbps,
       format: row.format,
@@ -160,6 +175,8 @@ final class LocalMusicSource implements MusicSource {
       lyrics: row.lyrics,
       dateAdded: row.dateAdded,
       isFavorite: row.isFavorite,
+      isHiddenFromLibrary: row.isHiddenFromLibrary,
+      isHiddenFromStatistics: row.isHiddenFromStatistics,
     );
   }
 }

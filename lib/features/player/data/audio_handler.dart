@@ -6,6 +6,7 @@ import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/player/data/queue_shuffle_order.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
@@ -76,6 +77,12 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// Track ids whose cover is being resolved, to skip duplicate work.
   final _warming = <String>{};
 
+  /// Order the player follows while shuffle is on.
+  ///
+  /// Kept by the handler so an insertion can decide its playing position
+  /// instead of letting just_audio pick a random one.
+  final _shuffleOrder = QueueShuffleOrder();
+
   /// Replaces the queue and preloads the track at [initialIndex].
   ///
   /// Only the cover of the track about to play is resolved here: the media
@@ -102,10 +109,14 @@ final class AlloyAudioHandler extends BaseAudioHandler
           artUri: i == initialIndex ? currentArtUri : null,
         ),
     ]);
-    await player.setAudioSources([
-      for (final track in tracks)
-        AudioSource.uri(resolveUri(track), tag: track.id),
-    ], initialIndex: initialIndex);
+    await player.setAudioSources(
+      [
+        for (final track in tracks)
+          AudioSource.uri(resolveUri(track), tag: track.id),
+      ],
+      initialIndex: initialIndex,
+      shuffleOrder: _shuffleOrder,
+    );
     if (request != _playlistRequest) return;
     mediaItem.add(queue.value[initialIndex]);
     // The rest of the queue resolves in the background, so it never delays
@@ -113,22 +124,84 @@ final class AlloyAudioHandler extends BaseAudioHandler
     unawaited(_warmArtwork(initialIndex, request));
   }
 
+  /// Inserts [track] at [sequenceIndex] and [effectiveIndex] of the queue.
+  ///
+  /// [effectiveIndex] is the row the queue sheet paints; with shuffle on it
+  /// differs from [sequenceIndex], which is the position in the loaded order.
+  /// The source is added in place, so playback keeps its position and never
+  /// stops for a reload.
+  Future<void> insertTrack(
+    Track track, {
+    required int sequenceIndex,
+    required int effectiveIndex,
+  }) async {
+    final previous = queue.value;
+    final items = List<MediaItem>.of(previous)
+      ..insert(
+        sequenceIndex,
+        MediaItem(
+          id: track.id,
+          title: track.title,
+          artist: track.artist,
+          album: track.album,
+          duration: track.duration,
+        ),
+      );
+    _artworkRefs[track.id] = track.artworkRef;
+    _shuffleOrder.insertAt = effectiveIndex;
+    try {
+      // The sequence is updated before the first await of this method, so the
+      // engine queue and the player sequence change together and no snapshot
+      // can show one of them ahead of the other.
+      await player.insertAudioSource(
+        sequenceIndex,
+        AudioSource.uri(resolveUri(track), tag: track.id),
+      );
+    } on Object {
+      _shuffleOrder.insertAt = null;
+      // The platform call can fail after the source joined the sequence;
+      // drop it so the player keeps matching the session queue again.
+      try {
+        await player.removeAudioSourceAt(sequenceIndex);
+      } on Object {
+        // The player is already unusable; the original error is the useful one.
+      }
+      rethrow;
+    }
+    await updateQueue(items);
+    // A track added near the head of the queue gets its cover ready before it
+    // starts, like the tracks a playlist load warms.
+    unawaited(_warmArtwork(sequenceIndex, _playlistRequest));
+  }
+
   /// Moves the queue item at [oldIndex] to [newIndex] without reloading.
   ///
-  /// Reorders the media session queue and the player sequence together, so the
+  /// Reorders the player sequence and the media session queue together, so the
   /// notification order and the playback order never diverge.
   Future<void> moveQueueItem(int oldIndex, int newIndex) async {
     final items = List<MediaItem>.of(queue.value);
     if (oldIndex < 0 || oldIndex >= items.length) return;
     if (newIndex < 0 || newIndex >= items.length) return;
     if (oldIndex == newIndex) return;
-    final previous = List<MediaItem>.of(items);
+    // The player sequence changes before the first await, so the engine queue
+    // and the player never disagree in a snapshot; the session queue follows.
+    await player.moveAudioSource(oldIndex, newIndex);
     items.insert(newIndex, items.removeAt(oldIndex));
     await updateQueue(items);
+  }
+
+  /// Moves the source at [sequenceIndex] to [row] of the playing order.
+  ///
+  /// The loaded sequence is untouched: only the shuffle permutation changes,
+  /// so nothing reloads and the current track keeps sounding. Moving an index
+  /// onto itself leaves the sequence alone while the re-inserted order still
+  /// places the source at [row].
+  Future<void> moveQueueRow(int sequenceIndex, int row) async {
+    _shuffleOrder.insertAt = row;
     try {
-      await player.moveAudioSource(oldIndex, newIndex);
+      await player.moveAudioSource(sequenceIndex, sequenceIndex);
     } on Object {
-      await updateQueue(previous);
+      _shuffleOrder.insertAt = null;
       rethrow;
     }
   }

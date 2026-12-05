@@ -348,25 +348,26 @@ class PlayerNotifier extends _$PlayerNotifier {
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
-  /// Inserts [track] right after the one on screen.
+  /// Inserts [track] right after the one on screen, or moves it there when it
+  /// is already queued.
   ///
-  /// With an empty queue the track is loaded and starts playing. A shuffled
-  /// queue reloads and reshuffles, so the inserted track keeps the order the
-  /// backend owns instead of forcing a position it does not have.
+  /// The engine adds or moves the source in place, so playback never stops and
+  /// a shuffled queue keeps the order it already had. With an empty queue the
+  /// track is loaded and starts playing.
   Future<void> playNext(Track track) async {
     final current = state.value;
     if (current == null || current.queue.isEmpty) {
       await loadQueueAndPlay([track], 0);
       return;
     }
-    final index = current.queueIndex;
-    final insertAt = index == null
-        ? current.queue.length
-        : min(index + 1, current.queue.length);
-    await _insertIntoQueue(current, track, insertAt);
+    final engine = ref.read(playbackEngineProvider);
+    final inserted = await engine.insertAfterCurrent(track);
+    _report(inserted);
+    if (inserted.isErr) return;
+    await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 
-  /// Appends [track] to the end of the queue.
+  /// Appends [track] to the end of the queue unless it is already queued.
   ///
   /// With an empty queue the track is loaded and starts playing.
   Future<void> addToQueue(Track track) async {
@@ -375,36 +376,10 @@ class PlayerNotifier extends _$PlayerNotifier {
       await loadQueueAndPlay([track], 0);
       return;
     }
-    await _insertIntoQueue(current, track, current.queue.length);
-  }
-
-  /// Reloads the queue with [track] inserted at [index] and restores playback.
-  ///
-  /// The engine exposes no append operation, so the queue is loaded again and
-  /// the position and play state are restored; Android and Linux then share
-  /// one code path and stay in sync.
-  Future<void> _insertIntoQueue(
-    PlaybackState current,
-    Track track,
-    int index,
-  ) async {
     final engine = ref.read(playbackEngineProvider);
-    final queue = List<Track>.of(current.queue)..insert(index, track);
-    final position = engine.currentState.position;
-    final wasPlaying = current.playing;
-    final request = ++_loadRequest;
-    final loaded = await engine.loadQueue(
-      queue,
-      initialIndex: current.queueIndex ?? 0,
-    );
-    if (request != _loadRequest) return;
-    _report(loaded);
-    if (loaded.isErr) return;
-    final sought = await engine.seek(position);
-    if (request != _loadRequest) return;
-    _report(sought);
-    if (sought.isErr) return;
-    if (wasPlaying) unawaited(engine.play().then(_report));
+    final inserted = await engine.appendToQueue(track);
+    _report(inserted);
+    if (inserted.isErr) return;
     await _persist(engine, ref.read(playbackRepositoryProvider));
   }
 

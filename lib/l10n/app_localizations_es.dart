@@ -998,7 +998,65 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editTrack => 'Editar pista';
 
   @override
+  String get trackTitle => 'Título';
+
+  @override
+  String get trackArtist => 'Artista';
+
+  @override
+  String get trackAlbum => 'Álbum';
+
+  @override
+  String get trackAlbumArtist => 'Artista del álbum';
+
+  @override
+  String get trackGenre => 'Género';
+
+  @override
+  String get trackYear => 'Año';
+
+  @override
+  String get trackNumber => 'Pista';
+
+  @override
+  String get trackDisc => 'Disco';
+
+  @override
+  String get trackCover => 'Portada';
+
+  @override
+  String get trackCoverHint =>
+      'Solo esta canción; se guarda en Alloy y el archivo no cambia.';
+
+  @override
+  String get trackCoverChange => 'Cambiar';
+
+  @override
   String get details => 'Detalles';
+
+  @override
+  String get detailFile => 'Archivo';
+
+  @override
+  String get detailFolder => 'Carpeta';
+
+  @override
+  String get detailFormat => 'Formato';
+
+  @override
+  String get detailSize => 'Tamaño';
+
+  @override
+  String get detailLength => 'Duración';
+
+  @override
+  String get detailAdded => 'Añadido';
+
+  @override
+  String get detailPlayed => 'Reproducido';
+
+  @override
+  String get detailNever => 'Nunca';
 
   @override
   String get useAsRingtone => 'Usar como tono de llamada';
@@ -1008,6 +1066,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hideFromStatistics => 'Ocultar de las estadísticas';
+
+  @override
+  String ringtoneApplied(String title) {
+    return '«$title» es ahora tu tono de llamada.';
+  }
+
+  @override
+  String get ringtonePermissionRequired =>
+      'Permite que Alloy cambie los ajustes del sistema y vuelve a elegir la pista.';
+
+  @override
+  String get ringtoneUnsupported =>
+      'Cambiar el tono de llamada solo está disponible en Android 10 o posterior.';
+
+  @override
+  String trackHiddenFromLibrary(String title) {
+    return '«$title» se ha ocultado de la biblioteca.';
+  }
+
+  @override
+  String trackShownInLibrary(String title) {
+    return '«$title» vuelve a la biblioteca.';
+  }
+
+  @override
+  String trackHiddenFromStatistics(String title) {
+    return '«$title» se ha ocultado de las estadísticas.';
+  }
+
+  @override
+  String trackShownInStatistics(String title) {
+    return '«$title» vuelve a las estadísticas.';
+  }
 
   @override
   String get deleteFromPhone => 'Eliminar del teléfono';

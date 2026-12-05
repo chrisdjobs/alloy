@@ -6,11 +6,20 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// [ArtworkStore] backed by files in the app cache directory.
+///
+/// With `persistent` set, files go to the application support directory
+/// instead, for data the app must keep instead of regenerating it, such as
+/// picked covers.
 final class DartIoArtworkStore implements ArtworkStore {
   /// Stores files in a subdirectory of the application cache.
-  new({String folder = 'artwork'}) : _folderName = folder;
+  new({String folder = 'artwork', this.persistent = false})
+    : _folderName = folder;
 
   final String _folderName;
+
+  /// Whether files live in the support directory instead of the cache.
+  final bool persistent;
+
   Directory? _folder;
 
   @override
@@ -69,7 +78,9 @@ final class DartIoArtworkStore implements ArtworkStore {
   Future<Directory> _directory() async {
     final cached = _folder;
     if (cached != null) return cached;
-    final base = await getApplicationCacheDirectory();
+    final base = persistent
+        ? await getApplicationSupportDirectory()
+        : await getApplicationCacheDirectory();
     final folder = Directory(p.join(base.path, _folderName));
     await folder.create(recursive: true);
     return _folder = folder;

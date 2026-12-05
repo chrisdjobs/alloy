@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
@@ -8,10 +9,13 @@ import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
+import 'package:alloy/features/library/presentation/ringtone_setter_provider.dart';
+import 'package:alloy/features/library/presentation/track_details_sheet.dart';
 import 'package:alloy/features/library/presentation/track_options_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -158,12 +162,71 @@ class TrackTile extends ConsumerWidget {
         unawaited(context.push('/share', extra: track));
       case TrackMenuAction.edit:
       case TrackMenuAction.details:
+        unawaited(showTrackDetailsSheet(context, track));
+      case TrackMenuAction.edit:
+        unawaited(context.push('/track-edit', extra: track));
+      case TrackMenuAction.share:
+        unawaited(AppToast.of(context, ref).show(l10n.comingSoon));
       case TrackMenuAction.useAsRingtone:
+        unawaited(_setRingtone(context, ref, l10n));
       case TrackMenuAction.hideFromLibrary:
+        unawaited(_setHidden(context, ref, l10n, library: true));
       case TrackMenuAction.hideFromStatistics:
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+        unawaited(_setHidden(context, ref, l10n, library: false));
     }
+  }
+
+  /// Hides or shows the track in the library browse or the statistics.
+  ///
+  /// The toast is captured before the write: hiding a track removes its row
+  /// from the library, so [context] may be gone when the write completes.
+  Future<void> _setHidden(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n, {
+    required bool library,
+  }) async {
+    final toast = AppToast.of(context, ref);
+    final repository = ref.read(libraryRepositoryProvider);
+
+    final hidden = library
+        ? !track.isHiddenFromLibrary
+        : !track.isHiddenFromStatistics;
+    final result = library
+        ? await repository.setTrackHiddenFromLibrary(track.id, hidden)
+        : await repository.setTrackHiddenFromStatistics(track.id, hidden);
+
+    final failed = result.failureOrNull != null;
+    final message = switch ((library, hidden)) {
+      (true, true) => l10n.trackHiddenFromLibrary(track.title),
+      (true, false) => l10n.trackShownInLibrary(track.title),
+      (false, true) => l10n.trackHiddenFromStatistics(track.title),
+      (false, false) => l10n.trackShownInStatistics(track.title),
+    };
+    await toast.show(failed ? l10n.error : message);
+  }
+
+  /// Makes [track] the system ringtone when the host allows it.
+  ///
+  /// The toast is taken before the platform round trip: on Android the answer
+  /// can arrive after the user comes back from the settings screen.
+  Future<void> _setRingtone(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final toast = AppToast.of(context, ref);
+    final outcome = await ref
+        .read(ringtoneSetterProvider)
+        .setRingtone(path: track.sourceItemId, title: track.title);
+
+    final message = switch (outcome) {
+      RingtoneOutcome.applied => l10n.ringtoneApplied(track.title),
+      RingtoneOutcome.permissionRequired => l10n.ringtonePermissionRequired,
+      RingtoneOutcome.unsupported => l10n.ringtoneUnsupported,
+      RingtoneOutcome.failed => l10n.error,
+    };
+    await toast.show(message);
   }
 
   /// Opens the album of the track over the albums section.
@@ -235,13 +298,12 @@ class TrackTile extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    final toast = AppToast.of(context, ref);
     final result = await ref.read(libraryRepositoryProvider).deleteTracks([
       track,
     ]);
-    if (!context.mounted) return;
     if (result.failureOrNull != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.error)));
+      await toast.show(l10n.error);
     }
   }
 }

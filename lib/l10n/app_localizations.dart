@@ -1744,34 +1744,191 @@ abstract class AppLocalizations {
   String get shareOpen;
 
   /// Track menu action that edits the track metadata; not wired yet
+  /// Title of the screen that edits the metadata of a track
   ///
   /// In en, this message translates to:
   /// **'Edit track'**
   String get editTrack;
 
-  /// Track menu action that shows the technical details; not wired yet
+  /// Label of the title field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get trackTitle;
+
+  /// Label of the artist field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get trackArtist;
+
+  /// Label of the album field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get trackAlbum;
+
+  /// Label of the album artist field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Album artist'**
+  String get trackAlbumArtist;
+
+  /// Label of the genre field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get trackGenre;
+
+  /// Label of the release year field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get trackYear;
+
+  /// Label of the track field, written as number/total
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get trackNumber;
+
+  /// Label of the disc number field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Disc'**
+  String get trackDisc;
+
+  /// Title of the cover row of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get trackCover;
+
+  /// Explains that a picked cover stays in the app and never rewrites the file
+  ///
+  /// In en, this message translates to:
+  /// **'Only this song; kept in Alloy, the file isn\'t changed.'**
+  String get trackCoverHint;
+
+  /// Action that picks a new cover for the track
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get trackCoverChange;
+
+  /// Track menu action that shows the technical details of the track
   ///
   /// In en, this message translates to:
   /// **'Details'**
   String get details;
 
-  /// Track menu action that sets the track as the phone ringtone; not wired yet
+  /// Label of the file name row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get detailFile;
+
+  /// Label of the folder row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get detailFolder;
+
+  /// Label of the audio format row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get detailFormat;
+
+  /// Label of the file size row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get detailSize;
+
+  /// Label of the duration row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get detailLength;
+
+  /// Label of the date added row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get detailAdded;
+
+  /// Label of the play count row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get detailPlayed;
+
+  /// Play count shown for a track that was never played
+  ///
+  /// In en, this message translates to:
+  /// **'Never yet'**
+  String get detailNever;
+
+  /// Track menu action that sets the track as the phone ringtone
   ///
   /// In en, this message translates to:
   /// **'Use as ringtone'**
   String get useAsRingtone;
 
-  /// Track menu action that hides the track from the library; not wired yet
+  /// Track menu action that hides the track from the library
   ///
   /// In en, this message translates to:
   /// **'Hide from Library'**
   String get hideFromLibrary;
 
-  /// Track menu action that hides the track from the statistics; not wired yet
+  /// Track menu action that hides the track from the statistics
   ///
   /// In en, this message translates to:
   /// **'Hide from statistics'**
   String get hideFromStatistics;
+
+  /// Confirmation after the track becomes the system ringtone
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is now your ringtone.'**
+  String ringtoneApplied(String title);
+
+  /// Notice after sending the user to grant the WRITE_SETTINGS capability
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Alloy to change system settings, then choose the track again.'**
+  String get ringtonePermissionRequired;
+
+  /// Notice when the host cannot change the system ringtone
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the ringtone is only available on Android 10 and later.'**
+  String get ringtoneUnsupported;
+
+  /// Confirmation after hiding a track from the library browse
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is hidden from the library.'**
+  String trackHiddenFromLibrary(String title);
+
+  /// Confirmation after showing a hidden track in the library browse
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is back in the library.'**
+  String trackShownInLibrary(String title);
+
+  /// Confirmation after hiding a track from the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is hidden from the statistics.'**
+  String trackHiddenFromStatistics(String title);
+
+  /// Confirmation after showing a hidden track in the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is back in the statistics.'**
+  String trackShownInStatistics(String title);
 
   /// Track menu action that deletes the file from the device
   ///

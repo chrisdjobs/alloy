@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
@@ -87,6 +88,57 @@ final class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> updateTrack(Track track) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == track.id) track else existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == trackId)
+          existing.copyWith(artworkRef: ref)
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setTrackHiddenFromLibrary(
+    String trackId,
+    bool hidden,
+  ) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == trackId)
+          existing.copyWith(isHiddenFromLibrary: hidden)
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setTrackHiddenFromStatistics(
+    String trackId,
+    bool hidden,
+  ) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == trackId)
+          existing.copyWith(isHiddenFromStatistics: hidden)
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
   Stream<List<Artist>> artistsStream() => tracksStream().map(artistsFromTracks);
 
   @override
@@ -151,6 +203,9 @@ final class FakeLibraryRepository implements LibraryRepository {
 
   @override
   Future<Map<String, int>> playCounts(DateTime from) async => playCountsResult;
+
+  @override
+  Future<int> playCount(String trackId) async => recordedPlays[trackId] ?? 0;
 
   @override
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async =>

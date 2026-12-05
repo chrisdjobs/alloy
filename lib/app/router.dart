@@ -14,6 +14,7 @@ import 'package:alloy/features/library/presentation/library_screen.dart';
 import 'package:alloy/features/library/presentation/lyrics_screen.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/search_screen.dart';
+import 'package:alloy/features/library/presentation/track_edit_screen.dart';
 import 'package:alloy/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -33,6 +34,7 @@ import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
 import 'package:alloy/features/share/presentation/share_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +82,15 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
             );
           },
         ),
+      ),
+      // The editor covers the whole shell, so the bottom bar and the player
+      // stay out of the way while the listener types.
+      GoRoute(
+        path: '/track-edit',
+        builder: (context, state) => switch (state.extra) {
+          final Track track => TrackEditScreen(track: track),
+          _ => const Scaffold(),
+        },
       ),
       StatefulShellRoute(
         navigatorContainerBuilder: fadeBranchContainer,
@@ -206,12 +217,11 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                         onSeek: player.seek,
                         onPause: player.pause,
                         onSave: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(context).saveComingSoon,
-                              ),
-                            ),
+                          unawaited(
+                            AppToast.of(
+                              context,
+                              ref,
+                            ).show(AppLocalizations.of(context).saveComingSoon),
                           );
                         },
                         onDiveIn: () {
