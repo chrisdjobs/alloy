@@ -13,6 +13,7 @@ import 'package:alloy/features/library/presentation/track_options_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
+import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -160,12 +161,86 @@ class TrackTile extends ConsumerWidget {
       case TrackMenuAction.edit:
         unawaited(context.push('/track-edit', extra: track));
       case TrackMenuAction.share:
+        _showNotice(
+          ScaffoldMessenger.of(context),
+          icon: context.icons.share,
+          color: Theme.of(context).colorScheme.primary,
+          message: l10n.comingSoon,
+        );
       case TrackMenuAction.useAsRingtone:
+        _showNotice(
+          ScaffoldMessenger.of(context),
+          icon: context.icons.ringtone,
+          color: Theme.of(context).colorScheme.primary,
+          message: l10n.useAsRingtoneComingSoon(track.title),
+        );
       case TrackMenuAction.hideFromLibrary:
+        unawaited(_setHidden(context, ref, l10n, library: true));
       case TrackMenuAction.hideFromStatistics:
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+        unawaited(_setHidden(context, ref, l10n, library: false));
     }
+  }
+
+  /// Hides or shows the track in the library browse or the statistics.
+  ///
+  /// The messenger is captured before the write: hiding a track removes its
+  /// row from the library, so [context] may be gone when the write completes.
+  Future<void> _setHidden(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n, {
+    required bool library,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final icons = context.icons;
+    final accent = Theme.of(context).colorScheme.primary;
+    final repository = ref.read(libraryRepositoryProvider);
+
+    final hidden = library
+        ? !track.isHiddenFromLibrary
+        : !track.isHiddenFromStatistics;
+    final result = library
+        ? await repository.setTrackHiddenFromLibrary(track.id, hidden)
+        : await repository.setTrackHiddenFromStatistics(track.id, hidden);
+    if (!messenger.mounted) return;
+
+    final failed = result.failureOrNull != null;
+    final message = switch ((library, hidden)) {
+      (true, true) => l10n.trackHiddenFromLibrary(track.title),
+      (true, false) => l10n.trackShownInLibrary(track.title),
+      (false, true) => l10n.trackHiddenFromStatistics(track.title),
+      (false, false) => l10n.trackShownInStatistics(track.title),
+    };
+    _showNotice(
+      messenger,
+      icon: failed
+          ? icons.error
+          : hidden
+          ? icons.hide
+          : icons.check,
+      color: accent,
+      message: failed ? l10n.error : message,
+    );
+  }
+
+  /// Shows a short notice with one leading icon.
+  void _showNotice(
+    ScaffoldMessengerState messenger, {
+    required IconData icon,
+    required Color color,
+    required String message,
+  }) {
+    messenger.showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(icon, size: AppSizing.trackMenuIcon, color: color),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Opens the album of the track over the albums section.

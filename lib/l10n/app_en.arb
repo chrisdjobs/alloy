@@ -1219,15 +1219,60 @@
   },
   "useAsRingtone": "Use as ringtone",
   "@useAsRingtone": {
-    "description": "Track menu action that sets the track as the phone ringtone; not wired yet"
+    "description": "Track menu action that sets the track as the phone ringtone; shows a coming-soon notice for now"
   },
   "hideFromLibrary": "Hide from Library",
   "@hideFromLibrary": {
-    "description": "Track menu action that hides the track from the library; not wired yet"
+    "description": "Track menu action that hides the track from the library"
   },
   "hideFromStatistics": "Hide from statistics",
   "@hideFromStatistics": {
-    "description": "Track menu action that hides the track from the statistics; not wired yet"
+    "description": "Track menu action that hides the track from the statistics"
+  },
+  "useAsRingtoneComingSoon": "Setting \"{title}\" as your ringtone is coming soon.",
+  "@useAsRingtoneComingSoon": {
+    "description": "Notice shown when the ringtone action is not available yet",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackHiddenFromLibrary": "\"{title}\" is hidden from the library.",
+  "@trackHiddenFromLibrary": {
+    "description": "Confirmation after hiding a track from the library browse",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackShownInLibrary": "\"{title}\" is back in the library.",
+  "@trackShownInLibrary": {
+    "description": "Confirmation after showing a hidden track in the library browse",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackHiddenFromStatistics": "\"{title}\" is hidden from the statistics.",
+  "@trackHiddenFromStatistics": {
+    "description": "Confirmation after hiding a track from the statistics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackShownInStatistics": "\"{title}\" is back in the statistics.",
+  "@trackShownInStatistics": {
+    "description": "Confirmation after showing a hidden track in the statistics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "deleteFromPhone": "Delete from phone",
   "@deleteFromPhone": {

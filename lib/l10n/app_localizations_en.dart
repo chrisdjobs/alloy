@@ -939,6 +939,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideFromStatistics => 'Hide from statistics';
 
   @override
+  String useAsRingtoneComingSoon(String title) {
+    return 'Setting \"$title\" as your ringtone is coming soon.';
+  }
+
+  @override
+  String trackHiddenFromLibrary(String title) {
+    return '\"$title\" is hidden from the library.';
+  }
+
+  @override
+  String trackShownInLibrary(String title) {
+    return '\"$title\" is back in the library.';
+  }
+
+  @override
+  String trackHiddenFromStatistics(String title) {
+    return '\"$title\" is hidden from the statistics.';
+  }
+
+  @override
+  String trackShownInStatistics(String title) {
+    return '\"$title\" is back in the statistics.';
+  }
+
+  @override
   String get deleteFromPhone => 'Delete from phone';
 
   @override

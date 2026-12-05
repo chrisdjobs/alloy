@@ -1647,23 +1647,53 @@ abstract class AppLocalizations {
   /// **'Never yet'**
   String get detailNever;
 
-  /// Track menu action that sets the track as the phone ringtone; not wired yet
+  /// Track menu action that sets the track as the phone ringtone; shows a coming-soon notice for now
   ///
   /// In en, this message translates to:
   /// **'Use as ringtone'**
   String get useAsRingtone;
 
-  /// Track menu action that hides the track from the library; not wired yet
+  /// Track menu action that hides the track from the library
   ///
   /// In en, this message translates to:
   /// **'Hide from Library'**
   String get hideFromLibrary;
 
-  /// Track menu action that hides the track from the statistics; not wired yet
+  /// Track menu action that hides the track from the statistics
   ///
   /// In en, this message translates to:
   /// **'Hide from statistics'**
   String get hideFromStatistics;
+
+  /// Notice shown when the ringtone action is not available yet
+  ///
+  /// In en, this message translates to:
+  /// **'Setting \"{title}\" as your ringtone is coming soon.'**
+  String useAsRingtoneComingSoon(String title);
+
+  /// Confirmation after hiding a track from the library browse
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is hidden from the library.'**
+  String trackHiddenFromLibrary(String title);
+
+  /// Confirmation after showing a hidden track in the library browse
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is back in the library.'**
+  String trackShownInLibrary(String title);
+
+  /// Confirmation after hiding a track from the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is hidden from the statistics.'**
+  String trackHiddenFromStatistics(String title);
+
+  /// Confirmation after showing a hidden track in the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is back in the statistics.'**
+  String trackShownInStatistics(String title);
 
   /// Track menu action that deletes the file from the device
   ///
