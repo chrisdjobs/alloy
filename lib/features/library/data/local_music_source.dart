@@ -92,6 +92,7 @@ final class LocalMusicSource implements MusicSource {
   @override
   Stream<List<Track>> listTracks() {
     final query = database.select(database.tracks)
+      ..where((row) => row.isHiddenFromLibrary.equals(false))
       ..orderBy([
         (row) => OrderingTerm(expression: row.title.collate(Collate.noCase)),
       ]);
