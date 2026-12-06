@@ -1005,6 +1005,30 @@ abstract class AppLocalizations {
   /// **'More options'**
   String get moreOptions;
 
+  /// Now-playing menu action that picks when playback stops
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepTimer;
+
+  /// Sleep timer option that stops playback when the current track ends
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of this track'**
+  String get sleepTimerEndOfTrack;
+
+  /// Label of the sleep timer custom duration slider
+  ///
+  /// In en, this message translates to:
+  /// **'Custom time'**
+  String get sleepTimerCustom;
+
+  /// Minutes used by the sleep timer presets and its apply button
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String sleepTimerMinutes(int count);
+
   /// Title of the full-screen player
   ///
   /// In en, this message translates to:

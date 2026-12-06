@@ -729,6 +729,27 @@
   "@moreOptions": {
     "description": "Opens the menu with secondary player actions"
   },
+  "sleepTimer": "Sleep timer",
+  "@sleepTimer": {
+    "description": "Now-playing menu action that picks when playback stops"
+  },
+  "sleepTimerEndOfTrack": "At the end of this track",
+  "@sleepTimerEndOfTrack": {
+    "description": "Sleep timer option that stops playback when the current track ends"
+  },
+  "sleepTimerCustom": "Custom time",
+  "@sleepTimerCustom": {
+    "description": "Label of the sleep timer custom duration slider"
+  },
+  "sleepTimerMinutes": "{count} min",
+  "@sleepTimerMinutes": {
+    "description": "Minutes used by the sleep timer presets and its apply button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nowPlaying": "Now playing",
   "@nowPlaying": {
     "description": "Title of the full-screen player"

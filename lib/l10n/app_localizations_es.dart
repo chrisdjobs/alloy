@@ -572,6 +572,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get moreOptions => 'Más opciones';
 
   @override
+  String get sleepTimer => 'Temporizador de sueño';
+
+  @override
+  String get sleepTimerEndOfTrack => 'Al final de esta pista';
+
+  @override
+  String get sleepTimerCustom => 'Tiempo personalizado';
+
+  @override
+  String sleepTimerMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
   String get nowPlaying => 'Reproduciendo ahora';
 
   @override
