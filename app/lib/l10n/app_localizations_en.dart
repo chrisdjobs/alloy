@@ -1,0 +1,1259 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Alloy';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get discoverTitle => 'Discover';
+
+  @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get libraryTracks => 'Tracks';
+
+  @override
+  String get libraryPlaylists => 'Playlists';
+
+  @override
+  String get libraryArtists => 'Artists';
+
+  @override
+  String get libraryAlbums => 'Albums';
+
+  @override
+  String get libraryOptions => 'Library options';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Tracks, albums, artists';
+
+  @override
+  String get noSearchResults => 'No results';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get clearHistory => 'Clear history';
+
+  @override
+  String get sortBy => 'Sort';
+
+  @override
+  String get sortTitleAscending => 'A-Z';
+
+  @override
+  String get sortTitleDescending => 'Z-A';
+
+  @override
+  String get sortOldestAdded => 'Oldest added';
+
+  @override
+  String get sortAlbum => 'Album';
+
+  @override
+  String get sortArtist => 'Artist';
+
+  @override
+  String get sortDuration => 'Duration';
+
+  @override
+  String get showDuration => 'Show duration';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get generalTitle => 'General';
+
+  @override
+  String get accentColor => 'Accent color';
+
+  @override
+  String get iconsSection => 'Icons';
+
+  @override
+  String get appIconSection => 'App icon';
+
+  @override
+  String get appIconHint => 'The new icon is applied when you leave Alloy.';
+
+  @override
+  String get iconNameDefault => 'Default';
+
+  @override
+  String get iconNameCpunk => 'cpunk';
+
+  @override
+  String get accentFromIcon => 'Icon Color';
+
+  @override
+  String get accentFromIconSubtitle =>
+      'The accent takes your app icon\'s colour and changes with it.';
+
+  @override
+  String appearanceSummary(String iconPack) {
+    return 'Accent color · $iconPack';
+  }
+
+  @override
+  String get iconPackLucide => 'Lucide';
+
+  @override
+  String get iconPackMaterial => 'Material';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get globalLanguage => 'App Language';
+
+  @override
+  String get systemLanguage => 'System language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get musicAndStorageTitle => 'Music and storage';
+
+  @override
+  String get musicFolders => 'Music folders';
+
+  @override
+  String get chooseFolderHint => 'Where Alloy looks for your music';
+
+  @override
+  String get rescanLibraryHint => 'Look for new files in the same folder';
+
+  @override
+  String trackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+      zero: 'No tracks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String albumCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '1 album',
+      zero: 'No albums',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryStats(String tracks, String albums) {
+    return '$tracks · $albums';
+  }
+
+  @override
+  String musicStorageSummary(String tracks, String albums, String size) {
+    return '$tracks · $albums · $size';
+  }
+
+  @override
+  String get storageLibrarySize => 'Library size';
+
+  @override
+  String storageFreeSpace(String size) {
+    return '$size free on the device';
+  }
+
+  @override
+  String get musicAccessSection => 'Music access';
+
+  @override
+  String get musicAccessDeniedTitle => 'Alloy can\'t read your music';
+
+  @override
+  String get musicAccessGranted => 'Alloy can read your music';
+
+  @override
+  String get musicAccessGrantedBody =>
+      'Audio access is on. Rescan the folder after adding new files.';
+
+  @override
+  String get musicAccessDeniedBody =>
+      'Turn on audio access so Alloy can read the music stored on this device.';
+
+  @override
+  String get musicAccessAllow => 'Allow access';
+
+  @override
+  String get musicAccessOpenSettings => 'Open system settings';
+
+  @override
+  String get deviceScanSection => 'Device scan';
+
+  @override
+  String get scanDevice => 'Scan device';
+
+  @override
+  String get scanDeviceHint =>
+      'Finds the music on your phone, skipping non-music folders';
+
+  @override
+  String scanDeviceProgress(int read, int found) {
+    return 'Scanning $read of $found';
+  }
+
+  @override
+  String get excludedFoldersTitle => 'Excluded folders';
+
+  @override
+  String excludedFoldersSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count custom folders',
+      one: '1 custom folder',
+      zero: 'Automatic folders only',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get excludedFoldersBody =>
+      'The device scan skips these folders and any other you add here, by name or path.';
+
+  @override
+  String get excludedFoldersAddHint => 'Folder name or path';
+
+  @override
+  String get excludedFoldersAddAction => 'Add folder';
+
+  @override
+  String get excludedFoldersCustomSection => 'Your folders';
+
+  @override
+  String get excludedFoldersEmpty => 'No folders added yet.';
+
+  @override
+  String get excludedFoldersAutomaticSection => 'Always skipped';
+
+  @override
+  String get excludedFoldersRemove => 'Remove folder';
+
+  @override
+  String get storageCleanupSection => 'Free space';
+
+  @override
+  String get duplicatesTitle => 'Duplicates';
+
+  @override
+  String get duplicatesSubtitle => 'The same song more than once';
+
+  @override
+  String duplicatesSummary(int count, String size) {
+    return '$count · $size';
+  }
+
+  @override
+  String get duplicatesEmpty => 'No duplicates found';
+
+  @override
+  String duplicatesCopies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copies',
+      one: '1 copy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duplicatesKeep => 'Don\'t delete';
+
+  @override
+  String get duplicatesInclude => 'Include';
+
+  @override
+  String duplicatesDeleteCopies(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count copies',
+      one: 'Delete 1 copy',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get duplicatesDeleteTitle => 'Delete copies?';
+
+  @override
+  String duplicatesDeleteConfirm(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delete $count files ($size) from this device? This cannot be undone.',
+      one: 'Delete 1 file ($size) from this device? This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duplicatesVersionsNote =>
+      'Different versions («Live», «Remix», «Acoustic»...) don\'t count as duplicates.';
+
+  @override
+  String get duplicatesKeptNote =>
+      'Playlists, favorites and play history move to the copy you keep.';
+
+  @override
+  String get notListenedTitle => 'Not listened to';
+
+  @override
+  String get notListenedSubtitle => 'The ones you pass on or never finish';
+
+  @override
+  String notListenedSummary(int count, String size) {
+    return '$count · $size';
+  }
+
+  @override
+  String get notListenedEmpty => 'Every track has been played';
+
+  @override
+  String notListenedTabAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String notListenedTabPassed(int count) {
+    return 'Passed $count';
+  }
+
+  @override
+  String notListenedTabUnfinished(int count) {
+    return 'Unfinished $count';
+  }
+
+  @override
+  String get notListenedDescription =>
+      'Tracks sitting on this device that you don\'t listen to. The biggest first.';
+
+  @override
+  String get notListenedBadge => 'You never finished it';
+
+  @override
+  String notListenedAddedOn(String date) {
+    return 'added $date';
+  }
+
+  @override
+  String notListenedDelete(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count tracks',
+      one: 'Delete 1 track',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get notListenedDeleteTitle => 'Delete tracks?';
+
+  @override
+  String notListenedDeleteConfirm(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delete $count tracks ($size) from this device? This cannot be undone.',
+      one: 'Delete 1 track ($size) from this device? This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notListenedEmptyAll => 'No tracks';
+
+  @override
+  String get notListenedEmptyPassed => 'No tracks passed yet';
+
+  @override
+  String get notListenedEmptyUnfinished => 'Nothing left unfinished';
+
+  @override
+  String get meTitle => 'Me';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacySummary =>
+      'No accounts or telemetry. Everything stays on this device.';
+
+  @override
+  String get privacyDataSection => 'Your data';
+
+  @override
+  String get privacyLocalBody =>
+      'Alloy has no accounts, no telemetry and no tracking. Your library, playlists and settings live only on this device.';
+
+  @override
+  String get privacyOfflineBody =>
+      'The app works fully offline. Nothing is uploaded and there are no analytics services.';
+
+  @override
+  String get privacyLicensesSection => 'Open source';
+
+  @override
+  String get openSourceLicenses => 'Open source licenses';
+
+  @override
+  String get openSourceLicensesHint => 'Fonts and other bundled software';
+
+  @override
+  String get audioTitle => 'Audio';
+
+  @override
+  String get equalizerSection => 'Equalizer';
+
+  @override
+  String get equalizerPresetsSection => 'Presets';
+
+  @override
+  String get equalizerBandsSection => 'Bands';
+
+  @override
+  String get equalizerEnabledTitle => 'Equalizer on';
+
+  @override
+  String get equalizerEnabledDescription => 'Applies the curve to the output.';
+
+  @override
+  String get equalizerReset => 'Reset';
+
+  @override
+  String get equalizerPresetBassBoost => 'Bass boost';
+
+  @override
+  String get equalizerPresetTrebleBoost => 'Treble boost';
+
+  @override
+  String get equalizerPresetDance => 'Dance';
+
+  @override
+  String get equalizerPresetClassical => 'Classical';
+
+  @override
+  String get equalizerPresetRock => 'Rock';
+
+  @override
+  String get equalizerPresetPop => 'Pop';
+
+  @override
+  String get equalizerPresetJazz => 'Jazz';
+
+  @override
+  String get equalizerPresetFlat => 'Flat';
+
+  @override
+  String get equalizerPresetCustom => 'Custom';
+
+  @override
+  String get audioPendingHint =>
+      'The playback options below are designed, but they are not wired to the player yet.';
+
+  @override
+  String get audioSpeedSection => 'Speed';
+
+  @override
+  String get audioSpeedHint => 'Voices keep their pitch';
+
+  @override
+  String get audioPitchSection => 'Pitch';
+
+  @override
+  String get audioPitchDescription =>
+      'Changes the key, not the speed: play along in another tuning.';
+
+  @override
+  String get audioCrossfadeSection => 'Crossfade';
+
+  @override
+  String get audioCrossfadeDescription =>
+      'The end of a song blends into the start of the next one.';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String get aboutDescription =>
+      'Alloy is your local music player. It plays the tracks you already own, stored on this device, with no accounts and nothing leaving it.';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get chooseFolder => 'Choose folder';
+
+  @override
+  String get scanning => 'Scanning…';
+
+  @override
+  String get noTracksFound => 'No tracks found';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get queue => 'Queue';
+
+  @override
+  String get queueEmpty => 'The queue is empty';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get stopPlayback => 'Stop playback';
+
+  @override
+  String get moreOptions => 'More options';
+
+  @override
+  String get sleepTimer => 'Sleep timer';
+
+  @override
+  String get sleepTimerEndOfTrack => 'At the end of this track';
+
+  @override
+  String get sleepTimerCustom => 'Custom time';
+
+  @override
+  String sleepTimerMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String get shuffle => 'Shuffle';
+
+  @override
+  String get repeat => 'Repeat';
+
+  @override
+  String get repeatOne => 'Repeat one';
+
+  @override
+  String get repeatOff => 'Repeat off';
+
+  @override
+  String get playNext => 'Play next';
+
+  @override
+  String get addToQueue => 'Add to queue';
+
+  @override
+  String queuePosition(int position, int total) {
+    return '$position of $total';
+  }
+
+  @override
+  String audioQuality(String sampleRate, String bitrate, String format) {
+    return '$sampleRate kHz · $bitrate kbps · $format';
+  }
+
+  @override
+  String get shuffleAll => 'Shuffle all';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get rescanLibrary => 'Rescan library';
+
+  @override
+  String get recentlyAdded => 'Recently added';
+
+  @override
+  String get topPlayed => 'Top played';
+
+  @override
+  String get topPlayedEmpty => 'No tracks played yet';
+
+  @override
+  String get discoverBack => 'Back';
+
+  @override
+  String get discoverPass => 'Pass';
+
+  @override
+  String get discoverSave => 'Save';
+
+  @override
+  String get discoverDiveIn => 'Dive in';
+
+  @override
+  String get discoverNew => 'New';
+
+  @override
+  String get discoverForgotten => 'Forgotten';
+
+  @override
+  String get discoverSecondGo => 'Second go';
+
+  @override
+  String get saveComingSoon => 'Favorites are coming soon';
+
+  @override
+  String get discoverEmptyFilter => 'No tracks in this filter';
+
+  @override
+  String get discoverPlayOnOpening => 'Play on opening';
+
+  @override
+  String get discoverPlayOnOpeningSubtitle =>
+      'Previews start as soon as you open Discover. Off: they wait for play.';
+
+  @override
+  String get discoverBackToMusicOnLeaving => 'Back to your music on leaving';
+
+  @override
+  String get discoverBackToMusicOnLeavingSubtitle =>
+      'Your queue comes back where it was when you leave Discover. Off: what Discover was playing keeps playing.';
+
+  @override
+  String get mixesForYou => 'Mixes for you';
+
+  @override
+  String get mixOnRotationTitle => 'Your rotation';
+
+  @override
+  String get mixOnRotationSubtitle => 'What you keep coming back to';
+
+  @override
+  String get mixDeepCutsTitle => 'Deep cuts';
+
+  @override
+  String get mixDeepCutsSubtitle => 'Hidden gems from your library';
+
+  @override
+  String get mostPlayed => 'Most played';
+
+  @override
+  String get week => 'Week';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String playCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+      zero: 'No plays',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get activity => 'Activity';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get streak => 'Streak';
+
+  @override
+  String dayCount(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: '0 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get totalLength => 'Length';
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get lyrics => 'Lyrics';
+
+  @override
+  String get lyricsSynced => 'Synced';
+
+  @override
+  String get lyricsTextOnly => 'Text only';
+
+  @override
+  String get lyricsNone => 'No lyrics';
+
+  @override
+  String lyricsStat(int count, int percent) {
+    return '$count · $percent%';
+  }
+
+  @override
+  String get lyricsNotFound => 'No lyrics for this song';
+
+  @override
+  String get writeOrPaste => 'Write or paste';
+
+  @override
+  String get importLrc => 'Import .lrc';
+
+  @override
+  String get itsInstrumental => 'It\'s instrumental';
+
+  @override
+  String get lyricsOptions => 'Lyrics options';
+
+  @override
+  String get searchSyncedLyrics => 'Search synced lyrics by default';
+
+  @override
+  String get searchSyncedLyricsDescription =>
+      'When off, only the lyrics stored in the file metadata are used.';
+
+  @override
+  String get translateLyrics => 'Translate to your language automatically';
+
+  @override
+  String get translateLyricsDescription =>
+      'The translation appears under each line with Google Translate.';
+
+  @override
+  String get lyricsTranslationSection => 'Lyrics translation';
+
+  @override
+  String get autoTranslateLyrics => 'Auto-translate lyrics';
+
+  @override
+  String get autoTranslateLyricsSubtitle =>
+      'Shows a translation under each line when the lyrics view opens.';
+
+  @override
+  String get translationLanguage => 'Translation language';
+
+  @override
+  String get translationUnavailable => 'Translation unavailable';
+
+  @override
+  String get translatingLyrics => 'Translating…';
+
+  @override
+  String get playlist => 'Playlist';
+
+  @override
+  String get playlistsEmpty => 'Your playlists appear here';
+
+  @override
+  String get createPlaylist => 'New playlist';
+
+  @override
+  String get renamePlaylist => 'Rename playlist';
+
+  @override
+  String get playlistName => 'Playlist name';
+
+  @override
+  String get deletePlaylist => 'Delete playlist';
+
+  @override
+  String deletePlaylistConfirm(String name) {
+    return 'Delete \"$name\"? Its tracks stay in your library.';
+  }
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get playlistEmpty => 'This playlist is empty';
+
+  @override
+  String get addToPlaylist => 'Add to playlist';
+
+  @override
+  String get newPlaylistName => 'New playlist name';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get unfavorite => 'Remove from favorites';
+
+  @override
+  String get viewAlbum => 'View album';
+
+  @override
+  String get viewArtist => 'View artist';
+
+  @override
+  String get shareSong => 'Share song';
+
+  @override
+  String get shareCardCover => 'Cover';
+
+  @override
+  String get shareCardDetails => 'Details';
+
+  @override
+  String get shareCardLyrics => 'Lyrics';
+
+  @override
+  String get shareFormatStory => 'Story';
+
+  @override
+  String get shareFormatSquare => 'Square';
+
+  @override
+  String get shareWithAudio => 'With audio';
+
+  @override
+  String get sharePickLines => 'Pick lines';
+
+  @override
+  String get sharePickLinesHint => 'Tap the first line, then the last one.';
+
+  @override
+  String get shareDone => 'Done';
+
+  @override
+  String get shareStarts => 'Starts';
+
+  @override
+  String get shareEnds => 'Ends';
+
+  @override
+  String shareSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String shareSegmentSummary(int seconds, int total) {
+    return '$seconds s of $total';
+  }
+
+  @override
+  String get shareSegmentHint =>
+      'Drag the selection to move it; drag its ends to trim it.';
+
+  @override
+  String get sharePreview => 'Preview';
+
+  @override
+  String get shareStopPreview => 'Stop';
+
+  @override
+  String get sharePreviewUnavailable => 'Could not play this segment';
+
+  @override
+  String shareLinesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+      zero: 'No lines',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareLineHint =>
+      'Or tap lines: outside the stretch they extend it; on an end, they shorten it.';
+
+  @override
+  String get shareCopyText => 'Copy text';
+
+  @override
+  String get shareAudioFile => 'Audio file';
+
+  @override
+  String get shareCopied => 'Text copied';
+
+  @override
+  String get shareSaved => 'Image saved';
+
+  @override
+  String shareSavedTo(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String get shareSaveFailed => 'Could not save the image';
+
+  @override
+  String get shareShareFailed => 'Could not share';
+
+  @override
+  String get sharePreparing => 'Preparing…';
+
+  @override
+  String get shareNoLyrics => 'No lyrics to pick';
+
+  @override
+  String get shareNoAudio => 'This track has no local audio file';
+
+  @override
+  String get shareJustFound => 'Just found it';
+
+  @override
+  String get shareEarlier => 'One second earlier';
+
+  @override
+  String get shareLater => 'One second later';
+
+  @override
+  String get shareStyleVivid => 'Vivid';
+
+  @override
+  String get shareStyleMuted => 'Muted';
+
+  @override
+  String get shareStyleDark => 'Dark';
+
+  @override
+  String get shareStyleDusk => 'Dusk';
+
+  @override
+  String get shareOpen => 'Open';
+
+  @override
+  String get editTrack => 'Edit track';
+
+  @override
+  String get trackTitle => 'Title';
+
+  @override
+  String get trackArtist => 'Artist';
+
+  @override
+  String get trackAlbum => 'Album';
+
+  @override
+  String get trackAlbumArtist => 'Album artist';
+
+  @override
+  String get trackGenre => 'Genre';
+
+  @override
+  String get trackYear => 'Year';
+
+  @override
+  String get trackNumber => 'Track';
+
+  @override
+  String get trackDisc => 'Disc';
+
+  @override
+  String get trackCover => 'Cover';
+
+  @override
+  String get trackCoverHint =>
+      'Only this song; kept in Alloy, the file isn\'t changed.';
+
+  @override
+  String get trackCoverChange => 'Change';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get detailFile => 'File';
+
+  @override
+  String get detailFolder => 'Folder';
+
+  @override
+  String get detailFormat => 'Format';
+
+  @override
+  String get detailSize => 'Size';
+
+  @override
+  String get detailLength => 'Length';
+
+  @override
+  String get detailAdded => 'Added';
+
+  @override
+  String get detailPlayed => 'Played';
+
+  @override
+  String get detailNever => 'Never yet';
+
+  @override
+  String get useAsRingtone => 'Use as ringtone';
+
+  @override
+  String get hideFromLibrary => 'Hide from Library';
+
+  @override
+  String get hideFromStatistics => 'Hide from statistics';
+
+  @override
+  String ringtoneApplied(String title) {
+    return '\"$title\" is now your ringtone.';
+  }
+
+  @override
+  String get ringtonePermissionRequired =>
+      'Allow Alloy to change system settings, then choose the track again.';
+
+  @override
+  String get ringtoneUnsupported =>
+      'Changing the ringtone is only available on Android 10 and later.';
+
+  @override
+  String trackHiddenFromLibrary(String title) {
+    return '\"$title\" is hidden from the library.';
+  }
+
+  @override
+  String trackShownInLibrary(String title) {
+    return '\"$title\" is back in the library.';
+  }
+
+  @override
+  String trackHiddenFromStatistics(String title) {
+    return '\"$title\" is hidden from the statistics.';
+  }
+
+  @override
+  String trackShownInStatistics(String title) {
+    return '\"$title\" is back in the statistics.';
+  }
+
+  @override
+  String get deleteFromPhone => 'Delete from phone';
+
+  @override
+  String deleteFromPhoneConfirm(String title) {
+    return 'Delete \"$title\" from this device? This cannot be undone.';
+  }
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Alloy';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Your music, the way you stored it. No accounts, no ads, and nothing leaves this device.';
+
+  @override
+  String get onboardingWelcomeAction => 'Get started';
+
+  @override
+  String get onboardingTipsTitle => 'Before you press play';
+
+  @override
+  String get onboardingTipsBody =>
+      'A few gestures that make the player feel like yours.';
+
+  @override
+  String get onboardingTipQueueTitle => 'The queue is a tap away';
+
+  @override
+  String get onboardingTipQueueBody =>
+      'Open it from the player to see what comes next and jump straight to any track.';
+
+  @override
+  String get onboardingTipDiscoverTitle => 'Rediscover your library';
+
+  @override
+  String get onboardingTipDiscoverBody =>
+      'Discover plays 30 seconds from the middle of each song, so old favorites come back without the intro.';
+
+  @override
+  String get onboardingTipLyricsTitle => 'Lyrics that follow';
+
+  @override
+  String get onboardingTipLyricsBody =>
+      'When a file carries lyrics they scroll in time. When it doesn\'t, Alloy looks them up while the song plays.';
+
+  @override
+  String get onboardingTipMiniPlayerTitle => 'The mini-player stays close';
+
+  @override
+  String get onboardingTipMiniPlayerBody =>
+      'Tap it to open the full player; swipe down to return to what you were doing.';
+
+  @override
+  String get onboardingAccentTitle => 'Make it yours';
+
+  @override
+  String get onboardingAccentBody =>
+      'Pick the color of buttons and highlights. You can change it anytime in Appearance.';
+
+  @override
+  String get onboardingAccentFromIcon => 'Match my app icon';
+
+  @override
+  String get onboardingAccentFromIconBody =>
+      'The accent takes the color of your launcher icon.';
+
+  @override
+  String get onboardingNotificationsTitle => 'Controls within reach';
+
+  @override
+  String get onboardingNotificationsBody =>
+      'Allow notifications to pause, skip and go back from the lock screen and the notification shade.';
+
+  @override
+  String get onboardingNotificationsAllow => 'Allow notifications';
+
+  @override
+  String get onboardingNotificationsNotNow => 'Not now';
+
+  @override
+  String get onboardingNotificationsDenied =>
+      'Notifications are off. You can turn them on later in the system settings; playback still works without them.';
+
+  @override
+  String get onboardingNotificationsOpenSettings => 'Open system settings';
+
+  @override
+  String get onboardingMusicTitle => 'Your library starts here';
+
+  @override
+  String get onboardingMusicBody =>
+      'Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.';
+
+  @override
+  String get onboardingMusicChoose => 'Choose folder';
+
+  @override
+  String get onboardingMusicScanning => 'Looking for music…';
+
+  @override
+  String onboardingMusicReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks ready',
+      one: '1 track ready',
+      zero: 'No tracks yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingMusicChange => 'Change folder';
+
+  @override
+  String get onboardingMusicSkipForNow => 'Continue without music';
+
+  @override
+  String get onboardingMusicPermissionDenied =>
+      'Alloy can\'t read your files without that permission. You can try again or continue with an empty library.';
+
+  @override
+  String get onboardingMusicError =>
+      'That folder couldn\'t be read. Try another one or continue with an empty library.';
+
+  @override
+  String get onboardingRetry => 'Try again';
+
+  @override
+  String get onboardingDoneTitle => 'All set';
+
+  @override
+  String get onboardingDoneBody => 'Press play. Your library is one tap away.';
+
+  @override
+  String get onboardingDoneAction => 'Let\'s go';
+}

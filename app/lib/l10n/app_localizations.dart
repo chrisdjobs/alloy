@@ -1,0 +1,2229 @@
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
+
+  /// Application name
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy'**
+  String get appTitle;
+
+  /// Top-level home destination and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// Top-level discover destination and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discoverTitle;
+
+  /// Top-level library destination and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryTitle;
+
+  /// Library tab that lists every track
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks'**
+  String get libraryTracks;
+
+  /// Library tab for playlists; not implemented yet
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get libraryPlaylists;
+
+  /// Library tab for artists; not implemented yet
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get libraryArtists;
+
+  /// Library tab for albums; not implemented yet
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get libraryAlbums;
+
+  /// Opens the sheet with the library sort and row options
+  ///
+  /// In en, this message translates to:
+  /// **'Library options'**
+  String get libraryOptions;
+
+  /// Tooltip of the library search button
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// Hint of the library search field
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks, albums, artists'**
+  String get searchHint;
+
+  /// Empty state of the library search when nothing matches
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get noSearchResults;
+
+  /// Section of the search screen with the queries typed before
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get recentSearches;
+
+  /// Action that forgets the recent searches
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get clearHistory;
+
+  /// Section label above the sort chips of the library sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortBy;
+
+  /// Sort chip: track title, A to Z
+  ///
+  /// In en, this message translates to:
+  /// **'A-Z'**
+  String get sortTitleAscending;
+
+  /// Sort chip: track title, Z to A
+  ///
+  /// In en, this message translates to:
+  /// **'Z-A'**
+  String get sortTitleDescending;
+
+  /// Sort chip: oldest dateAdded first
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest added'**
+  String get sortOldestAdded;
+
+  /// Sort chip: album name
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get sortAlbum;
+
+  /// Sort chip: artist name
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get sortArtist;
+
+  /// Sort chip: track length
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get sortDuration;
+
+  /// Toggle that shows the track length in every library row
+  ///
+  /// In en, this message translates to:
+  /// **'Show duration'**
+  String get showDuration;
+
+  /// Settings screen with the look of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// Settings screen with the accent color and the icon pack
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get generalTitle;
+
+  /// Section of the general settings with the accent swatches
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get accentColor;
+
+  /// Section of the general settings with the icon pack choices
+  ///
+  /// In en, this message translates to:
+  /// **'Icons'**
+  String get iconsSection;
+
+  /// Section of the general settings that picks the launcher icon
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get appIconSection;
+
+  /// Note under the app icon picker about when the launcher refreshes
+  ///
+  /// In en, this message translates to:
+  /// **'The new icon is applied when you leave Alloy.'**
+  String get appIconHint;
+
+  /// Name of the default four-bar app icon
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get iconNameDefault;
+
+  /// Name of the cpunk gradient app icon
+  ///
+  /// In en, this message translates to:
+  /// **'cpunk'**
+  String get iconNameCpunk;
+
+  /// Toggle that makes the accent follow the app icon's dominant color
+  ///
+  /// In en, this message translates to:
+  /// **'Icon Color'**
+  String get accentFromIcon;
+
+  /// Explanation under the colour-of-your-icon toggle
+  ///
+  /// In en, this message translates to:
+  /// **'The accent takes your app icon\'s colour and changes with it.'**
+  String get accentFromIconSubtitle;
+
+  /// Subtitle of the appearance row; names the active icon pack
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color · {iconPack}'**
+  String appearanceSummary(String iconPack);
+
+  /// Name of the Lucide icon pack
+  ///
+  /// In en, this message translates to:
+  /// **'Lucide'**
+  String get iconPackLucide;
+
+  /// Name of the Material icon pack
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get iconPackMaterial;
+
+  /// Settings screen with the language override
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
+  /// Card that opens the picker of the language of the whole app
+  ///
+  /// In en, this message translates to:
+  /// **'App Language'**
+  String get globalLanguage;
+
+  /// Language option that follows the phone's locale
+  ///
+  /// In en, this message translates to:
+  /// **'System language'**
+  String get systemLanguage;
+
+  /// English language option
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Spanish language option, written in Spanish
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// Settings screen with the library folder and its size
+  ///
+  /// In en, this message translates to:
+  /// **'Music and storage'**
+  String get musicAndStorageTitle;
+
+  /// Section of the storage settings that lists the library folder
+  ///
+  /// In en, this message translates to:
+  /// **'Music folders'**
+  String get musicFolders;
+
+  /// Subtitle of the folder picker row in the storage settings
+  ///
+  /// In en, this message translates to:
+  /// **'Where Alloy looks for your music'**
+  String get chooseFolderHint;
+
+  /// Subtitle of the rescan row in the storage settings
+  ///
+  /// In en, this message translates to:
+  /// **'Look for new files in the same folder'**
+  String get rescanLibraryHint;
+
+  /// Number of tracks in the library
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}'**
+  String trackCount(int count);
+
+  /// Number of albums in the library
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No albums} =1{1 album} other{{count} albums}}'**
+  String albumCount(int count);
+
+  /// Line under the app name with the size of the library
+  ///
+  /// In en, this message translates to:
+  /// **'{tracks} · {albums}'**
+  String libraryStats(String tracks, String albums);
+
+  /// Subtitle of the music and storage row
+  ///
+  /// In en, this message translates to:
+  /// **'{tracks} · {albums} · {size}'**
+  String musicStorageSummary(String tracks, String albums, String size);
+
+  /// Label above the total size of the library on the storage settings
+  ///
+  /// In en, this message translates to:
+  /// **'Library size'**
+  String get storageLibrarySize;
+
+  /// Free space line of the storage card
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free on the device'**
+  String storageFreeSpace(String size);
+
+  /// Section of the storage settings that manages the read-audio permission
+  ///
+  /// In en, this message translates to:
+  /// **'Music access'**
+  String get musicAccessSection;
+
+  /// Title of the access card when the audio permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy can\'t read your music'**
+  String get musicAccessDeniedTitle;
+
+  /// Row shown when the audio permission is granted
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy can read your music'**
+  String get musicAccessGranted;
+
+  /// Explanation shown when the audio permission is granted
+  ///
+  /// In en, this message translates to:
+  /// **'Audio access is on. Rescan the folder after adding new files.'**
+  String get musicAccessGrantedBody;
+
+  /// Explanation shown when the audio permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on audio access so Alloy can read the music stored on this device.'**
+  String get musicAccessDeniedBody;
+
+  /// Action that requests the read-audio permission
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get musicAccessAllow;
+
+  /// Action that opens the system settings for a permanently denied permission
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get musicAccessOpenSettings;
+
+  /// Section of the storage settings that scans the whole device
+  ///
+  /// In en, this message translates to:
+  /// **'Device scan'**
+  String get deviceScanSection;
+
+  /// Action that scans every audio file of the device
+  ///
+  /// In en, this message translates to:
+  /// **'Scan device'**
+  String get scanDevice;
+
+  /// Subtitle of the device scan row
+  ///
+  /// In en, this message translates to:
+  /// **'Finds the music on your phone, skipping non-music folders'**
+  String get scanDeviceHint;
+
+  /// Progress of the device scan shown in its row
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning {read} of {found}'**
+  String scanDeviceProgress(int read, int found);
+
+  /// Row that manages the folders the device scan skips
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded folders'**
+  String get excludedFoldersTitle;
+
+  /// Subtitle of the excluded folders row
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Automatic folders only} =1{1 custom folder} other{{count} custom folders}}'**
+  String excludedFoldersSummary(int count);
+
+  /// Explanation at the top of the excluded folders screen
+  ///
+  /// In en, this message translates to:
+  /// **'The device scan skips these folders and any other you add here, by name or path.'**
+  String get excludedFoldersBody;
+
+  /// Hint of the field that adds an excluded folder
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name or path'**
+  String get excludedFoldersAddHint;
+
+  /// Tooltip of the button that adds an excluded folder
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get excludedFoldersAddAction;
+
+  /// Section of the excluded folders screen with the folders the listener added
+  ///
+  /// In en, this message translates to:
+  /// **'Your folders'**
+  String get excludedFoldersCustomSection;
+
+  /// Message shown when the listener has not added excluded folders
+  ///
+  /// In en, this message translates to:
+  /// **'No folders added yet.'**
+  String get excludedFoldersEmpty;
+
+  /// Section of the excluded folders screen with the built-in exclusions
+  ///
+  /// In en, this message translates to:
+  /// **'Always skipped'**
+  String get excludedFoldersAutomaticSection;
+
+  /// Tooltip of the button that removes an excluded folder
+  ///
+  /// In en, this message translates to:
+  /// **'Remove folder'**
+  String get excludedFoldersRemove;
+
+  /// Section of the storage settings that lists cleanup options
+  ///
+  /// In en, this message translates to:
+  /// **'Free space'**
+  String get storageCleanupSection;
+
+  /// Row that lists tracks that look like the same song
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates'**
+  String get duplicatesTitle;
+
+  /// Subtitle of the duplicates row
+  ///
+  /// In en, this message translates to:
+  /// **'The same song more than once'**
+  String get duplicatesSubtitle;
+
+  /// Count and wasted size of the duplicate tracks
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {size}'**
+  String duplicatesSummary(int count, String size);
+
+  /// Shown when the library has no duplicate tracks
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicates found'**
+  String get duplicatesEmpty;
+
+  /// Number of copies of the same song in a duplicate group
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 copy} other{{count} copies}}'**
+  String duplicatesCopies(int count);
+
+  /// Unmarks every copy of a duplicate group
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t delete'**
+  String get duplicatesKeep;
+
+  /// Marks the first copy of an unselected duplicate group again
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get duplicatesInclude;
+
+  /// Button that deletes the selected duplicate copies
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 copy} other{Delete {count} copies}} · {size}'**
+  String duplicatesDeleteCopies(int count, String size);
+
+  /// Title of the confirmation dialog before deleting duplicate files
+  ///
+  /// In en, this message translates to:
+  /// **'Delete copies?'**
+  String get duplicatesDeleteTitle;
+
+  /// Confirmation text before deleting duplicate files
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 file ({size}) from this device? This cannot be undone.} other{Delete {count} files ({size}) from this device? This cannot be undone.}}'**
+  String duplicatesDeleteConfirm(int count, String size);
+
+  /// Note on the duplicates screen about versions that are not duplicates
+  ///
+  /// In en, this message translates to:
+  /// **'Different versions («Live», «Remix», «Acoustic»...) don\'t count as duplicates.'**
+  String get duplicatesVersionsNote;
+
+  /// Note on the duplicates screen explaining that lists, favorites and play history move to the surviving copy
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists, favorites and play history move to the copy you keep.'**
+  String get duplicatesKeptNote;
+
+  /// Row that lists tracks with no counted play
+  ///
+  /// In en, this message translates to:
+  /// **'Not listened to'**
+  String get notListenedTitle;
+
+  /// Subtitle of the not listened to row
+  ///
+  /// In en, this message translates to:
+  /// **'The ones you pass on or never finish'**
+  String get notListenedSubtitle;
+
+  /// Count and size of the tracks never played
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {size}'**
+  String notListenedSummary(int count, String size);
+
+  /// Shown when every track has at least one play
+  ///
+  /// In en, this message translates to:
+  /// **'Every track has been played'**
+  String get notListenedEmpty;
+
+  /// Not listened to tab with every track in the library
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String notListenedTabAll(int count);
+
+  /// Not listened to tab with the tracks played at least once
+  ///
+  /// In en, this message translates to:
+  /// **'Passed {count}'**
+  String notListenedTabPassed(int count);
+
+  /// Not listened to tab with the tracks that never counted a play
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished {count}'**
+  String notListenedTabUnfinished(int count);
+
+  /// Explanation at the top of the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks sitting on this device that you don\'t listen to. The biggest first.'**
+  String get notListenedDescription;
+
+  /// Badge on a track that never counted a play
+  ///
+  /// In en, this message translates to:
+  /// **'You never finished it'**
+  String get notListenedBadge;
+
+  /// Line under a track with the month and year it was added
+  ///
+  /// In en, this message translates to:
+  /// **'added {date}'**
+  String notListenedAddedOn(String date);
+
+  /// Button that deletes the selected tracks
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 track} other{Delete {count} tracks}} · {size}'**
+  String notListenedDelete(int count, String size);
+
+  /// Title of the confirmation dialog before deleting tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tracks?'**
+  String get notListenedDeleteTitle;
+
+  /// Confirmation text before deleting tracks
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 track ({size}) from this device? This cannot be undone.} other{Delete {count} tracks ({size}) from this device? This cannot be undone.}}'**
+  String notListenedDeleteConfirm(int count, String size);
+
+  /// Empty state of the All tab on the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks'**
+  String get notListenedEmptyAll;
+
+  /// Empty state of the Passed tab on the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks passed yet'**
+  String get notListenedEmptyPassed;
+
+  /// Empty state of the Unfinished tab on the not listened to screen
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left unfinished'**
+  String get notListenedEmptyUnfinished;
+
+  /// Label of the settings hub destination in the navigation bar
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get meTitle;
+
+  /// Top-level settings destination and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Settings screen with the privacy statement
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitle;
+
+  /// Subtitle of the privacy row in the settings hub
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts or telemetry. Everything stays on this device.'**
+  String get privacySummary;
+
+  /// Section of the privacy screen about the data kept on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get privacyDataSection;
+
+  /// Privacy statement: everything is stored locally
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy has no accounts, no telemetry and no tracking. Your library, playlists and settings live only on this device.'**
+  String get privacyLocalBody;
+
+  /// Privacy statement: the app does not send data anywhere
+  ///
+  /// In en, this message translates to:
+  /// **'The app works fully offline. Nothing is uploaded and there are no analytics services.'**
+  String get privacyOfflineBody;
+
+  /// Section of the privacy screen with the bundled software licenses
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get privacyLicensesSection;
+
+  /// Row that opens the licenses page with the fonts and other bundled software
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get openSourceLicenses;
+
+  /// Subtitle of the open source licenses row
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts and other bundled software'**
+  String get openSourceLicensesHint;
+
+  /// Settings screen with the playback and equalizer options
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get audioTitle;
+
+  /// Audio settings section that leads to the equalizer
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get equalizerSection;
+
+  /// Section of the equalizer screen with the preset chips
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get equalizerPresetsSection;
+
+  /// Section of the equalizer screen with the band sliders
+  ///
+  /// In en, this message translates to:
+  /// **'Bands'**
+  String get equalizerBandsSection;
+
+  /// Toggle that enables or bypasses the equalizer
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer on'**
+  String get equalizerEnabledTitle;
+
+  /// Subtitle of the equalizer toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Applies the curve to the output.'**
+  String get equalizerEnabledDescription;
+
+  /// Action that flattens the equalizer bands
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get equalizerReset;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Bass boost'**
+  String get equalizerPresetBassBoost;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Treble boost'**
+  String get equalizerPresetTrebleBoost;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Dance'**
+  String get equalizerPresetDance;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Classical'**
+  String get equalizerPresetClassical;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Rock'**
+  String get equalizerPresetRock;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Pop'**
+  String get equalizerPresetPop;
+
+  /// Equalizer preset name
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz'**
+  String get equalizerPresetJazz;
+
+  /// Equalizer preset name for the neutral curve
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get equalizerPresetFlat;
+
+  /// Equalizer preset name shown once a band is moved
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get equalizerPresetCustom;
+
+  /// Note above the audio settings that are not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'The playback options below are designed, but they are not wired to the player yet.'**
+  String get audioPendingHint;
+
+  /// Audio section with the playback speed; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get audioSpeedSection;
+
+  /// Caption of the speed section
+  ///
+  /// In en, this message translates to:
+  /// **'Voices keep their pitch'**
+  String get audioSpeedHint;
+
+  /// Audio section with the playback pitch; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get audioPitchSection;
+
+  /// Subtitle of the pitch section
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the key, not the speed: play along in another tuning.'**
+  String get audioPitchDescription;
+
+  /// Audio section with the crossfade toggle; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Crossfade'**
+  String get audioCrossfadeSection;
+
+  /// Subtitle of the crossfade section
+  ///
+  /// In en, this message translates to:
+  /// **'The end of a song blends into the start of the next one.'**
+  String get audioCrossfadeDescription;
+
+  /// Settings screen with the app version and credits; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// One-line description of the app on the About screen
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy is your local music player. It plays the tracks you already own, stored on this device, with no accounts and nothing leaving it.'**
+  String get aboutDescription;
+
+  /// Label before the app version on the About screen
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
+
+  /// Caption of a destination that is designed but not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// Playback action
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// Playback action
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// Action that opens the folder picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get chooseFolder;
+
+  /// Library scan in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get scanning;
+
+  /// Empty library state
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks found'**
+  String get noTracksFound;
+
+  /// Generic error title
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// Playback action that skips to the next track
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// Action that tries the failed operation again
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// Closes the full-screen player
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// Now-playing action that shares the current track
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// Now-playing action that opens the playback queue
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queue;
+
+  /// Empty state of the playback queue sheet
+  ///
+  /// In en, this message translates to:
+  /// **'The queue is empty'**
+  String get queueEmpty;
+
+  /// Playback action that goes back to the previous track
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// Overflow action that stops playback and clears the player
+  ///
+  /// In en, this message translates to:
+  /// **'Stop playback'**
+  String get stopPlayback;
+
+  /// Opens the menu with secondary player actions
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
+
+  /// Now-playing menu action that picks when playback stops
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepTimer;
+
+  /// Sleep timer option that stops playback when the current track ends
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of this track'**
+  String get sleepTimerEndOfTrack;
+
+  /// Label of the sleep timer custom duration slider
+  ///
+  /// In en, this message translates to:
+  /// **'Custom time'**
+  String get sleepTimerCustom;
+
+  /// Minutes used by the sleep timer presets and its apply button
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String sleepTimerMinutes(int count);
+
+  /// Title of the full-screen player
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get nowPlaying;
+
+  /// Tooltip for the shuffle toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get shuffle;
+
+  /// Tooltip for the repeat mode toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeat;
+
+  /// Repeat mode that loops the current track
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat one'**
+  String get repeatOne;
+
+  /// Repeat mode that stops after the queue
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat off'**
+  String get repeatOff;
+
+  /// Queue action that inserts the track after the current one
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get playNext;
+
+  /// Queue action that appends the track to the end
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get addToQueue;
+
+  /// Position of the current track inside the queue
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {total}'**
+  String queuePosition(int position, int total);
+
+  /// Technical line under the seek bar of the now-playing screen
+  ///
+  /// In en, this message translates to:
+  /// **'{sampleRate} kHz · {bitrate} kbps · {format}'**
+  String audioQuality(String sampleRate, String bitrate, String format);
+
+  /// Library action that plays the whole library in random order
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle all'**
+  String get shuffleAll;
+
+  /// Home shortcut and screen title for the favorited tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// Tooltip for the action that scans the last folder again
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan library'**
+  String get rescanLibrary;
+
+  /// Home section and shortcut for the newest tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get recentlyAdded;
+
+  /// Home shortcut and screen title for the most played tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Top played'**
+  String get topPlayed;
+
+  /// Empty state of the top played screen
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks played yet'**
+  String get topPlayedEmpty;
+
+  /// Discover action that goes to the previous track
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get discoverBack;
+
+  /// Discover action that skips the current card
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get discoverPass;
+
+  /// Discover action that saves the current track to favorites; not built yet
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get discoverSave;
+
+  /// Discover action that plays the whole track instead of the 30 second preview
+  ///
+  /// In en, this message translates to:
+  /// **'Dive in'**
+  String get discoverDiveIn;
+
+  /// Discover filter for tracks added in the last 30 days
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get discoverNew;
+
+  /// Discover filter for tracks without plays in the last six months
+  ///
+  /// In en, this message translates to:
+  /// **'Forgotten'**
+  String get discoverForgotten;
+
+  /// Discover filter for tracks skipped around two months ago and never played since
+  ///
+  /// In en, this message translates to:
+  /// **'Second go'**
+  String get discoverSecondGo;
+
+  /// Toast shown when tapping Save in Discover before favorites are built
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites are coming soon'**
+  String get saveComingSoon;
+
+  /// Empty state of the Discover deck when the selected filter has no tracks
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks in this filter'**
+  String get discoverEmptyFilter;
+
+  /// Discover setting that starts the preview as soon as the screen opens
+  ///
+  /// In en, this message translates to:
+  /// **'Play on opening'**
+  String get discoverPlayOnOpening;
+
+  /// Explanation under the play-on-opening switch
+  ///
+  /// In en, this message translates to:
+  /// **'Previews start as soon as you open Discover. Off: they wait for play.'**
+  String get discoverPlayOnOpeningSubtitle;
+
+  /// Discover setting that restores the previous queue when leaving the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Back to your music on leaving'**
+  String get discoverBackToMusicOnLeaving;
+
+  /// Explanation under the back-to-your-music switch
+  ///
+  /// In en, this message translates to:
+  /// **'Your queue comes back where it was when you leave Discover. Off: what Discover was playing keeps playing.'**
+  String get discoverBackToMusicOnLeavingSubtitle;
+
+  /// Home section with generated track mixes
+  ///
+  /// In en, this message translates to:
+  /// **'Mixes for you'**
+  String get mixesForYou;
+
+  /// Name of the mix built from the tracks played most right now
+  ///
+  /// In en, this message translates to:
+  /// **'Your rotation'**
+  String get mixOnRotationTitle;
+
+  /// Description of the rotation mix
+  ///
+  /// In en, this message translates to:
+  /// **'What you keep coming back to'**
+  String get mixOnRotationSubtitle;
+
+  /// Name of the mix built from less played library tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Deep cuts'**
+  String get mixDeepCutsTitle;
+
+  /// Description of the deep cuts mix
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden gems from your library'**
+  String get mixDeepCutsSubtitle;
+
+  /// Home section that ranks the tracks with the most plays
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get mostPlayed;
+
+  /// Statistics window of the last seven days
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get week;
+
+  /// Statistics window of the last thirty days
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// Number of plays of a track inside the selected window
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No plays} =1{1 play} other{{count} plays}}'**
+  String playCount(int count);
+
+  /// Expands the most played ranking to the whole list
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// Home section with the daily plays bar chart
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activity;
+
+  /// Home section with the library totals
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statistics;
+
+  /// Activity label for the listening time of today
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// Activity label for the listening time of the last seven days
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// Activity label for the consecutive listening days
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get streak;
+
+  /// Number of consecutive listening days
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{0 days} =1{1 day} other{{days} days}}'**
+  String dayCount(int days);
+
+  /// Listening time with hours and minutes, such as 1 h 07 min
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, String minutes);
+
+  /// Label of the total listening length in the statistics card
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get totalLength;
+
+  /// Listening length with minutes, used below one hour
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutes(int minutes);
+
+  /// Listening length in whole hours, such as 26 h
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String durationHours(int hours);
+
+  /// Lyrics of the current track: statistics row and player action
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get lyrics;
+
+  /// Tracks with time-synced lyrics
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get lyricsSynced;
+
+  /// Tracks with plain-text lyrics
+  ///
+  /// In en, this message translates to:
+  /// **'Text only'**
+  String get lyricsTextOnly;
+
+  /// Tracks without lyrics
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics'**
+  String get lyricsNone;
+
+  /// Count and share of one lyrics kind, such as 27 · 6%
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {percent}%'**
+  String lyricsStat(int count, int percent);
+
+  /// Empty state of the player lyrics view
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics for this song'**
+  String get lyricsNotFound;
+
+  /// Lyrics empty state action to enter lyrics manually
+  ///
+  /// In en, this message translates to:
+  /// **'Write or paste'**
+  String get writeOrPaste;
+
+  /// Lyrics empty state action to import an LRC file
+  ///
+  /// In en, this message translates to:
+  /// **'Import .lrc'**
+  String get importLrc;
+
+  /// Lyrics empty state action to mark the track as instrumental
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s instrumental'**
+  String get itsInstrumental;
+
+  /// Title of the lyrics options bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics options'**
+  String get lyricsOptions;
+
+  /// Lyrics option that enables the online synced search
+  ///
+  /// In en, this message translates to:
+  /// **'Search synced lyrics by default'**
+  String get searchSyncedLyrics;
+
+  /// Explains the synced lyrics option
+  ///
+  /// In en, this message translates to:
+  /// **'When off, only the lyrics stored in the file metadata are used.'**
+  String get searchSyncedLyricsDescription;
+
+  /// Lyrics option that translates the lines to the app language
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to your language automatically'**
+  String get translateLyrics;
+
+  /// Explains the translation option
+  ///
+  /// In en, this message translates to:
+  /// **'The translation appears under each line with Google Translate.'**
+  String get translateLyricsDescription;
+
+  /// Settings section that configures the lyrics translation
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics translation'**
+  String get lyricsTranslationSection;
+
+  /// Toggle that translates the lyrics when the view opens
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-translate lyrics'**
+  String get autoTranslateLyrics;
+
+  /// Explanation under the auto-translate lyrics toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a translation under each line when the lyrics view opens.'**
+  String get autoTranslateLyricsSubtitle;
+
+  /// Row that picks the language the lyrics are translated into
+  ///
+  /// In en, this message translates to:
+  /// **'Translation language'**
+  String get translationLanguage;
+
+  /// Error shown when the lyrics translation could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Translation unavailable'**
+  String get translationUnavailable;
+
+  /// Progress label shown while the lyrics are translated
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get translatingLyrics;
+
+  /// Generic name of one playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get playlist;
+
+  /// Empty state of the library playlists tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlists appear here'**
+  String get playlistsEmpty;
+
+  /// Dialog title and action that creates a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get createPlaylist;
+
+  /// Dialog title and action that renames a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Rename playlist'**
+  String get renamePlaylist;
+
+  /// Label and hint of the playlist name field
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist name'**
+  String get playlistName;
+
+  /// Action that deletes a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Delete playlist'**
+  String get deletePlaylist;
+
+  /// Confirmation shown before deleting a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? Its tracks stay in your library.'**
+  String deletePlaylistConfirm(String name);
+
+  /// Confirms the playlist dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// Closes the playlist dialog without changes
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Confirms the deletion of a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// Empty state of a playlist detail
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist is empty'**
+  String get playlistEmpty;
+
+  /// Sheet title and action that adds a track to playlists
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get addToPlaylist;
+
+  /// Hint of the field that creates a playlist from the add sheet
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist name'**
+  String get newPlaylistName;
+
+  /// Toggle that marks a track as favorite
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favorite;
+
+  /// Toggle that unmarks a favorite track
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get unfavorite;
+
+  /// Track menu action that opens the album detail
+  ///
+  /// In en, this message translates to:
+  /// **'View album'**
+  String get viewAlbum;
+
+  /// Track menu action that opens the artist detail
+  ///
+  /// In en, this message translates to:
+  /// **'View artist'**
+  String get viewArtist;
+
+  /// Track menu action that shares the track
+  ///
+  /// In en, this message translates to:
+  /// **'Share song'**
+  String get shareSong;
+
+  /// Share card template with the cover, title and artist
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get shareCardCover;
+
+  /// Share card template with the cover, track details and audio quality
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get shareCardDetails;
+
+  /// Share card template with the chosen lyric lines
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get shareCardLyrics;
+
+  /// Share format with a 9:16 vertical card
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get shareFormatStory;
+
+  /// Share format with a 1:1 square card
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get shareFormatSquare;
+
+  /// Toggle that attaches the chosen audio segment to the share
+  ///
+  /// In en, this message translates to:
+  /// **'With audio'**
+  String get shareWithAudio;
+
+  /// Opens the sheet that chooses the lyric lines of the card
+  ///
+  /// In en, this message translates to:
+  /// **'Pick lines'**
+  String get sharePickLines;
+
+  /// Explanation at the top of the pick lines sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the first line, then the last one.'**
+  String get sharePickLinesHint;
+
+  /// Confirms the lyric lines chosen in the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get shareDone;
+
+  /// Label above the start time of the shared audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get shareStarts;
+
+  /// Label above the end time of the shared audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get shareEnds;
+
+  /// Audio segment length preset, such as 10 s
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String shareSeconds(int seconds);
+
+  /// Length of the chosen audio segment against the preset cap
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s of {total}'**
+  String shareSegmentSummary(int seconds, int total);
+
+  /// Explanation under the audio segment waveform
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the selection to move it; drag its ends to trim it.'**
+  String get shareSegmentHint;
+
+  /// Plays the chosen audio segment before sharing
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get sharePreview;
+
+  /// Stops the audio segment preview
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get shareStopPreview;
+
+  /// Snackbar shown when the chosen audio segment cannot be played
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this segment'**
+  String get sharePreviewUnavailable;
+
+  /// Number of lyric lines inside the shared segment
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No lines} =1{1 line} other{{count} lines}}'**
+  String shareLinesCount(int count);
+
+  /// Explains how tapping lyric lines changes the audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Or tap lines: outside the stretch they extend it; on an end, they shorten it.'**
+  String get shareLineHint;
+
+  /// Share action that copies the track and lyrics as text
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get shareCopyText;
+
+  /// Share action that shares only the audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'Audio file'**
+  String get shareAudioFile;
+
+  /// Confirmation after copying the share text
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied'**
+  String get shareCopied;
+
+  /// Confirmation after saving the share image
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved'**
+  String get shareSaved;
+
+  /// Confirmation with the folder of the saved share image
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String shareSavedTo(String path);
+
+  /// Error shown when the share image cannot be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the image'**
+  String get shareSaveFailed;
+
+  /// Error shown when the share sheet cannot open
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share'**
+  String get shareShareFailed;
+
+  /// Shown while the share image and audio are built
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get sharePreparing;
+
+  /// Empty state of the pick lines sheet
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics to pick'**
+  String get shareNoLyrics;
+
+  /// Error shown when the track cannot provide an audio segment
+  ///
+  /// In en, this message translates to:
+  /// **'This track has no local audio file'**
+  String get shareNoAudio;
+
+  /// Tagline of the details share card
+  ///
+  /// In en, this message translates to:
+  /// **'Just found it'**
+  String get shareJustFound;
+
+  /// Tooltip of the button that moves the segment start back
+  ///
+  /// In en, this message translates to:
+  /// **'One second earlier'**
+  String get shareEarlier;
+
+  /// Tooltip of the button that moves the segment end forward
+  ///
+  /// In en, this message translates to:
+  /// **'One second later'**
+  String get shareLater;
+
+  /// Share card style with a vivid cover-derived gradient
+  ///
+  /// In en, this message translates to:
+  /// **'Vivid'**
+  String get shareStyleVivid;
+
+  /// Share card style with a desaturated gradient
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get shareStyleMuted;
+
+  /// Share card style with a near-black background
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get shareStyleDark;
+
+  /// Share card style with a deep indigo gradient
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get shareStyleDusk;
+
+  /// Opens the folder of a saved share image
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get shareOpen;
+
+  /// Title of the screen that edits the metadata of a track
+  ///
+  /// In en, this message translates to:
+  /// **'Edit track'**
+  String get editTrack;
+
+  /// Label of the title field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get trackTitle;
+
+  /// Label of the artist field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get trackArtist;
+
+  /// Label of the album field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get trackAlbum;
+
+  /// Label of the album artist field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Album artist'**
+  String get trackAlbumArtist;
+
+  /// Label of the genre field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get trackGenre;
+
+  /// Label of the release year field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get trackYear;
+
+  /// Label of the track field, written as number/total
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get trackNumber;
+
+  /// Label of the disc number field of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Disc'**
+  String get trackDisc;
+
+  /// Title of the cover row of the track editor
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get trackCover;
+
+  /// Explains that a picked cover stays in the app and never rewrites the file
+  ///
+  /// In en, this message translates to:
+  /// **'Only this song; kept in Alloy, the file isn\'t changed.'**
+  String get trackCoverHint;
+
+  /// Action that picks a new cover for the track
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get trackCoverChange;
+
+  /// Track menu action that shows the technical details of the track
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// Label of the file name row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get detailFile;
+
+  /// Label of the folder row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get detailFolder;
+
+  /// Label of the audio format row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get detailFormat;
+
+  /// Label of the file size row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get detailSize;
+
+  /// Label of the duration row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get detailLength;
+
+  /// Label of the date added row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get detailAdded;
+
+  /// Label of the play count row of the track details dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get detailPlayed;
+
+  /// Play count shown for a track that was never played
+  ///
+  /// In en, this message translates to:
+  /// **'Never yet'**
+  String get detailNever;
+
+  /// Track menu action that sets the track as the phone ringtone
+  ///
+  /// In en, this message translates to:
+  /// **'Use as ringtone'**
+  String get useAsRingtone;
+
+  /// Track menu action that hides the track from the library
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from Library'**
+  String get hideFromLibrary;
+
+  /// Track menu action that hides the track from the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from statistics'**
+  String get hideFromStatistics;
+
+  /// Confirmation after the track becomes the system ringtone
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is now your ringtone.'**
+  String ringtoneApplied(String title);
+
+  /// Notice after sending the user to grant the WRITE_SETTINGS capability
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Alloy to change system settings, then choose the track again.'**
+  String get ringtonePermissionRequired;
+
+  /// Notice when the host cannot change the system ringtone
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the ringtone is only available on Android 10 and later.'**
+  String get ringtoneUnsupported;
+
+  /// Confirmation after hiding a track from the library browse
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is hidden from the library.'**
+  String trackHiddenFromLibrary(String title);
+
+  /// Confirmation after showing a hidden track in the library browse
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is back in the library.'**
+  String trackShownInLibrary(String title);
+
+  /// Confirmation after hiding a track from the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is hidden from the statistics.'**
+  String trackHiddenFromStatistics(String title);
+
+  /// Confirmation after showing a hidden track in the statistics
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is back in the statistics.'**
+  String trackShownInStatistics(String title);
+
+  /// Track menu action that deletes the file from the device
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from phone'**
+  String get deleteFromPhone;
+
+  /// Confirmation of the track menu action that deletes the file
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\" from this device? This cannot be undone.'**
+  String deleteFromPhoneConfirm(String title);
+
+  /// Leaves the onboarding from the intermediate screens
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Moves to the next onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// Title of the first onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Alloy'**
+  String get onboardingWelcomeTitle;
+
+  /// Promise of the first onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your music, the way you stored it. No accounts, no ads, and nothing leaves this device.'**
+  String get onboardingWelcomeBody;
+
+  /// Starts the onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingWelcomeAction;
+
+  /// Title of the tips screen
+  ///
+  /// In en, this message translates to:
+  /// **'Before you press play'**
+  String get onboardingTipsTitle;
+
+  /// Introduction of the tips screen
+  ///
+  /// In en, this message translates to:
+  /// **'A few gestures that make the player feel like yours.'**
+  String get onboardingTipsBody;
+
+  /// Tip about the playback queue
+  ///
+  /// In en, this message translates to:
+  /// **'The queue is a tap away'**
+  String get onboardingTipQueueTitle;
+
+  /// Explains the playback queue
+  ///
+  /// In en, this message translates to:
+  /// **'Open it from the player to see what comes next and jump straight to any track.'**
+  String get onboardingTipQueueBody;
+
+  /// Tip about the Discover screen
+  ///
+  /// In en, this message translates to:
+  /// **'Rediscover your library'**
+  String get onboardingTipDiscoverTitle;
+
+  /// Explains the Discover preview
+  ///
+  /// In en, this message translates to:
+  /// **'Discover plays 30 seconds from the middle of each song, so old favorites come back without the intro.'**
+  String get onboardingTipDiscoverBody;
+
+  /// Tip about synced lyrics
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics that follow'**
+  String get onboardingTipLyricsTitle;
+
+  /// Explains where the lyrics come from
+  ///
+  /// In en, this message translates to:
+  /// **'When a file carries lyrics they scroll in time. When it doesn\'t, Alloy looks them up while the song plays.'**
+  String get onboardingTipLyricsBody;
+
+  /// Tip about the mini-player
+  ///
+  /// In en, this message translates to:
+  /// **'The mini-player stays close'**
+  String get onboardingTipMiniPlayerTitle;
+
+  /// Explains how to open and close the player
+  ///
+  /// In en, this message translates to:
+  /// **'Tap it to open the full player; swipe down to return to what you were doing.'**
+  String get onboardingTipMiniPlayerBody;
+
+  /// Title of the accent color screen
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get onboardingAccentTitle;
+
+  /// Introduction of the accent color screen
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the color of buttons and highlights. You can change it anytime in Appearance.'**
+  String get onboardingAccentBody;
+
+  /// Option that makes the accent follow the launcher icon
+  ///
+  /// In en, this message translates to:
+  /// **'Match my app icon'**
+  String get onboardingAccentFromIcon;
+
+  /// Explains the icon color option
+  ///
+  /// In en, this message translates to:
+  /// **'The accent takes the color of your launcher icon.'**
+  String get onboardingAccentFromIconBody;
+
+  /// Title of the notifications permission screen
+  ///
+  /// In en, this message translates to:
+  /// **'Controls within reach'**
+  String get onboardingNotificationsTitle;
+
+  /// Explains why the app asks for notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications to pause, skip and go back from the lock screen and the notification shade.'**
+  String get onboardingNotificationsBody;
+
+  /// Requests the notification permission
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get onboardingNotificationsAllow;
+
+  /// Skips the notification permission request
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get onboardingNotificationsNotNow;
+
+  /// Shown after the notification permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. You can turn them on later in the system settings; playback still works without them.'**
+  String get onboardingNotificationsDenied;
+
+  /// Opens the app settings when the notification permission can no longer be asked for
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get onboardingNotificationsOpenSettings;
+
+  /// Title of the music folder screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your library starts here'**
+  String get onboardingMusicTitle;
+
+  /// Explains how the library is built
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.'**
+  String get onboardingMusicBody;
+
+  /// Opens the folder picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get onboardingMusicChoose;
+
+  /// Shown while the chosen folder is scanned
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for music…'**
+  String get onboardingMusicScanning;
+
+  /// Tracks found while choosing the music folder
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tracks yet} =1{1 track ready} other{{count} tracks ready}}'**
+  String onboardingMusicReady(int count);
+
+  /// Opens the folder picker again once a library was found
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder'**
+  String get onboardingMusicChange;
+
+  /// Leaves the library empty and finishes the music step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without music'**
+  String get onboardingMusicSkipForNow;
+
+  /// Shown when the read-audio permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy can\'t read your files without that permission. You can try again or continue with an empty library.'**
+  String get onboardingMusicPermissionDenied;
+
+  /// Shown when the folder scan fails
+  ///
+  /// In en, this message translates to:
+  /// **'That folder couldn\'t be read. Try another one or continue with an empty library.'**
+  String get onboardingMusicError;
+
+  /// Retries the failed folder scan
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get onboardingRetry;
+
+  /// Title of the last onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'All set'**
+  String get onboardingDoneTitle;
+
+  /// Closing line of the onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Press play. Your library is one tap away.'**
+  String get onboardingDoneBody;
+
+  /// Leaves the onboarding and opens Home
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get onboardingDoneAction;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

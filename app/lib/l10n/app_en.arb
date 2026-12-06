@@ -1,0 +1,1647 @@
+{
+  "@@locale": "en",
+  "appTitle": "Alloy",
+  "@appTitle": {
+    "description": "Application name"
+  },
+  "homeTitle": "Home",
+  "@homeTitle": {
+    "description": "Top-level home destination and screen title"
+  },
+  "discoverTitle": "Discover",
+  "@discoverTitle": {
+    "description": "Top-level discover destination and screen title"
+  },
+  "libraryTitle": "Library",
+  "@libraryTitle": {
+    "description": "Top-level library destination and screen title"
+  },
+  "libraryTracks": "Tracks",
+  "@libraryTracks": {
+    "description": "Library tab that lists every track"
+  },
+  "libraryPlaylists": "Playlists",
+  "@libraryPlaylists": {
+    "description": "Library tab for playlists; not implemented yet"
+  },
+  "libraryArtists": "Artists",
+  "@libraryArtists": {
+    "description": "Library tab for artists; not implemented yet"
+  },
+  "libraryAlbums": "Albums",
+  "@libraryAlbums": {
+    "description": "Library tab for albums; not implemented yet"
+  },
+  "libraryOptions": "Library options",
+  "@libraryOptions": {
+    "description": "Opens the sheet with the library sort and row options"
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Tooltip of the library search button"
+  },
+  "searchHint": "Tracks, albums, artists",
+  "@searchHint": {
+    "description": "Hint of the library search field"
+  },
+  "noSearchResults": "No results",
+  "@noSearchResults": {
+    "description": "Empty state of the library search when nothing matches"
+  },
+  "recentSearches": "Recent searches",
+  "@recentSearches": {
+    "description": "Section of the search screen with the queries typed before"
+  },
+  "clearHistory": "Clear history",
+  "@clearHistory": {
+    "description": "Action that forgets the recent searches"
+  },
+  "sortBy": "Sort",
+  "@sortBy": {
+    "description": "Section label above the sort chips of the library sheet"
+  },
+  "sortTitleAscending": "A-Z",
+  "@sortTitleAscending": {
+    "description": "Sort chip: track title, A to Z"
+  },
+  "sortTitleDescending": "Z-A",
+  "@sortTitleDescending": {
+    "description": "Sort chip: track title, Z to A"
+  },
+  "sortOldestAdded": "Oldest added",
+  "@sortOldestAdded": {
+    "description": "Sort chip: oldest dateAdded first"
+  },
+  "sortAlbum": "Album",
+  "@sortAlbum": {
+    "description": "Sort chip: album name"
+  },
+  "sortArtist": "Artist",
+  "@sortArtist": {
+    "description": "Sort chip: artist name"
+  },
+  "sortDuration": "Duration",
+  "@sortDuration": {
+    "description": "Sort chip: track length"
+  },
+  "showDuration": "Show duration",
+  "@showDuration": {
+    "description": "Toggle that shows the track length in every library row"
+  },
+  "appearanceTitle": "Appearance",
+  "@appearanceTitle": {
+    "description": "Settings screen with the look of the app"
+  },
+  "generalTitle": "General",
+  "@generalTitle": {
+    "description": "Settings screen with the accent color and the icon pack"
+  },
+  "accentColor": "Accent color",
+  "@accentColor": {
+    "description": "Section of the general settings with the accent swatches"
+  },
+  "iconsSection": "Icons",
+  "@iconsSection": {
+    "description": "Section of the general settings with the icon pack choices"
+  },
+  "appIconSection": "App icon",
+  "@appIconSection": {
+    "description": "Section of the general settings that picks the launcher icon"
+  },
+  "appIconHint": "The new icon is applied when you leave Alloy.",
+  "@appIconHint": {
+    "description": "Note under the app icon picker about when the launcher refreshes"
+  },
+  "iconNameDefault": "Default",
+  "@iconNameDefault": {
+    "description": "Name of the default four-bar app icon"
+  },
+  "iconNameCpunk": "cpunk",
+  "@iconNameCpunk": {
+    "description": "Name of the cpunk gradient app icon"
+  },
+  "accentFromIcon": "Icon Color",
+  "@accentFromIcon": {
+    "description": "Toggle that makes the accent follow the app icon's dominant color"
+  },
+  "accentFromIconSubtitle": "The accent takes your app icon's colour and changes with it.",
+  "@accentFromIconSubtitle": {
+    "description": "Explanation under the colour-of-your-icon toggle"
+  },
+  "appearanceSummary": "Accent color · {iconPack}",
+  "@appearanceSummary": {
+    "description": "Subtitle of the appearance row; names the active icon pack",
+    "placeholders": {
+      "iconPack": {
+        "type": "String"
+      }
+    }
+  },
+  "iconPackLucide": "Lucide",
+  "@iconPackLucide": {
+    "description": "Name of the Lucide icon pack"
+  },
+  "iconPackMaterial": "Material",
+  "@iconPackMaterial": {
+    "description": "Name of the Material icon pack"
+  },
+  "languageTitle": "Language",
+  "@languageTitle": {
+    "description": "Settings screen with the language override"
+  },
+  "globalLanguage": "App Language",
+  "@globalLanguage": {
+    "description": "Card that opens the picker of the language of the whole app"
+  },
+  "systemLanguage": "System language",
+  "@systemLanguage": {
+    "description": "Language option that follows the phone's locale"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English language option"
+  },
+  "languageSpanish": "Español",
+  "@languageSpanish": {
+    "description": "Spanish language option, written in Spanish"
+  },
+  "musicAndStorageTitle": "Music and storage",
+  "@musicAndStorageTitle": {
+    "description": "Settings screen with the library folder and its size"
+  },
+  "musicFolders": "Music folders",
+  "@musicFolders": {
+    "description": "Section of the storage settings that lists the library folder"
+  },
+  "chooseFolderHint": "Where Alloy looks for your music",
+  "@chooseFolderHint": {
+    "description": "Subtitle of the folder picker row in the storage settings"
+  },
+  "rescanLibraryHint": "Look for new files in the same folder",
+  "@rescanLibraryHint": {
+    "description": "Subtitle of the rescan row in the storage settings"
+  },
+  "trackCount": "{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}",
+  "@trackCount": {
+    "description": "Number of tracks in the library",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumCount": "{count, plural, =0{No albums} =1{1 album} other{{count} albums}}",
+  "@albumCount": {
+    "description": "Number of albums in the library",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryStats": "{tracks} · {albums}",
+  "@libraryStats": {
+    "description": "Line under the app name with the size of the library",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "albums": {
+        "type": "String"
+      }
+    }
+  },
+  "musicStorageSummary": "{tracks} · {albums} · {size}",
+  "@musicStorageSummary": {
+    "description": "Subtitle of the music and storage row",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "albums": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrarySize": "Library size",
+  "@storageLibrarySize": {
+    "description": "Label above the total size of the library on the storage settings"
+  },
+  "storageFreeSpace": "{size} free on the device",
+  "@storageFreeSpace": {
+    "description": "Free space line of the storage card",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "musicAccessSection": "Music access",
+  "@musicAccessSection": {
+    "description": "Section of the storage settings that manages the read-audio permission"
+  },
+  "musicAccessDeniedTitle": "Alloy can't read your music",
+  "@musicAccessDeniedTitle": {
+    "description": "Title of the access card when the audio permission is denied"
+  },
+  "musicAccessGranted": "Alloy can read your music",
+  "@musicAccessGranted": {
+    "description": "Row shown when the audio permission is granted"
+  },
+  "musicAccessGrantedBody": "Audio access is on. Rescan the folder after adding new files.",
+  "@musicAccessGrantedBody": {
+    "description": "Explanation shown when the audio permission is granted"
+  },
+  "musicAccessDeniedBody": "Turn on audio access so Alloy can read the music stored on this device.",
+  "@musicAccessDeniedBody": {
+    "description": "Explanation shown when the audio permission is denied"
+  },
+  "musicAccessAllow": "Allow access",
+  "@musicAccessAllow": {
+    "description": "Action that requests the read-audio permission"
+  },
+  "musicAccessOpenSettings": "Open system settings",
+  "@musicAccessOpenSettings": {
+    "description": "Action that opens the system settings for a permanently denied permission"
+  },
+  "deviceScanSection": "Device scan",
+  "@deviceScanSection": {
+    "description": "Section of the storage settings that scans the whole device"
+  },
+  "scanDevice": "Scan device",
+  "@scanDevice": {
+    "description": "Action that scans every audio file of the device"
+  },
+  "scanDeviceHint": "Finds the music on your phone, skipping non-music folders",
+  "@scanDeviceHint": {
+    "description": "Subtitle of the device scan row"
+  },
+  "scanDeviceProgress": "Scanning {read} of {found}",
+  "@scanDeviceProgress": {
+    "description": "Progress of the device scan shown in its row",
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      }
+    }
+  },
+  "excludedFoldersTitle": "Excluded folders",
+  "@excludedFoldersTitle": {
+    "description": "Row that manages the folders the device scan skips"
+  },
+  "excludedFoldersSummary": "{count, plural, =0{Automatic folders only} =1{1 custom folder} other{{count} custom folders}}",
+  "@excludedFoldersSummary": {
+    "description": "Subtitle of the excluded folders row",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "excludedFoldersBody": "The device scan skips these folders and any other you add here, by name or path.",
+  "@excludedFoldersBody": {
+    "description": "Explanation at the top of the excluded folders screen"
+  },
+  "excludedFoldersAddHint": "Folder name or path",
+  "@excludedFoldersAddHint": {
+    "description": "Hint of the field that adds an excluded folder"
+  },
+  "excludedFoldersAddAction": "Add folder",
+  "@excludedFoldersAddAction": {
+    "description": "Tooltip of the button that adds an excluded folder"
+  },
+  "excludedFoldersCustomSection": "Your folders",
+  "@excludedFoldersCustomSection": {
+    "description": "Section of the excluded folders screen with the folders the listener added"
+  },
+  "excludedFoldersEmpty": "No folders added yet.",
+  "@excludedFoldersEmpty": {
+    "description": "Message shown when the listener has not added excluded folders"
+  },
+  "excludedFoldersAutomaticSection": "Always skipped",
+  "@excludedFoldersAutomaticSection": {
+    "description": "Section of the excluded folders screen with the built-in exclusions"
+  },
+  "excludedFoldersRemove": "Remove folder",
+  "@excludedFoldersRemove": {
+    "description": "Tooltip of the button that removes an excluded folder"
+  },
+  "storageCleanupSection": "Free space",
+  "@storageCleanupSection": {
+    "description": "Section of the storage settings that lists cleanup options"
+  },
+  "duplicatesTitle": "Duplicates",
+  "@duplicatesTitle": {
+    "description": "Row that lists tracks that look like the same song"
+  },
+  "duplicatesSubtitle": "The same song more than once",
+  "@duplicatesSubtitle": {
+    "description": "Subtitle of the duplicates row"
+  },
+  "duplicatesSummary": "{count} · {size}",
+  "@duplicatesSummary": {
+    "description": "Count and wasted size of the duplicate tracks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesEmpty": "No duplicates found",
+  "@duplicatesEmpty": {
+    "description": "Shown when the library has no duplicate tracks"
+  },
+  "duplicatesCopies": "{count, plural, =1{1 copy} other{{count} copies}}",
+  "@duplicatesCopies": {
+    "description": "Number of copies of the same song in a duplicate group",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesKeep": "Don't delete",
+  "@duplicatesKeep": {
+    "description": "Unmarks every copy of a duplicate group"
+  },
+  "duplicatesInclude": "Include",
+  "@duplicatesInclude": {
+    "description": "Marks the first copy of an unselected duplicate group again"
+  },
+  "duplicatesDeleteCopies": "{count, plural, =1{Delete 1 copy} other{Delete {count} copies}} · {size}",
+  "@duplicatesDeleteCopies": {
+    "description": "Button that deletes the selected duplicate copies",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDeleteTitle": "Delete copies?",
+  "@duplicatesDeleteTitle": {
+    "description": "Title of the confirmation dialog before deleting duplicate files"
+  },
+  "duplicatesDeleteConfirm": "{count, plural, =1{Delete 1 file ({size}) from this device? This cannot be undone.} other{Delete {count} files ({size}) from this device? This cannot be undone.}}",
+  "@duplicatesDeleteConfirm": {
+    "description": "Confirmation text before deleting duplicate files",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesVersionsNote": "Different versions («Live», «Remix», «Acoustic»...) don't count as duplicates.",
+  "@duplicatesVersionsNote": {
+    "description": "Note on the duplicates screen about versions that are not duplicates"
+  },
+  "duplicatesKeptNote": "Playlists, favorites and play history move to the copy you keep.",
+  "@duplicatesKeptNote": {
+    "description": "Note on the duplicates screen explaining that lists, favorites and play history move to the surviving copy"
+  },
+  "notListenedTitle": "Not listened to",
+  "@notListenedTitle": {
+    "description": "Row that lists tracks with no counted play"
+  },
+  "notListenedSubtitle": "The ones you pass on or never finish",
+  "@notListenedSubtitle": {
+    "description": "Subtitle of the not listened to row"
+  },
+  "notListenedSummary": "{count} · {size}",
+  "@notListenedSummary": {
+    "description": "Count and size of the tracks never played",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedEmpty": "Every track has been played",
+  "@notListenedEmpty": {
+    "description": "Shown when every track has at least one play"
+  },
+  "notListenedTabAll": "All {count}",
+  "@notListenedTabAll": {
+    "description": "Not listened to tab with every track in the library",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListenedTabPassed": "Passed {count}",
+  "@notListenedTabPassed": {
+    "description": "Not listened to tab with the tracks played at least once",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListenedTabUnfinished": "Unfinished {count}",
+  "@notListenedTabUnfinished": {
+    "description": "Not listened to tab with the tracks that never counted a play",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notListenedDescription": "Tracks sitting on this device that you don't listen to. The biggest first.",
+  "@notListenedDescription": {
+    "description": "Explanation at the top of the not listened to screen"
+  },
+  "notListenedBadge": "You never finished it",
+  "@notListenedBadge": {
+    "description": "Badge on a track that never counted a play"
+  },
+  "notListenedAddedOn": "added {date}",
+  "@notListenedAddedOn": {
+    "description": "Line under a track with the month and year it was added",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedDelete": "{count, plural, =1{Delete 1 track} other{Delete {count} tracks}} · {size}",
+  "@notListenedDelete": {
+    "description": "Button that deletes the selected tracks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedDeleteTitle": "Delete tracks?",
+  "@notListenedDeleteTitle": {
+    "description": "Title of the confirmation dialog before deleting tracks"
+  },
+  "notListenedDeleteConfirm": "{count, plural, =1{Delete 1 track ({size}) from this device? This cannot be undone.} other{Delete {count} tracks ({size}) from this device? This cannot be undone.}}",
+  "@notListenedDeleteConfirm": {
+    "description": "Confirmation text before deleting tracks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notListenedEmptyAll": "No tracks",
+  "@notListenedEmptyAll": {
+    "description": "Empty state of the All tab on the not listened to screen"
+  },
+  "notListenedEmptyPassed": "No tracks passed yet",
+  "@notListenedEmptyPassed": {
+    "description": "Empty state of the Passed tab on the not listened to screen"
+  },
+  "notListenedEmptyUnfinished": "Nothing left unfinished",
+  "@notListenedEmptyUnfinished": {
+    "description": "Empty state of the Unfinished tab on the not listened to screen"
+  },
+  "meTitle": "Me",
+  "@meTitle": {
+    "description": "Label of the settings hub destination in the navigation bar"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Top-level settings destination and screen title"
+  },
+  "privacyTitle": "Privacy",
+  "@privacyTitle": {
+    "description": "Settings screen with the privacy statement"
+  },
+  "privacySummary": "No accounts or telemetry. Everything stays on this device.",
+  "@privacySummary": {
+    "description": "Subtitle of the privacy row in the settings hub"
+  },
+  "privacyDataSection": "Your data",
+  "@privacyDataSection": {
+    "description": "Section of the privacy screen about the data kept on the device"
+  },
+  "privacyLocalBody": "Alloy has no accounts, no telemetry and no tracking. Your library, playlists and settings live only on this device.",
+  "@privacyLocalBody": {
+    "description": "Privacy statement: everything is stored locally"
+  },
+  "privacyOfflineBody": "The app works fully offline. Nothing is uploaded and there are no analytics services.",
+  "@privacyOfflineBody": {
+    "description": "Privacy statement: the app does not send data anywhere"
+  },
+  "privacyLicensesSection": "Open source",
+  "@privacyLicensesSection": {
+    "description": "Section of the privacy screen with the bundled software licenses"
+  },
+  "openSourceLicenses": "Open source licenses",
+  "@openSourceLicenses": {
+    "description": "Row that opens the licenses page with the fonts and other bundled software"
+  },
+  "openSourceLicensesHint": "Fonts and other bundled software",
+  "@openSourceLicensesHint": {
+    "description": "Subtitle of the open source licenses row"
+  },
+  "audioTitle": "Audio",
+  "@audioTitle": {
+    "description": "Settings screen with the playback and equalizer options"
+  },
+  "equalizerSection": "Equalizer",
+  "@equalizerSection": {
+    "description": "Audio settings section that leads to the equalizer"
+  },
+  "equalizerPresetsSection": "Presets",
+  "@equalizerPresetsSection": {
+    "description": "Section of the equalizer screen with the preset chips"
+  },
+  "equalizerBandsSection": "Bands",
+  "@equalizerBandsSection": {
+    "description": "Section of the equalizer screen with the band sliders"
+  },
+  "equalizerEnabledTitle": "Equalizer on",
+  "@equalizerEnabledTitle": {
+    "description": "Toggle that enables or bypasses the equalizer"
+  },
+  "equalizerEnabledDescription": "Applies the curve to the output.",
+  "@equalizerEnabledDescription": {
+    "description": "Subtitle of the equalizer toggle"
+  },
+  "equalizerReset": "Reset",
+  "@equalizerReset": {
+    "description": "Action that flattens the equalizer bands"
+  },
+  "equalizerPresetBassBoost": "Bass boost",
+  "@equalizerPresetBassBoost": {
+    "description": "Equalizer preset name"
+  },
+  "equalizerPresetTrebleBoost": "Treble boost",
+  "@equalizerPresetTrebleBoost": {
+    "description": "Equalizer preset name"
+  },
+  "equalizerPresetDance": "Dance",
+  "@equalizerPresetDance": {
+    "description": "Equalizer preset name"
+  },
+  "equalizerPresetClassical": "Classical",
+  "@equalizerPresetClassical": {
+    "description": "Equalizer preset name"
+  },
+  "equalizerPresetRock": "Rock",
+  "@equalizerPresetRock": {
+    "description": "Equalizer preset name"
+  },
+  "equalizerPresetPop": "Pop",
+  "@equalizerPresetPop": {
+    "description": "Equalizer preset name"
+  },
+  "equalizerPresetJazz": "Jazz",
+  "@equalizerPresetJazz": {
+    "description": "Equalizer preset name"
+  },
+  "equalizerPresetFlat": "Flat",
+  "@equalizerPresetFlat": {
+    "description": "Equalizer preset name for the neutral curve"
+  },
+  "equalizerPresetCustom": "Custom",
+  "@equalizerPresetCustom": {
+    "description": "Equalizer preset name shown once a band is moved"
+  },
+  "audioPendingHint": "The playback options below are designed, but they are not wired to the player yet.",
+  "@audioPendingHint": {
+    "description": "Note above the audio settings that are not built yet"
+  },
+  "audioSpeedSection": "Speed",
+  "@audioSpeedSection": {
+    "description": "Audio section with the playback speed; not built yet"
+  },
+  "audioSpeedHint": "Voices keep their pitch",
+  "@audioSpeedHint": {
+    "description": "Caption of the speed section"
+  },
+  "audioPitchSection": "Pitch",
+  "@audioPitchSection": {
+    "description": "Audio section with the playback pitch; not built yet"
+  },
+  "audioPitchDescription": "Changes the key, not the speed: play along in another tuning.",
+  "@audioPitchDescription": {
+    "description": "Subtitle of the pitch section"
+  },
+  "audioCrossfadeSection": "Crossfade",
+  "@audioCrossfadeSection": {
+    "description": "Audio section with the crossfade toggle; not built yet"
+  },
+  "audioCrossfadeDescription": "The end of a song blends into the start of the next one.",
+  "@audioCrossfadeDescription": {
+    "description": "Subtitle of the crossfade section"
+  },
+  "aboutTitle": "About",
+  "@aboutTitle": {
+    "description": "Settings screen with the app version and credits; not built yet"
+  },
+  "aboutDescription": "Alloy is your local music player. It plays the tracks you already own, stored on this device, with no accounts and nothing leaving it.",
+  "@aboutDescription": {
+    "description": "One-line description of the app on the About screen"
+  },
+  "versionLabel": "Version",
+  "@versionLabel": {
+    "description": "Label before the app version on the About screen"
+  },
+  "comingSoon": "Coming soon",
+  "@comingSoon": {
+    "description": "Caption of a destination that is designed but not built yet"
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Playback action"
+  },
+  "pause": "Pause",
+  "@pause": {
+    "description": "Playback action"
+  },
+  "chooseFolder": "Choose folder",
+  "@chooseFolder": {
+    "description": "Action that opens the folder picker"
+  },
+  "scanning": "Scanning…",
+  "@scanning": {
+    "description": "Library scan in progress"
+  },
+  "noTracksFound": "No tracks found",
+  "@noTracksFound": {
+    "description": "Empty library state"
+  },
+  "error": "Error",
+  "@error": {
+    "description": "Generic error title"
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Playback action that skips to the next track"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Action that tries the failed operation again"
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Closes the full-screen player"
+  },
+  "share": "Share",
+  "@share": {
+    "description": "Now-playing action that shares the current track"
+  },
+  "queue": "Queue",
+  "@queue": {
+    "description": "Now-playing action that opens the playback queue"
+  },
+  "queueEmpty": "The queue is empty",
+  "@queueEmpty": {
+    "description": "Empty state of the playback queue sheet"
+  },
+  "previous": "Previous",
+  "@previous": {
+    "description": "Playback action that goes back to the previous track"
+  },
+  "stopPlayback": "Stop playback",
+  "@stopPlayback": {
+    "description": "Overflow action that stops playback and clears the player"
+  },
+  "moreOptions": "More options",
+  "@moreOptions": {
+    "description": "Opens the menu with secondary player actions"
+  },
+  "sleepTimer": "Sleep timer",
+  "@sleepTimer": {
+    "description": "Now-playing menu action that picks when playback stops"
+  },
+  "sleepTimerEndOfTrack": "At the end of this track",
+  "@sleepTimerEndOfTrack": {
+    "description": "Sleep timer option that stops playback when the current track ends"
+  },
+  "sleepTimerCustom": "Custom time",
+  "@sleepTimerCustom": {
+    "description": "Label of the sleep timer custom duration slider"
+  },
+  "sleepTimerMinutes": "{count} min",
+  "@sleepTimerMinutes": {
+    "description": "Minutes used by the sleep timer presets and its apply button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nowPlaying": "Now playing",
+  "@nowPlaying": {
+    "description": "Title of the full-screen player"
+  },
+  "shuffle": "Shuffle",
+  "@shuffle": {
+    "description": "Tooltip for the shuffle toggle"
+  },
+  "repeat": "Repeat",
+  "@repeat": {
+    "description": "Tooltip for the repeat mode toggle"
+  },
+  "repeatOne": "Repeat one",
+  "@repeatOne": {
+    "description": "Repeat mode that loops the current track"
+  },
+  "repeatOff": "Repeat off",
+  "@repeatOff": {
+    "description": "Repeat mode that stops after the queue"
+  },
+  "playNext": "Play next",
+  "@playNext": {
+    "description": "Queue action that inserts the track after the current one"
+  },
+  "addToQueue": "Add to queue",
+  "@addToQueue": {
+    "description": "Queue action that appends the track to the end"
+  },
+  "queuePosition": "{position} of {total}",
+  "@queuePosition": {
+    "description": "Position of the current track inside the queue",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "audioQuality": "{sampleRate} kHz · {bitrate} kbps · {format}",
+  "@audioQuality": {
+    "description": "Technical line under the seek bar of the now-playing screen",
+    "placeholders": {
+      "sampleRate": {
+        "type": "String"
+      },
+      "bitrate": {
+        "type": "String"
+      },
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "shuffleAll": "Shuffle all",
+  "@shuffleAll": {
+    "description": "Library action that plays the whole library in random order"
+  },
+  "favorites": "Favorites",
+  "@favorites": {
+    "description": "Home shortcut and screen title for the favorited tracks"
+  },
+  "rescanLibrary": "Rescan library",
+  "@rescanLibrary": {
+    "description": "Tooltip for the action that scans the last folder again"
+  },
+  "recentlyAdded": "Recently added",
+  "@recentlyAdded": {
+    "description": "Home section and shortcut for the newest tracks"
+  },
+  "topPlayed": "Top played",
+  "@topPlayed": {
+    "description": "Home shortcut and screen title for the most played tracks"
+  },
+  "topPlayedEmpty": "No tracks played yet",
+  "@topPlayedEmpty": {
+    "description": "Empty state of the top played screen"
+  },
+  "discoverBack": "Back",
+  "@discoverBack": {
+    "description": "Discover action that goes to the previous track"
+  },
+  "discoverPass": "Pass",
+  "@discoverPass": {
+    "description": "Discover action that skips the current card"
+  },
+  "discoverSave": "Save",
+  "@discoverSave": {
+    "description": "Discover action that saves the current track to favorites; not built yet"
+  },
+  "discoverDiveIn": "Dive in",
+  "@discoverDiveIn": {
+    "description": "Discover action that plays the whole track instead of the 30 second preview"
+  },
+  "discoverNew": "New",
+  "@discoverNew": {
+    "description": "Discover filter for tracks added in the last 30 days"
+  },
+  "discoverForgotten": "Forgotten",
+  "@discoverForgotten": {
+    "description": "Discover filter for tracks without plays in the last six months"
+  },
+  "discoverSecondGo": "Second go",
+  "@discoverSecondGo": {
+    "description": "Discover filter for tracks skipped around two months ago and never played since"
+  },
+  "saveComingSoon": "Favorites are coming soon",
+  "@saveComingSoon": {
+    "description": "Toast shown when tapping Save in Discover before favorites are built"
+  },
+  "discoverEmptyFilter": "No tracks in this filter",
+  "@discoverEmptyFilter": {
+    "description": "Empty state of the Discover deck when the selected filter has no tracks"
+  },
+  "discoverPlayOnOpening": "Play on opening",
+  "@discoverPlayOnOpening": {
+    "description": "Discover setting that starts the preview as soon as the screen opens"
+  },
+  "discoverPlayOnOpeningSubtitle": "Previews start as soon as you open Discover. Off: they wait for play.",
+  "@discoverPlayOnOpeningSubtitle": {
+    "description": "Explanation under the play-on-opening switch"
+  },
+  "discoverBackToMusicOnLeaving": "Back to your music on leaving",
+  "@discoverBackToMusicOnLeaving": {
+    "description": "Discover setting that restores the previous queue when leaving the screen"
+  },
+  "discoverBackToMusicOnLeavingSubtitle": "Your queue comes back where it was when you leave Discover. Off: what Discover was playing keeps playing.",
+  "@discoverBackToMusicOnLeavingSubtitle": {
+    "description": "Explanation under the back-to-your-music switch"
+  },
+  "mixesForYou": "Mixes for you",
+  "@mixesForYou": {
+    "description": "Home section with generated track mixes"
+  },
+  "mixOnRotationTitle": "Your rotation",
+  "@mixOnRotationTitle": {
+    "description": "Name of the mix built from the tracks played most right now"
+  },
+  "mixOnRotationSubtitle": "What you keep coming back to",
+  "@mixOnRotationSubtitle": {
+    "description": "Description of the rotation mix"
+  },
+  "mixDeepCutsTitle": "Deep cuts",
+  "@mixDeepCutsTitle": {
+    "description": "Name of the mix built from less played library tracks"
+  },
+  "mixDeepCutsSubtitle": "Hidden gems from your library",
+  "@mixDeepCutsSubtitle": {
+    "description": "Description of the deep cuts mix"
+  },
+  "mostPlayed": "Most played",
+  "@mostPlayed": {
+    "description": "Home section that ranks the tracks with the most plays"
+  },
+  "week": "Week",
+  "@week": {
+    "description": "Statistics window of the last seven days"
+  },
+  "month": "Month",
+  "@month": {
+    "description": "Statistics window of the last thirty days"
+  },
+  "playCount": "{count, plural, =0{No plays} =1{1 play} other{{count} plays}}",
+  "@playCount": {
+    "description": "Number of plays of a track inside the selected window",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeAll": "See all",
+  "@seeAll": {
+    "description": "Expands the most played ranking to the whole list"
+  },
+  "activity": "Activity",
+  "@activity": {
+    "description": "Home section with the daily plays bar chart"
+  },
+  "statistics": "Statistics",
+  "@statistics": {
+    "description": "Home section with the library totals"
+  },
+  "today": "Today",
+  "@today": {
+    "description": "Activity label for the listening time of today"
+  },
+  "thisWeek": "This week",
+  "@thisWeek": {
+    "description": "Activity label for the listening time of the last seven days"
+  },
+  "streak": "Streak",
+  "@streak": {
+    "description": "Activity label for the consecutive listening days"
+  },
+  "dayCount": "{days, plural, =0{0 days} =1{1 day} other{{days} days}}",
+  "@dayCount": {
+    "description": "Number of consecutive listening days",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "description": "Listening time with hours and minutes, such as 1 h 07 min",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "totalLength": "Length",
+  "@totalLength": {
+    "description": "Label of the total listening length in the statistics card"
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "description": "Listening length with minutes, used below one hour",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "description": "Listening length in whole hours, such as 26 h",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "lyrics": "Lyrics",
+  "@lyrics": {
+    "description": "Lyrics of the current track: statistics row and player action"
+  },
+  "lyricsSynced": "Synced",
+  "@lyricsSynced": {
+    "description": "Tracks with time-synced lyrics"
+  },
+  "lyricsTextOnly": "Text only",
+  "@lyricsTextOnly": {
+    "description": "Tracks with plain-text lyrics"
+  },
+  "lyricsNone": "No lyrics",
+  "@lyricsNone": {
+    "description": "Tracks without lyrics"
+  },
+  "lyricsStat": "{count} · {percent}%",
+  "@lyricsStat": {
+    "description": "Count and share of one lyrics kind, such as 27 · 6%",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "lyricsNotFound": "No lyrics for this song",
+  "@lyricsNotFound": {
+    "description": "Empty state of the player lyrics view"
+  },
+  "writeOrPaste": "Write or paste",
+  "@writeOrPaste": {
+    "description": "Lyrics empty state action to enter lyrics manually"
+  },
+  "importLrc": "Import .lrc",
+  "@importLrc": {
+    "description": "Lyrics empty state action to import an LRC file"
+  },
+  "itsInstrumental": "It's instrumental",
+  "@itsInstrumental": {
+    "description": "Lyrics empty state action to mark the track as instrumental"
+  },
+  "lyricsOptions": "Lyrics options",
+  "@lyricsOptions": {
+    "description": "Title of the lyrics options bottom sheet"
+  },
+  "searchSyncedLyrics": "Search synced lyrics by default",
+  "@searchSyncedLyrics": {
+    "description": "Lyrics option that enables the online synced search"
+  },
+  "searchSyncedLyricsDescription": "When off, only the lyrics stored in the file metadata are used.",
+  "@searchSyncedLyricsDescription": {
+    "description": "Explains the synced lyrics option"
+  },
+  "translateLyrics": "Translate to your language automatically",
+  "@translateLyrics": {
+    "description": "Lyrics option that translates the lines to the app language"
+  },
+  "translateLyricsDescription": "The translation appears under each line with Google Translate.",
+  "@translateLyricsDescription": {
+    "description": "Explains the translation option"
+  },
+  "lyricsTranslationSection": "Lyrics translation",
+  "@lyricsTranslationSection": {
+    "description": "Settings section that configures the lyrics translation"
+  },
+  "autoTranslateLyrics": "Auto-translate lyrics",
+  "@autoTranslateLyrics": {
+    "description": "Toggle that translates the lyrics when the view opens"
+  },
+  "autoTranslateLyricsSubtitle": "Shows a translation under each line when the lyrics view opens.",
+  "@autoTranslateLyricsSubtitle": {
+    "description": "Explanation under the auto-translate lyrics toggle"
+  },
+  "translationLanguage": "Translation language",
+  "@translationLanguage": {
+    "description": "Row that picks the language the lyrics are translated into"
+  },
+  "translationUnavailable": "Translation unavailable",
+  "@translationUnavailable": {
+    "description": "Error shown when the lyrics translation could not be fetched"
+  },
+  "translatingLyrics": "Translating…",
+  "@translatingLyrics": {
+    "description": "Progress label shown while the lyrics are translated"
+  },
+  "playlist": "Playlist",
+  "@playlist": {
+    "description": "Generic name of one playlist"
+  },
+  "playlistsEmpty": "Your playlists appear here",
+  "@playlistsEmpty": {
+    "description": "Empty state of the library playlists tab"
+  },
+  "createPlaylist": "New playlist",
+  "@createPlaylist": {
+    "description": "Dialog title and action that creates a playlist"
+  },
+  "renamePlaylist": "Rename playlist",
+  "@renamePlaylist": {
+    "description": "Dialog title and action that renames a playlist"
+  },
+  "playlistName": "Playlist name",
+  "@playlistName": {
+    "description": "Label and hint of the playlist name field"
+  },
+  "deletePlaylist": "Delete playlist",
+  "@deletePlaylist": {
+    "description": "Action that deletes a playlist"
+  },
+  "deletePlaylistConfirm": "Delete \"{name}\"? Its tracks stay in your library.",
+  "@deletePlaylistConfirm": {
+    "description": "Confirmation shown before deleting a playlist",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Confirms the playlist dialog"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Closes the playlist dialog without changes"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Confirms the deletion of a playlist"
+  },
+  "playlistEmpty": "This playlist is empty",
+  "@playlistEmpty": {
+    "description": "Empty state of a playlist detail"
+  },
+  "addToPlaylist": "Add to playlist",
+  "@addToPlaylist": {
+    "description": "Sheet title and action that adds a track to playlists"
+  },
+  "newPlaylistName": "New playlist name",
+  "@newPlaylistName": {
+    "description": "Hint of the field that creates a playlist from the add sheet"
+  },
+  "favorite": "Favorite",
+  "@favorite": {
+    "description": "Toggle that marks a track as favorite"
+  },
+  "unfavorite": "Remove from favorites",
+  "@unfavorite": {
+    "description": "Toggle that unmarks a favorite track"
+  },
+  "viewAlbum": "View album",
+  "@viewAlbum": {
+    "description": "Track menu action that opens the album detail"
+  },
+  "viewArtist": "View artist",
+  "@viewArtist": {
+    "description": "Track menu action that opens the artist detail"
+  },
+  "shareSong": "Share song",
+  "@shareSong": {
+    "description": "Track menu action that shares the track"
+  },
+  "shareCardCover": "Cover",
+  "@shareCardCover": {
+    "description": "Share card template with the cover, title and artist"
+  },
+  "shareCardDetails": "Details",
+  "@shareCardDetails": {
+    "description": "Share card template with the cover, track details and audio quality"
+  },
+  "shareCardLyrics": "Lyrics",
+  "@shareCardLyrics": {
+    "description": "Share card template with the chosen lyric lines"
+  },
+  "shareFormatStory": "Story",
+  "@shareFormatStory": {
+    "description": "Share format with a 9:16 vertical card"
+  },
+  "shareFormatSquare": "Square",
+  "@shareFormatSquare": {
+    "description": "Share format with a 1:1 square card"
+  },
+  "shareWithAudio": "With audio",
+  "@shareWithAudio": {
+    "description": "Toggle that attaches the chosen audio segment to the share"
+  },
+  "sharePickLines": "Pick lines",
+  "@sharePickLines": {
+    "description": "Opens the sheet that chooses the lyric lines of the card"
+  },
+  "sharePickLinesHint": "Tap the first line, then the last one.",
+  "@sharePickLinesHint": {
+    "description": "Explanation at the top of the pick lines sheet"
+  },
+  "shareDone": "Done",
+  "@shareDone": {
+    "description": "Confirms the lyric lines chosen in the sheet"
+  },
+  "shareStarts": "Starts",
+  "@shareStarts": {
+    "description": "Label above the start time of the shared audio segment"
+  },
+  "shareEnds": "Ends",
+  "@shareEnds": {
+    "description": "Label above the end time of the shared audio segment"
+  },
+  "shareSeconds": "{seconds} s",
+  "@shareSeconds": {
+    "description": "Audio segment length preset, such as 10 s",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSegmentSummary": "{seconds} s of {total}",
+  "@shareSegmentSummary": {
+    "description": "Length of the chosen audio segment against the preset cap",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSegmentHint": "Drag the selection to move it; drag its ends to trim it.",
+  "@shareSegmentHint": {
+    "description": "Explanation under the audio segment waveform"
+  },
+  "sharePreview": "Preview",
+  "@sharePreview": {
+    "description": "Plays the chosen audio segment before sharing"
+  },
+  "shareStopPreview": "Stop",
+  "@shareStopPreview": {
+    "description": "Stops the audio segment preview"
+  },
+  "sharePreviewUnavailable": "Could not play this segment",
+  "@sharePreviewUnavailable": {
+    "description": "Snackbar shown when the chosen audio segment cannot be played"
+  },
+  "shareLinesCount": "{count, plural, =0{No lines} =1{1 line} other{{count} lines}}",
+  "@shareLinesCount": {
+    "description": "Number of lyric lines inside the shared segment",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareLineHint": "Or tap lines: outside the stretch they extend it; on an end, they shorten it.",
+  "@shareLineHint": {
+    "description": "Explains how tapping lyric lines changes the audio segment"
+  },
+  "shareCopyText": "Copy text",
+  "@shareCopyText": {
+    "description": "Share action that copies the track and lyrics as text"
+  },
+  "shareAudioFile": "Audio file",
+  "@shareAudioFile": {
+    "description": "Share action that shares only the audio segment"
+  },
+  "shareCopied": "Text copied",
+  "@shareCopied": {
+    "description": "Confirmation after copying the share text"
+  },
+  "shareSaved": "Image saved",
+  "@shareSaved": {
+    "description": "Confirmation after saving the share image"
+  },
+  "shareSavedTo": "Saved to {path}",
+  "@shareSavedTo": {
+    "description": "Confirmation with the folder of the saved share image",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSaveFailed": "Could not save the image",
+  "@shareSaveFailed": {
+    "description": "Error shown when the share image cannot be saved"
+  },
+  "shareShareFailed": "Could not share",
+  "@shareShareFailed": {
+    "description": "Error shown when the share sheet cannot open"
+  },
+  "sharePreparing": "Preparing…",
+  "@sharePreparing": {
+    "description": "Shown while the share image and audio are built"
+  },
+  "shareNoLyrics": "No lyrics to pick",
+  "@shareNoLyrics": {
+    "description": "Empty state of the pick lines sheet"
+  },
+  "shareNoAudio": "This track has no local audio file",
+  "@shareNoAudio": {
+    "description": "Error shown when the track cannot provide an audio segment"
+  },
+  "shareJustFound": "Just found it",
+  "@shareJustFound": {
+    "description": "Tagline of the details share card"
+  },
+  "shareEarlier": "One second earlier",
+  "@shareEarlier": {
+    "description": "Tooltip of the button that moves the segment start back"
+  },
+  "shareLater": "One second later",
+  "@shareLater": {
+    "description": "Tooltip of the button that moves the segment end forward"
+  },
+  "shareStyleVivid": "Vivid",
+  "@shareStyleVivid": {
+    "description": "Share card style with a vivid cover-derived gradient"
+  },
+  "shareStyleMuted": "Muted",
+  "@shareStyleMuted": {
+    "description": "Share card style with a desaturated gradient"
+  },
+  "shareStyleDark": "Dark",
+  "@shareStyleDark": {
+    "description": "Share card style with a near-black background"
+  },
+  "shareStyleDusk": "Dusk",
+  "@shareStyleDusk": {
+    "description": "Share card style with a deep indigo gradient"
+  },
+  "shareOpen": "Open",
+  "@shareOpen": {
+    "description": "Opens the folder of a saved share image"
+  },
+  "editTrack": "Edit track",
+  "@editTrack": {
+    "description": "Title of the screen that edits the metadata of a track"
+  },
+  "trackTitle": "Title",
+  "@trackTitle": {
+    "description": "Label of the title field of the track editor"
+  },
+  "trackArtist": "Artist",
+  "@trackArtist": {
+    "description": "Label of the artist field of the track editor"
+  },
+  "trackAlbum": "Album",
+  "@trackAlbum": {
+    "description": "Label of the album field of the track editor"
+  },
+  "trackAlbumArtist": "Album artist",
+  "@trackAlbumArtist": {
+    "description": "Label of the album artist field of the track editor"
+  },
+  "trackGenre": "Genre",
+  "@trackGenre": {
+    "description": "Label of the genre field of the track editor"
+  },
+  "trackYear": "Year",
+  "@trackYear": {
+    "description": "Label of the release year field of the track editor"
+  },
+  "trackNumber": "Track",
+  "@trackNumber": {
+    "description": "Label of the track field, written as number/total"
+  },
+  "trackDisc": "Disc",
+  "@trackDisc": {
+    "description": "Label of the disc number field of the track editor"
+  },
+  "trackCover": "Cover",
+  "@trackCover": {
+    "description": "Title of the cover row of the track editor"
+  },
+  "trackCoverHint": "Only this song; kept in Alloy, the file isn't changed.",
+  "@trackCoverHint": {
+    "description": "Explains that a picked cover stays in the app and never rewrites the file"
+  },
+  "trackCoverChange": "Change",
+  "@trackCoverChange": {
+    "description": "Action that picks a new cover for the track"
+  },
+  "details": "Details",
+  "@details": {
+    "description": "Track menu action that shows the technical details of the track"
+  },
+  "detailFile": "File",
+  "@detailFile": {
+    "description": "Label of the file name row of the track details dialog"
+  },
+  "detailFolder": "Folder",
+  "@detailFolder": {
+    "description": "Label of the folder row of the track details dialog"
+  },
+  "detailFormat": "Format",
+  "@detailFormat": {
+    "description": "Label of the audio format row of the track details dialog"
+  },
+  "detailSize": "Size",
+  "@detailSize": {
+    "description": "Label of the file size row of the track details dialog"
+  },
+  "detailLength": "Length",
+  "@detailLength": {
+    "description": "Label of the duration row of the track details dialog"
+  },
+  "detailAdded": "Added",
+  "@detailAdded": {
+    "description": "Label of the date added row of the track details dialog"
+  },
+  "detailPlayed": "Played",
+  "@detailPlayed": {
+    "description": "Label of the play count row of the track details dialog"
+  },
+  "detailNever": "Never yet",
+  "@detailNever": {
+    "description": "Play count shown for a track that was never played"
+  },
+  "useAsRingtone": "Use as ringtone",
+  "@useAsRingtone": {
+    "description": "Track menu action that sets the track as the phone ringtone"
+  },
+  "hideFromLibrary": "Hide from Library",
+  "@hideFromLibrary": {
+    "description": "Track menu action that hides the track from the library"
+  },
+  "hideFromStatistics": "Hide from statistics",
+  "@hideFromStatistics": {
+    "description": "Track menu action that hides the track from the statistics"
+  },
+  "ringtoneApplied": "\"{title}\" is now your ringtone.",
+  "@ringtoneApplied": {
+    "description": "Confirmation after the track becomes the system ringtone",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ringtonePermissionRequired": "Allow Alloy to change system settings, then choose the track again.",
+  "@ringtonePermissionRequired": {
+    "description": "Notice after sending the user to grant the WRITE_SETTINGS capability"
+  },
+  "ringtoneUnsupported": "Changing the ringtone is only available on Android 10 and later.",
+  "@ringtoneUnsupported": {
+    "description": "Notice when the host cannot change the system ringtone"
+  },
+  "trackHiddenFromLibrary": "\"{title}\" is hidden from the library.",
+  "@trackHiddenFromLibrary": {
+    "description": "Confirmation after hiding a track from the library browse",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackShownInLibrary": "\"{title}\" is back in the library.",
+  "@trackShownInLibrary": {
+    "description": "Confirmation after showing a hidden track in the library browse",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackHiddenFromStatistics": "\"{title}\" is hidden from the statistics.",
+  "@trackHiddenFromStatistics": {
+    "description": "Confirmation after hiding a track from the statistics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackShownInStatistics": "\"{title}\" is back in the statistics.",
+  "@trackShownInStatistics": {
+    "description": "Confirmation after showing a hidden track in the statistics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFromPhone": "Delete from phone",
+  "@deleteFromPhone": {
+    "description": "Track menu action that deletes the file from the device"
+  },
+  "deleteFromPhoneConfirm": "Delete \"{title}\" from this device? This cannot be undone.",
+  "@deleteFromPhoneConfirm": {
+    "description": "Confirmation of the track menu action that deletes the file",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": {
+    "description": "Leaves the onboarding from the intermediate screens"
+  },
+  "onboardingContinue": "Continue",
+  "@onboardingContinue": {
+    "description": "Moves to the next onboarding screen"
+  },
+  "onboardingWelcomeTitle": "Welcome to Alloy",
+  "@onboardingWelcomeTitle": {
+    "description": "Title of the first onboarding screen"
+  },
+  "onboardingWelcomeBody": "Your music, the way you stored it. No accounts, no ads, and nothing leaves this device.",
+  "@onboardingWelcomeBody": {
+    "description": "Promise of the first onboarding screen"
+  },
+  "onboardingWelcomeAction": "Get started",
+  "@onboardingWelcomeAction": {
+    "description": "Starts the onboarding"
+  },
+  "onboardingTipsTitle": "Before you press play",
+  "@onboardingTipsTitle": {
+    "description": "Title of the tips screen"
+  },
+  "onboardingTipsBody": "A few gestures that make the player feel like yours.",
+  "@onboardingTipsBody": {
+    "description": "Introduction of the tips screen"
+  },
+  "onboardingTipQueueTitle": "The queue is a tap away",
+  "@onboardingTipQueueTitle": {
+    "description": "Tip about the playback queue"
+  },
+  "onboardingTipQueueBody": "Open it from the player to see what comes next and jump straight to any track.",
+  "@onboardingTipQueueBody": {
+    "description": "Explains the playback queue"
+  },
+  "onboardingTipDiscoverTitle": "Rediscover your library",
+  "@onboardingTipDiscoverTitle": {
+    "description": "Tip about the Discover screen"
+  },
+  "onboardingTipDiscoverBody": "Discover plays 30 seconds from the middle of each song, so old favorites come back without the intro.",
+  "@onboardingTipDiscoverBody": {
+    "description": "Explains the Discover preview"
+  },
+  "onboardingTipLyricsTitle": "Lyrics that follow",
+  "@onboardingTipLyricsTitle": {
+    "description": "Tip about synced lyrics"
+  },
+  "onboardingTipLyricsBody": "When a file carries lyrics they scroll in time. When it doesn't, Alloy looks them up while the song plays.",
+  "@onboardingTipLyricsBody": {
+    "description": "Explains where the lyrics come from"
+  },
+  "onboardingTipMiniPlayerTitle": "The mini-player stays close",
+  "@onboardingTipMiniPlayerTitle": {
+    "description": "Tip about the mini-player"
+  },
+  "onboardingTipMiniPlayerBody": "Tap it to open the full player; swipe down to return to what you were doing.",
+  "@onboardingTipMiniPlayerBody": {
+    "description": "Explains how to open and close the player"
+  },
+  "onboardingAccentTitle": "Make it yours",
+  "@onboardingAccentTitle": {
+    "description": "Title of the accent color screen"
+  },
+  "onboardingAccentBody": "Pick the color of buttons and highlights. You can change it anytime in Appearance.",
+  "@onboardingAccentBody": {
+    "description": "Introduction of the accent color screen"
+  },
+  "onboardingAccentFromIcon": "Match my app icon",
+  "@onboardingAccentFromIcon": {
+    "description": "Option that makes the accent follow the launcher icon"
+  },
+  "onboardingAccentFromIconBody": "The accent takes the color of your launcher icon.",
+  "@onboardingAccentFromIconBody": {
+    "description": "Explains the icon color option"
+  },
+  "onboardingNotificationsTitle": "Controls within reach",
+  "@onboardingNotificationsTitle": {
+    "description": "Title of the notifications permission screen"
+  },
+  "onboardingNotificationsBody": "Allow notifications to pause, skip and go back from the lock screen and the notification shade.",
+  "@onboardingNotificationsBody": {
+    "description": "Explains why the app asks for notifications"
+  },
+  "onboardingNotificationsAllow": "Allow notifications",
+  "@onboardingNotificationsAllow": {
+    "description": "Requests the notification permission"
+  },
+  "onboardingNotificationsNotNow": "Not now",
+  "@onboardingNotificationsNotNow": {
+    "description": "Skips the notification permission request"
+  },
+  "onboardingNotificationsDenied": "Notifications are off. You can turn them on later in the system settings; playback still works without them.",
+  "@onboardingNotificationsDenied": {
+    "description": "Shown after the notification permission is denied"
+  },
+  "onboardingNotificationsOpenSettings": "Open system settings",
+  "@onboardingNotificationsOpenSettings": {
+    "description": "Opens the app settings when the notification permission can no longer be asked for"
+  },
+  "onboardingMusicTitle": "Your library starts here",
+  "@onboardingMusicTitle": {
+    "description": "Title of the music folder screen"
+  },
+  "onboardingMusicBody": "Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.",
+  "@onboardingMusicBody": {
+    "description": "Explains how the library is built"
+  },
+  "onboardingMusicChoose": "Choose folder",
+  "@onboardingMusicChoose": {
+    "description": "Opens the folder picker"
+  },
+  "onboardingMusicScanning": "Looking for music…",
+  "@onboardingMusicScanning": {
+    "description": "Shown while the chosen folder is scanned"
+  },
+  "onboardingMusicReady": "{count, plural, =0{No tracks yet} =1{1 track ready} other{{count} tracks ready}}",
+  "@onboardingMusicReady": {
+    "description": "Tracks found while choosing the music folder",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingMusicChange": "Change folder",
+  "@onboardingMusicChange": {
+    "description": "Opens the folder picker again once a library was found"
+  },
+  "onboardingMusicSkipForNow": "Continue without music",
+  "@onboardingMusicSkipForNow": {
+    "description": "Leaves the library empty and finishes the music step"
+  },
+  "onboardingMusicPermissionDenied": "Alloy can't read your files without that permission. You can try again or continue with an empty library.",
+  "@onboardingMusicPermissionDenied": {
+    "description": "Shown when the read-audio permission is denied"
+  },
+  "onboardingMusicError": "That folder couldn't be read. Try another one or continue with an empty library.",
+  "@onboardingMusicError": {
+    "description": "Shown when the folder scan fails"
+  },
+  "onboardingRetry": "Try again",
+  "@onboardingRetry": {
+    "description": "Retries the failed folder scan"
+  },
+  "onboardingDoneTitle": "All set",
+  "@onboardingDoneTitle": {
+    "description": "Title of the last onboarding screen"
+  },
+  "onboardingDoneBody": "Press play. Your library is one tap away.",
+  "@onboardingDoneBody": {
+    "description": "Closing line of the onboarding"
+  },
+  "onboardingDoneAction": "Let's go",
+  "@onboardingDoneAction": {
+    "description": "Leaves the onboarding and opens Home"
+  }
+}
