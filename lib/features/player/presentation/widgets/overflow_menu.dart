@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +45,8 @@ enum NowPlayingMenuAction {
 /// Secondary actions of the now-playing screen.
 ///
 /// [actions] lists the entries to draw and in which order, so the player only
-/// offers what the loaded track can actually do.
+/// offers what the loaded track can actually do. Consecutive actions that
+/// change something different are split by a divider, like the track menu.
 class NowPlayingOverflowMenu extends StatelessWidget {
   /// Creates the menu.
   const new({
@@ -64,20 +68,46 @@ class NowPlayingOverflowMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final screen = MediaQuery.sizeOf(context);
+    final width = math.min(
+      screen.width - AppSpacing.page * 2,
+      AppSizing.nowPlayingMenuMaxWidth,
+    );
 
     return PopupMenuButton<NowPlayingMenuAction>(
       icon: Icon(context.icons.more),
       tooltip: l10n.moreOptions,
+      menuPadding: EdgeInsets.zero,
+      // Opening and closing are the whole interaction; the default scale and
+      // fade adds a beat between the tap and the action.
+      popUpAnimationStyle: AnimationStyle.noAnimation,
+      constraints: BoxConstraints.tightFor(width: width),
       onSelected: onAction,
-      itemBuilder: (context) => [
-        for (final action in actions) ...[
-          // The destructive action is set apart from the rest.
-          if (action == NowPlayingMenuAction.deleteFromPhone)
-            const PopupMenuDivider(),
-          _item(context, l10n, action),
-        ],
-      ],
+      itemBuilder: (context) => _items(context, l10n),
     );
+  }
+
+  /// Rows of the menu, with a divider wherever the kind of action changes.
+  List<PopupMenuEntry<NowPlayingMenuAction>> _items(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final items = <PopupMenuEntry<NowPlayingMenuAction>>[];
+    NowPlayingMenuAction? previous;
+    for (final action in actions) {
+      if (previous != null && _group(previous) != _group(action)) {
+        items.add(
+          const PopupMenuDivider(
+            height: AppSizing.trackMenuDividerHeight,
+            thickness: 1,
+            color: AppColors.outline,
+          ),
+        );
+      }
+      items.add(_item(context, l10n, action));
+      previous = action;
+    }
+    return items;
   }
 
   /// One row of the menu with its glyph, label and color.
@@ -88,41 +118,38 @@ class NowPlayingOverflowMenu extends StatelessWidget {
   ) {
     final icons = context.icons;
     final accent = Theme.of(context).colorScheme.primary;
+    const muted = AppColors.textSecondary;
     final (icon, label, color) = switch (action) {
       NowPlayingMenuAction.toggleFavorite => (
         isFavorite ? icons.favoriteFilled : icons.favorite,
         isFavorite ? l10n.unfavorite : l10n.favorite,
-        accent,
+        isFavorite ? accent : muted,
       ),
       NowPlayingMenuAction.addToPlaylist => (
         icons.playlistAdd,
         l10n.addToPlaylist,
-        accent,
+        muted,
       ),
-      NowPlayingMenuAction.addToQueue => (icons.queue, l10n.addToQueue, accent),
+      NowPlayingMenuAction.addToQueue => (icons.queue, l10n.addToQueue, muted),
       NowPlayingMenuAction.sleepTimer => (
         icons.sleepTimer,
         l10n.sleepTimer,
-        accent,
+        muted,
       ),
       NowPlayingMenuAction.playbackRate => (
         icons.speed,
         l10n.audioSpeedSection,
-        accent,
+        muted,
       ),
-      NowPlayingMenuAction.viewAlbum => (icons.album, l10n.viewAlbum, accent),
-      NowPlayingMenuAction.viewArtist => (
-        icons.artist,
-        l10n.viewArtist,
-        accent,
-      ),
-      NowPlayingMenuAction.editTrack => (icons.edit, l10n.editTrack, accent),
+      NowPlayingMenuAction.viewAlbum => (icons.album, l10n.viewAlbum, muted),
+      NowPlayingMenuAction.viewArtist => (icons.artist, l10n.viewArtist, muted),
+      NowPlayingMenuAction.editTrack => (icons.edit, l10n.editTrack, muted),
       NowPlayingMenuAction.equalizer => (
         icons.equalizer,
         l10n.equalizerSection,
-        accent,
+        muted,
       ),
-      NowPlayingMenuAction.stop => (icons.stop, l10n.stopPlayback, accent),
+      NowPlayingMenuAction.stop => (icons.stop, l10n.stopPlayback, muted),
       NowPlayingMenuAction.deleteFromPhone => (
         icons.delete,
         l10n.deleteFromPhone,
@@ -136,11 +163,31 @@ class NowPlayingOverflowMenu extends StatelessWidget {
         children: [
           Icon(icon, size: AppSizing.trackMenuIcon, color: color),
           const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+            ),
           ),
         ],
       ),
     );
+  }
+
+  /// Kind of change an action makes; rows of different kinds get a divider.
+  static int _group(NowPlayingMenuAction action) {
+    return switch (action) {
+      NowPlayingMenuAction.toggleFavorite ||
+      NowPlayingMenuAction.addToPlaylist ||
+      NowPlayingMenuAction.addToQueue => 0,
+      NowPlayingMenuAction.sleepTimer || NowPlayingMenuAction.playbackRate => 1,
+      NowPlayingMenuAction.viewAlbum ||
+      NowPlayingMenuAction.viewArtist ||
+      NowPlayingMenuAction.editTrack => 2,
+      NowPlayingMenuAction.equalizer || NowPlayingMenuAction.stop => 3,
+      NowPlayingMenuAction.deleteFromPhone => 4,
+    };
   }
 }

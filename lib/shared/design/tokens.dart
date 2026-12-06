@@ -239,6 +239,13 @@ abstract final class AppSizing {
   /// enough for the longest action label at the body size.
   static const double trackMenuMaxWidth = 260;
 
+  /// Widest the now-playing options menu may get.
+  ///
+  /// Wider than the Material default for the longest labels, but narrower than
+  /// the track options menu: it is a secondary menu over the player, not the
+  /// track's full action list.
+  static const double nowPlayingMenuMaxWidth = 220;
+
   /// Height of a divider between two groups of the track options menu.
   static const double trackMenuDividerHeight = 8;
 
