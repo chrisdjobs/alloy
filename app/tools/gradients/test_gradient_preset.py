@@ -1,6 +1,6 @@
 """Unit tests for the derived Home glow.
 
-Run from the repo root:
+Run from the app directory (`app/` in the monorepo):
 ``python3 -m unittest discover -s tools/gradients -p "test_*.py"``.
 """
 

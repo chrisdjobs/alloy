@@ -11,7 +11,8 @@ without a path, ask for the file name; never guess which file they mean.
 
 **Steps**
 
-1. From the repo root run `python3 tools/gradients/apply_gradient.py <path> --name <slug>`.
+1. From the app directory (`app/` in the monorepo) run
+   `python3 tools/gradients/apply_gradient.py <path> --name <slug>`.
    Add `--name <slug>` only if the user gave a name. The script reads the
    preset from the PNG metadata or the JSON, writes `assets/icon/presets/<name>/`,
    updates `assets/icon/presets.json` and regenerates the Dart file. Do not add

@@ -120,8 +120,8 @@ in-memory SQLite; they never touch real files, network or time.
 
 ## Continuous integration
 
-[`.github/workflows/ci.yaml`](.github/workflows/ci.yaml) runs on pushes and pull
-requests to `main`:
+[`../.github/workflows/ci.yaml`](../.github/workflows/ci.yaml) runs on pushes
+and pull requests to `main` that touch `app/`:
 
 - format check, `flutter analyze` and `flutter test` (which includes the
   architecture rules)

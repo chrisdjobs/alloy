@@ -19,7 +19,8 @@ other tuning. The nav pill and the Me identity card reuse the same `glow`.
 Schema 5 is the only derived gradient; old files with a `home` (schema 2) or a
 `pill` (schemas 3-4) are accepted and those keys are ignored.
 
-Requires Python 3, Pillow and numpy. Run every command from the repo root.
+Requires Python 3, Pillow and numpy. Run every command from the app directory
+(`app/` in the monorepo).
 
 ## Generate candidates
 
