@@ -11,14 +11,24 @@ import 'package:material_ui/material_ui.dart';
 class NowPlayingActions extends StatelessWidget {
   /// Creates the row.
   const new({
-    required this.onStop,
-    this.onEqualizer,
+    required this.actions,
+    required this.isFavorite,
+    required this.onAction,
     this.lyricsSelected = false,
     this.onShare,
     this.onLyrics,
     this.onQueue,
     super.key,
   });
+
+  /// Entries of the overflow menu, top to bottom.
+  final List<NowPlayingMenuAction> actions;
+
+  /// Whether the loaded track is a favorite; picks the menu label and glyph.
+  final bool isFavorite;
+
+  /// Called with the action chosen in the overflow menu.
+  final ValueChanged<NowPlayingMenuAction> onAction;
 
   /// Shares the current track.
   final VoidCallback? onShare;
@@ -31,12 +41,6 @@ class NowPlayingActions extends StatelessWidget {
 
   /// Opens the playback queue.
   final VoidCallback? onQueue;
-
-  /// Stops playback from the overflow menu.
-  final VoidCallback onStop;
-
-  /// Opens the equalizer from the overflow menu; hidden while null.
-  final VoidCallback? onEqualizer;
 
   @override
   Widget build(BuildContext context) {
@@ -66,8 +70,9 @@ class NowPlayingActions extends StatelessWidget {
             child: IconTheme.merge(
               data: const IconThemeData(color: AppColors.textSecondary),
               child: NowPlayingOverflowMenu(
-                onStop: onStop,
-                onEqualizer: onEqualizer,
+                actions: actions,
+                isFavorite: isFavorite,
+                onAction: onAction,
               ),
             ),
           ),

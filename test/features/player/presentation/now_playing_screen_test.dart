@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alloy/app/theme.dart';
 import 'package:alloy/core/artwork/artwork_providers.dart';
 import 'package:alloy/core/artwork/artwork_ref.dart';
@@ -7,6 +9,7 @@ import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:alloy/features/player/presentation/now_playing_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
+import 'package:alloy/features/player/presentation/widgets/overflow_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/cover_colors.dart';
 import 'package:alloy/shared/widgets/seek_bar.dart';
@@ -215,6 +218,11 @@ Future<void> _pump(
             onDragUpdate: (_) {},
             onDragEnd: (_) {},
             onDragCancel: () {},
+            onAction: (action) {
+              if (action == NowPlayingMenuAction.stop) {
+                unawaited(engine.stop());
+              }
+            },
           ),
         ),
       ),

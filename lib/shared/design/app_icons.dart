@@ -66,6 +66,8 @@ final class AppIconSet {
     required this.ringtone,
     required this.hide,
     required this.details,
+    required this.sleepTimer,
+    required this.speed,
   });
 
   /// Library destination.
@@ -241,6 +243,12 @@ final class AppIconSet {
 
   /// Technical details of a track.
   final IconData details;
+
+  /// Sleep timer.
+  final IconData sleepTimer;
+
+  /// Playback speed.
+  final IconData speed;
 }
 
 /// Single swap point for functional icons.
@@ -423,6 +431,12 @@ abstract final class AppIcons {
   /// Technical details of a track (Lucide).
   static const IconData details = LucideIcons.info;
 
+  /// Sleep timer (Lucide).
+  static const IconData sleepTimer = LucideIcons.moon;
+
+  /// Playback speed (Lucide).
+  static const IconData speed = LucideIcons.gauge;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -483,6 +497,8 @@ abstract final class AppIcons {
     ringtone: AppIcons.ringtone,
     hide: AppIcons.hide,
     details: AppIcons.details,
+    sleepTimer: AppIcons.sleepTimer,
+    speed: AppIcons.speed,
   );
 
   /// Material pack.
@@ -545,5 +561,7 @@ abstract final class AppIcons {
     ringtone: Icons.notifications_none_rounded,
     hide: Icons.visibility_off_outlined,
     details: Icons.info_outline_rounded,
+    sleepTimer: Icons.bedtime_outlined,
+    speed: Icons.speed_rounded,
   );
 }

@@ -11,6 +11,7 @@ import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_body.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_options_sheet.dart';
 import 'package:alloy/features/player/presentation/widgets/now_playing_actions.dart';
+import 'package:alloy/features/player/presentation/widgets/overflow_menu.dart';
 import 'package:alloy/features/player/presentation/widgets/queue_sheet.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
@@ -43,10 +44,10 @@ class NowPlayingPanel extends ConsumerStatefulWidget {
     required this.onDragUpdate,
     required this.onDragEnd,
     required this.onDragCancel,
+    required this.onAction,
     this.favoriteTrackIds = const <String>{},
     this.onToggleFavorite,
     this.onAddToPlaylist,
-    this.onEqualizer,
     super.key,
   });
 
@@ -71,8 +72,8 @@ class NowPlayingPanel extends ConsumerStatefulWidget {
   /// Opens the add-to-playlist sheet for the given track.
   final ValueChanged<Track>? onAddToPlaylist;
 
-  /// Opens the equalizer from the overflow menu; hidden while null.
-  final VoidCallback? onEqualizer;
+  /// Handles the actions of the overflow menu; the shell owns their logic.
+  final ValueChanged<NowPlayingMenuAction> onAction;
 
   @override
   ConsumerState<NowPlayingPanel> createState() => _NowPlayingPanelState();
@@ -200,7 +201,7 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
                   favoriteTrackIds: widget.favoriteTrackIds,
                   onToggleFavorite: widget.onToggleFavorite,
                   onAddToPlaylist: widget.onAddToPlaylist,
-                  onEqualizer: widget.onEqualizer,
+                  onAction: widget.onAction,
                 ),
               ),
             ],
@@ -278,7 +279,7 @@ class _PanelContent extends ConsumerWidget {
     required this.favoriteTrackIds,
     required this.onToggleFavorite,
     required this.onAddToPlaylist,
-    required this.onEqualizer,
+    required this.onAction,
   });
 
   final PlaybackState? state;
@@ -290,7 +291,26 @@ class _PanelContent extends ConsumerWidget {
   final Set<String> favoriteTrackIds;
   final ValueChanged<Track>? onToggleFavorite;
   final ValueChanged<Track>? onAddToPlaylist;
-  final VoidCallback? onEqualizer;
+  final ValueChanged<NowPlayingMenuAction> onAction;
+
+  /// Entries the overflow menu offers for [track].
+  static List<NowPlayingMenuAction> _menuActions(Track track) {
+    return [
+      NowPlayingMenuAction.toggleFavorite,
+      NowPlayingMenuAction.addToPlaylist,
+      NowPlayingMenuAction.addToQueue,
+      NowPlayingMenuAction.sleepTimer,
+      NowPlayingMenuAction.playbackRate,
+      if (track.album?.trim().isNotEmpty ?? false)
+        NowPlayingMenuAction.viewAlbum,
+      if (track.artist?.trim().isNotEmpty ?? false)
+        NowPlayingMenuAction.viewArtist,
+      NowPlayingMenuAction.editTrack,
+      NowPlayingMenuAction.equalizer,
+      NowPlayingMenuAction.stop,
+      NowPlayingMenuAction.deleteFromPhone,
+    ];
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -370,7 +390,9 @@ class _PanelContent extends ConsumerWidget {
               if (loadedTrack != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 NowPlayingActions(
-                  onEqualizer: onEqualizer,
+                  actions: _menuActions(loadedTrack),
+                  isFavorite: favoriteTrackIds.contains(loadedTrack.id),
+                  onAction: onAction,
                   onShare: () => context.push('/share', extra: loadedTrack),
                   lyricsSelected: showLyrics,
                   onLyrics: onToggleLyrics,
@@ -381,8 +403,6 @@ class _PanelContent extends ConsumerWidget {
                       onAddToPlaylist: onAddToPlaylist,
                     ),
                   ),
-                  onStop: () =>
-                      unawaited(ref.read(playerProvider.notifier).stop()),
                 ),
               ],
             ],

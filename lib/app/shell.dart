@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:alloy/features/library/domain/album.dart';
+import 'package:alloy/features/library/domain/artist.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
@@ -7,6 +10,9 @@ import 'package:alloy/features/player/presentation/mini_player.dart';
 import 'package:alloy/features/player/presentation/now_playing_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
+import 'package:alloy/features/player/presentation/widgets/overflow_menu.dart';
+import 'package:alloy/features/player/presentation/widgets/playback_rate_sheet.dart';
+import 'package:alloy/features/player/presentation/widgets/sleep_timer_sheet.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -14,6 +20,7 @@ import 'package:alloy/shared/design/gradient_presets_provider.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/preset_glow.dart';
 import 'package:alloy/shared/widgets/tbd_placeholder.dart';
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
@@ -70,6 +77,12 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
   /// way up returns the sheet to full screen.
   var _dragDelta = 0.0;
 
+  /// Sleep timer that pauses playback when it fires.
+  Timer? _sleepTimer;
+
+  /// Track that must end before playback pauses; null while no such timer runs.
+  String? _sleepEndTrackId;
+
   @override
   void initState() {
     super.initState();
@@ -84,6 +97,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
 
   @override
   void dispose() {
+    _sleepTimer?.cancel();
     _panelActions.controller = null;
     _panelController.dispose();
     super.dispose();
@@ -157,6 +171,162 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     );
   }
 
+  /// Runs the overflow action chosen in the now-playing panel.
+  void _onMenuAction(NowPlayingMenuAction action) {
+    final track = ref.read(playerProvider).value?.track;
+    if (track == null) return;
+    switch (action) {
+      case NowPlayingMenuAction.toggleFavorite:
+        unawaited(
+          ref.read(playlistsProvider.notifier).toggleFavorite(track.id),
+        );
+      case NowPlayingMenuAction.addToPlaylist:
+        unawaited(showAddToPlaylistSheet(context, track));
+      case NowPlayingMenuAction.addToQueue:
+        unawaited(ref.read(playerProvider.notifier).addToQueue(track));
+      case NowPlayingMenuAction.sleepTimer:
+        unawaited(_pickSleepTimer(track));
+      case NowPlayingMenuAction.playbackRate:
+        unawaited(_showPlaybackRate());
+      case NowPlayingMenuAction.viewAlbum:
+        _openAlbum(track);
+      case NowPlayingMenuAction.viewArtist:
+        _openArtist(track);
+      case NowPlayingMenuAction.editTrack:
+        _panelActions.collapse();
+        unawaited(context.push('/track-edit', extra: track));
+      case NowPlayingMenuAction.equalizer:
+        _panelActions.collapse();
+        // `go` (not `push`) so the router builds the settings branch stack:
+        // Me > Audio > Equalizer. Pushing from another branch would open the
+        // equalizer over the current tab and Back would skip Audio and Me.
+        context.go('/settings/audio/equalizer');
+      case NowPlayingMenuAction.stop:
+        unawaited(ref.read(playerProvider.notifier).stop());
+      case NowPlayingMenuAction.deleteFromPhone:
+        unawaited(_deleteFromPhone(track));
+    }
+  }
+
+  /// Asks when playback should stop and arms the chosen timer.
+  Future<void> _pickSleepTimer(Track track) async {
+    final selection = await showSleepTimerSheet(context);
+    if (selection == null || !mounted) return;
+    // A new choice replaces whatever was armed before.
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    _sleepEndTrackId = null;
+    switch (selection) {
+      case SleepTimerAfter(:final duration):
+        _sleepTimer = Timer(duration, () {
+          _sleepTimer = null;
+          unawaited(ref.read(playerProvider.notifier).pause());
+        });
+      case SleepTimerAtTrackEnd():
+        _sleepEndTrackId = track.id;
+    }
+  }
+
+  /// Pauses playback when the track armed for the sleep timer is replaced.
+  void _onPlayerTrackChanged(String? next) {
+    final endTrackId = _sleepEndTrackId;
+    if (endTrackId == null || next == endTrackId) return;
+    _sleepEndTrackId = null;
+    unawaited(ref.read(playerProvider.notifier).pause());
+  }
+
+  /// Opens the speed and pitch sheet over the stored settings.
+  Future<void> _showPlaybackRate() {
+    final notifier = ref.read(settingsProvider.notifier);
+    final settings = ref.read(settingsProvider);
+    return showPlaybackRateSheet(
+      context,
+      speed: settings.playbackSpeed,
+      pitch: settings.pitch,
+      onSpeedChanged: notifier.previewPlaybackSpeed,
+      onSpeedChangeEnd: () => unawaited(notifier.persistPlaybackSpeed()),
+      onPitchChanged: notifier.previewPitch,
+      onPitchChangeEnd: () => unawaited(notifier.persistPitch()),
+    );
+  }
+
+  /// Opens the album of [track] over the albums section.
+  void _openAlbum(Track track) {
+    final title = track.album?.trim();
+    if (title == null || title.isEmpty) return;
+    final id = albumKey(artist: track.artist, title: title);
+    final tracks = ref.read(libraryProvider).value ?? const <Track>[];
+    Album? album;
+    for (final candidate in albumsFromTracks(tracks)) {
+      if (candidate.id == id) {
+        album = candidate;
+        break;
+      }
+    }
+    if (album == null) return;
+    _panelActions.collapse();
+    ref.read(libraryTabProvider.notifier).select(LibraryTab.albums);
+    ref.read(libraryOpenDetailProvider.notifier).openAlbum(album);
+    context.go('/library');
+  }
+
+  /// Opens the artist of [track] over the artists section.
+  void _openArtist(Track track) {
+    final name = track.artist?.trim();
+    if (name == null || name.isEmpty) return;
+    final id = artistKey(name);
+    final tracks = ref.read(libraryProvider).value ?? const <Track>[];
+    Artist? artist;
+    for (final candidate in artistsFromTracks(tracks)) {
+      if (candidate.id == id) {
+        artist = candidate;
+        break;
+      }
+    }
+    if (artist == null) return;
+    _panelActions.collapse();
+    ref.read(libraryTabProvider.notifier).select(LibraryTab.artists);
+    ref.read(libraryOpenDetailProvider.notifier).openArtist(artist);
+    context.go('/library');
+  }
+
+  /// Asks for confirmation and deletes the file of [track] from the device.
+  Future<void> _deleteFromPhone(Track track) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteFromPhone),
+        content: Text(
+          l10n.deleteFromPhoneConfirm(track.title),
+          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.onAccent,
+            ),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final toast = AppToast.of(context, ref);
+    final result = await ref.read(libraryRepositoryProvider).deleteTracks([
+      track,
+    ]);
+    if (result.failureOrNull != null) {
+      await toast.show(l10n.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final order = ref.watch(
@@ -169,6 +339,11 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     ref.watch(playerProvider.select((state) => state.value?.track != null));
     final trackId = ref.watch(
       playerProvider.select((state) => state.value?.track?.id),
+    );
+    // "At the end of this track" pauses when the armed track is replaced.
+    ref.listen(
+      playerProvider.select((state) => state.value?.track?.id),
+      (_, next) => _onPlayerTrackChanged(next),
     );
     // Without a loaded track the heart is not shown, so the provider is only
     // read once something can be favorited.
@@ -244,15 +419,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                           ),
                           onAddToPlaylist: (track) =>
                               unawaited(showAddToPlaylistSheet(context, track)),
-                          onEqualizer: () {
-                            _panelActions.collapse();
-                            // `go` (not `push`) so the router builds the
-                            // settings branch stack: Me > Audio > Equalizer.
-                            // Pushing from another branch would open the
-                            // equalizer over the current tab and Back would
-                            // skip Audio and Me.
-                            context.go('/settings/audio/equalizer');
-                          },
+                          onAction: _onMenuAction,
                         ),
                       ),
                     ),
