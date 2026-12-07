@@ -1,0 +1,65 @@
+---
+import { site } from '../config/site';
+import { localePaths, otherLocale } from '../i18n';
+import type { Dictionary, Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  content: Dictionary;
+}
+
+const { lang, content } = Astro.props;
+const altLang = otherLocale(lang);
+const altName = altLang === 'en' ? 'English' : 'Español';
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line/70">
+  <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+    <div class="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+      <div class="max-w-sm">
+        <a href={localePaths[lang]} class="inline-flex items-center gap-2.5 rounded-lg">
+          <img src="/icon.svg" alt="" width="28" height="28" class="size-7 rounded-lg" />
+          <span class="font-heading text-base font-bold tracking-tight text-text">Alloy</span>
+        </a>
+        <p class="mt-4 text-sm leading-relaxed text-muted">{content.footer.tagline}</p>
+        <p class="mt-2 text-sm text-muted">{content.footer.madeWith}</p>
+      </div>
+
+      <div class="flex flex-wrap gap-10">
+        <div class="space-y-3">
+          <a
+            href={site.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block text-sm text-muted transition-colors hover:text-text"
+          >
+            {content.footer.repo}
+          </a>
+          <a
+            href={site.licenseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block text-sm text-muted transition-colors hover:text-text"
+          >
+            {content.footer.license}
+          </a>
+        </div>
+        <div class="space-y-3">
+          <a
+            href={localePaths[altLang]}
+            hreflang={altLang}
+            lang={altLang}
+            class="block text-sm text-muted transition-colors hover:text-text"
+          >
+            {content.footer.language}: {altName}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-10 border-t border-line/60 pt-6 text-xs text-muted">
+      © {year} Alloy · {site.license}
+    </p>
+  </div>
+</footer>

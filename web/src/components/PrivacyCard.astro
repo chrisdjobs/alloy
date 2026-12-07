@@ -1,0 +1,39 @@
+---
+interface Props {
+  title: string;
+  body: string;
+  points: string[];
+}
+
+const { title, body, points } = Astro.props;
+---
+
+<section class="border-t border-line/60">
+  <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <div class="relative overflow-hidden rounded-3xl border border-line bg-surface/70 p-6 sm:p-10">
+      <div class="section-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+      <div class="relative max-w-2xl">
+        <h2 class="font-heading text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+        <p class="mt-3 text-base leading-relaxed text-muted">{body}</p>
+
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {
+            points.map((point) => (
+              <li class="flex items-center gap-2 text-sm text-text/90">
+                <svg viewBox="0 0 20 20" aria-hidden="true" class="size-4 shrink-0 text-accent" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                {point}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

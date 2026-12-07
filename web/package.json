@@ -1,0 +1,24 @@
+{
+  "name": "alloy-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:features": "node scripts/sync-features.mjs",
+    "dev": "node scripts/sync-features.mjs && astro dev",
+    "build": "node scripts/sync-features.mjs && astro check && astro build",
+    "check": "node scripts/sync-features.mjs && astro check",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "packageManager": "pnpm@12.18.0",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/ts-plugin": "^1.11.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}

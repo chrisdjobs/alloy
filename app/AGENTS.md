@@ -84,6 +84,7 @@ Visual polish targets Android on the emulator in portrait. Linux and the wide (s
 - Do not add Jellyfin, downloads, or metadata and online-lyrics services unless asked.
 - Do not build anything related to Sync, even if it appears in the reference screenshots.
 - Do not commit unless asked. When asked, use Conventional Commits.
+- Do not edit `web/` from an app session. Follow the app → web flow in the root `AGENTS.md`: update `docs/features.md` and `docs/CHANGELOG.md`, then add one line to `web/memory/web-notes.md`.
 
 ## Lessons (add a rule here every time the agent fails the same way twice)
 - Defaults live in the domain model only (`@Default` in freezed). A codec or

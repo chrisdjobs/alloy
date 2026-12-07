@@ -1,0 +1,327 @@
+[
+  {
+    "id": "local-library",
+    "name": {
+      "es": "Biblioteca local",
+      "en": "Local library"
+    },
+    "description": {
+      "es": "Escanea tus carpetas y guarda el catálogo en SQLite, con carátulas y progreso en vivo.",
+      "en": "Scans your folders and stores the catalog in SQLite, with covers and live progress."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "search",
+    "name": {
+      "es": "Búsqueda",
+      "en": "Search"
+    },
+    "description": {
+      "es": "Busca a la vez en pistas, álbumes y artistas.",
+      "en": "Search tracks, albums and artists at once."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "playback",
+    "name": {
+      "es": "Reproducción",
+      "en": "Playback"
+    },
+    "description": {
+      "es": "Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición.",
+      "en": "Queue with play, pause, seek, previous and next, shuffle and three repeat modes."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "now-playing",
+    "name": {
+      "es": "Pantalla de reproducción",
+      "en": "Now playing"
+    },
+    "description": {
+      "es": "Carátula, barra de progreso, letras, cola y un degradado que sale de la portada.",
+      "en": "Cover, seek bar, lyrics, queue and a gradient derived from the artwork."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "mini-player",
+    "name": {
+      "es": "Mini-reproductor",
+      "en": "Mini-player"
+    },
+    "description": {
+      "es": "Controla la música desde cualquier pantalla sin abrir el reproductor.",
+      "en": "Control playback from any screen without opening the player."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "lyrics",
+    "name": {
+      "es": "Letras",
+      "en": "Lyrics"
+    },
+    "description": {
+      "es": "Letras incrustadas en los tags, con tiempo o en texto plano, y LRCLIB como respaldo opcional.",
+      "en": "Lyrics embedded in tags, timed or plain, with LRCLIB as an optional fallback."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "home",
+    "name": {
+      "es": "Inicio",
+      "en": "Home"
+    },
+    "description": {
+      "es": "Recién añadido, mezclas generadas y estadísticas de escucha.",
+      "en": "Recently added, generated mixes and listening statistics."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "discover",
+    "name": {
+      "es": "Descubrir",
+      "en": "Discover"
+    },
+    "description": {
+      "es": "Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca.",
+      "en": "A card deck with 30-second previews to rediscover your library."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "share-card",
+    "name": {
+      "es": "Tarjetas para compartir",
+      "en": "Share cards"
+    },
+    "description": {
+      "es": "Elige un fragmento y sus letras, previsualiza y exporta o comparte una imagen.",
+      "en": "Pick a segment and its lyrics, preview and export or share an image."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "playlists",
+    "name": {
+      "es": "Listas y favoritos",
+      "en": "Playlists and favorites"
+    },
+    "description": {
+      "es": "Crea listas, añade pistas y guarda favoritos, con carátulas de collage.",
+      "en": "Create playlists, add tracks and save favorites, with collage covers."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "offline",
+    "name": {
+      "es": "Sin conexión",
+      "en": "Offline first"
+    },
+    "description": {
+      "es": "Sin cuentas, telemetría ni tracking. Funciona sin internet.",
+      "en": "No accounts, telemetry or tracking. Works without internet."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "theming",
+    "name": {
+      "es": "Personalización",
+      "en": "Personalization"
+    },
+    "description": {
+      "es": "Color de acento, pack de iconos, degradados y tema oscuro.",
+      "en": "Accent color, icon pack, gradients and a dark theme."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "equalizer",
+    "name": {
+      "es": "Ecualizador",
+      "en": "Equalizer"
+    },
+    "description": {
+      "es": "Presets y control por banda.",
+      "en": "Presets and per-band control."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "media-controls",
+    "name": {
+      "es": "Controles del sistema",
+      "en": "OS media controls"
+    },
+    "description": {
+      "es": "Notificación y sesión multimedia en Android; MPRIS y teclas multimedia en Linux.",
+      "en": "Notification and media session on Android; MPRIS and media keys on Linux."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "duplicates",
+    "name": {
+      "es": "Duplicados",
+      "en": "Duplicates"
+    },
+    "description": {
+      "es": "Detecta copias y borra las que no quieras conservar.",
+      "en": "Finds copies and deletes the ones you do not keep."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "cleanup",
+    "name": {
+      "es": "Limpieza",
+      "en": "Cleanup"
+    },
+    "description": {
+      "es": "Encuentra pistas no escuchadas o a medias, de mayor a menor.",
+      "en": "Finds unlistened or half-finished tracks, biggest first."
+    },
+    "status": "released",
+    "featured": true
+  },
+  {
+    "id": "sort-orders",
+    "name": {
+      "es": "Siete órdenes",
+      "en": "Seven sort orders"
+    },
+    "description": {
+      "es": "Ordena por título, fecha, álbum, artista o duración.",
+      "en": "Sort by title, date added, album, artist or duration."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "device-scan",
+    "name": {
+      "es": "Escaneo del dispositivo",
+      "en": "Device scan"
+    },
+    "description": {
+      "es": "Escanea el almacenamiento del dispositivo y permite excluir carpetas.",
+      "en": "Scans device storage and lets you exclude folders."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "sleep-timer",
+    "name": {
+      "es": "Temporizador",
+      "en": "Sleep timer"
+    },
+    "description": {
+      "es": "Pausa al final de la pista o tras un tiempo que elijas.",
+      "en": "Stops at the end of the track or after a time you choose."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "track-editor",
+    "name": {
+      "es": "Editor de metadatos",
+      "en": "Metadata editor"
+    },
+    "description": {
+      "es": "Edita los campos de una pista y su carátula.",
+      "en": "Edits a track's fields and its cover."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "hide-track",
+    "name": {
+      "es": "Ocultar pistas",
+      "en": "Hide tracks"
+    },
+    "description": {
+      "es": "Oculta una pista de la biblioteca o de las estadísticas sin borrarla.",
+      "en": "Hides a track from the library or statistics without deleting it."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "ringtone",
+    "name": {
+      "es": "Tono del sistema",
+      "en": "System ringtone"
+    },
+    "description": {
+      "es": "Pon una pista como tono en Android 10 o superior.",
+      "en": "Sets a track as the ringtone on Android 10+."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "languages",
+    "name": {
+      "es": "Inglés y español",
+      "en": "English and Spanish"
+    },
+    "description": {
+      "es": "Toda la interfaz en los dos idiomas.",
+      "en": "The whole interface in both languages."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "adaptive-shell",
+    "name": {
+      "es": "Diseño adaptativo",
+      "en": "Adaptive layout"
+    },
+    "description": {
+      "es": "Navegación inferior en móvil y barra lateral en pantallas anchas.",
+      "en": "Bottom navigation on phones and a sidebar on wide screens."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "session-restore",
+    "name": {
+      "es": "Retomar la sesión",
+      "en": "Session restore"
+    },
+    "description": {
+      "es": "Recuerda la cola y la pista al abrir la app.",
+      "en": "Restores the queue and track when the app opens."
+    },
+    "status": "released",
+    "featured": false
+  }
+]

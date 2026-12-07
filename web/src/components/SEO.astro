@@ -1,0 +1,35 @@
+---
+import { site } from '../config/site';
+import type { Dictionary, Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  content: Dictionary;
+}
+
+const { lang, content } = Astro.props;
+const canonical = new URL(lang === 'es' ? '/' : '/en/', site.url).href;
+const esUrl = new URL('/', site.url).href;
+const enUrl = new URL('/en/', site.url).href;
+const ogImage = new URL('/og-image.png', site.url).href;
+---
+
+<title>{content.meta.title}</title>
+<meta name="description" content={content.meta.description} />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" hreflang="es" href={esUrl} />
+<link rel="alternate" hreflang="en" href={enUrl} />
+<link rel="alternate" hreflang="x-default" href={esUrl} />
+<meta name="theme-color" content="#111114" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={content.meta.title} />
+<meta property="og:description" content={content.meta.description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+<meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_ES'} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={content.meta.title} />
+<meta name="twitter:description" content={content.meta.description} />
+<meta name="twitter:image" content={ogImage} />

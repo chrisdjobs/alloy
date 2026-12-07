@@ -1,0 +1,40 @@
+---
+import DownloadButtons from './DownloadButtons.astro';
+import { site } from '../config/site';
+import type { Dictionary } from '../i18n/types';
+
+interface Props {
+  content: Dictionary;
+}
+
+const { content } = Astro.props;
+---
+
+<section id="download" class="scroll-mt-20 border-t border-line/60">
+  <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <div
+      class="rounded-3xl border border-line bg-surface/60 p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-12"
+    >
+      <div class="max-w-xl">
+        <h2 class="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+          {content.download.title}
+        </h2>
+        <p class="mt-3 text-muted">{content.download.subtitle}</p>
+        <p class="mt-4 text-sm leading-relaxed text-muted">{content.download.sourceNote}</p>
+      </div>
+
+      <div class="mt-8 lg:mt-0 lg:w-[440px] lg:shrink-0">
+        <DownloadButtons content={content} />
+        <a
+          href={site.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-soft transition-colors hover:text-accent"
+        >
+          {content.download.githubCta}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,44 @@
+---
+import { downloadChannels, site } from '../config/site';
+import type { Dictionary } from '../i18n/types';
+
+interface Props {
+  content: Dictionary;
+  class?: string;
+}
+
+const { content, class: className = '' } = Astro.props;
+
+const base =
+  'flex flex-col items-start gap-0.5 rounded-xl px-4 py-3 text-left text-sm transition-colors';
+---
+
+<div class:list={['grid gap-3 sm:grid-cols-3', className]}>
+  {
+    downloadChannels.map((id) => {
+      const channel = site.downloads[id];
+      const copy = content.download.channels[id];
+
+      return channel.enabled ? (
+        <a
+          href={channel.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class:list={[base, 'border border-accent/60 bg-accent text-ink hover:bg-accent-soft']}
+          aria-label={`${copy.name}: ${copy.note} (${content.common.openInNewTab})`}
+        >
+          <span class="font-semibold">{copy.name}</span>
+          <span class="text-xs opacity-80">{copy.note}</span>
+        </a>
+      ) : (
+        <button type="button" disabled class:list={[base, 'cursor-not-allowed border border-line bg-surface-2/60 opacity-70']}>
+          <span class="font-semibold text-text">{copy.name}</span>
+          <span class="text-xs text-muted">{copy.note}</span>
+          <span class="mt-1 text-[0.7rem] font-medium uppercase tracking-wide text-accent-soft">
+            {content.download.comingSoon}
+          </span>
+        </button>
+      );
+    })
+  }
+</div>

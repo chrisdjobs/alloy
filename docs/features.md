@@ -1,8 +1,42 @@
 # Alloy — current features
 
-Canonical list of what the Flutter app in `app/` does today. The future web app
-is generated from this file; keep it current when a feature is added or
-changed.
+Canonical list of what the Flutter app in `app/` does today. The web app is
+generated from this file; keep it current when a feature is added or changed.
+
+## Landing data
+
+Machine-readable source for the Astro site in `web/` (`web/scripts/sync-features.mjs`).
+One row per user-facing feature. The web renders only `released` rows; `featured`
+rows appear in the landing card grid. Keep descriptions short, one line, no `|`
+characters. Update this table whenever a feature is added or changed.
+
+| id | name_es | name_en | desc_es | desc_en | status | featured |
+| --- | --- | --- | --- | --- | --- | --- |
+| local-library | Biblioteca local | Local library | Escanea tus carpetas y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans your folders and stores the catalog in SQLite, with covers and live progress. | released | true |
+| search | Búsqueda | Search | Busca a la vez en pistas, álbumes y artistas. | Search tracks, albums and artists at once. | released | true |
+| playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | true |
+| now-playing | Pantalla de reproducción | Now playing | Carátula, barra de progreso, letras, cola y un degradado que sale de la portada. | Cover, seek bar, lyrics, queue and a gradient derived from the artwork. | released | true |
+| mini-player | Mini-reproductor | Mini-player | Controla la música desde cualquier pantalla sin abrir el reproductor. | Control playback from any screen without opening the player. | released | true |
+| lyrics | Letras | Lyrics | Letras incrustadas en los tags, con tiempo o en texto plano, y LRCLIB como respaldo opcional. | Lyrics embedded in tags, timed or plain, with LRCLIB as an optional fallback. | released | true |
+| home | Inicio | Home | Recién añadido, mezclas generadas y estadísticas de escucha. | Recently added, generated mixes and listening statistics. | released | true |
+| discover | Descubrir | Discover | Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca. | A card deck with 30-second previews to rediscover your library. | released | true |
+| share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, previsualiza y exporta o comparte una imagen. | Pick a segment and its lyrics, preview and export or share an image. | released | true |
+| playlists | Listas y favoritos | Playlists and favorites | Crea listas, añade pistas y guarda favoritos, con carátulas de collage. | Create playlists, add tracks and save favorites, with collage covers. | released | true |
+| offline | Sin conexión | Offline first | Sin cuentas, telemetría ni tracking. Funciona sin internet. | No accounts, telemetry or tracking. Works without internet. | released | true |
+| theming | Personalización | Personalization | Color de acento, pack de iconos, degradados y tema oscuro. | Accent color, icon pack, gradients and a dark theme. | released | true |
+| equalizer | Ecualizador | Equalizer | Presets y control por banda. | Presets and per-band control. | released | true |
+| media-controls | Controles del sistema | OS media controls | Notificación y sesión multimedia en Android; MPRIS y teclas multimedia en Linux. | Notification and media session on Android; MPRIS and media keys on Linux. | released | true |
+| duplicates | Duplicados | Duplicates | Detecta copias y borra las que no quieras conservar. | Finds copies and deletes the ones you do not keep. | released | true |
+| cleanup | Limpieza | Cleanup | Encuentra pistas no escuchadas o a medias, de mayor a menor. | Finds unlistened or half-finished tracks, biggest first. | released | true |
+| sort-orders | Siete órdenes | Seven sort orders | Ordena por título, fecha, álbum, artista o duración. | Sort by title, date added, album, artist or duration. | released | false |
+| device-scan | Escaneo del dispositivo | Device scan | Escanea el almacenamiento del dispositivo y permite excluir carpetas. | Scans device storage and lets you exclude folders. | released | false |
+| sleep-timer | Temporizador | Sleep timer | Pausa al final de la pista o tras un tiempo que elijas. | Stops at the end of the track or after a time you choose. | released | false |
+| track-editor | Editor de metadatos | Metadata editor | Edita los campos de una pista y su carátula. | Edits a track's fields and its cover. | released | false |
+| hide-track | Ocultar pistas | Hide tracks | Oculta una pista de la biblioteca o de las estadísticas sin borrarla. | Hides a track from the library or statistics without deleting it. | released | false |
+| ringtone | Tono del sistema | System ringtone | Pon una pista como tono en Android 10 o superior. | Sets a track as the ringtone on Android 10+. | released | false |
+| languages | Inglés y español | English and Spanish | Toda la interfaz en los dos idiomas. | The whole interface in both languages. | released | false |
+| adaptive-shell | Diseño adaptativo | Adaptive layout | Navegación inferior en móvil y barra lateral en pantallas anchas. | Bottom navigation on phones and a sidebar on wide screens. | released | false |
+| session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app. | Restores the queue and track when the app opens. | released | false |
 
 ## Library
 
@@ -79,7 +113,6 @@ changed.
 
 ## Not built yet
 
-- `web/` (this monorepo will add it later).
 - Jellyfin or other remote sources, downloads, Android home-screen widget,
   animated/multi-color gradients, remote catalogs, profiles and gamification.
 - Accounts, cloud sync and any kind of sync are out of scope.

@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from './Hero.astro';
+import Showcase from './Showcase.astro';
+import FeatureGrid from './FeatureGrid.astro';
+import Details from './Details.astro';
+import DownloadSection from './DownloadSection.astro';
+import Faq from './Faq.astro';
+import PrivacyCard from './PrivacyCard.astro';
+import features from '../data/features.json';
+import type { Dictionary, Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  content: Dictionary;
+}
+
+const { lang, content } = Astro.props;
+
+const released = features.filter((feature) => feature.status === 'released');
+const cards = released.filter((feature) => feature.featured);
+---
+
+<Layout lang={lang} content={content}>
+  <Hero content={content} />
+
+  {
+    content.showcases.map((showcase, index) => (
+      <Showcase
+        eyebrow={showcase.eyebrow}
+        title={showcase.title}
+        body={showcase.body}
+        bullets={showcase.bullets}
+        mockupLabel={showcase.mockupLabel}
+        reverse={index % 2 === 1}
+      />
+    ))
+  }
+
+  <FeatureGrid
+    title={content.grid.title}
+    subtitle={content.grid.subtitle}
+    features={cards}
+    lang={lang}
+  />
+
+  {
+    content.details.items.length > 0 && (
+      <Details
+        title={content.details.title}
+        subtitle={content.details.subtitle}
+        items={content.details.items}
+      />
+    )
+  }
+
+  <DownloadSection content={content} />
+  <Faq title={content.faq.title} items={content.faq.items} />
+  <PrivacyCard
+    title={content.privacy.title}
+    body={content.privacy.body}
+    points={content.privacy.points}
+  />
+</Layout>

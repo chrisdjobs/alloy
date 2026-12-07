@@ -1,0 +1,20 @@
+---
+interface Props {
+  label: string;
+  class?: string;
+}
+
+const { label, class: className = '' } = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex aspect-[9/19] w-full max-w-[280px] flex-col items-center justify-center gap-3 rounded-[2rem] border-2 border-dashed border-line bg-surface/50 px-6 text-center',
+    className,
+  ]}
+  role="img"
+  aria-label={`${label}: TBD`}
+>
+  <span class="font-heading text-2xl font-bold tracking-[0.25em] text-muted">TBD</span>
+  <span class="max-w-[22ch] text-xs leading-relaxed text-muted/80">{label}</span>
+</div>
