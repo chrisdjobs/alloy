@@ -74,7 +74,7 @@ import 'package:alloy/features/settings/presentation/audio_permission_provider.d
 import 'package:alloy/features/settings/presentation/disk_space_provider.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/share/data/dart_ui_share_card_renderer.dart';
-import 'package:alloy/features/share/data/local_share_image_saver.dart';
+import 'package:alloy/features/share/data/local_share_file_saver.dart';
 import 'package:alloy/features/share/data/share_plus_gateway.dart';
 import 'package:alloy/features/share/data/share_service_impl.dart';
 import 'package:alloy/features/share/data/unavailable_share_gateway.dart';
@@ -270,7 +270,7 @@ Future<void> bootstrap() async {
             // Saved files go to the public Downloads folder so the gallery and
             // other apps can reach them. Other hosts keep the path_provider
             // fallback.
-            saver: LocalShareImageSaver(
+            saver: LocalShareFileSaver(
               saver: platform.isAndroid || platform.isLinux
                   ? const PublicFileUserFileSaver()
                   : const DartIoUserFileSaver(),

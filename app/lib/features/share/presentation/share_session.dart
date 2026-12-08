@@ -359,11 +359,11 @@ class ShareSession extends _$ShareSession {
     if (state.busy) return ShareActionOutcome.busy;
     final prepared = await _prepare(state.config);
     if (prepared == null) return ShareActionOutcome.failed;
-    final saved = await ref.read(shareServiceProvider).saveImage(prepared);
+    final saved = await ref.read(shareServiceProvider).save(prepared);
     if (!_alive) return ShareActionOutcome.busy;
-    final path = saved.valueOrNull;
-    state = state.copyWith(busy: false, savedPath: path);
-    return path == null ? ShareActionOutcome.failed : ShareActionOutcome.done;
+    final files = saved.valueOrNull;
+    state = state.copyWith(busy: false, savedPath: files?.image);
+    return files == null ? ShareActionOutcome.failed : ShareActionOutcome.done;
   }
 
   Future<ShareArtifacts?> _prepare(ShareConfig config) async {

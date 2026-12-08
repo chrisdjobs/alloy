@@ -6,6 +6,7 @@ import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/share/domain/share_card_labels.dart';
 import 'package:alloy/features/share/domain/share_card_preview.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
+import 'package:alloy/features/share/domain/share_file_saver.dart';
 
 /// Image and optional audio built for one share action.
 final class ShareArtifacts {
@@ -82,6 +83,8 @@ abstract interface class ShareService {
   /// Opens the platform share sheet with only the audio segment.
   Future<Result<void>> shareAudio(ShareArtifacts artifacts, {String? text});
 
-  /// Saves the image where the listener can find it.
-  Future<Result<String>> saveImage(ShareArtifacts artifacts);
+  /// Saves the card and, when it travels, the audio segment.
+  ///
+  /// Returns where each file landed, so the screen can tell the listener.
+  Future<Result<ShareSavedFiles>> save(ShareArtifacts artifacts);
 }

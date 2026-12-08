@@ -14,8 +14,8 @@ import 'package:alloy/features/share/domain/share_card_labels.dart';
 import 'package:alloy/features/share/domain/share_card_preview.dart';
 import 'package:alloy/features/share/domain/share_card_renderer.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
+import 'package:alloy/features/share/domain/share_file_saver.dart';
 import 'package:alloy/features/share/domain/share_gateway.dart';
-import 'package:alloy/features/share/domain/share_image_saver.dart';
 import 'package:alloy/features/share/domain/share_service.dart';
 
 /// [ShareService] that renders the card, cuts the audio and uses the platform.
@@ -45,8 +45,8 @@ final class ShareServiceImpl implements ShareService {
   /// Opens the platform share sheet.
   final ShareGateway gateway;
 
-  /// Writes the image where the listener can find it.
-  final ShareImageSaver saver;
+  /// Writes the files where the listener can find them.
+  final ShareFileSaver saver;
 
   @override
   bool get canShare => gateway.supported;
@@ -162,8 +162,13 @@ final class ShareServiceImpl implements ShareService {
   }
 
   @override
-  Future<Result<String>> saveImage(ShareArtifacts artifacts) {
-    return saver.save(name: artifacts.imageName, bytes: artifacts.imageBytes);
+  Future<Result<ShareSavedFiles>> save(ShareArtifacts artifacts) {
+    return saver.save(
+      imageName: artifacts.imageName,
+      imageBytes: artifacts.imageBytes,
+      audioName: artifacts.hasAudio ? artifacts.audioName : null,
+      audioBytes: artifacts.hasAudio ? artifacts.audioBytes : null,
+    );
   }
 
   Future<ShareCardData> _data({
