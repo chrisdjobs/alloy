@@ -17,7 +17,11 @@ final class DartIoUserFileSaver implements UserFileSaver {
   final bool useDownloads;
 
   @override
-  Future<String> save({required String name, required Uint8List bytes}) async {
+  Future<String> save({
+    required String name,
+    required Uint8List bytes,
+    String mimeType = 'application/octet-stream',
+  }) async {
     final base = await _baseDirectory();
     final folder = Directory(p.join(base.path, 'Alloy'));
     await folder.create(recursive: true);
