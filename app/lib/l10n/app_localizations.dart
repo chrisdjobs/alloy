@@ -1677,22 +1677,22 @@ abstract class AppLocalizations {
   /// **'Text copied'**
   String get shareCopied;
 
-  /// Confirmation after saving the share image
+  /// Confirmation after saving the share files
   ///
   /// In en, this message translates to:
-  /// **'Image saved'**
+  /// **'Files saved'**
   String get shareSaved;
 
-  /// Confirmation with the folder of the saved share image
+  /// Confirmation with the location of a saved share file
   ///
   /// In en, this message translates to:
   /// **'Saved to {path}'**
   String shareSavedTo(String path);
 
-  /// Error shown when the share image cannot be saved
+  /// Error shown when the share files cannot be saved
   ///
   /// In en, this message translates to:
-  /// **'Could not save the image'**
+  /// **'Could not save the share files'**
   String get shareSaveFailed;
 
   /// Error shown when the share sheet cannot open

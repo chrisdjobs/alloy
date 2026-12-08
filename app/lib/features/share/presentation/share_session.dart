@@ -362,8 +362,17 @@ class ShareSession extends _$ShareSession {
     final saved = await ref.read(shareServiceProvider).save(prepared);
     if (!_alive) return ShareActionOutcome.busy;
     final files = saved.valueOrNull;
-    state = state.copyWith(busy: false, savedPath: files?.image);
-    return files == null ? ShareActionOutcome.failed : ShareActionOutcome.done;
+    if (files == null) {
+      state = state.copyWith(busy: false);
+      return ShareActionOutcome.failed;
+    }
+    state = state.copyWith(
+      busy: false,
+      savedPath: files.image,
+      savedAudioPath: files.audio,
+      clearSavedAudioPath: files.audio == null,
+    );
+    return ShareActionOutcome.done;
   }
 
   Future<ShareArtifacts?> _prepare(ShareConfig config) async {
@@ -521,6 +530,7 @@ final class ShareState {
     this.rendering = false,
     this.busy = false,
     this.savedPath,
+    this.savedAudioPath,
   });
 
   /// Listener choices.
@@ -570,8 +580,11 @@ final class ShareState {
   /// Whether a share or save action is running.
   final bool busy;
 
-  /// Folder of the last saved image, when the save succeeded.
+  /// Location of the last saved image, when the save succeeded.
   final String? savedPath;
+
+  /// Location of the last saved audio segment, when the share carried one.
+  final String? savedAudioPath;
 
   /// Returns a copy with the given values replaced.
   ShareState copyWith({
@@ -587,6 +600,8 @@ final class ShareState {
     bool? rendering,
     bool? busy,
     String? savedPath,
+    String? savedAudioPath,
+    bool clearSavedAudioPath = false,
   }) {
     return ShareState(
       config: config ?? this.config,
@@ -600,6 +615,9 @@ final class ShareState {
       rendering: rendering ?? this.rendering,
       busy: busy ?? this.busy,
       savedPath: savedPath ?? this.savedPath,
+      savedAudioPath: clearSavedAudioPath
+          ? null
+          : (savedAudioPath ?? this.savedAudioPath),
     );
   }
 }

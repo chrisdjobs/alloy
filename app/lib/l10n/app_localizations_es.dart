@@ -962,15 +962,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareCopied => 'Texto copiado';
 
   @override
-  String get shareSaved => 'Imagen guardada';
+  String get shareSaved => 'Archivos guardados';
 
   @override
   String shareSavedTo(String path) {
-    return 'Guardada en $path';
+    return 'Guardado en $path';
   }
 
   @override
-  String get shareSaveFailed => 'No se pudo guardar la imagen';
+  String get shareSaveFailed => 'No se pudieron guardar los archivos';
 
   @override
   String get shareShareFailed => 'No se pudo compartir';

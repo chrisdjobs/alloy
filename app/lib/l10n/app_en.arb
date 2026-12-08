@@ -1260,22 +1260,22 @@
   "@shareCopied": {
     "description": "Confirmation after copying the share text"
   },
-  "shareSaved": "Image saved",
+  "shareSaved": "Files saved",
   "@shareSaved": {
-    "description": "Confirmation after saving the share image"
+    "description": "Confirmation after saving the share files"
   },
   "shareSavedTo": "Saved to {path}",
   "@shareSavedTo": {
-    "description": "Confirmation with the folder of the saved share image",
+    "description": "Confirmation with the location of a saved share file",
     "placeholders": {
       "path": {
         "type": "String"
       }
     }
   },
-  "shareSaveFailed": "Could not save the image",
+  "shareSaveFailed": "Could not save the share files",
   "@shareSaveFailed": {
-    "description": "Error shown when the share image cannot be saved"
+    "description": "Error shown when the share files cannot be saved"
   },
   "shareShareFailed": "Could not share",
   "@shareShareFailed": {

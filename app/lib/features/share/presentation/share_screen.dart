@@ -14,6 +14,7 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -267,8 +268,11 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     if (outcome == ShareActionOutcome.done) {
-      final path = ref.read(shareSessionProvider(widget.track)).savedPath;
-      _show(path == null ? l10n.shareSaved : l10n.shareSavedTo(path));
+      final state = ref.read(shareSessionProvider(widget.track));
+      final image = state.savedPath;
+      _show(image == null ? l10n.shareSaved : l10n.shareSavedTo(image));
+      final audio = state.savedAudioPath;
+      if (audio != null) _show(l10n.shareSavedTo(audio));
       return;
     }
     _show(
@@ -309,8 +313,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   }
 
   void _show(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    unawaited(AppToast.of(context, ref).show(message));
   }
 
   @override

@@ -19,6 +19,7 @@ import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
 import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
 import 'package:alloy/core/platform/dart_io_local_file_reader.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
+import 'package:alloy/core/platform/dart_io_temp_file_writer.dart';
 import 'package:alloy/core/platform/dart_io_user_file_saver.dart';
 import 'package:alloy/core/platform/disk_space.dart';
 import 'package:alloy/core/platform/file_picker_cover_picker.dart';
@@ -266,7 +267,7 @@ Future<void> bootstrap() async {
             // Linux cannot share files; the screen keeps only save there.
             gateway: platform.isLinux
                 ? const UnavailableShareGateway()
-                : const SharePlusGateway(),
+                : const SharePlusGateway(tempFiles: DartIoTempFileWriter()),
             // Saved files go to the public Downloads folder so the gallery and
             // other apps can reach them. Other hosts keep the path_provider
             // fallback.

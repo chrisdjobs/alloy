@@ -1,6 +1,7 @@
 import 'dart:ui' show Rect;
 
 import 'package:alloy/core/failure.dart';
+import 'package:alloy/core/platform/temp_file_writer.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/share/domain/share_gateway.dart';
 import 'package:share_plus/share_plus.dart';
@@ -8,7 +9,13 @@ import 'package:share_plus/share_plus.dart';
 /// [ShareGateway] backed by the platform share sheet of `share_plus`.
 final class SharePlusGateway implements ShareGateway {
   /// Creates the gateway.
-  const new();
+  ///
+  /// [tempFiles] writes the bytes to real files before sharing, so the
+  /// receiving app gets an attachment instead of an in-memory payload.
+  const new({required this.tempFiles});
+
+  /// Writes the share files into the temporary area.
+  final TempFileWriter tempFiles;
 
   @override
   bool get supported => true;
@@ -24,11 +31,15 @@ final class SharePlusGateway implements ShareGateway {
       return const Err(Failure.unknown(message: 'Nothing to share'));
     }
     try {
-      // The plugin writes these to its own temporary files, so the app never
-      // touches the file system here.
+      // The files live in the app cache, so the system can clean them and the
+      // user's storage never fills up.
       final xFiles = [
         for (final file in files)
-          XFile.fromData(file.bytes, mimeType: file.mimeType, name: file.name),
+          XFile(
+            await tempFiles.write(name: file.name, bytes: file.bytes),
+            mimeType: file.mimeType,
+            name: file.name,
+          ),
       ];
       await SharePlus.instance.share(
         ShareParams(

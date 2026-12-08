@@ -961,7 +961,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCopied => 'Text copied';
 
   @override
-  String get shareSaved => 'Image saved';
+  String get shareSaved => 'Files saved';
 
   @override
   String shareSavedTo(String path) {
@@ -969,7 +969,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shareSaveFailed => 'Could not save the image';
+  String get shareSaveFailed => 'Could not save the share files';
 
   @override
   String get shareShareFailed => 'Could not share';
