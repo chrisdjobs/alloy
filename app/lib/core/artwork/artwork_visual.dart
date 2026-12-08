@@ -36,6 +36,7 @@ final class ArtworkVisual {
     required this.cover,
     required this.backdrop,
     required this.backdropColorArgb,
+    required this.accentColorArgb,
   });
 
   /// Encoded (JPEG) cover at the requested [ArtworkSize].
@@ -46,6 +47,9 @@ final class ArtworkVisual {
 
   /// Dominant color of the cover, darkened until text stays readable.
   final int backdropColorArgb;
+
+  /// Cover-derived accent, readable on the dark UI.
+  final int accentColorArgb;
 }
 
 /// Resolves opaque [ArtworkRef]s to displayable images.

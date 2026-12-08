@@ -16,6 +16,7 @@ void main() {
             cover: testCoverBytes,
             backdrop: testCoverBytes,
             backdropColorArgb: 0xFF101010,
+            accentColorArgb: 0xFF101010,
           ),
       };
   }

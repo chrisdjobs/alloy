@@ -53,6 +53,7 @@ void main() {
           cover: testCoverBytes,
           backdrop: testCoverBytes,
           backdropColorArgb: CoverColors.backdropFor(0xFFE0D0B0),
+          accentColorArgb: 0xFFE0D0B0,
         ),
       };
     await _pump(tester, engine, artworkRepository: artwork);

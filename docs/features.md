@@ -23,7 +23,7 @@ characters. Update this table whenever a feature is added or changed.
 | theming | Personalización | Personalization | Color de acento, pack de iconos, degradados y tema oscuro. | Accent color, icon pack, gradients and a dark theme. | released | true |
 | local-library | Biblioteca local | Local library | Escanea tus carpetas y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans your folders and stores the catalog in SQLite, with covers and live progress. | released | false |
 | playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | false |
-| now-playing | Pantalla de reproducción | Now playing | Carátula, barra de progreso, letras, cola y un degradado que sale de la portada. | Cover, seek bar, lyrics, queue and a gradient derived from the artwork. | released | false |
+| now-playing | Pantalla de reproducción | Now playing | Carátula, barra de progreso, letras, cola y degradado y color de acento que salen de la portada. | Cover, seek bar, lyrics, queue, and gradient and accent derived from the artwork. | released | false |
 | mini-player | Mini-reproductor | Mini-player | Controla la música desde cualquier pantalla sin abrir el reproductor. | Control playback from any screen without opening the player. | released | false |
 | lyrics-translation | Traducción de letras | Lyrics translation | Traducción opcional con Google Translate, guardada en la base de datos local. | Optional Google Translate translation, cached in the local database. | released | false |
 | home | Inicio | Home | Recién añadido, mezclas generadas y estadísticas de escucha. | Recently added, generated mixes and listening statistics. | released | false |
@@ -70,7 +70,7 @@ characters. Update this table whenever a feature is added or changed.
 - Playback speed and a sleep timer (end of track or custom time).
 - Playback session restore on startup.
 - Equalizer with presets and per-band control.
-- Cover-derived gradient on the now-playing screen.
+- Cover-derived gradient and accent on the now-playing screen.
 - OS media controls: Android notification/media session and Linux MPRIS/media
   keys.
 

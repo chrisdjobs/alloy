@@ -317,6 +317,20 @@ class _PanelContent extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final loadedState = state;
     final loadedTrack = track;
+    final reference = loadedTrack?.artworkRef;
+    final visual = reference == null
+        ? null
+        : ref
+              .watch(
+                artworkVisualProvider((
+                  artworkRef: reference,
+                  size: ArtworkSize.large,
+                )),
+              )
+              .value;
+    final accent = visual == null
+        ? Theme.of(context).colorScheme.primary
+        : Color(visual.accentColorArgb);
 
     void close() => ref.read(playerPanelProvider).collapse();
     void openLyricsOptions() => unawaited(showLyricsOptionsSheet(context));
@@ -367,6 +381,7 @@ class _PanelContent extends ConsumerWidget {
                             ],
                             _TrackInfo(
                               track: loadedTrack,
+                              accent: accent,
                               isPlaying: loadedState.playing,
                               isFavorite: favoriteTrackIds.contains(
                                 loadedTrack.id,
@@ -382,6 +397,7 @@ class _PanelContent extends ConsumerWidget {
                             _PlayerTransport(
                               state: loadedState,
                               track: loadedTrack,
+                              accent: accent,
                             ),
                           ],
                         ),
@@ -417,6 +433,7 @@ class _PanelContent extends ConsumerWidget {
 class _TrackInfo extends StatelessWidget {
   const new({
     required this.track,
+    required this.accent,
     required this.isPlaying,
     required this.isFavorite,
     this.onToggleFavorite,
@@ -424,6 +441,7 @@ class _TrackInfo extends StatelessWidget {
   });
 
   final Track track;
+  final Color accent;
   final bool isPlaying;
   final bool isFavorite;
   final VoidCallback? onToggleFavorite;
@@ -432,7 +450,6 @@ class _TrackInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final accent = Theme.of(context).colorScheme.primary;
 
     return Row(
       children: [
@@ -485,10 +502,11 @@ class _TrackInfo extends StatelessWidget {
 /// Shared by the default body and the lyrics view, so the transport never
 /// moves when the lyrics replace the cover and the title.
 class _PlayerTransport extends ConsumerWidget {
-  const new({required this.state, required this.track});
+  const new({required this.state, required this.track, required this.accent});
 
   final PlaybackState state;
   final Track track;
+  final Color accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -503,6 +521,7 @@ class _PlayerTransport extends ConsumerWidget {
           position: state.position,
           duration: state.duration,
           seed: track.id.hashCode,
+          playedColor: accent,
           onSeek: (position) => unawaited(notifier.seek(position)),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -525,7 +544,7 @@ class _PlayerTransport extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        _Controls(state: state),
+        _Controls(state: state, accent: accent),
       ],
     );
   }
@@ -552,15 +571,15 @@ class _PlayerTransport extends ConsumerWidget {
 }
 
 class _Controls extends ConsumerWidget {
-  const new({required this.state});
+  const new({required this.state, required this.accent});
 
   final PlaybackState state;
+  final Color accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(playerProvider.notifier);
-    final accent = Theme.of(context).colorScheme.primary;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -585,8 +604,14 @@ class _Controls extends ConsumerWidget {
           iconSize: AppSpacing.xxl,
           style: IconButton.styleFrom(
             fixedSize: const Size.square(AppSizing.nowPlayingPlayButton),
+            backgroundColor: accent,
+            // Cover colors can be light or dark, so the icon follows their
+            // brightness instead of the fixed on-accent token.
+            foregroundColor:
+                ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
+                ? AppColors.textPrimary
+                : AppColors.onAccent,
           ),
-          color: AppColors.onAccent,
         ),
         IconButton(
           onPressed: () => unawaited(notifier.next()),

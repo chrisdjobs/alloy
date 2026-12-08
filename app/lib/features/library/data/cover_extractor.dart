@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/shared/design/cover_colors.dart';
 import 'package:image/image.dart' as img;
+import 'package:material_color_utilities/hct/hct.dart';
 import 'package:material_color_utilities/quantize/quantizer_celebi.dart';
 import 'package:material_color_utilities/score/score.dart';
 
@@ -16,6 +17,7 @@ final class ExtractedArtwork {
     required this.large,
     required this.backdrop,
     required this.backdropColorArgb,
+    required this.accentColorArgb,
   });
 
   /// Encoded cover at [ArtworkPixels.small].
@@ -29,6 +31,9 @@ final class ExtractedArtwork {
 
   /// Dominant color darkened until text stays readable.
   final int backdropColorArgb;
+
+  /// Cover-derived accent, lifted to a tone that reads on the dark UI.
+  final int accentColorArgb;
 }
 
 /// Decodes, resizes, blurs and color-extracts a cover away from the UI thread.
@@ -70,15 +75,19 @@ Future<ExtractedArtwork?> _extract(Uint8List bytes) async {
     radius: ArtworkPixels.backdropBlur,
   );
 
+  final ranked = await _rankedColors(square);
+
   return ExtractedArtwork(
     small: img.encodeJpg(small, quality: 85),
     large: img.encodeJpg(square, quality: 85),
     backdrop: img.encodeJpg(backdrop, quality: 70),
-    backdropColorArgb: await _dominantColor(square),
+    backdropColorArgb: CoverColors.backdropFor(ranked.first),
+    accentColorArgb: _accentFor(ranked),
   );
 }
 
-Future<int> _dominantColor(img.Image square) async {
+/// Colors of [square] ranked by suitability, best first; never empty.
+Future<List<int>> _rankedColors(img.Image square) async {
   final sample = img.copyResize(
     square,
     width: 32,
@@ -93,10 +102,60 @@ Future<int> _dominantColor(img.Image square) async {
           pixel.b.toInt(),
   ];
   final quantized = await QuantizerCelebi().quantize(pixels, 32);
-  final ranked = Score.score(quantized.colorToCount, filter: false, desired: 1);
-  final dominant = ranked.isEmpty ? _average(pixels) : ranked.first;
-  return CoverColors.backdropFor(dominant);
+  final ranked = Score.score(
+    quantized.colorToCount,
+    filter: false,
+    desired: 32,
+  );
+  return ranked.isEmpty ? [_average(pixels)] : ranked;
 }
+
+/// Picks a readable accent from the ranked cover colors.
+///
+/// Near-black neutrals are skipped, so a mostly black cover lends the color of
+/// its lighter subjects instead of painting the accents black. The first
+/// chromatic color wins; a cover with no hue at all (black and white art)
+/// falls back to its best neutral. Either way the tone is lifted into the range
+/// the dark UI needs, keeping the hue and chroma of the cover.
+int _accentFor(List<int> ranked) {
+  Hct? neutral;
+  Hct? chromatic;
+
+  for (final argb in ranked) {
+    final hct = Hct.fromInt(argb);
+    if (_isNearBlack(hct)) continue;
+    neutral ??= hct;
+    if (hct.chroma >= _minAccentChroma) {
+      chromatic = hct;
+      break;
+    }
+  }
+
+  return _readableAccent(chromatic ?? neutral ?? Hct.fromInt(ranked.first));
+}
+
+/// Whether [hct] is a dark color with no useful hue, such as a black backdrop.
+bool _isNearBlack(Hct hct) =>
+    hct.tone < _nearBlackTone && hct.chroma < _nearBlackChroma;
+
+/// Moves [hct] into the accent tone band without touching its hue.
+int _readableAccent(Hct hct) {
+  final tone = hct.tone.clamp(_minAccentTone, _maxAccentTone);
+  return Hct.from(hct.hue, hct.chroma, tone).toInt();
+}
+
+/// Tone below which a color without hue counts as black.
+const _nearBlackTone = 12.0;
+
+/// Chroma below which a dark color counts as having no hue.
+const _nearBlackChroma = 6.0;
+
+/// Chroma from which a cover color counts as the accent hue.
+const _minAccentChroma = 8.0;
+
+/// Accent tone band: the app's own accent sits around tone 80 of 100.
+const _minAccentTone = 80.0;
+const _maxAccentTone = 90.0;
 
 int _average(List<int> pixels) {
   var red = 0;

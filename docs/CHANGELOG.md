@@ -6,6 +6,9 @@ file.
 
 ## Unreleased
 
+- The now-playing screen now derives its accent color from the artwork, skipping
+  black and lifting dark hues so the controls stay readable; tracks without a
+  cover keep the theme accent.
 - Share cards now save and share the image together with the audio segment.
   Saved files go to the public Downloads folder (`Downloads/Alloy`) on Android
   and Linux, so the gallery and other apps can reach them; sharing writes the

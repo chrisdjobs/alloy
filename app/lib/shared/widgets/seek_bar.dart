@@ -16,6 +16,7 @@ class SeekBar extends StatefulWidget {
     required this.duration,
     required this.onSeek,
     this.seed = 0,
+    this.playedColor,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class SeekBar extends StatefulWidget {
 
   /// Seed of the generated waveform; pass something stable per track.
   final int seed;
+
+  /// Color of the played bars; null uses the theme accent.
+  final Color? playedColor;
 
   @override
   State<SeekBar> createState() => _SeekBarState();
@@ -60,7 +64,7 @@ class _SeekBarState extends State<SeekBar> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final accent = widget.playedColor ?? Theme.of(context).colorScheme.primary;
     final fraction = _preview ?? _fraction(widget.duration);
 
     return LayoutBuilder(

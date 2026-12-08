@@ -30,6 +30,7 @@ void main() {
           cover: cover,
           backdrop: cover,
           backdropColorArgb: 0xFF201810,
+          accentColorArgb: 0xFF201810,
         ),
       };
 

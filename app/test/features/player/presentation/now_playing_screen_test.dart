@@ -120,6 +120,7 @@ void main() {
           cover: testCoverBytes,
           backdrop: testCoverBytes,
           backdropColorArgb: CoverColors.backdropFor(0xFF305070),
+          accentColorArgb: 0xFF305070,
         ),
       };
     await _pump(tester, engine, artwork: artwork);

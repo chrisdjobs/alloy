@@ -99,17 +99,19 @@ final class ArtworkRepositoryImpl implements ArtworkRepository {
 
   ArtworkVisual? _decode(Uint8List cover, Uint8List meta) {
     if (meta.length < _metaHeaderLength) return null;
-    final color = ByteData.sublistView(meta, 0, _metaHeaderLength).getUint32(0);
+    final header = ByteData.sublistView(meta, 0, _metaHeaderLength);
     return ArtworkVisual(
       cover: cover,
       backdrop: Uint8List.sublistView(meta, _metaHeaderLength),
-      backdropColorArgb: color,
+      backdropColorArgb: header.getUint32(_backdropColorOffset),
+      accentColorArgb: header.getUint32(_accentColorOffset),
     );
   }
 
   Uint8List _encodeMeta(ExtractedArtwork extracted) {
     final data = ByteData(_metaHeaderLength + extracted.backdrop.length)
-      ..setUint32(0, extracted.backdropColorArgb);
+      ..setUint32(_backdropColorOffset, extracted.backdropColorArgb)
+      ..setUint32(_accentColorOffset, extracted.accentColorArgb);
     final bytes = data.buffer.asUint8List();
     bytes.setRange(_metaHeaderLength, bytes.length, extracted.backdrop);
     return bytes;
@@ -126,5 +128,11 @@ final class ArtworkRepositoryImpl implements ArtworkRepository {
   }
 }
 
-/// Big-endian dominant color followed by the blurred backdrop bytes.
-const _metaHeaderLength = 4;
+/// Big-endian backdrop and accent colors followed by the blurred backdrop.
+const _metaHeaderLength = 8;
+
+/// Offset of the darkened backdrop color inside the meta header.
+const _backdropColorOffset = 0;
+
+/// Offset of the cover-derived accent inside the meta header.
+const _accentColorOffset = 4;
