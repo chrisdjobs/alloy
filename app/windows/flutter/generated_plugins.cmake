@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   permission_handler_windows
+  public_file_saver
   url_launcher_windows
   share_plus
 )
