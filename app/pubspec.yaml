@@ -37,6 +37,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.6
   permission_handler: ^13.0.2
+  public_file_saver: ^1.2.2
   riverpod_annotation: ^4.0.7
   rxdart: ^0.28.0
   share_plus: ^13.3.1
