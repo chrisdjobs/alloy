@@ -32,6 +32,7 @@ import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
 import 'package:alloy/core/platform/permission_handler_notification_permission.dart';
 import 'package:alloy/core/platform/platform_info.dart';
 import 'package:alloy/core/platform/process_disk_space.dart';
+import 'package:alloy/core/platform/public_file_user_file_saver.dart';
 import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/core/platform/toast_presenter.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
@@ -266,8 +267,13 @@ Future<void> bootstrap() async {
             gateway: platform.isLinux
                 ? const UnavailableShareGateway()
                 : const SharePlusGateway(),
+            // Saved files go to the public Downloads folder so the gallery and
+            // other apps can reach them. Other hosts keep the path_provider
+            // fallback.
             saver: LocalShareImageSaver(
-              saver: DartIoUserFileSaver(useDownloads: !platform.isAndroid),
+              saver: platform.isAndroid || platform.isLinux
+                  ? const PublicFileUserFileSaver()
+                  : const DartIoUserFileSaver(),
             ),
           ),
         ),
