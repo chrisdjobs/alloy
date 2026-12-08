@@ -109,7 +109,6 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
           queue: playback.value?.queue ?? const <Track>[],
           index: playback.value?.queueIndex,
           playing: playback.value?.playing ?? false,
-          shuffle: playback.value?.shuffle ?? false,
         ),
       ),
     );
@@ -192,7 +191,6 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                 queue: view.queue,
                 index: view.index,
                 playing: view.playing,
-                reorderable: !view.shuffle,
                 scrollController: widget.scrollController,
                 favoriteTrackIds: _favoriteTrackIds,
                 onToggleFavorite: _toggleFavorite,
@@ -210,7 +208,6 @@ class _QueueList extends ConsumerWidget {
     required this.queue,
     required this.index,
     required this.playing,
-    required this.reorderable,
     required this.scrollController,
     required this.favoriteTrackIds,
     required this.onToggleFavorite,
@@ -219,9 +216,6 @@ class _QueueList extends ConsumerWidget {
   final List<Track> queue;
   final int? index;
   final bool playing;
-
-  /// Whether rows can be dragged; a shuffled queue cannot.
-  final bool reorderable;
   final ScrollController scrollController;
   final Set<String> favoriteTrackIds;
   final ValueChanged<Track>? onToggleFavorite;
@@ -259,7 +253,6 @@ class _QueueList extends ConsumerWidget {
           current: current,
           playing: current && playing,
           favorite: favoriteTrackIds.contains(track.id),
-          showDragHandle: reorderable,
           onToggleFavorite: onToggleFavorite == null
               ? null
               : () => onToggleFavorite!(track),
@@ -287,7 +280,6 @@ class _QueueRow extends StatelessWidget {
     required this.current,
     required this.playing,
     required this.favorite,
-    required this.showDragHandle,
     required this.onTap,
     this.onToggleFavorite,
     super.key,
@@ -298,7 +290,6 @@ class _QueueRow extends StatelessWidget {
   final bool current;
   final bool playing;
   final bool favorite;
-  final bool showDragHandle;
   final VoidCallback onTap;
   final VoidCallback? onToggleFavorite;
 
@@ -374,15 +365,14 @@ class _QueueRow extends StatelessWidget {
                   color: favorite ? accent : AppColors.textMuted,
                 ),
               ),
-            if (showDragHandle)
-              ReorderableDragStartListener(
-                index: index,
-                child: Icon(
-                  context.icons.dragHandle,
-                  color: AppColors.textMuted,
-                  size: AppSpacing.lg,
-                ),
+            ReorderableDragStartListener(
+              index: index,
+              child: Icon(
+                context.icons.dragHandle,
+                color: AppColors.textMuted,
+                size: AppSpacing.lg,
               ),
+            ),
           ],
         ),
       ),

@@ -217,21 +217,27 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   }
 
   Future<Result<void>> _reorderQueue(int oldIndex, int newIndex) async {
-    // A shuffled queue is a permutation of the loaded order, and the player
-    // has no API to move an item inside that permutation; the sheet hides the
-    // drag handles, so reaching this point is a caller bug.
-    if (_player.shuffleModeEnabled) {
-      return const Err(
-        Failure.unknown(message: 'Cannot reorder a shuffled queue'),
-      );
-    }
-    if (oldIndex < 0 || oldIndex >= _queue.length) {
+    final length = _queue.length;
+    if (oldIndex < 0 || oldIndex >= length) {
       return const Err(Failure.unknown(message: 'Queue index out of range'));
     }
-    if (newIndex < 0 || newIndex >= _queue.length) {
+    if (newIndex < 0 || newIndex >= length) {
       return const Err(Failure.unknown(message: 'Queue index out of range'));
     }
     if (oldIndex == newIndex) return const Ok<void>(null);
+    if (_player.shuffleModeEnabled) {
+      final effective = _player.effectiveIndices;
+      // The sheet paints the effective order; until a load finishes syncing it
+      // paints the loaded order, where a permutation move would hit the wrong
+      // track. Dropping the row is safer than moving another one.
+      if (effective.length != length) return const Ok<void>(null);
+      // The loaded sequence stays put: only the shuffle permutation changes,
+      // so playback keeps its place and disabling shuffle still returns to the
+      // order the listener built.
+      return await _guard(
+        () => handler.moveQueueRow(effective[oldIndex], newIndex),
+      );
+    }
     final previous = _queue;
     final reordered = List<Track>.of(_queue);
     reordered.insert(newIndex, reordered.removeAt(oldIndex));

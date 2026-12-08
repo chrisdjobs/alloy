@@ -6,6 +6,9 @@ file.
 
 ## Unreleased
 
+- The queue can now be reordered while shuffle is on: dragging a row changes
+  the playing order without reloading playback, and turning shuffle off still
+  returns to the order the queue was built in.
 - The now-playing screen now derives its accent color from the artwork, skipping
   black and lifting dark hues so the controls stay readable; tracks without a
   cover keep the theme accent.

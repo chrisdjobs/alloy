@@ -63,8 +63,8 @@ characters. Update this table whenever a feature is added or changed.
 
 ## Playback
 
-- Queue with play, pause, seek, next and previous; shuffle; repeat off, all and
-  one.
+- Queue with play, pause, seek, next and previous; drag to reorder the rows,
+  also while shuffled; shuffle; repeat off, all and one.
 - Mini-player over the shell and a full now-playing screen with cover, seek bar,
   queue controls and track details.
 - Playback speed and a sleep timer (end of track or custom time).
