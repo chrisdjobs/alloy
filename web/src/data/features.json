@@ -45,8 +45,8 @@
       "en": "Share cards"
     },
     "description": {
-      "es": "Elige un fragmento y sus letras, y expórtalo o compártelo como imagen.",
-      "en": "Pick a segment and its lyrics, then export or share it as an image."
+      "es": "Elige un fragmento y sus letras, y guarda o comparte la imagen con el audio.",
+      "en": "Pick a segment and its lyrics, then save or share the image with the audio."
     },
     "status": "released",
     "featured": true

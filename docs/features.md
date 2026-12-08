@@ -15,7 +15,7 @@ characters. Update this table whenever a feature is added or changed.
 | search | Búsqueda | Search | Busca a la vez en pistas, álbumes y artistas. | Search tracks, albums and artists at once. | released | true |
 | lyrics | Letras | Lyrics | Letras de los tags con tiempo o en texto plano, y LRCLIB cuando faltan. | Lyrics from tags, timed or plain, and LRCLIB when they are missing. | released | true |
 | playlists | Listas y favoritos | Playlists and favorites | Crea listas, añade pistas y guarda favoritos, con carátulas de collage. | Create playlists, add tracks and save favorites, with collage covers. | released | true |
-| share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y expórtalo o compártelo como imagen. | Pick a segment and its lyrics, then export or share it as an image. | released | true |
+| share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y guarda o comparte la imagen con el audio. | Pick a segment and its lyrics, then save or share the image with the audio. | released | true |
 | equalizer | Ecualizador | Equalizer | Presets y control por banda. | Presets and per-band control. | released | true |
 | media-controls | Controles del sistema | OS media controls | Notificación y sesión multimedia en Android; MPRIS y teclas multimedia en Linux. | Notification and media session on Android; MPRIS and media keys on Linux. | released | true |
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
@@ -94,7 +94,9 @@ characters. Update this table whenever a feature is added or changed.
 ## Share
 
 - Share card editor with a track segment, synced lyrics selection, preview and
-  image export/share.
+  file export/share. Saving writes the image and the audio segment into the
+  public Downloads folder (`Downloads/Alloy`), visible to the gallery and other
+  apps; sharing sends both files from a temporary folder the system can clean.
 
 ## Personalization and settings
 
