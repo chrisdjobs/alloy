@@ -4,7 +4,7 @@ export const en = {
   meta: {
     title: 'Alloy — local, open source music player',
     description:
-      'Local music player for Android and Linux. Scan your folders, sort your library and listen without accounts or a connection. Open source and free.',
+      'Local music player for Android and Linux. Scan your folders, sort your library and listen without accounts or ads. Open source and free.',
   },
   nav: {
     features: 'Features',
@@ -15,10 +15,11 @@ export const en = {
   },
   hero: {
     eyebrow: 'Local music player',
-    title: 'Your music. Your device. Your rules.',
+    title: 'Local music. Lyrics included. Zero accounts.',
     subtitle:
-      'Alloy plays the music you already own. Pick your folders and keep your library, playlists and lyrics on your device. No accounts, no ads and no connection needed.',
+      'Play your library from your device, with lyrics, an equalizer and share cards. No accounts or ads; internet only for lyrics: LRCLIB when they are missing and translation if you enable it.',
     download: 'Download',
+    downloadOptions: 'Download options',
     github: 'View on GitHub',
     mockupLabel: 'App screenshot',
   },
@@ -65,11 +66,10 @@ export const en = {
   ],
   grid: {
     title: 'Everything you need in a player',
-    subtitle: 'Real features, no filler.',
   },
   details: {
     title: 'Small details',
-    subtitle: 'The things that matter when you use it every day.',
+    subtitle: 'Sleep timer, seven sort orders, system ringtone and more.',
     items: [
       {
         title: 'Sleep timer',
@@ -128,7 +128,7 @@ export const en = {
       {
         question: 'Does it need internet?',
         answer:
-          'No. The library and playback work offline. The only optional online feature is LRCLIB lyrics, which you can turn off; found lyrics are cached in your local database.',
+          'Not for listening. The library and playback work offline. Internet is only used for lyrics: when a track has no stored lyrics, the app looks them up on LRCLIB (you can turn this off), and if you enable translation, it sends the lyrics to Google Translate. Found lyrics and translations are cached in your local database.',
       },
       {
         question: 'Is it open source?',
@@ -137,23 +137,25 @@ export const en = {
       {
         question: 'What permissions does it ask for?',
         answer:
-          'Only what it needs: access to the music folders you choose to scan and, on Android, notification permission to show playback controls.',
+          'Access to the music folders you choose to scan, notification permission for playback controls and internet access for the lyrics features (LRCLIB and translation). Nothing else.',
       },
     ],
   },
   privacy: {
     title: 'Private by design',
     body:
-      'No accounts, no telemetry and no tracking. Your library, playlists and history stay on your device.',
+      'No accounts, no telemetry and no tracking. Your library, playlists and history stay on your device. There are only two network connections, and both can be turned off: LRCLIB lyrics search (on by default) and Google Translate translation (off by default).',
     points: [
       'No accounts or sign-up.',
       'No telemetry or ads.',
-      'Works offline.',
-      'The only optional connection is LRCLIB lyrics.',
+      'Library and playback offline.',
+      'LRCLIB looks up missing lyrics; it can be turned off.',
+      'Google Translate only runs if you enable it.',
+      'Lyrics and translations are cached on your device.',
     ],
   },
   footer: {
-    tagline: 'Local music, open source and free of distractions.',
+    tagline: 'Local music player for Android and Linux.',
     repo: 'Source code',
     license: 'GPL-3.0 license',
     language: 'Language',

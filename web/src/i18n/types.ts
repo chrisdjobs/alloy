@@ -43,13 +43,13 @@ export interface Dictionary {
     title: string;
     subtitle: string;
     download: string;
+    downloadOptions: string;
     github: string;
     mockupLabel: string;
   };
   showcases: Showcase[];
   grid: {
     title: string;
-    subtitle: string;
   };
   details: {
     title: string;

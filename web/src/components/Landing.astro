@@ -37,12 +37,7 @@ const cards = released.filter((feature) => feature.featured);
     ))
   }
 
-  <FeatureGrid
-    title={content.grid.title}
-    subtitle={content.grid.subtitle}
-    features={cards}
-    lang={lang}
-  />
+  <FeatureGrid title={content.grid.title} features={cards} lang={lang} />
 
   {
     content.details.items.length > 0 && (

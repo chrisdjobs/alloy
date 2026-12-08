@@ -12,22 +12,22 @@ characters. Update this table whenever a feature is added or changed.
 
 | id | name_es | name_en | desc_es | desc_en | status | featured |
 | --- | --- | --- | --- | --- | --- | --- |
-| local-library | Biblioteca local | Local library | Escanea tus carpetas y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans your folders and stores the catalog in SQLite, with covers and live progress. | released | true |
 | search | Búsqueda | Search | Busca a la vez en pistas, álbumes y artistas. | Search tracks, albums and artists at once. | released | true |
-| playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | true |
-| now-playing | Pantalla de reproducción | Now playing | Carátula, barra de progreso, letras, cola y un degradado que sale de la portada. | Cover, seek bar, lyrics, queue and a gradient derived from the artwork. | released | true |
-| mini-player | Mini-reproductor | Mini-player | Controla la música desde cualquier pantalla sin abrir el reproductor. | Control playback from any screen without opening the player. | released | true |
-| lyrics | Letras | Lyrics | Letras incrustadas en los tags, con tiempo o en texto plano, y LRCLIB como respaldo opcional. | Lyrics embedded in tags, timed or plain, with LRCLIB as an optional fallback. | released | true |
-| home | Inicio | Home | Recién añadido, mezclas generadas y estadísticas de escucha. | Recently added, generated mixes and listening statistics. | released | true |
-| discover | Descubrir | Discover | Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca. | A card deck with 30-second previews to rediscover your library. | released | true |
-| share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, previsualiza y exporta o comparte una imagen. | Pick a segment and its lyrics, preview and export or share an image. | released | true |
+| lyrics | Letras | Lyrics | Letras de los tags con tiempo o en texto plano, y LRCLIB cuando faltan. | Lyrics from tags, timed or plain, and LRCLIB when they are missing. | released | true |
 | playlists | Listas y favoritos | Playlists and favorites | Crea listas, añade pistas y guarda favoritos, con carátulas de collage. | Create playlists, add tracks and save favorites, with collage covers. | released | true |
-| offline | Sin conexión | Offline first | Sin cuentas, telemetría ni tracking. Funciona sin internet. | No accounts, telemetry or tracking. Works without internet. | released | true |
-| theming | Personalización | Personalization | Color de acento, pack de iconos, degradados y tema oscuro. | Accent color, icon pack, gradients and a dark theme. | released | true |
+| share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y expórtalo o compártelo como imagen. | Pick a segment and its lyrics, then export or share it as an image. | released | true |
 | equalizer | Ecualizador | Equalizer | Presets y control por banda. | Presets and per-band control. | released | true |
 | media-controls | Controles del sistema | OS media controls | Notificación y sesión multimedia en Android; MPRIS y teclas multimedia en Linux. | Notification and media session on Android; MPRIS and media keys on Linux. | released | true |
-| duplicates | Duplicados | Duplicates | Detecta copias y borra las que no quieras conservar. | Finds copies and deletes the ones you do not keep. | released | true |
-| cleanup | Limpieza | Cleanup | Encuentra pistas no escuchadas o a medias, de mayor a menor. | Finds unlistened or half-finished tracks, biggest first. | released | true |
+| cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
+| offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
+| theming | Personalización | Personalization | Color de acento, pack de iconos, degradados y tema oscuro. | Accent color, icon pack, gradients and a dark theme. | released | true |
+| local-library | Biblioteca local | Local library | Escanea tus carpetas y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans your folders and stores the catalog in SQLite, with covers and live progress. | released | false |
+| playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | false |
+| now-playing | Pantalla de reproducción | Now playing | Carátula, barra de progreso, letras, cola y un degradado que sale de la portada. | Cover, seek bar, lyrics, queue and a gradient derived from the artwork. | released | false |
+| mini-player | Mini-reproductor | Mini-player | Controla la música desde cualquier pantalla sin abrir el reproductor. | Control playback from any screen without opening the player. | released | false |
+| lyrics-translation | Traducción de letras | Lyrics translation | Traducción opcional con Google Translate, guardada en la base de datos local. | Optional Google Translate translation, cached in the local database. | released | false |
+| home | Inicio | Home | Recién añadido, mezclas generadas y estadísticas de escucha. | Recently added, generated mixes and listening statistics. | released | false |
+| discover | Descubrir | Discover | Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca. | A card deck with 30-second previews to rediscover your library. | released | false |
 | sort-orders | Siete órdenes | Seven sort orders | Ordena por título, fecha, álbum, artista o duración. | Sort by title, date added, album, artist or duration. | released | false |
 | device-scan | Escaneo del dispositivo | Device scan | Escanea el almacenamiento del dispositivo y permite excluir carpetas. | Scans device storage and lets you exclude folders. | released | false |
 | sleep-timer | Temporizador | Sleep timer | Pausa al final de la pista o tras un tiempo que elijas. | Stops at the end of the track or after a time you choose. | released | false |
@@ -79,6 +79,8 @@ characters. Update this table whenever a feature is added or changed.
 - Lyrics embedded in file tags, with timed and plain text display.
 - LRCLIB as an optional online fallback when the listener allows online
   lyrics; hits are cached in the database.
+- Optional lyrics translation with Google Translate (off by default), cached
+  in the database.
 
 ## Home and Discover
 
@@ -102,7 +104,9 @@ characters. Update this table whenever a feature is added or changed.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.
 - Audio: equalizer.
-- Privacy: no accounts, telemetry or tracking; the app works offline.
+- Privacy: no accounts, telemetry or tracking. The library and playback work
+  offline; online lyrics (LRCLIB) and lyrics translation (Google Translate)
+  are the only optional network features.
 - About: version, licenses and project links.
 
 ## Platforms

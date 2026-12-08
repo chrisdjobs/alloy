@@ -4,7 +4,7 @@ export const es = {
   meta: {
     title: 'Alloy — reproductor de música local y open source',
     description:
-      'Reproductor de música local para Android y Linux. Escanea tus carpetas, ordena tu biblioteca y escucha sin cuentas ni conexión. Open source y gratuito.',
+      'Reproductor de música local para Android y Linux. Escanea tus carpetas, ordena tu biblioteca y escucha sin cuentas ni anuncios. Open source y gratuito.',
   },
   nav: {
     features: 'Funciones',
@@ -15,10 +15,11 @@ export const es = {
   },
   hero: {
     eyebrow: 'Reproductor de música local',
-    title: 'Tu música. Tu dispositivo. Tus reglas.',
+    title: 'Música local. Letras incluidas. Cero cuentas.',
     subtitle:
-      'Alloy reproduce la música que ya tienes. Elige tus carpetas y ten tu biblioteca, tus listas y tus letras en el dispositivo. Sin cuentas, sin anuncios y sin conexión.',
+      'Reproduce tu biblioteca desde el dispositivo, con letras, ecualizador y tarjetas para compartir. Sin cuentas ni anuncios; internet solo para las letras: LRCLIB cuando faltan y traducción si la activas.',
     download: 'Descargar',
+    downloadOptions: 'Opciones de descarga',
     github: 'Ver en GitHub',
     mockupLabel: 'Captura de la app',
   },
@@ -65,11 +66,10 @@ export const es = {
   ],
   grid: {
     title: 'Todo lo que necesitas en un reproductor',
-    subtitle: 'Funciones reales, sin relleno.',
   },
   details: {
     title: 'Pequeños detalles',
-    subtitle: 'Lo que marca la diferencia cuando la usas a diario.',
+    subtitle: 'Temporizador, siete órdenes, tono del sistema y más.',
     items: [
       {
         title: 'Temporizador de sueño',
@@ -128,7 +128,7 @@ export const es = {
       {
         question: '¿Necesita internet?',
         answer:
-          'No. La biblioteca y la reproducción funcionan sin conexión. La única función opcional que usa internet son las letras online de LRCLIB, que puedes desactivar; las letras encontradas se guardan en tu base de datos local.',
+          'No para escuchar. La biblioteca y la reproducción funcionan sin conexión. Internet se usa solo para las letras: si una pista no trae letra, la app la busca en LRCLIB (puedes desactivarlo), y si activas la traducción, envía la letra a Google Translate. Las letras y traducciones encontradas se guardan en tu base de datos local.',
       },
       {
         question: '¿Es open source?',
@@ -137,23 +137,25 @@ export const es = {
       {
         question: '¿Qué permisos pide?',
         answer:
-          'Solo los necesarios: acceso a las carpetas de música que elijas para escanear y, en Android, permiso de notificaciones para mostrar los controles de reproducción.',
+          'Acceso a las carpetas de música que elijas para escanear, permiso de notificaciones para los controles de reproducción y acceso a internet para las funciones de letras (LRCLIB y traducción). Nada más.',
       },
     ],
   },
   privacy: {
     title: 'Privacidad por diseño',
     body:
-      'Sin cuentas, sin telemetría y sin tracking. Tu biblioteca, tus listas y tu historial se quedan en tu dispositivo.',
+      'Sin cuentas, sin telemetría y sin tracking. Tu biblioteca, tus listas y tu historial se quedan en tu dispositivo. Solo hay dos conexiones de red, y ambas se pueden desactivar: la búsqueda de letras en LRCLIB (activa por defecto) y la traducción con Google Translate (desactivada por defecto).',
     points: [
       'Sin cuentas ni registro.',
       'Sin telemetría ni anuncios.',
-      'Funciona sin conexión.',
-      'La única conexión opcional son las letras de LRCLIB.',
+      'Biblioteca y reproducción sin conexión.',
+      'LRCLIB busca letras que faltan; se puede desactivar.',
+      'Google Translate solo traduce si tú lo activas.',
+      'Letras y traducciones se guardan en tu dispositivo.',
     ],
   },
   footer: {
-    tagline: 'Música local, open source y sin distracciones.',
+    tagline: 'Reproductor de música local para Android y Linux.',
     repo: 'Código fuente',
     license: 'Licencia GPL-3.0',
     language: 'Idioma',
