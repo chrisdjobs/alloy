@@ -19,6 +19,13 @@ const { lang, content } = Astro.props;
 
 const released = features.filter((feature) => feature.status === 'released');
 const cards = released.filter((feature) => feature.featured);
+
+// Screenshot file names live outside the copy: showcase id -> capture name.
+const showcaseScreenshots: Record<string, string> = {
+  library: 'library',
+  playback: 'now_playing',
+  discover: 'discover',
+};
 ---
 
 <Layout lang={lang} content={content}>
@@ -32,6 +39,7 @@ const cards = released.filter((feature) => feature.featured);
         body={showcase.body}
         bullets={showcase.bullets}
         mockupLabel={showcase.mockupLabel}
+        screenshot={showcaseScreenshots[showcase.id] ?? ''}
         reverse={index % 2 === 1}
       />
     ))

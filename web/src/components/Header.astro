@@ -1,6 +1,6 @@
 ---
 import { site } from '../config/site';
-import { localePaths, otherLocale } from '../i18n';
+import { localeHref, localePaths, otherLocale } from '../i18n';
 import type { Dictionary, Lang } from '../i18n/types';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 
 const { lang, content } = Astro.props;
 const altLang = otherLocale(lang);
-const altPath = localePaths[altLang];
+const altPath = localeHref(altLang);
 const altName = altLang === 'en' ? 'English' : 'Español';
 ---
 

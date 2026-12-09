@@ -61,7 +61,7 @@ export const es = {
         'Descubrir con previews de 30 segundos',
         'Tarjetas para compartir con letras',
       ],
-      mockupLabel: 'Captura de Inicio',
+      mockupLabel: 'Captura de Descubrir',
     },
   ],
   grid: {

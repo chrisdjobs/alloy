@@ -1,6 +1,6 @@
 ---
 import { site } from '../config/site';
-import { localePaths, otherLocale } from '../i18n';
+import { localeHref, localePaths, otherLocale } from '../i18n';
 import type { Dictionary, Lang } from '../i18n/types';
 
 interface Props {
@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
         </div>
         <div class="space-y-3">
           <a
-            href={localePaths[altLang]}
+            href={localeHref(altLang)}
             hreflang={altLang}
             lang={altLang}
             class="block text-sm text-muted transition-colors hover:text-text"

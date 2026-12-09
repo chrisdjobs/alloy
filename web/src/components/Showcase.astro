@@ -1,5 +1,5 @@
 ---
-import TbdPlaceholder from './TbdPlaceholder.astro';
+import PhoneFrame from './PhoneFrame.astro';
 
 interface Props {
   eyebrow: string;
@@ -7,10 +7,11 @@ interface Props {
   body: string;
   bullets: string[];
   mockupLabel: string;
+  screenshot: string;
   reverse?: boolean;
 }
 
-const { eyebrow, title, body, bullets, mockupLabel, reverse = false } = Astro.props;
+const { eyebrow, title, body, bullets, mockupLabel, screenshot, reverse = false } = Astro.props;
 ---
 
 <section class="border-t border-line/60">
@@ -45,9 +46,7 @@ const { eyebrow, title, body, bullets, mockupLabel, reverse = false } = Astro.pr
         reverse ? 'lg:order-1 lg:justify-start' : 'lg:order-2 lg:justify-end',
       ]}
     >
-      <div class="w-[220px] sm:w-[260px]">
-        <TbdPlaceholder label={mockupLabel} />
-      </div>
+      <PhoneFrame screenshot={screenshot} alt={mockupLabel} />
     </div>
   </div>
 </section>

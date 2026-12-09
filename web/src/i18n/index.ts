@@ -11,6 +11,10 @@ export const localePaths: Record<Lang, string> = {
   en: '/en/',
 };
 
+// Language toggles carry an explicit override so the other locale is reachable
+// even when the browser's Accept-Language points back to the current one.
+export const localeHref = (lang: Lang): string => (lang === 'es' ? '/?lang=es' : '/en/');
+
 export const localeFromPath = (pathname: string): Lang =>
   pathname.startsWith('/en') ? 'en' : 'es';
 

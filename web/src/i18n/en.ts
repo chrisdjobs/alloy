@@ -61,7 +61,7 @@ export const en = {
         'Discover with 30-second previews',
         'Share cards with lyrics',
       ],
-      mockupLabel: 'Home screenshot',
+      mockupLabel: 'Discover screenshot',
     },
   ],
   grid: {
