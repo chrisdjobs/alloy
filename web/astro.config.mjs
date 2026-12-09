@@ -17,7 +17,9 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
-  adapter: vercel(),
+  // Enable Vercel's Image Optimization API so astro:assets `/_image` requests
+  // work in production (they 500 without it) while keeping avif/webp + srcset.
+  adapter: vercel({ imageService: true }),
   integrations: [
     // On-demand locale pages are not prerendered, so list them explicitly.
     sitemap({
