@@ -68,6 +68,8 @@ final class AppIconSet {
     required this.details,
     required this.sleepTimer,
     required this.speed,
+    required this.pin,
+    required this.select,
   });
 
   /// Library destination.
@@ -249,6 +251,12 @@ final class AppIconSet {
 
   /// Playback speed.
   final IconData speed;
+
+  /// Keeps an item on top of its section.
+  final IconData pin;
+
+  /// Marks an item in the selection mode.
+  final IconData select;
 }
 
 /// Single swap point for functional icons.
@@ -437,6 +445,12 @@ abstract final class AppIcons {
   /// Playback speed (Lucide).
   static const IconData speed = LucideIcons.gauge;
 
+  /// Keeps an item on top of its section (Lucide).
+  static const IconData pin = LucideIcons.pin;
+
+  /// Marks an item in the selection mode (Lucide).
+  static const IconData select = LucideIcons.squareCheck;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -499,6 +513,8 @@ abstract final class AppIcons {
     details: AppIcons.details,
     sleepTimer: AppIcons.sleepTimer,
     speed: AppIcons.speed,
+    pin: AppIcons.pin,
+    select: AppIcons.select,
   );
 
   /// Material pack.
@@ -563,5 +579,7 @@ abstract final class AppIcons {
     details: Icons.info_outline_rounded,
     sleepTimer: Icons.bedtime_outlined,
     speed: Icons.speed_rounded,
+    pin: Icons.push_pin_outlined,
+    select: Icons.check_box_outlined,
   );
 }

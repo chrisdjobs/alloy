@@ -177,6 +177,7 @@ final class LocalMusicSource implements MusicSource {
       isFavorite: row.isFavorite,
       isHiddenFromLibrary: row.isHiddenFromLibrary,
       isHiddenFromStatistics: row.isHiddenFromStatistics,
+      isPinned: row.isPinned,
     );
   }
 }

@@ -1,11 +1,17 @@
 import 'package:alloy/features/library/domain/album.dart';
+import 'package:alloy/features/library/presentation/library_notifier.dart';
+import 'package:alloy/features/library/presentation/library_selection_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Grid of the albums in the library.
+///
+/// Covers carry no options menu: a tap opens the album, a long press marks it
+/// and the selection header offers its actions.
 class AlbumGrid extends StatelessWidget {
   /// Creates the grid.
   const new({
@@ -60,7 +66,7 @@ class AlbumGrid extends StatelessWidget {
   }
 }
 
-class _AlbumTile extends StatelessWidget {
+class _AlbumTile extends ConsumerWidget {
   const new({
     required this.album,
     required this.coverSize,
@@ -74,45 +80,67 @@ class _AlbumTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
+    final selected = ref.watch(
+      librarySelectionProvider.select(
+        (sections) =>
+            sections[LibraryTab.albums]?.selected.contains(album.id) ?? false,
+      ),
+    );
+    final selecting = ref.watch(
+      librarySelectionProvider.select(
+        (sections) => sections[LibraryTab.albums]?.selected.isNotEmpty ?? false,
+      ),
+    );
+    final notifier = ref.read(librarySelectionProvider.notifier);
+    void toggle() => notifier.toggleSelection(LibraryTab.albums, album.id);
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadii.card,
-      splashFactory: NoSplash.splashFactory,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ArtworkImage(artworkRef: album.artworkRef, size: coverSize),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            album.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.trackTitle.copyWith(
-              color: current ? accent : AppColors.textPrimary,
-            ),
-          ),
-          if (album.artist != null)
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: selected
+            ? accent.withValues(alpha: AppColors.selectionTint)
+            : Colors.transparent,
+        borderRadius: AppRadii.card,
+      ),
+      child: InkWell(
+        onTap: selecting ? toggle : onTap,
+        onLongPress: toggle,
+        borderRadius: AppRadii.card,
+        splashFactory: NoSplash.splashFactory,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ArtworkImage(artworkRef: album.artworkRef, size: coverSize),
+            const SizedBox(height: AppSpacing.sm),
             Text(
-              album.artist!,
+              album.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.trackTitle.copyWith(
+                color: current ? accent : AppColors.textPrimary,
+              ),
+            ),
+            if (album.artist != null)
+              Text(
+                album.artist!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.trackArtist.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            Text(
+              l10n.trackCount(album.trackCount),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.trackArtist.copyWith(
-                color: AppColors.textSecondary,
+                color: AppColors.textMuted,
               ),
             ),
-          Text(
-            l10n.trackCount(album.trackCount),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.trackArtist.copyWith(
-              color: AppColors.textMuted,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

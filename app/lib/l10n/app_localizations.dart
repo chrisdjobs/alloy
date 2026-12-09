@@ -1965,6 +1965,66 @@ abstract class AppLocalizations {
   /// **'Delete \"{title}\" from this device? This cannot be undone.'**
   String deleteFromPhoneConfirm(String title);
 
+  /// Menu action that keeps an item on top of its library section
+  ///
+  /// In en, this message translates to:
+  /// **'Pin on top'**
+  String get pinOnTop;
+
+  /// Artist menu action that opens the artist editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit artist'**
+  String get editArtist;
+
+  /// Album menu action that opens the album editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit album'**
+  String get editAlbum;
+
+  /// Menu action that marks an item in the selection mode
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// Selection action that marks every item of the current section
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// Number of items marked in the selection mode
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
+  String selectedCount(int count);
+
+  /// Selection action that marks every item of the current section; short so it fits the header
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// Confirmation before deleting every track of an artist
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete the track of \"{name}\" from this device? This cannot be undone.} other{Delete all {count} tracks of \"{name}\" from this device? This cannot be undone.}}'**
+  String deleteArtistConfirm(int count, String name);
+
+  /// Confirmation before deleting every track of an album
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete the track of \"{title}\" from this device? This cannot be undone.} other{Delete all {count} tracks of \"{title}\" from this device? This cannot be undone.}}'**
+  String deleteAlbumConfirm(int count, String title);
+
+  /// Confirmation before deleting the tracks marked in the selection mode
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete this track from this device? This cannot be undone.} other{Delete these {count} tracks from this device? This cannot be undone.}}'**
+  String deleteSelectionConfirm(int count);
+
   /// Leaves the onboarding from the intermediate screens
   ///
   /// In en, this message translates to:

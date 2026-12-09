@@ -227,6 +227,72 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> updateArtist(Artist artist, String newName) async {
+    try {
+      await database.transaction(() async {
+        final rows = await database.select(database.tracks).get();
+        for (final row in rows) {
+          final name = row.artist;
+          if (name == null || artistKey(name) != artist.id) continue;
+          await (database.update(database.tracks)
+                ..where((track) => track.id.equals(row.id)))
+              .write(TracksCompanion(artist: Value(newName)));
+        }
+      });
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the artist changes',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> updateAlbum(
+    Album album, {
+    required String title,
+    String? albumArtist,
+    String? genre,
+    int? year,
+  }) async {
+    try {
+      await database.transaction(() async {
+        final rows = await database.select(database.tracks).get();
+        for (final row in rows) {
+          final rowTitle = row.album;
+          if (rowTitle == null ||
+              albumKey(artist: row.artist, title: rowTitle) != album.id) {
+            continue;
+          }
+          await (database.update(
+            database.tracks,
+          )..where((track) => track.id.equals(row.id))).write(
+            TracksCompanion(
+              album: Value(title),
+              albumArtist: Value(albumArtist),
+              genre: Value(genre),
+              year: Value(year),
+            ),
+          );
+        }
+      });
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the album changes',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref) async {
     try {
       await (database.update(database.tracks)
@@ -279,6 +345,24 @@ final class LibraryRepositoryImpl implements LibraryRepository {
       return Err(
         Failure.io(
           message: 'Could not save the track statistics visibility',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> setTrackPinned(String trackId, bool pinned) async {
+    try {
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(trackId)))
+          .write(TracksCompanion(isPinned: Value(pinned)));
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not save the pinned track',
           cause: error,
           stackTrace: stackTrace,
         ),

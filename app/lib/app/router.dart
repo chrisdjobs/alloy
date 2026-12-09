@@ -7,7 +7,11 @@ import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
 import 'package:alloy/features/home/presentation/top_played_screen.dart';
+import 'package:alloy/features/library/domain/album.dart';
+import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/library/presentation/album_edit_screen.dart';
+import 'package:alloy/features/library/presentation/artist_edit_screen.dart';
 import 'package:alloy/features/library/presentation/duplicates_screen.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_screen.dart';
@@ -89,6 +93,20 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
         path: '/track-edit',
         builder: (context, state) => switch (state.extra) {
           final Track track => TrackEditScreen(track: track),
+          _ => const Scaffold(),
+        },
+      ),
+      GoRoute(
+        path: '/artist-edit',
+        builder: (context, state) => switch (state.extra) {
+          final Artist artist => ArtistEditScreen(artist: artist),
+          _ => const Scaffold(),
+        },
+      ),
+      GoRoute(
+        path: '/album-edit',
+        builder: (context, state) => switch (state.extra) {
+          final Album album => AlbumEditScreen(album: album),
           _ => const Scaffold(),
         },
       ),

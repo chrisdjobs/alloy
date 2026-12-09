@@ -55,6 +55,22 @@ abstract interface class LibraryRepository
   /// artwork and history stay as they were.
   Future<Result<void>> updateTrack(Track track);
 
+  /// Renames [artist] across every track credited to it.
+  ///
+  /// Artists are derived from the tracks, so the change lives on the tracks.
+  Future<Result<void>> updateArtist(Artist artist, String newName);
+
+  /// Stores the editable fields of [album] on every one of its tracks.
+  ///
+  /// Albums are derived from the tracks, so the change lives on the tracks.
+  Future<Result<void>> updateAlbum(
+    Album album, {
+    required String title,
+    String? albumArtist,
+    String? genre,
+    int? year,
+  });
+
   /// Stores [ref] as the cover of [trackId], replacing the embedded one.
   ///
   /// The picked image lives in the app; the audio file is never rewritten and
@@ -75,6 +91,11 @@ abstract interface class LibraryRepository
     String trackId,
     bool hidden,
   );
+
+  /// Pins or unpins [trackId] on top of the tracks list.
+  ///
+  /// The flag lives on the track row, so a rescan keeps it.
+  Future<Result<void>> setTrackPinned(String trackId, bool pinned);
 
   /// Emits the distinct artists of the stored tracks, sorted by name.
   Stream<List<Artist>> artistsStream();

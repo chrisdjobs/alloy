@@ -97,6 +97,43 @@ final class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<Result<void>> updateArtist(Artist artist, String newName) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.artist != null && artistKey(existing.artist!) == artist.id)
+          existing.copyWith(artist: newName)
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> updateAlbum(
+    Album album, {
+    required String title,
+    String? albumArtist,
+    String? genre,
+    int? year,
+  }) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.album != null &&
+            albumKey(artist: existing.artist, title: existing.album!) ==
+                album.id)
+          existing.copyWith(
+            album: title,
+            albumArtist: albumArtist,
+            genre: genre,
+            year: year,
+          )
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
   Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref) async {
     emitTracks([
       for (final existing in tracks)
@@ -132,6 +169,18 @@ final class FakeLibraryRepository implements LibraryRepository {
       for (final existing in tracks)
         if (existing.id == trackId)
           existing.copyWith(isHiddenFromStatistics: hidden)
+        else
+          existing,
+    ]);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setTrackPinned(String trackId, bool pinned) async {
+    emitTracks([
+      for (final existing in tracks)
+        if (existing.id == trackId)
+          existing.copyWith(isPinned: pinned)
         else
           existing,
     ]);

@@ -31,6 +31,8 @@ CREATE TABLE tracks (
     -- The row, playlists and history stay, so unhiding restores the track.
     is_hidden_from_library BOOLEAN NOT NULL DEFAULT FALSE,
     is_hidden_from_statistics BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Pinned on top of the tracks list by the listener.
+    is_pinned BOOLEAN NOT NULL DEFAULT FALSE,
     date_added DATETIME NOT NULL DEFAULT (unixepoch()),
     UNIQUE (source_id, source_item_id)
 ) AS TrackRow;

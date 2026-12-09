@@ -7,6 +7,7 @@ import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
+import 'package:alloy/features/library/presentation/library_item_actions.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/ringtone_setter_provider.dart';
@@ -36,6 +37,9 @@ class TrackTile extends ConsumerWidget {
     this.showDuration = false,
     this.isCurrent = false,
     this.isPlaying = false,
+    this.isSelected = false,
+    this.onLongPress,
+    this.onSelect,
     super.key,
   });
 
@@ -63,74 +67,93 @@ class TrackTile extends ConsumerWidget {
   /// Whether the loaded track is playing; only read when [isCurrent].
   final bool isPlaying;
 
+  /// Whether the row is marked in the selection mode.
+  final bool isSelected;
+
+  /// Starts the selection mode on the row; null outside the library list.
+  final VoidCallback? onLongPress;
+
+  /// Marks the row when the select action of the menu is chosen.
+  final VoidCallback? onSelect;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accent = Theme.of(context).colorScheme.primary;
     final cover = leading ?? ArtworkImage(artworkRef: track.artworkRef);
 
-    return InkWell(
-      onTap: onTap,
-      splashFactory: NoSplash.splashFactory,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        child: SizedBox(
-          height: AppSizing.trackRow,
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: AppRadii.artwork,
-                child: Stack(
-                  children: [
-                    cover,
-                    if (isCurrent)
-                      Positioned.fill(
-                        child: _PlayingIndicator(playing: isPlaying),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      track.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.trackTitle.copyWith(
-                        color: isCurrent ? accent : AppColors.textPrimary,
-                      ),
-                    ),
-                    if (track.artist != null)
-                      Text(
-                        track.artist!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.trackArtist.copyWith(
-                          color: AppColors.textSecondary,
+    return ColoredBox(
+      color: isSelected
+          ? accent.withValues(alpha: AppColors.selectionTint)
+          : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        splashFactory: NoSplash.splashFactory,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: SizedBox(
+            height: AppSizing.trackRow,
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: AppRadii.artwork,
+                  child: Stack(
+                    children: [
+                      cover,
+                      if (isCurrent)
+                        Positioned.fill(
+                          child: _PlayingIndicator(playing: isPlaying),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              if (showDuration)
-                Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  child: Text(
-                    formatTrackDuration(track.duration),
-                    style: AppTextStyles.trackArtist.copyWith(
-                      color: AppColors.textSecondary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    ],
                   ),
                 ),
-              TrackOptionsMenu(
-                track: track,
-                onSelected: (action) => _onAction(context, ref, action),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        track.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.trackTitle.copyWith(
+                          color: isCurrent ? accent : AppColors.textPrimary,
+                        ),
+                      ),
+                      if (track.artist != null)
+                        Text(
+                          track.artist!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.trackArtist.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (showDuration)
+                  Padding(
+                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    child: Text(
+                      formatTrackDuration(track.duration),
+                      style: AppTextStyles.trackArtist.copyWith(
+                        color: AppColors.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                if (isSelected)
+                  const SizedBox(width: kMinInteractiveDimension)
+                else
+                  TrackOptionsMenu(
+                    track: track,
+                    showSelect: onSelect != null,
+                    onSelected: (action) => _onAction(context, ref, action),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -170,7 +193,24 @@ class TrackTile extends ConsumerWidget {
         unawaited(_setHidden(context, ref, l10n, library: true));
       case TrackMenuAction.hideFromStatistics:
         unawaited(_setHidden(context, ref, l10n, library: false));
+      case TrackMenuAction.pinOnTop:
+        unawaited(_togglePin(context, ref, l10n));
+      case TrackMenuAction.select:
+        onSelect?.call();
     }
+  }
+
+  /// Pins or unpins the track; the list moves it to the top.
+  Future<void> _togglePin(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final toast = AppToast.of(context, ref);
+    final result = await ref
+        .read(libraryRepositoryProvider)
+        .setTrackPinned(track.id, !track.isPinned);
+    if (result.failureOrNull != null) await toast.show(l10n.error);
   }
 
   /// Hides or shows the track in the library browse or the statistics.
@@ -269,39 +309,13 @@ class TrackTile extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
-  ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteFromPhone),
-        content: Text(
-          l10n.deleteFromPhoneConfirm(track.title),
-          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: AppColors.onAccent,
-            ),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+  ) {
+    return confirmDeleteTracks(
+      context,
+      ref,
+      tracks: [track],
+      message: l10n.deleteFromPhoneConfirm(track.title),
     );
-    if (confirmed != true || !context.mounted) return;
-    final toast = AppToast.of(context, ref);
-    final result = await ref.read(libraryRepositoryProvider).deleteTracks([
-      track,
-    ]);
-    if (result.failureOrNull != null) {
-      await toast.show(l10n.error);
-    }
   }
 }
 

@@ -14,6 +14,7 @@ class NowPlayingActions extends StatelessWidget {
     required this.actions,
     required this.isFavorite,
     required this.onAction,
+    required this.accent,
     this.lyricsSelected = false,
     this.onShare,
     this.onLyrics,
@@ -42,6 +43,9 @@ class NowPlayingActions extends StatelessWidget {
   /// Opens the playback queue.
   final VoidCallback? onQueue;
 
+  /// Color for the show lyrics icon
+  final Color accent;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -63,6 +67,7 @@ class NowPlayingActions extends StatelessWidget {
           tooltip: l10n.lyrics,
           onPressed: onLyrics,
           selected: lyricsSelected,
+          accent: accent,
         ),
 
         Expanded(
@@ -89,17 +94,17 @@ class _Action extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.selected = false,
+    this.accent,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
   final bool selected;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-
     return Expanded(
       child: Center(
         child: IconButton(
@@ -114,7 +119,7 @@ class _Action extends StatelessWidget {
                 return AppColors.textMuted;
               }
               if (states.contains(WidgetState.selected)) {
-                return accent;
+                return accent ?? Theme.of(context).colorScheme.primary;
               }
               return AppColors.textSecondary;
             }),

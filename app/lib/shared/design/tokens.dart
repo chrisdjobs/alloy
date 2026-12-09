@@ -61,6 +61,12 @@ abstract final class AppColors {
   /// Not a color, but it belongs with the palette: Phase 6 derives gradients
   /// from artwork and must keep text readable (WCAG AA for normal text).
   static const double minCoverTextContrast = 4.5;
+
+  /// Opacity of the accent tint behind an item marked in the selection mode.
+  ///
+  /// The accent is user-changeable, so the tint is derived from the theme's
+  /// primary color instead of being a fixed value.
+  static const double selectionTint = 0.16;
 }
 
 /// Spacing scale in logical pixels.

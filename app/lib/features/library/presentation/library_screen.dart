@@ -4,12 +4,16 @@ import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/domain/track_sort.dart';
+import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/album_grid.dart';
 import 'package:alloy/features/library/presentation/album_screen.dart';
 import 'package:alloy/features/library/presentation/artist_list.dart';
 import 'package:alloy/features/library/presentation/artist_screen.dart';
+import 'package:alloy/features/library/presentation/library_item_actions.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_options_sheet.dart';
+import 'package:alloy/features/library/presentation/library_selection_header.dart';
+import 'package:alloy/features/library/presentation/library_selection_notifier.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
 import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:alloy/features/library/presentation/playlist_screen.dart';
@@ -168,6 +172,33 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final notifier = ref.read(libraryProvider.notifier);
     final library = tracks.value ?? const <Track>[];
     final detail = ref.watch(libraryOpenDetailProvider);
+    final selectedTab = ref.watch(libraryTabProvider);
+    final section =
+        ref.watch(librarySelectionProvider)[selectedTab] ??
+        const LibrarySectionState();
+    final selecting = section.selected.isNotEmpty;
+    final selectionTracks = selecting
+        ? _tracksOfTab(selectedTab, section.selected, library)
+        : const <Track>[];
+    final single = section.selected.length == 1;
+    final singleTrack = selecting && single && selectedTab == LibraryTab.tracks
+        ? _singleOf(library, section.selected, (track) => track.id)
+        : null;
+    final singleArtist =
+        selecting && single && selectedTab == LibraryTab.artists
+        ? _singleOf(
+            artistsFromTracks(library),
+            section.selected,
+            (artist) => artist.id,
+          )
+        : null;
+    final singleAlbum = selecting && single && selectedTab == LibraryTab.albums
+        ? _singleOf(
+            albumsFromTracks(library),
+            section.selected,
+            (album) => album.id,
+          )
+        : null;
 
     // Fresh key per visible content: the cross-fade keeps the old copy while
     // it fades out, and a repeated identity (tabs > detail > tabs > another
@@ -249,47 +280,71 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AlloyPageHeader(
-              title: l10n.libraryTitle,
-              actions: [
-                IconButton(
-                  onPressed: () => _showOptions(context),
-                  tooltip: l10n.libraryOptions,
-                  icon: Icon(context.icons.sort),
+            if (selecting)
+              LibrarySelectionHeader(
+                tab: selectedTab,
+                count: section.selected.length,
+                allFavorite:
+                    selectionTracks.isNotEmpty &&
+                    selectionTracks.every((track) => track.isFavorite),
+                track: singleTrack,
+                artist: singleArtist,
+                album: singleAlbum,
+                onAction: (action) => unawaited(
+                  _onSelectionAction(
+                    action,
+                    selectedTab,
+                    section.selected,
+                    library,
+                  ),
                 ),
-                IconButton(
-                  onPressed: () => context.push('/library/search'),
-                  tooltip: l10n.search,
-                  icon: Icon(context.icons.search),
-                ),
-                PopupMenuButton<_LibraryAction>(
-                  icon: Icon(context.icons.more),
-                  tooltip: l10n.moreOptions,
-                  onSelected: (action) {
-                    switch (action) {
-                      case _LibraryAction.rescan:
-                        unawaited(notifier.triggerScan());
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _LibraryAction.rescan,
-                      child: Row(
-                        children: [
-                          Icon(
-                            context.icons.refresh,
-                            size: 18,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(l10n.rescanLibrary),
-                        ],
+                onClose: () => ref
+                    .read(librarySelectionProvider.notifier)
+                    .clearSelection(selectedTab),
+                onSelectAll: () => _selectAll(selectedTab, library),
+              )
+            else
+              AlloyPageHeader(
+                title: l10n.libraryTitle,
+                actions: [
+                  IconButton(
+                    onPressed: () => _showOptions(context),
+                    tooltip: l10n.libraryOptions,
+                    icon: Icon(context.icons.sort),
+                  ),
+                  IconButton(
+                    onPressed: () => context.push('/library/search'),
+                    tooltip: l10n.search,
+                    icon: Icon(context.icons.search),
+                  ),
+                  PopupMenuButton<_LibraryAction>(
+                    icon: Icon(context.icons.more),
+                    tooltip: l10n.moreOptions,
+                    onSelected: (action) {
+                      switch (action) {
+                        case _LibraryAction.rescan:
+                          unawaited(notifier.triggerScan());
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: _LibraryAction.rescan,
+                        child: Row(
+                          children: [
+                            Icon(
+                              context.icons.refresh,
+                              size: 18,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(l10n.rescanLibrary),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    ],
+                  ),
+                ],
+              ),
             TabBar(
               controller: _tabController,
               isScrollable: true,
@@ -387,12 +442,26 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   }
 
   Widget _trackList(List<Track> sorted, LibraryViewOptions options) {
+    // Pinned tracks sit on top of the list; the chosen order survives below
+    // them.
+    final ordered = [
+      for (final track in sorted)
+        if (track.isPinned) track,
+      for (final track in sorted)
+        if (!track.isPinned) track,
+    ];
+    final selectedIds = ref.watch(
+      librarySelectionProvider.select(
+        (sections) => sections[LibraryTab.tracks]?.selected ?? const <String>{},
+      ),
+    );
+
     return AlphabeticalScrollbar<Track>(
       controller: _trackController,
-      items: sorted,
+      items: ordered,
       initialOf: (track) => track.title,
       child: LibraryTrackList(
-        tracks: sorted,
+        tracks: ordered,
         onPlay: widget.onPlay,
         onShuffleAll: widget.onShuffleAll,
         onPlayNext: widget.onPlayNext,
@@ -401,8 +470,271 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         showDuration: options.showDuration,
         currentTrackId: widget.currentTrackId,
         isPlaying: widget.isPlaying,
+        selectedIds: selectedIds,
+        onToggleSelection: (track) => ref
+            .read(librarySelectionProvider.notifier)
+            .toggleSelection(LibraryTab.tracks, track.id),
       ),
     );
+  }
+
+  /// Marks every item of [tab] in the selection mode.
+  void _selectAll(LibraryTab tab, List<Track> library) {
+    ref
+        .read(librarySelectionProvider.notifier)
+        .selectAll(tab, _idsOfTab(tab, library));
+  }
+
+  /// Runs the action chosen in the selection header.
+  Future<void> _onSelectionAction(
+    LibrarySelectionAction action,
+    LibraryTab tab,
+    Set<String> selected,
+    List<Track> library,
+  ) async {
+    final tracks = _tracksOfTab(tab, selected, library);
+    if (tracks.isEmpty) return;
+
+    switch (action) {
+      case LibrarySelectionAction.play:
+        widget.onPlay(tracks, 0);
+      case LibrarySelectionAction.playNext:
+        // Inserted one by one after the current track, so walking backwards
+        // keeps the list order.
+        tracks.reversed.forEach(widget.onPlayNext);
+      case LibrarySelectionAction.addToQueue:
+        tracks.forEach(widget.onAddToQueue);
+      case LibrarySelectionAction.addToPlaylist:
+        unawaited(showTracksAddToPlaylistSheet(context, tracks));
+      case LibrarySelectionAction.toggleFavorite:
+        await _toggleFavorite(tracks);
+      case LibrarySelectionAction.viewArtist:
+        _viewArtistOfSelection(tab, selected, library);
+      case LibrarySelectionAction.viewAlbum:
+        _viewAlbumOfSelection(selected, library);
+      case LibrarySelectionAction.edit:
+        _editSelection(tab, selected, library);
+      case LibrarySelectionAction.hideFromStatistics:
+        await hideTracks(context, ref, tracks, library: false);
+      case LibrarySelectionAction.hideFromLibrary:
+        await hideTracks(context, ref, tracks, library: true);
+      case LibrarySelectionAction.pinOnTop:
+        await _pinSelection(tab, selected, tracks);
+      case LibrarySelectionAction.delete:
+        await _deleteSelection(tab, selected, library);
+    }
+  }
+
+  /// Marks or unmarks every marked track as favorite, as a group.
+  Future<void> _toggleFavorite(List<Track> tracks) async {
+    final favorite = !tracks.every((track) => track.isFavorite);
+    final notifier = ref.read(playlistsProvider.notifier);
+    for (final track in tracks) {
+      if (track.isFavorite == favorite) continue;
+      await notifier.toggleFavorite(track.id);
+    }
+  }
+
+  /// Pins or unpins the marked items on top of their section.
+  Future<void> _pinSelection(
+    LibraryTab tab,
+    Set<String> selected,
+    List<Track> tracks,
+  ) async {
+    if (tab == LibraryTab.tracks) {
+      final pin = !tracks.every((track) => track.isPinned);
+      final repository = ref.read(libraryRepositoryProvider);
+      for (final track in tracks) {
+        await repository.setTrackPinned(track.id, pin);
+      }
+      return;
+    }
+    final notifier = ref.read(librarySelectionProvider.notifier);
+    final pin = !selected.every((id) => notifier.isPinned(tab, id));
+    notifier.setPinned(tab, selected, pin);
+  }
+
+  /// Opens the artist behind the single marked album or track.
+  void _viewArtistOfSelection(
+    LibraryTab tab,
+    Set<String> selected,
+    List<Track> library,
+  ) {
+    final name = switch (tab) {
+      LibraryTab.tracks => _singleOf(
+        library,
+        selected,
+        (track) => track.id,
+      )?.artist,
+      LibraryTab.albums => _singleOf(
+        albumsFromTracks(library),
+        selected,
+        (album) => album.id,
+      )?.artist,
+      _ => null,
+    }?.trim();
+    if (name == null || name.isEmpty) return;
+
+    final id = artistKey(name);
+    for (final artist in artistsFromTracks(library)) {
+      if (artist.id == id) {
+        _openArtist(artist);
+        return;
+      }
+    }
+  }
+
+  /// Opens the album behind the single marked track.
+  void _viewAlbumOfSelection(Set<String> selected, List<Track> library) {
+    final track = _singleOf(library, selected, (track) => track.id);
+    final title = track?.album?.trim();
+    if (title == null || title.isEmpty) return;
+
+    final id = albumKey(artist: track!.artist, title: title);
+    for (final album in albumsFromTracks(library)) {
+      if (album.id == id) {
+        _openAlbum(album);
+        return;
+      }
+    }
+  }
+
+  /// Opens the editor of the single marked item.
+  void _editSelection(
+    LibraryTab tab,
+    Set<String> selected,
+    List<Track> library,
+  ) {
+    switch (tab) {
+      case LibraryTab.tracks:
+        final track = _singleOf(library, selected, (track) => track.id);
+        if (track != null) unawaited(context.push('/track-edit', extra: track));
+      case LibraryTab.artists:
+        final artist = _singleOf(
+          artistsFromTracks(library),
+          selected,
+          (artist) => artist.id,
+        );
+        if (artist != null) {
+          unawaited(context.push('/artist-edit', extra: artist));
+        }
+      case LibraryTab.albums:
+        final album = _singleOf(
+          albumsFromTracks(library),
+          selected,
+          (album) => album.id,
+        );
+        if (album != null) unawaited(context.push('/album-edit', extra: album));
+      case LibraryTab.playlists:
+        break;
+    }
+  }
+
+  /// Asks for confirmation and deletes the tracks of the marked items.
+  Future<void> _deleteSelection(
+    LibraryTab tab,
+    Set<String> selected,
+    List<Track> library,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final tracks = _tracksOfTab(tab, selected, library);
+    if (tracks.isEmpty) return;
+
+    final deleted = await confirmDeleteTracks(
+      context,
+      ref,
+      tracks: tracks,
+      message: _deleteMessage(l10n, tab, selected, library, tracks.length),
+    );
+    if (deleted && mounted) {
+      ref.read(librarySelectionProvider.notifier).clearSelection(tab);
+    }
+  }
+
+  /// Confirmation body for the marked items of [tab].
+  String _deleteMessage(
+    AppLocalizations l10n,
+    LibraryTab tab,
+    Set<String> selected,
+    List<Track> library,
+    int count,
+  ) {
+    if (selected.length == 1) {
+      switch (tab) {
+        case LibraryTab.artists:
+          final artist = _singleOf(
+            artistsFromTracks(library),
+            selected,
+            (artist) => artist.id,
+          );
+          if (artist != null) {
+            return l10n.deleteArtistConfirm(count, artist.name);
+          }
+        case LibraryTab.albums:
+          final album = _singleOf(
+            albumsFromTracks(library),
+            selected,
+            (album) => album.id,
+          );
+          if (album != null) {
+            return l10n.deleteAlbumConfirm(count, album.title);
+          }
+        case LibraryTab.tracks:
+        case LibraryTab.playlists:
+          break;
+      }
+    }
+    return l10n.deleteSelectionConfirm(count);
+  }
+
+  /// The only item of [items] marked in [selected], when exactly one is.
+  T? _singleOf<T>(
+    List<T> items,
+    Set<String> selected,
+    String Function(T) idOf,
+  ) {
+    if (selected.length != 1) return null;
+    for (final item in items) {
+      if (selected.contains(idOf(item))) return item;
+    }
+    return null;
+  }
+
+  /// Ids of every item shown by [tab].
+  List<String> _idsOfTab(LibraryTab tab, List<Track> library) {
+    return switch (tab) {
+      LibraryTab.tracks => [for (final track in library) track.id],
+      LibraryTab.artists => [
+        for (final artist in artistsFromTracks(library)) artist.id,
+      ],
+      LibraryTab.albums => [
+        for (final album in albumsFromTracks(library)) album.id,
+      ],
+      LibraryTab.playlists => const [],
+    };
+  }
+
+  /// Tracks behind the marked ids of [tab].
+  List<Track> _tracksOfTab(
+    LibraryTab tab,
+    Set<String> ids,
+    List<Track> library,
+  ) {
+    return switch (tab) {
+      LibraryTab.tracks => [
+        for (final track in library)
+          if (ids.contains(track.id)) track,
+      ],
+      LibraryTab.artists => [
+        for (final artist in artistsFromTracks(library))
+          if (ids.contains(artist.id)) ...artistTracks(library, artist),
+      ],
+      LibraryTab.albums => [
+        for (final album in albumsFromTracks(library))
+          if (ids.contains(album.id)) ...albumTracks(library, album),
+      ],
+      LibraryTab.playlists => const <Track>[],
+    };
   }
 }
 
@@ -451,7 +783,7 @@ void _showOptions(BuildContext context) {
   );
 }
 
-class _ArtistsBody extends StatelessWidget {
+class _ArtistsBody extends ConsumerWidget {
   const new({
     required this.tracks,
     required this.onOpen,
@@ -463,15 +795,26 @@ class _ArtistsBody extends StatelessWidget {
   final ScrollController controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pinned = ref.watch(
+      librarySelectionProvider.select(
+        (sections) => sections[LibraryTab.artists]?.pinned ?? const <String>{},
+      ),
+    );
     final artists = artistsFromTracks(tracks);
     if (artists.isEmpty) return const _NothingHere();
+    final ordered = [
+      for (final artist in artists)
+        if (pinned.contains(artist.id)) artist,
+      for (final artist in artists)
+        if (!pinned.contains(artist.id)) artist,
+    ];
     return AlphabeticalScrollbar<Artist>(
       controller: controller,
-      items: artists,
+      items: ordered,
       initialOf: (artist) => artist.name,
       child: ArtistList(
-        artists: artists,
+        artists: ordered,
         onOpen: onOpen,
         controller: controller,
       ),
@@ -479,7 +822,7 @@ class _ArtistsBody extends StatelessWidget {
   }
 }
 
-class _AlbumsBody extends StatelessWidget {
+class _AlbumsBody extends ConsumerWidget {
   const new({
     required this.tracks,
     required this.onOpen,
@@ -491,14 +834,25 @@ class _AlbumsBody extends StatelessWidget {
   final ScrollController controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pinned = ref.watch(
+      librarySelectionProvider.select(
+        (sections) => sections[LibraryTab.albums]?.pinned ?? const <String>{},
+      ),
+    );
     final albums = albumsFromTracks(tracks);
     if (albums.isEmpty) return const _NothingHere();
+    final ordered = [
+      for (final album in albums)
+        if (pinned.contains(album.id)) album,
+      for (final album in albums)
+        if (!pinned.contains(album.id)) album,
+    ];
     return AlphabeticalScrollbar<Album>(
       controller: controller,
-      items: albums,
+      items: ordered,
       initialOf: (album) => album.title,
-      child: AlbumGrid(albums: albums, onOpen: onOpen, controller: controller),
+      child: AlbumGrid(albums: ordered, onOpen: onOpen, controller: controller),
     );
   }
 }

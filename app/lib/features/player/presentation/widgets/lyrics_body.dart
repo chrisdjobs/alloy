@@ -28,10 +28,13 @@ const double _edgeFade = 0.14;
 /// empty state offers the ways to add lyrics later.
 class LyricsBody extends ConsumerWidget {
   /// Creates the body for [track].
-  const new({required this.track, super.key});
+  const new({required this.track, required this.accent, super.key});
 
   /// Track whose lyrics are shown.
   final Track track;
+
+  ///Color for the marked lyric
+  final Color accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,6 +55,7 @@ class LyricsBody extends ConsumerWidget {
         lines: lyrics.synced,
         currentLine: session.currentLine,
         translate: translate,
+        accent: accent,
         translating: translate && session.translating,
         error: translate ? session.error : null,
         onRetry: translate && session.error != null
@@ -111,6 +115,7 @@ class _SyncedLyrics extends StatefulWidget {
     required this.translate,
     required this.translating,
     required this.onLineTap,
+    required this.accent,
     this.error,
     this.onRetry,
   });
@@ -133,6 +138,8 @@ class _SyncedLyrics extends StatefulWidget {
 
   /// Seeks playback to the tapped line.
   final ValueChanged<LyricLine> onLineTap;
+
+  final Color accent;
 
   @override
   State<_SyncedLyrics> createState() => _SyncedLyricsState();
@@ -311,6 +318,7 @@ class _SyncedLyricsState extends State<_SyncedLyrics> {
                               line: widget.lines[index],
                               current: index == widget.currentLine,
                               translate: widget.translate,
+                              accent: widget.accent,
                               onTap: () =>
                                   _onLineTap(index, widget.lines[index]),
                             ),
@@ -337,6 +345,7 @@ class _LyricLineTile extends StatelessWidget {
     required this.current,
     required this.translate,
     required this.onTap,
+    required this.accent,
     super.key,
   });
 
@@ -344,11 +353,10 @@ class _LyricLineTile extends StatelessWidget {
   final bool current;
   final bool translate;
   final VoidCallback onTap;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,

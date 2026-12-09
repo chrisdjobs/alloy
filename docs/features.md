@@ -31,8 +31,10 @@ characters. Update this table whenever a feature is added or changed.
 | sort-orders | Siete órdenes | Seven sort orders | Ordena por título, fecha, álbum, artista o duración. | Sort by title, date added, album, artist or duration. | released | false |
 | device-scan | Escaneo del dispositivo | Device scan | Escanea el almacenamiento del dispositivo y permite excluir carpetas. | Scans device storage and lets you exclude folders. | released | false |
 | sleep-timer | Temporizador | Sleep timer | Pausa al final de la pista o tras un tiempo que elijas. | Stops at the end of the track or after a time you choose. | released | false |
-| track-editor | Editor de metadatos | Metadata editor | Edita los campos de una pista y su carátula. | Edits a track's fields and its cover. | released | false |
-| hide-track | Ocultar pistas | Hide tracks | Oculta una pista de la biblioteca o de las estadísticas sin borrarla. | Hides a track from the library or statistics without deleting it. | released | false |
+| track-editor | Editor de metadatos | Metadata editor | Edita una pista y su carátula, el nombre de un artista o los campos de un álbum. | Edits a track and its cover, an artist name or an album's fields. | released | false |
+| library-menus | Menús de biblioteca | Library menus | Opciones por pista, artista y álbum: reproducir, encolar, ocultar, fijar, editar o borrar. | Per-track, artist and album options: play, queue, hide, pin, edit or delete. | released | false |
+| multi-select | Selección múltiple | Multi-select | Mantén pulsado para marcar pistas, artistas o álbumes; selecciona todo y bórralos juntos. | Long-press to mark tracks, artists or albums; select all and delete them together. | released | false |
+| hide-track | Ocultar pistas | Hide tracks | Oculta pistas, artistas o álbumes de la biblioteca o de las estadísticas sin borrarlos. | Hides tracks, artists or albums from the library or statistics without deleting them. | released | false |
 | ringtone | Tono del sistema | System ringtone | Pon una pista como tono en Android 10 o superior. | Sets a track as the ringtone on Android 10+. | released | false |
 | languages | Inglés y español | English and Spanish | Toda la interfaz en los dos idiomas. | The whole interface in both languages. | released | false |
 | adaptive-shell | Diseño adaptativo | Adaptive layout | Navegación inferior en móvil y barra lateral en pantallas anchas. | Bottom navigation on phones and a sidebar on wide screens. | released | false |
@@ -48,7 +50,17 @@ characters. Update this table whenever a feature is added or changed.
 - Android device scan with excluded folders.
 - Tracks, albums and artists views; search across all three; seven track sort
   orders (title A/Z, newest/oldest, album, artist, duration).
+- Options menu on every track, artist and album: play, play next, queue, add to
+  playlist, hide, pin on top, edit and delete (album menus also open the
+  artist). Deleting an artist or an album removes all of its files.
+- Selection mode: long-press a row (or use Select in its menu), Select all from
+  the header, then delete the marked tracks together; each section keeps its
+  own selection while switching tabs.
+- Pinned tracks stay on top of the tracks list across restarts; artists and
+  albums pin on top of their own sections for the session.
 - Track details and editor: metadata fields and a custom cover reference.
+- Artist editor (name) and album editor (title, album artist, genre, year);
+  saving writes the values on every track of the artist or album.
 - Duplicate detection with copy deletion; playlists, favorites and play
   history move to the copy that is kept.
 - "Not listened to" cleanup: passed and unfinished tracks, biggest first.

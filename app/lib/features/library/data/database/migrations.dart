@@ -39,6 +39,8 @@ import 'package:drift/drift.dart';
 ///   `tracks.is_hidden_from_statistics`. Hidden tracks leave the library
 ///   browse and the statistics queries, but keep their row, playlists and
 ///   history so unhiding restores them.
+/// - 12: `tracks.is_pinned`, the flag that keeps a track on top of the tracks
+///   list. Like the other flags, a rescan keeps it.
 ///
 /// Never edit an existing step: published database versions must replay
 /// exactly. Add a new version and a new step instead.
@@ -174,6 +176,12 @@ MigrationStrategy buildMigrationStrategy() {
         );
         await migrator.database.customStatement(
           'ALTER TABLE tracks ADD COLUMN is_hidden_from_statistics '
+          'INTEGER NOT NULL DEFAULT FALSE',
+        );
+      }
+      if (from < 12) {
+        await migrator.database.customStatement(
+          'ALTER TABLE tracks ADD COLUMN is_pinned '
           'INTEGER NOT NULL DEFAULT FALSE',
         );
       }

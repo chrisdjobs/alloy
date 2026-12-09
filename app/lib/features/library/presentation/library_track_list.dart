@@ -27,6 +27,8 @@ class LibraryTrackList extends StatelessWidget {
     this.showDuration = false,
     this.currentTrackId,
     this.isPlaying = false,
+    this.selectedIds = const {},
+    this.onToggleSelection,
     super.key,
   });
 
@@ -57,6 +59,12 @@ class LibraryTrackList extends StatelessWidget {
   /// Whether the loaded track is playing.
   final bool isPlaying;
 
+  /// Ids marked in the selection mode.
+  final Set<String> selectedIds;
+
+  /// Marks or unmarks a row; null outside the library list.
+  final ValueChanged<Track>? onToggleSelection;
+
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -69,12 +77,24 @@ class LibraryTrackList extends StatelessWidget {
         }
         final trackIndex = index - 1;
         final track = tracks[trackIndex];
+        final toggle = onToggleSelection;
         return TrackTile(
           track: track,
           showDuration: showDuration,
           isCurrent: track.id == currentTrackId,
           isPlaying: isPlaying,
-          onTap: () => onPlay(tracks, trackIndex),
+          isSelected: selectedIds.contains(track.id),
+          onLongPress: toggle == null ? null : () => toggle(track),
+          onSelect: toggle == null ? null : () => toggle(track),
+          onTap: () {
+            // While a selection is open, a tap marks the row instead of
+            // starting playback.
+            if (toggle != null && selectedIds.isNotEmpty) {
+              toggle(track);
+            } else {
+              onPlay(tracks, trackIndex);
+            }
+          },
           onPlayNext: onPlayNext,
           onAddToQueue: onAddToQueue,
         );

@@ -6,6 +6,19 @@ file.
 
 ## Unreleased
 
+- Every artist and album in the library now has its own options menu, mirroring
+  the track menu: play, play next, queue, add to playlist, hide from library or
+  statistics, pin on top, edit and delete (albums also open their artist).
+  Deleting an artist or an album removes all of its files.
+- New selection mode: long-press a track, artist or album (or use Select in its
+  menu), mark more rows, Select all from the header and delete the marked
+  tracks together. Each library section keeps its own selection while switching
+  tabs.
+- Pinned tracks stay on top of the tracks list and survive a rescan; artists and
+  albums pin on top of their own sections for the session.
+- New artist editor (name) and album editor (title, album artist, genre, year).
+  Artists and albums are derived from tracks, so saving writes the values on
+  every track of the group; the audio files and their tags are untouched.
 - The queue can now be reordered while shuffle is on: dragging a row changes
   the playing order without reloading playback, and turning shuffle off still
   returns to the order the queue was built in.

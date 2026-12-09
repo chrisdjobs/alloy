@@ -1123,6 +1123,73 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get pinOnTop => 'Fijar arriba';
+
+  @override
+  String get editArtist => 'Editar artista';
+
+  @override
+  String get editAlbum => 'Editar álbum';
+
+  @override
+  String get select => 'Seleccionar';
+
+  @override
+  String get selectAll => 'Seleccionar todo';
+
+  @override
+  String selectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionados',
+      one: '1 seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get all => 'Todo';
+
+  @override
+  String deleteArtistConfirm(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '¿Eliminar las $count pistas de «$name» de este dispositivo? No se puede deshacer.',
+      one:
+          '¿Eliminar la pista de «$name» de este dispositivo? No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAlbumConfirm(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '¿Eliminar las $count pistas de «$title» de este dispositivo? No se puede deshacer.',
+      one:
+          '¿Eliminar la pista de «$title» de este dispositivo? No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteSelectionConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '¿Eliminar estas $count pistas de este dispositivo? No se puede deshacer.',
+      one: '¿Eliminar esta pista de este dispositivo? No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get onboardingSkip => 'Saltar';
 
   @override

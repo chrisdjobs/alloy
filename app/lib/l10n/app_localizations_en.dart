@@ -1122,6 +1122,73 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pinOnTop => 'Pin on top';
+
+  @override
+  String get editArtist => 'Edit artist';
+
+  @override
+  String get editAlbum => 'Edit album';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String selectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get all => 'All';
+
+  @override
+  String deleteArtistConfirm(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delete all $count tracks of \"$name\" from this device? This cannot be undone.',
+      one:
+          'Delete the track of \"$name\" from this device? This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAlbumConfirm(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delete all $count tracks of \"$title\" from this device? This cannot be undone.',
+      one:
+          'Delete the track of \"$title\" from this device? This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteSelectionConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delete these $count tracks from this device? This cannot be undone.',
+      one: 'Delete this track from this device? This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get onboardingSkip => 'Skip';
 
   @override

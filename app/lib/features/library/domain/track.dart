@@ -48,6 +48,9 @@ abstract class Track with _$Track {
 
     /// Whether the listener hid the track from the statistics.
     @Default(false) bool isHiddenFromStatistics,
+
+    /// Whether the listener pinned the track on top of the tracks list.
+    @Default(false) bool isPinned,
   }) = _Track;
 }
 

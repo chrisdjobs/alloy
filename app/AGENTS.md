@@ -29,6 +29,16 @@ If the step touches `.arb` files: run `flutter gen-l10n`.
 - Audio: `PlaybackEngine` interface. Android = just_audio + audio_service. Linux = media_kit backend + MPRIS.
 - App id: `com.dynamjobs.alloy` (project name `alloy`).
 
+## Database migrations (never lose user data)
+The app ships to users who already have a database file, so every drift schema change must upgrade that file in place, never recreate it. A schema change is not finished until all of this is done:
+1. Bump `schemaVersion` in the database class.
+2. Append a new step to `buildMigrationStrategy()` (`if (from < N) ...` in `lib/features/library/data/database/migrations.dart`) and add its entry to the version history comment. Never edit or reorder an old step: published versions must replay exactly. Never drop and recreate a table to change a column; add the new column and copy the data.
+3. New columns are nullable or carry a default, so rows written by older versions stay valid.
+4. Dump the schema: `dart run drift_dev schema dump lib/features/library/data/database/app_database.dart drift_schemas/`.
+5. Regenerate the verifier helpers: `dart run drift_dev schema generate drift_schemas/ test/generated_migrations/` (never edit those files by hand).
+6. `flutter test` keeps `test/features/library/data/migrations_test.dart` green: it opens a version-1 file and upgrades it to the latest version. Extend its assertions when the step adds user data, and keep the expected version in it equal to `schemaVersion`.
+7. The playback and settings databases are still at version 1 with no strategy. The first time either changes, it gets the same treatment: a `MigrationStrategy` (or `buildMigrationStrategy()`), its own schema dump and generated helpers, and a migration test.
+
 ## Structure
 Pragmatic Clean Architecture: feature-first folders, with domain/data/presentation layers inside each feature.
 - `lib/app/`: bootstrap, router, theme, shell

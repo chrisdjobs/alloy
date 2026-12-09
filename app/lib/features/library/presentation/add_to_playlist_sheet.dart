@@ -12,6 +12,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// Shows the sheet that adds [track] to the custom playlists.
 Future<void> showAddToPlaylistSheet(BuildContext context, Track track) {
+  return showTracksAddToPlaylistSheet(context, [track]);
+}
+
+/// Shows the sheet that adds every track of [tracks] to the custom playlists.
+Future<void> showTracksAddToPlaylistSheet(
+  BuildContext context,
+  List<Track> tracks,
+) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -19,17 +27,17 @@ Future<void> showAddToPlaylistSheet(BuildContext context, Track track) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
     ),
-    builder: (context) => AddToPlaylistSheet(track: track),
+    builder: (context) => AddToPlaylistSheet(tracks: tracks),
   );
 }
 
 /// Sheet with the custom lists, their membership and a field to create one.
 class AddToPlaylistSheet extends ConsumerStatefulWidget {
-  /// Creates the sheet for [track].
-  const new({required this.track, super.key});
+  /// Creates the sheet for [tracks].
+  const new({required this.tracks, super.key});
 
-  /// Track to add or remove from the lists.
-  final Track track;
+  /// Tracks added or removed from the lists as a group.
+  final List<Track> tracks;
 
   @override
   ConsumerState<AddToPlaylistSheet> createState() => _AddToPlaylistSheetState();
@@ -53,9 +61,10 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
       _creating = true;
       _failed = false;
     });
-    final result = await ref
-        .read(playlistsProvider.notifier)
-        .createWithTrack(name, widget.track.id);
+    final result = await ref.read(playlistsProvider.notifier).createWithTracks(
+      name,
+      [for (final track in widget.tracks) track.id],
+    );
     if (!mounted) return;
     if (result.isErr) {
       setState(() {
@@ -69,11 +78,15 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
   }
 
   void _toggle(Playlist playlist, bool member) {
-    unawaited(
-      ref
-          .read(playlistsProvider.notifier)
-          .setMembership(playlist.id, widget.track.id, member: member),
-    );
+    unawaited(_setMembership(playlist, member));
+  }
+
+  /// Adds or removes every track of the group at once.
+  Future<void> _setMembership(Playlist playlist, bool member) async {
+    final notifier = ref.read(playlistsProvider.notifier);
+    for (final track in widget.tracks) {
+      await notifier.setMembership(playlist.id, track.id, member: member);
+    }
   }
 
   @override
@@ -84,9 +97,16 @@ class _AddToPlaylistSheetState extends ConsumerState<AddToPlaylistSheet> {
       for (final playlist in playlists)
         if (playlist.kind == PlaylistKind.custom) playlist,
     ];
-    final memberships =
-        ref.watch(playlistMembershipsProvider(widget.track.id)).value ??
-        const <String>{};
+    // A list counts as a member only when every track of the group is in it,
+    // so toggling the row adds or removes the whole group.
+    final membershipSets = [
+      for (final track in widget.tracks)
+        ref.watch(playlistMembershipsProvider(track.id)).value ??
+            const <String>{},
+    ];
+    final memberships = membershipSets.isEmpty
+        ? const <String>{}
+        : membershipSets.reduce((left, right) => left.intersection(right));
     final canCreate = _name.text.trim().isNotEmpty && !_creating;
 
     return SafeArea(

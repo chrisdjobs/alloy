@@ -56,22 +56,31 @@ class PlaylistsNotifier extends _$PlaylistsNotifier {
   }
 
   /// Creates a playlist named [name] and adds [trackId] to it.
-  Future<Result<Playlist>> createWithTrack(String name, String trackId) async {
+  Future<Result<Playlist>> createWithTrack(String name, String trackId) {
+    return createWithTracks(name, [trackId]);
+  }
+
+  /// Creates a playlist named [name] and adds every id of [trackIds] to it.
+  Future<Result<Playlist>> createWithTracks(
+    String name,
+    Iterable<String> trackIds,
+  ) async {
     final repository = ref.read(playlistsRepositoryProvider);
     final created = await repository.createPlaylist(name);
     final creationFailure = created.failureOrNull;
     if (creationFailure != null) return created;
 
     final playlist = created.valueOrNull!;
-    final membership = await repository.setMembership(
-      playlist.id,
-      trackId,
-      member: true,
-    );
-    return switch (membership) {
-      Ok() => Ok(playlist),
-      Err(:final failure) => Err<Playlist>(failure),
-    };
+    for (final trackId in trackIds) {
+      final membership = await repository.setMembership(
+        playlist.id,
+        trackId,
+        member: true,
+      );
+      final failure = membership.failureOrNull;
+      if (failure != null) return Err<Playlist>(failure);
+    }
+    return Ok(playlist);
   }
 }
 

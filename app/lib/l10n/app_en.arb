@@ -1487,6 +1487,72 @@
       }
     }
   },
+  "pinOnTop": "Pin on top",
+  "@pinOnTop": {
+    "description": "Menu action that keeps an item on top of its library section"
+  },
+  "editArtist": "Edit artist",
+  "@editArtist": {
+    "description": "Artist menu action that opens the artist editor"
+  },
+  "editAlbum": "Edit album",
+  "@editAlbum": {
+    "description": "Album menu action that opens the album editor"
+  },
+  "select": "Select",
+  "@select": {
+    "description": "Menu action that marks an item in the selection mode"
+  },
+  "selectAll": "Select all",
+  "@selectAll": {
+    "description": "Selection action that marks every item of the current section"
+  },
+  "selectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "@selectedCount": {
+    "description": "Number of items marked in the selection mode",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "all": "All",
+  "@all": {
+    "description": "Selection action that marks every item of the current section; short so it fits the header"
+  },
+  "deleteArtistConfirm": "{count, plural, =1{Delete the track of \"{name}\" from this device? This cannot be undone.} other{Delete all {count} tracks of \"{name}\" from this device? This cannot be undone.}}",
+  "@deleteArtistConfirm": {
+    "description": "Confirmation before deleting every track of an artist",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAlbumConfirm": "{count, plural, =1{Delete the track of \"{title}\" from this device? This cannot be undone.} other{Delete all {count} tracks of \"{title}\" from this device? This cannot be undone.}}",
+  "@deleteAlbumConfirm": {
+    "description": "Confirmation before deleting every track of an album",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSelectionConfirm": "{count, plural, =1{Delete this track from this device? This cannot be undone.} other{Delete these {count} tracks from this device? This cannot be undone.}}",
+  "@deleteSelectionConfirm": {
+    "description": "Confirmation before deleting the tracks marked in the selection mode",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingSkip": "Skip",
   "@onboardingSkip": {
     "description": "Leaves the onboarding from the intermediate screens"
