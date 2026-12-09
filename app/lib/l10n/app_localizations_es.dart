@@ -656,9 +656,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discoverSecondGo => 'Segunda oportunidad';
 
   @override
-  String get saveComingSoon => 'Los favoritos llegarán pronto';
-
-  @override
   String get discoverEmptyFilter => 'No hay pistas en este filtro';
 
   @override

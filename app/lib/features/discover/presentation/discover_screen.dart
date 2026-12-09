@@ -44,7 +44,8 @@ class DiscoverScreen extends StatefulWidget {
     required this.onPrevious,
     required this.onSeek,
     required this.onPause,
-    required this.onSave,
+    required this.favoriteTrackIds,
+    required this.onToggleFavorite,
     required this.onDiveIn,
     required this.onOpenNowPlaying,
     required this.onChooseFolder,
@@ -84,8 +85,11 @@ class DiscoverScreen extends StatefulWidget {
   /// Pauses the loaded track; unlike [onTogglePlayPause] it never resumes.
   final Future<void> Function() onPause;
 
-  /// Opens the favorites placeholder; saving is not built yet.
-  final VoidCallback onSave;
+  /// Ids of the tracks flagged as favorite, for the heart of the card.
+  final Set<String> favoriteTrackIds;
+
+  /// Flips the favorite flag of the track dealt by the card.
+  final ValueChanged<String> onToggleFavorite;
 
   /// Leaves the preview and plays the loaded track from its start.
   final VoidCallback onDiveIn;
@@ -599,7 +603,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       onPlayPause: _toggle,
       onBack: _back,
       onPass: _pass,
-      onSave: widget.onSave,
+      favorite: widget.favoriteTrackIds.contains(track.id),
+      onToggleFavorite: () => widget.onToggleFavorite(track.id),
       onDiveIn: _diveIn,
     );
   }
@@ -660,7 +665,8 @@ class _Deck extends StatelessWidget {
     required this.onPlayPause,
     required this.onBack,
     required this.onPass,
-    required this.onSave,
+    required this.favorite,
+    required this.onToggleFavorite,
     required this.onDiveIn,
   });
 
@@ -673,7 +679,8 @@ class _Deck extends StatelessWidget {
   final VoidCallback onPlayPause;
   final VoidCallback onBack;
   final VoidCallback onPass;
-  final VoidCallback onSave;
+  final bool favorite;
+  final VoidCallback onToggleFavorite;
   final VoidCallback onDiveIn;
 
   @override
@@ -768,9 +775,12 @@ class _Deck extends StatelessWidget {
               Expanded(
                 child: _DeckAction(
                   label: l10n.discoverSave,
-                  icon: context.icons.favorite,
-                  enabled: false,
-                  onTap: onSave,
+                  semanticsLabel: favorite ? l10n.unfavorite : l10n.favorite,
+                  icon: favorite
+                      ? context.icons.favoriteFilled
+                      : context.icons.favorite,
+                  active: favorite,
+                  onTap: onToggleFavorite,
                 ),
               ),
               Expanded(
@@ -814,15 +824,19 @@ class _DeckAction extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
+    this.semanticsLabel,
     this.emphasized = false,
-    this.enabled = true,
+    this.active = false,
   });
 
   final String label;
+  final String? semanticsLabel;
   final IconData icon;
   final VoidCallback onTap;
   final bool emphasized;
-  final bool enabled;
+
+  /// Paints the glyph with the accent color, for toggles that are on.
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -832,15 +846,14 @@ class _DeckAction extends StatelessWidget {
         : AppSizing.discoverActionButton;
     final foreground = emphasized
         ? AppColors.onAccent
-        : (enabled ? AppColors.textSecondary : AppColors.textMuted);
+        : (active ? accent : AppColors.textSecondary);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
           button: true,
-          enabled: enabled,
-          label: label,
+          label: semanticsLabel ?? label,
           child: Material(
             color: emphasized ? accent : AppColors.surface,
             shape: const CircleBorder(),
@@ -866,9 +879,7 @@ class _DeckAction extends StatelessWidget {
           maxLines: 1,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.label.copyWith(
-            color: enabled ? AppColors.textSecondary : AppColors.textMuted,
-          ),
+          style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );

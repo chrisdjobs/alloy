@@ -27,7 +27,7 @@ characters. Update this table whenever a feature is added or changed.
 | mini-player | Mini-reproductor | Mini-player | Controla la música desde cualquier pantalla sin abrir el reproductor. | Control playback from any screen without opening the player. | released | false |
 | lyrics-translation | Traducción de letras | Lyrics translation | Traducción opcional con Google Translate, guardada en la base de datos local. | Optional Google Translate translation, cached in the local database. | released | false |
 | home | Inicio | Home | Recién añadido, mezclas generadas y estadísticas de escucha. | Recently added, generated mixes and listening statistics. | released | false |
-| discover | Descubrir | Discover | Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca. | A card deck with 30-second previews to rediscover your library. | released | false |
+| discover | Descubrir | Discover | Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca y guardar favoritos. | A card deck with 30-second previews to rediscover your library and save favorites. | released | false |
 | sort-orders | Siete órdenes | Seven sort orders | Ordena por título, fecha, álbum, artista o duración. | Sort by title, date added, album, artist or duration. | released | false |
 | device-scan | Escaneo del dispositivo | Device scan | Escanea el almacenamiento del dispositivo y permite excluir carpetas. | Scans device storage and lets you exclude folders. | released | false |
 | sleep-timer | Temporizador | Sleep timer | Pausa al final de la pista o tras un tiempo que elijas. | Stops at the end of the track or after a time you choose. | released | false |
@@ -99,7 +99,7 @@ characters. Update this table whenever a feature is added or changed.
 - Home: recently added tracks and albums, generated mixes, real play
   statistics (most played, activity, streak) and a top-played screen.
 - Discover: a card deck with new, forgotten and second-go filters, 30-second
-  centered previews, save and dive-in actions.
+  centered previews, save to favorites and dive-in actions.
 - Discover options for previews on opening and returning to the previous queue
   on leaving.
 

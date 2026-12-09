@@ -37,8 +37,6 @@ import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
 import 'package:alloy/features/share/presentation/share_screen.dart';
-import 'package:alloy/l10n/app_localizations.dart';
-import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -234,14 +232,14 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                         onPrevious: () => unawaited(player.previous()),
                         onSeek: player.seek,
                         onPause: player.pause,
-                        onSave: () {
-                          unawaited(
-                            AppToast.of(
-                              context,
-                              ref,
-                            ).show(AppLocalizations.of(context).saveComingSoon),
-                          );
-                        },
+                        favoriteTrackIds:
+                            ref.watch(favoriteTrackIdsProvider).value ??
+                            const <String>{},
+                        onToggleFavorite: (trackId) => unawaited(
+                          ref
+                              .read(playlistsProvider.notifier)
+                              .toggleFavorite(trackId),
+                        ),
                         onDiveIn: () {
                           unawaited(player.seek(Duration.zero));
                           if (!(ref.read(playerProvider).value?.playing ??

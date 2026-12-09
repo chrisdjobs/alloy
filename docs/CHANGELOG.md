@@ -6,6 +6,9 @@ file.
 
 ## Unreleased
 
+- Discover's Save action now toggles the dealt track's favorite flag, with the
+  heart filled and accented while it is a favorite; the list shows up in
+  Playlists and Favorites.
 - Every artist and album in the library now has its own options menu, mirroring
   the track menu: play, play next, queue, add to playlist, hide from library or
   statistics, pin on top, edit and delete (albums also open their artist).

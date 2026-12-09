@@ -1131,7 +1131,7 @@ abstract class AppLocalizations {
   /// **'Pass'**
   String get discoverPass;
 
-  /// Discover action that saves the current track to favorites; not built yet
+  /// Discover action that marks the current track as favorite, or removes it when already saved
   ///
   /// In en, this message translates to:
   /// **'Save'**
@@ -1160,12 +1160,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Second go'**
   String get discoverSecondGo;
-
-  /// Toast shown when tapping Save in Discover before favorites are built
-  ///
-  /// In en, this message translates to:
-  /// **'Favorites are coming soon'**
-  String get saveComingSoon;
 
   /// Empty state of the Discover deck when the selected filter has no tracks
   ///

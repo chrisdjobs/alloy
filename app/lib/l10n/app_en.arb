@@ -839,7 +839,7 @@
   },
   "discoverSave": "Save",
   "@discoverSave": {
-    "description": "Discover action that saves the current track to favorites; not built yet"
+    "description": "Discover action that marks the current track as favorite, or removes it when already saved"
   },
   "discoverDiveIn": "Dive in",
   "@discoverDiveIn": {
@@ -856,10 +856,6 @@
   "discoverSecondGo": "Second go",
   "@discoverSecondGo": {
     "description": "Discover filter for tracks skipped around two months ago and never played since"
-  },
-  "saveComingSoon": "Favorites are coming soon",
-  "@saveComingSoon": {
-    "description": "Toast shown when tapping Save in Discover before favorites are built"
   },
   "discoverEmptyFilter": "No tracks in this filter",
   "@discoverEmptyFilter": {
