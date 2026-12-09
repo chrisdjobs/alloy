@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_providers.dart';
+import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/shared/design/cover_accent.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
@@ -169,7 +172,20 @@ class _PlayerBarState extends ConsumerState<_PlayerBar>
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(playerProvider.notifier);
     final track = widget.state.track!;
-    final accent = Theme.of(context).colorScheme.primary;
+    final artworkRef = track.artworkRef;
+    // Same cover accent as the now-playing screen, so both player surfaces
+    // paint the track in the same color.
+    final visual = artworkRef == null
+        ? null
+        : ref
+              .watch(
+                artworkVisualProvider((
+                  artworkRef: artworkRef,
+                  size: ArtworkSize.small,
+                )),
+              )
+              .value;
+    final accent = CoverAccent.of(context, visual);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

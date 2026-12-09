@@ -14,6 +14,7 @@ import 'package:alloy/features/player/presentation/widgets/now_playing_actions.d
 import 'package:alloy/features/player/presentation/widgets/overflow_menu.dart';
 import 'package:alloy/features/player/presentation/widgets/queue_sheet.dart';
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/shared/design/cover_accent.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
@@ -257,12 +258,14 @@ class _PanelCover extends ConsumerWidget {
 /// The cover disappears and the lines sit directly on the gradient, so there is
 /// no extra panel or border around them.
 class _PanelLyrics extends StatelessWidget {
-  const new({required this.track});
+  const new({required this.track, required this.accent});
 
   final Track track;
+  final Color accent;
 
   @override
-  Widget build(BuildContext context) => LyricsBody(track: track);
+  Widget build(BuildContext context) =>
+      LyricsBody(track: track, accent: accent);
 }
 
 /// Header, body and actions of the expanded panel.
@@ -328,9 +331,7 @@ class _PanelContent extends ConsumerWidget {
                 )),
               )
               .value;
-    final accent = visual == null
-        ? Theme.of(context).colorScheme.primary
-        : Color(visual.accentColorArgb);
+    final accent = CoverAccent.of(context, visual);
 
     void close() => ref.read(playerPanelProvider).collapse();
     void openLyricsOptions() => unawaited(showLyricsOptionsSheet(context));
@@ -372,7 +373,10 @@ class _PanelContent extends ConsumerWidget {
                             if (showLyrics)
                               SizedBox(
                                 height: coverSize + 2 * AppSpacing.xxl,
-                                child: _PanelLyrics(track: loadedTrack),
+                                child: _PanelLyrics(
+                                  track: loadedTrack,
+                                  accent: accent,
+                                ),
                               )
                             else ...[
                               const SizedBox(height: AppSpacing.xxl),
@@ -412,6 +416,7 @@ class _PanelContent extends ConsumerWidget {
                   onShare: () => context.push('/share', extra: loadedTrack),
                   lyricsSelected: showLyrics,
                   onLyrics: onToggleLyrics,
+                  accent: accent,
                   onQueue: () => unawaited(
                     showQueueSheet(
                       context,
