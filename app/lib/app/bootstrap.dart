@@ -165,29 +165,6 @@ Future<void> bootstrap() async {
   );
   final artworkExporter = DartIoArtworkFileExporter();
 
-  final notificationPermission = platform.isAndroid
-      ? const PermissionHandlerNotificationPermission()
-      : const GrantedNotificationPermission();
-  final notificationGranted =
-      await notificationPermission.status() ==
-      NotificationPermissionStatus.granted;
-  final mediaSession = platform.isAndroid
-      ? AndroidMediaSession(
-          resolveUri: source.resolveUri,
-          artworkRepository: artworkRepository,
-          artworkExporter: artworkExporter,
-        )
-      : const NoMediaSession();
-
-  final engine = await _createEngine(
-    platform,
-    resolveUri: source.resolveUri,
-    artworkRepository: artworkRepository,
-    artworkExporter: artworkExporter,
-    mediaSession: mediaSession,
-    notificationGranted: notificationGranted,
-  );
-
   final settingsDatabase = SettingsDatabase();
   final settingsRepository = DriftSettingsRepository(
     database: settingsDatabase,
@@ -204,6 +181,52 @@ Future<void> bootstrap() async {
 
   final onboardingRepository = SettingsOnboardingRepository(
     settings: settingsRepository,
+  );
+
+  // The notification button is labelled in the language the app is set to,
+  // read at each broadcast so a language change reaches the next track.
+  String favoriteLabel(bool favorite) {
+    final code = settingsRepository.current.localeCode;
+    final locale = code == null
+        ? WidgetsBinding.instance.platformDispatcher.locale
+        : Locale(code);
+    const supported = AppLocalizations.supportedLocales;
+    final resolved =
+        supported.any(
+          (candidate) => candidate.languageCode == locale.languageCode,
+        )
+        ? Locale(locale.languageCode)
+        : supported.first;
+    final l10n = lookupAppLocalizations(resolved);
+    return favorite ? l10n.unfavorite : l10n.favorite;
+  }
+
+  final notificationPermission = platform.isAndroid
+      ? const PermissionHandlerNotificationPermission()
+      : const GrantedNotificationPermission();
+  final notificationGranted =
+      await notificationPermission.status() ==
+      NotificationPermissionStatus.granted;
+  final mediaSession = platform.isAndroid
+      ? AndroidMediaSession(
+          resolveUri: source.resolveUri,
+          artworkRepository: artworkRepository,
+          artworkExporter: artworkExporter,
+          favoriteControls: FavoriteControls(
+            favoriteTrackIds: playlistRepository.favoriteTrackIdsStream(),
+            toggleFavorite: playlistRepository.toggleFavorite,
+            label: favoriteLabel,
+          ),
+        )
+      : const NoMediaSession();
+
+  final engine = await _createEngine(
+    platform,
+    resolveUri: source.resolveUri,
+    artworkRepository: artworkRepository,
+    artworkExporter: artworkExporter,
+    mediaSession: mediaSession,
+    notificationGranted: notificationGranted,
   );
 
   final playbackDatabase = PlaybackDatabase();
