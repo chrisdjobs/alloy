@@ -11,6 +11,25 @@ import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 
+/// Favorite wiring of the media notification's custom control.
+final class FavoriteControls {
+  /// Creates the wiring around the library favorites.
+  const new({
+    required this.favoriteTrackIds,
+    required this.toggleFavorite,
+    required this.label,
+  });
+
+  /// Emits the ids of the tracks flagged as favorite.
+  final Stream<Set<String>> favoriteTrackIds;
+
+  /// Flips the favorite flag of the given track id.
+  final Future<void> Function(String trackId) toggleFavorite;
+
+  /// Label of the control for the favorite state of the current track.
+  final String Function(bool favorite) label;
+}
+
 /// Connects just_audio to the system media session.
 ///
 /// Android renders it as the media notification, Linux exposes it over MPRIS.
@@ -19,18 +38,35 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// Creates a handler whose player opens tracks through [resolveUri].
   ///
   /// [audioPipeline] carries the platform audio effects, such as the equalizer;
-  /// platforms without effects leave it null.
+  /// platforms without effects leave it null. [favoriteControls] replaces the
+  /// stop button of the notification with a favorite toggle; platforms without
+  /// a notification keep the stop button.
   new({
     required this.resolveUri,
     required this.artworkRepository,
     required this.artworkExporter,
     AudioPipeline? audioPipeline,
-  }) : player = AudioPlayer(audioPipeline: audioPipeline) {
+    FavoriteControls? favoriteControls,
+  }) : player = AudioPlayer(audioPipeline: audioPipeline),
+       _favoriteControls = favoriteControls {
     player
       ..playerStateStream.listen(_broadcastState)
       ..currentIndexStream.listen(_broadcastCurrentItem)
       ..positionStream.listen(_positionChanged);
+    _favoritesWatch = favoriteControls?.favoriteTrackIds.listen(
+      _favoritesChanged,
+      onError: (Object error, StackTrace stackTrace) {
+        Logger.error(
+          'Could not watch the favorites of the notification',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      },
+    );
   }
+
+  /// Action the notification sends when the favorite button is pressed.
+  static const favoriteAction = 'toggleFavorite';
 
   /// Smallest position jump treated as a seek or a track change.
   ///
@@ -82,6 +118,15 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// Kept by the handler so an insertion can decide its playing position
   /// instead of letting just_audio pick a random one.
   final _shuffleOrder = QueueShuffleOrder();
+
+  /// Favorite wiring of the notification, when the platform has one.
+  final FavoriteControls? _favoriteControls;
+
+  /// Ids of the tracks flagged as favorite, kept up to date by the library.
+  final _favoriteIds = <String>{};
+
+  /// Watches the favorites while the handler lives.
+  StreamSubscription<Set<String>>? _favoritesWatch;
 
   /// Replaces the queue and preloads the track at [initialIndex].
   ///
@@ -207,7 +252,26 @@ final class AlloyAudioHandler extends BaseAudioHandler
   }
 
   /// Releases the platform player.
-  Future<void> dispose() => player.dispose();
+  Future<void> dispose() async {
+    await _favoritesWatch?.cancel();
+    await player.dispose();
+  }
+
+  @override
+  Future<dynamic> customAction(
+    String name, [
+    Map<String, dynamic>? extras,
+  ]) async {
+    final controls = _favoriteControls;
+    if (name != favoriteAction || controls == null) {
+      return await super.customAction(name, extras);
+    }
+    final trackId = _currentTrackId;
+    if (trackId != null) {
+      await controls.toggleFavorite(trackId);
+    }
+    return true;
+  }
 
   @override
   Future<void> play() => player.play();
@@ -319,7 +383,10 @@ final class AlloyAudioHandler extends BaseAudioHandler
         controls: [
           MediaControl.skipToPrevious,
           if (state.playing) MediaControl.pause else MediaControl.play,
-          MediaControl.stop,
+          if (_favoriteControls == null)
+            MediaControl.stop
+          else
+            _favoriteControl(),
           MediaControl.skipToNext,
         ],
         systemActions: const {MediaAction.seek},
@@ -342,6 +409,38 @@ final class AlloyAudioHandler extends BaseAudioHandler
     );
   }
 
+  /// Notification control that toggles the favorite flag of the current track.
+  MediaControl _favoriteControl() {
+    final trackId = _currentTrackId;
+    final favorite = trackId != null && _favoriteIds.contains(trackId);
+    return MediaControl.custom(
+      androidIcon: favorite
+          ? 'drawable/audio_service_favorite_filled'
+          : 'drawable/audio_service_favorite',
+      label: _favoriteControls!.label(favorite),
+      name: favoriteAction,
+    );
+  }
+
+  /// Id of the track the player is on, if any.
+  String? get _currentTrackId {
+    final index = player.currentIndex;
+    final items = queue.value;
+    if (index == null || index < 0 || index >= items.length) return null;
+    return items[index].id;
+  }
+
+  /// Republishes the controls when the current track flips its favorite flag.
+  void _favoritesChanged(Set<String> ids) {
+    final trackId = _currentTrackId;
+    final wasFavorite = trackId != null && _favoriteIds.contains(trackId);
+    _favoriteIds
+      ..clear()
+      ..addAll(ids);
+    final favorite = trackId != null && _favoriteIds.contains(trackId);
+    if (favorite != wasFavorite) _broadcastState(player.playerState);
+  }
+
   void _positionChanged(Duration position) {
     final jump = (position - _lastPosition).abs();
     _lastPosition = position;
@@ -357,6 +456,9 @@ final class AlloyAudioHandler extends BaseAudioHandler
     if (index == null || index < 0 || index >= items.length) return;
     final item = items[index];
     mediaItem.add(item);
+    // Skipping while paused emits no player state event, so the controls have
+    // to follow the new track here for the favorite button to stay honest.
+    if (_favoriteControls != null) _broadcastState(player.playerState);
     // A track that starts without its cover gets it resolved next; the rest of
     // the queue already warmed a look-ahead window.
     if (item.artUri == null) {
