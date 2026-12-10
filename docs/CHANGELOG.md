@@ -6,6 +6,9 @@ file.
 
 ## Unreleased
 
+- The Android playback notification now shows a favorite toggle instead of the
+  stop button: the current track can be saved or removed from Favorites without
+  opening the app. Linux media controls are unchanged.
 - Discover's Save action now toggles the dealt track's favorite flag, with the
   heart filled and accented while it is a favorite; the list shows up in
   Playlists and Favorites.

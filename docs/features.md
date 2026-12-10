@@ -17,7 +17,7 @@ characters. Update this table whenever a feature is added or changed.
 | playlists | Listas y favoritos | Playlists and favorites | Crea listas, añade pistas y guarda favoritos, con carátulas de collage. | Create playlists, add tracks and save favorites, with collage covers. | released | true |
 | share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y guarda o comparte la imagen con el audio. | Pick a segment and its lyrics, then save or share the image with the audio. | released | true |
 | equalizer | Ecualizador | Equalizer | Presets y control por banda. | Presets and per-band control. | released | true |
-| media-controls | Controles del sistema | OS media controls | Notificación y sesión multimedia en Android; MPRIS y teclas multimedia en Linux. | Notification and media session on Android; MPRIS and media keys on Linux. | released | true |
+| media-controls | Controles del sistema | OS media controls | Notificación en Android con favorito; MPRIS y teclas multimedia en Linux. | Android notification with a favorite toggle; MPRIS and media keys on Linux. | released | true |
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
 | offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
 | theming | Personalización | Personalization | Color de acento, pack de iconos, degradados y tema oscuro. | Accent color, icon pack, gradients and a dark theme. | released | true |
@@ -84,7 +84,8 @@ characters. Update this table whenever a feature is added or changed.
 - Equalizer with presets and per-band control.
 - Cover-derived gradient and accent on the now-playing screen.
 - OS media controls: Android notification/media session and Linux MPRIS/media
-  keys.
+  keys. The notification's favorite button saves or removes the current track
+  without opening the app.
 
 ## Lyrics
 
