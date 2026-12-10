@@ -357,8 +357,8 @@
       "en": "Profile backup"
     },
     "description": {
-      "es": "Lleva ajustes, listas y estadísticas a otro dispositivo con un archivo JSON.",
-      "en": "Moves settings, lists and statistics to another device with a JSON file."
+      "es": "Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON.",
+      "en": "Moves settings, lists, saved lyrics and statistics to another device with a JSON file."
     },
     "status": "released",
     "featured": false

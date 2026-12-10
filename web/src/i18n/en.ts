@@ -107,16 +107,30 @@ export const en = {
   },
   download: {
     title: 'Download Alloy',
-    subtitle: 'Android and Linux are the first-class platforms. Pick a channel.',
+    subtitle: 'Android and Linux are the first-class platforms. Download the signed APK from GitHub.',
     comingSoon: 'Coming soon',
     channels: {
       apk: { name: 'APK', note: 'Direct install' },
       fdroid: { name: 'F-Droid', note: 'Free app store' },
       playstore: { name: 'Google Play', note: 'Android store' },
     },
+    apkCta: 'Download APK',
+    apkTemplate: 'Download {tag} ({abi})',
+    finding: 'Looking up the latest release…',
+    detected: 'Detected: {abi}',
+    defaultNote:
+      'We could not detect your device, so we are showing the build for most phones (arm64).',
+    missingAsset: 'This release has no APK for {abi}. The button opens the release page.',
+    lookupFailed: 'We could not reach the latest release. The button opens the downloads page.',
+    androidOnly: 'Alloy is Android-only. Open this page on your phone to download the APK.',
+    releasePageCta: 'View the release page',
+    otherVersions: 'Other versions',
+    allVersions: 'See all versions on GitHub',
+    unknownSources:
+      'The first time, Android will ask you to allow installing apps from unknown sources for your browser.',
     githubCta: 'View the code on GitHub',
     sourceNote:
-      'While the download channels are not active, the code and build instructions live on GitHub.',
+      'Every release ships three signed APKs, one per architecture. F-Droid and Google Play will come later.',
   },
   faq: {
     title: 'Frequently asked questions',

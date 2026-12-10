@@ -61,6 +61,21 @@ export interface Dictionary {
     subtitle: string;
     comingSoon: string;
     channels: Record<DownloadChannel, ChannelCopy>;
+    apkCta: string;
+    /** `{tag}` and `{abi}` are replaced on the client. */
+    apkTemplate: string;
+    finding: string;
+    /** `{abi}` is replaced on the client. */
+    detected: string;
+    defaultNote: string;
+    /** `{abi}` is replaced on the client. */
+    missingAsset: string;
+    lookupFailed: string;
+    androidOnly: string;
+    releasePageCta: string;
+    otherVersions: string;
+    allVersions: string;
+    unknownSources: string;
     githubCta: string;
     sourceNote: string;
   };

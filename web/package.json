@@ -8,6 +8,7 @@
     "dev": "node scripts/sync-features.mjs && astro dev",
     "build": "node scripts/sync-features.mjs && astro check && astro build",
     "check": "node scripts/sync-features.mjs && astro check",
+    "test": "node --test tests/",
     "preview": "astro preview",
     "astro": "astro"
   },
