@@ -439,6 +439,68 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   Stream<void> get playHistoryChanges => _playHistoryChanges.stream;
 
   @override
+  Future<List<PlayRecord>> playHistory() async {
+    final hidden = await _hiddenFromStatisticsIds();
+    final rows = await (database.select(
+      database.playHistory,
+    )..orderBy([(row) => OrderingTerm.asc(row.playedAt)])).get();
+    return [
+      for (final row in rows)
+        if (!hidden.contains(row.trackId))
+          PlayRecord(trackId: row.trackId, playedAt: row.playedAt),
+    ];
+  }
+
+  @override
+  Future<Result<int>> restorePlayHistory(Iterable<PlayRecord> records) async {
+    final incoming = [...records];
+    if (incoming.isEmpty) return const Ok(0);
+    try {
+      final trackIds = {for (final record in incoming) record.trackId};
+      final existing = await (database.select(
+        database.playHistory,
+      )..where((row) => row.trackId.isIn(trackIds))).get();
+      final known = {
+        for (final row in existing) _playKey(row.trackId, row.playedAt),
+      };
+      final missing = <PlayHistoryCompanion>[];
+      for (final (index, record) in incoming.indexed) {
+        if (!known.add(_playKey(record.trackId, record.playedAt))) continue;
+        missing.add(
+          PlayHistoryCompanion.insert(
+            // The timestamp keeps a restored play distinct from a local one
+            // recorded at the same microsecond, which cannot happen in
+            // practice anyway.
+            id:
+                '${record.trackId}:restored:'
+                '${record.playedAt.microsecondsSinceEpoch}:$index',
+            trackId: record.trackId,
+            playedAt: Value(record.playedAt),
+          ),
+        );
+      }
+      if (missing.isEmpty) return const Ok(0);
+      await database.batch((batch) {
+        batch.insertAll(database.playHistory, missing);
+      });
+      if (!_playHistoryChanges.isClosed) _playHistoryChanges.add(null);
+      return Ok(missing.length);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not restore the play history',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  /// Identity of one play, so an import never stores it twice.
+  String _playKey(String trackId, DateTime playedAt) =>
+      '$trackId@${playedAt.microsecondsSinceEpoch}';
+
+  @override
   Future<void> recordPlay(String trackId) async {
     await database
         .into(database.playHistory)

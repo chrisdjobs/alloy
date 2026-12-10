@@ -24,6 +24,18 @@ final class NoopTrackLookup implements TrackLookup {
   Future<List<Track>> tracksByIds(List<String> ids) async => const [];
 }
 
+/// One counted play in the listening history.
+final class PlayRecord {
+  /// Creates a play record.
+  const new({required this.trackId, required this.playedAt});
+
+  /// Track that was played.
+  final String trackId;
+
+  /// When the play was counted.
+  final DateTime playedAt;
+}
+
 /// Library-facing view of the music sources.
 ///
 /// The UI reads tracks as a stream and asks for scans; it never talks to a
@@ -129,6 +141,19 @@ abstract interface class LibraryRepository
   /// Emits whenever a play, start or completion is recorded, so history
   /// views can reload.
   Stream<void> get playHistoryChanges;
+
+  /// Every counted play, oldest first.
+  ///
+  /// Tracks hidden from the statistics are left out, like the other history
+  /// readers.
+  Future<List<PlayRecord>> playHistory();
+
+  /// Stores the plays in [records] that are not in the history yet.
+  ///
+  /// Used when a profile from another device brings its listening history: an
+  /// existing play is never duplicated or removed. Completes with how many
+  /// plays were added.
+  Future<Result<int>> restorePlayHistory(Iterable<PlayRecord> records);
 
   /// Plays of every track since [from], keyed by track id.
   Future<Map<String, int>> playCounts(DateTime from);

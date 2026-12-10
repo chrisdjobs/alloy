@@ -256,6 +256,29 @@ final class FakeLibraryRepository implements LibraryRepository {
   @override
   Future<int> playCount(String trackId) async => recordedPlays[trackId] ?? 0;
 
+  /// Value returned by [playHistory].
+  List<PlayRecord> playHistoryResult = const [];
+
+  /// Plays restored through [restorePlayHistory].
+  final List<PlayRecord> restoredPlays = [];
+
+  @override
+  Future<List<PlayRecord>> playHistory() async => playHistoryResult;
+
+  @override
+  Future<Result<int>> restorePlayHistory(Iterable<PlayRecord> records) async {
+    final incoming = [...records];
+    restoredPlays.addAll(incoming);
+    for (final record in incoming) {
+      recordedPlays.update(
+        record.trackId,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    return Ok(incoming.length);
+  }
+
   @override
   Future<Map<DateTime, int>> dailyPlays(DateTime from, DateTime to) async =>
       dailyPlaysResult;
