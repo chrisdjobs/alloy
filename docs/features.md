@@ -39,6 +39,7 @@ characters. Update this table whenever a feature is added or changed.
 | languages | Inglés y español | English and Spanish | Toda la interfaz en los dos idiomas. | The whole interface in both languages. | released | false |
 | adaptive-shell | Diseño adaptativo | Adaptive layout | Navegación inferior en móvil y barra lateral en pantallas anchas. | Bottom navigation on phones and a sidebar on wide screens. | released | false |
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app. | Restores the queue and track when the app opens. | released | false |
+| profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists and statistics to another device with a JSON file. | released | false |
 
 ## Library
 
@@ -118,6 +119,10 @@ characters. Update this table whenever a feature is added or changed.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.
+- Profile backup: export settings, excluded folders, playlists, favorites and
+  listening history to a JSON file; import them on another device choosing the
+  categories, with tracks matched in the new library and missing ones reported.
+  Audio files are never included.
 - Audio: equalizer.
 - Privacy: no accounts, telemetry or tracking. The library and playback work
   offline; online lyrics (LRCLIB) and lyrics translation (Google Translate)
