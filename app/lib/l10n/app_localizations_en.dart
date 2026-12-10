@@ -711,6 +711,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAll => 'See all';
 
   @override
+  String get seeLess => 'See less';
+
+  @override
   String get activity => 'Activity';
 
   @override

@@ -1251,6 +1251,12 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get seeAll;
 
+  /// Collapses the most played ranking back to the first entries
+  ///
+  /// In en, this message translates to:
+  /// **'See less'**
+  String get seeLess;
+
   /// Home section with the daily plays bar chart
   ///
   /// In en, this message translates to:

@@ -922,6 +922,10 @@
   "@seeAll": {
     "description": "Expands the most played ranking to the whole list"
   },
+  "seeLess": "See less",
+  "@seeLess": {
+    "description": "Collapses the most played ranking back to the first entries"
+  },
   "activity": "Activity",
   "@activity": {
     "description": "Home section with the daily plays bar chart"
