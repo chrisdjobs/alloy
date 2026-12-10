@@ -55,64 +55,72 @@ class ActivityChart extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  _SummaryStat(
-                    value: formatListeningDuration(l10n, summary.today),
-                    label: l10n.today,
-                  ),
-                  _SummaryStat(
-                    value: formatListeningDuration(l10n, summary.thisWeek),
-                    label: l10n.thisWeek,
-                  ),
-                  _SummaryStat(
-                    value: l10n.dayCount(summary.streakDays),
-                    label: l10n.streak,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                height: AppSizing.activityChartHeight,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: AppSizing.activityBarGap,
+          child: AnimatedSwitcher(
+            duration: AppDurations.rankingSwitch,
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: Column(
+              key: ValueKey(period),
+              children: [
+                Row(
                   children: [
-                    for (final point in points)
-                      Expanded(
-                        child: _Bar(
-                          height: _height(point, maxPlays),
-                          color: point.plays == 0 ? AppColors.outline : accent,
-                        ),
-                      ),
+                    _SummaryStat(
+                      value: formatListeningDuration(l10n, summary.today),
+                      label: l10n.today,
+                    ),
+                    _SummaryStat(
+                      value: formatListeningDuration(l10n, summary.thisWeek),
+                      label: l10n.thisWeek,
+                    ),
+                    _SummaryStat(
+                      value: l10n.dayCount(summary.streakDays),
+                      label: l10n.streak,
+                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                spacing: AppSizing.activityBarGap,
-                children: [
-                  if (period == HomePeriod.week)
-                    for (final point in points)
-                      Expanded(
-                        child: _label(
-                          weekday
-                              .format(point.date)
-                              .substring(0, 1)
-                              .toUpperCase(),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  height: AppSizing.activityChartHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: AppSizing.activityBarGap,
+                    children: [
+                      for (final point in points)
+                        Expanded(
+                          child: _Bar(
+                            height: _height(point, maxPlays),
+                            color: point.plays == 0
+                                ? AppColors.outline
+                                : accent,
+                          ),
                         ),
-                      )
-                  else
-                    for (var start = 0; start < points.length; start += 5)
-                      Expanded(
-                        flex: math.min(5, points.length - start),
-                        child: _label('${_groupEnd(start).date.day}'),
-                      ),
-                ],
-              ),
-            ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  spacing: AppSizing.activityBarGap,
+                  children: [
+                    if (period == HomePeriod.week)
+                      for (final point in points)
+                        Expanded(
+                          child: _label(
+                            weekday
+                                .format(point.date)
+                                .substring(0, 1)
+                                .toUpperCase(),
+                          ),
+                        )
+                    else
+                      for (var start = 0; start < points.length; start += 5)
+                        Expanded(
+                          flex: math.min(5, points.length - start),
+                          child: _label('${_groupEnd(start).date.day}'),
+                        ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -148,12 +156,18 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: AppRadii.activityBar,
+    // A new window grows its bars from zero instead of snapping to height.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: AppSizing.activityBarMinHeight, end: height),
+      duration: AppDurations.rankingSwitch,
+      curve: Curves.easeOutCubic,
+      builder: (context, animated, _) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: AppRadii.activityBar,
+        ),
+        child: SizedBox(height: animated),
       ),
-      child: SizedBox(height: height),
     );
   }
 }

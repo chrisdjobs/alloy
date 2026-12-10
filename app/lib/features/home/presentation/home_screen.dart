@@ -70,14 +70,25 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   HomePeriod _period = HomePeriod.week;
 
+  /// Window and data last loaded. The selected period changes immediately,
+  /// but its queries resolve asynchronously; keeping the previous window on
+  /// screen stops the ranking and the chart from collapsing while they load.
+  HomePeriod _shownPeriod = HomePeriod.week;
+  HomePlayHistory _history = HomePlayHistory.empty;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final value = widget.tracks.value;
     final tracks = value != null && value.isNotEmpty ? value : null;
-    final history =
-        ref.watch(homePlayHistoryProvider(widget.repository, _period)).value ??
-        HomePlayHistory.empty;
+    final fresh = ref
+        .watch(homePlayHistoryProvider(widget.repository, _period))
+        .value;
+    if (fresh != null) {
+      _history = fresh;
+      _shownPeriod = _period;
+    }
+    final history = _history;
     final recent = tracks == null
         ? const <Track>[]
         : recentlyAddedTracks(tracks);
@@ -88,7 +99,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final played = tracks == null
         ? const <MostPlayedEntry>[]
         : mostPlayed(tracks, history.counts, limit: tracks.length);
-    final activity = activityPoints(_period, history.daily);
+    final activity = activityPoints(_shownPeriod, history.daily);
     final summary = activitySummary(
       activity,
       tracks == null ? Duration.zero : averageTrackLength(tracks),
@@ -152,11 +163,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             MostPlayedList(
               entries: played,
               period: _period,
+              shownPeriod: _shownPeriod,
               onPeriodChanged: (period) => setState(() => _period = period),
               onPlay: widget.onPlay,
             ),
             SectionHeader(title: l10n.activity),
-            ActivityChart(points: activity, summary: summary, period: _period),
+            ActivityChart(
+              points: activity,
+              summary: summary,
+              period: _shownPeriod,
+            ),
             SectionHeader(title: l10n.statistics),
             if (statistics != null && lyrics != null)
               StatisticsCard(

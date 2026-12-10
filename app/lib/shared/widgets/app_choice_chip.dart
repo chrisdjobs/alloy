@@ -37,42 +37,56 @@ class AppChoiceChip extends StatelessWidget {
     final accent = Theme.of(context).colorScheme.primary;
     final radius = BorderRadius.circular(AppRadii.sm);
 
-    return Material(
-      color: selected ? accent : Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: selected ? accent : AppColors.outline),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+    // Tweening between the two states keeps the fill, the border, the icon and
+    // the label in step when the user picks another option.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: selected ? 1 : 0),
+      duration: AppDurations.navPill,
+      curve: Curves.easeOut,
+      builder: (context, picked, _) {
+        final fill = Color.lerp(accent.withAlpha(0), accent, picked)!;
+        final border = Color.lerp(AppColors.outline, accent, picked)!;
+        final glyph = Color.lerp(accent, AppColors.onAccent, picked)!;
+        final labelColor = Color.lerp(
+          AppColors.textPrimary,
+          AppColors.onAccent,
+          picked,
+        )!;
+
+        return Material(
+          color: fill,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: border),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: AppSizing.chipIcon,
-                  color: selected ? AppColors.onAccent : accent,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Text(
-                label,
-                style: (labelStyle ?? AppTextStyles.body).copyWith(
-                  color: selected ? AppColors.onAccent : AppColors.textPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: AppSizing.chipIcon, color: glyph),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  Text(
+                    label,
+                    style: (labelStyle ?? AppTextStyles.body).copyWith(
+                      color: labelColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

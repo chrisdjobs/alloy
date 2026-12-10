@@ -16,6 +16,7 @@ class MostPlayedList extends StatefulWidget {
   const new({
     required this.entries,
     required this.period,
+    required this.shownPeriod,
     required this.onPeriodChanged,
     required this.onPlay,
     super.key,
@@ -27,6 +28,10 @@ class MostPlayedList extends StatefulWidget {
   /// Active statistics window.
   final HomePeriod period;
 
+  /// Window the [entries] belong to; it lags [period] while the chosen window
+  /// loads, and the ranking cross-fades when it catches up.
+  final HomePeriod shownPeriod;
+
   /// Switches the window.
   final OnPeriodChanged onPeriodChanged;
 
@@ -37,10 +42,37 @@ class MostPlayedList extends StatefulWidget {
   State<MostPlayedList> createState() => _MostPlayedListState();
 }
 
-class _MostPlayedListState extends State<MostPlayedList> {
+class _MostPlayedListState extends State<MostPlayedList>
+    with SingleTickerProviderStateMixin {
   static const int _collapsedCount = 5;
 
+  late final AnimationController _reveal = AnimationController(
+    vsync: this,
+    duration: AppDurations.rankingSwitch,
+  );
+  late final CurvedAnimation _revealCurve = CurvedAnimation(
+    parent: _reveal,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+
   var _expanded = false;
+
+  @override
+  void dispose() {
+    _revealCurve.dispose();
+    _reveal.dispose();
+    super.dispose();
+  }
+
+  void _toggle() {
+    setState(() => _expanded = !_expanded);
+    if (_expanded) {
+      _reveal.forward();
+    } else {
+      _reveal.reverse();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +80,8 @@ class _MostPlayedListState extends State<MostPlayedList> {
     final entries = widget.entries;
     if (entries.isEmpty) return const SizedBox.shrink();
     final tracks = [for (final entry in entries) entry.track];
-    final canToggle = entries.length > _collapsedCount;
-    final visible = _expanded
-        ? entries
-        : entries.take(_collapsedCount).toList(growable: false);
+    final collapsed = entries.take(_collapsedCount).toList(growable: false);
+    final extra = entries.skip(_collapsedCount).toList(growable: false);
     final primary = Theme.of(context).colorScheme.primary;
 
     return Column(
@@ -75,52 +105,80 @@ class _MostPlayedListState extends State<MostPlayedList> {
             ],
           ),
         ),
-        AnimatedSize(
-          duration: AppDurations.rankingSwitch,
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: AnimatedSwitcher(
-            duration: AppDurations.rankingSwitch,
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              final slide = Tween<Offset>(
-                begin: const Offset(0, 0.015),
-                end: Offset.zero,
-              ).animate(animation);
-              return FadeTransition(
+        AnimatedBuilder(
+          animation: _revealCurve,
+          builder: (context, _) {
+            // The extra rows stay mounted until the accordion finishes
+            // closing, so they can slide away instead of vanishing.
+            final showExtra =
+                extra.isNotEmpty && (_expanded || _reveal.value > 0);
+            return AnimatedSwitcher(
+              duration: AppDurations.rankingSwitch,
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
-                child: SlideTransition(position: slide, child: child),
-              );
-            },
-            // Keying by window and expansion cross-fades the ranking when the
-            // period changes or the list opens and closes.
-            child: Column(
-              key: ValueKey('${widget.period.name}-$_expanded'),
-              children: [
-                for (var i = 0; i < visible.length; i++)
-                  MostPlayedRow(
-                    rank: i + 1,
-                    entry: visible[i],
-                    onTap: () => widget.onPlay(tracks, i),
-                  ),
-                if (canToggle)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () => setState(() => _expanded = !_expanded),
-                      child: Text(
-                        _expanded ? l10n.seeLess : l10n.seeAll,
-                        style: AppTextStyles.body.copyWith(
-                          color: primary,
-                          fontWeight: FontWeight.w600,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.02),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              // The key follows the window that the entries belong to: it must
+              // not follow the play counts, or the list would fade on every
+              // recorded play while listening.
+              child: Column(
+                key: ValueKey(widget.shownPeriod),
+                children: [
+                  for (var i = 0; i < collapsed.length; i++)
+                    MostPlayedRow(
+                      rank: i + 1,
+                      entry: collapsed[i],
+                      onTap: () => widget.onPlay(tracks, i),
+                    ),
+                  if (showExtra)
+                    SizeTransition(
+                      sizeFactor: _revealCurve,
+                      alignment: AlignmentDirectional.topStart,
+                      child: FadeTransition(
+                        opacity: _revealCurve,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < extra.length; i++)
+                              MostPlayedRow(
+                                rank: _collapsedCount + i + 1,
+                                entry: extra[i],
+                                onTap: () =>
+                                    widget.onPlay(tracks, _collapsedCount + i),
+                              ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
+                  if (extra.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: _toggle,
+                        child: AnimatedSwitcher(
+                          duration: AppDurations.navPill,
+                          child: Text(
+                            _expanded ? l10n.seeLess : l10n.seeAll,
+                            key: ValueKey(_expanded),
+                            style: AppTextStyles.body.copyWith(
+                              color: primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
         ),
       ],
     );
