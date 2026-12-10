@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alloy/core/failure.dart';
+import 'package:alloy/core/platform/app_icon_switcher.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/track.dart';
@@ -17,7 +18,12 @@ import 'package:alloy/features/settings/domain/settings_repository.dart';
 /// importer resolves them against the library of this device.
 final class ProfileRepositoryImpl implements ProfileRepository {
   /// Creates the repository around the feature repositories.
-  new({required this.settings, required this.playlists, required this.library});
+  new({
+    required this.settings,
+    required this.playlists,
+    required this.library,
+    this.appIcons,
+  });
 
   /// Persisted visual and behavioural preferences.
   final SettingsRepository settings;
@@ -27,6 +33,9 @@ final class ProfileRepositoryImpl implements ProfileRepository {
 
   /// Library tracks and the listening history.
   final LibraryRepository library;
+
+  /// Applies the imported launcher icon to the host, when there is one.
+  final AppIconSwitcher? appIcons;
 
   @override
   Future<Result<UserProfile>> exportProfile() async {
@@ -154,7 +163,15 @@ final class ProfileRepositoryImpl implements ProfileRepository {
                 : current.excludedFolders,
           )
         : current.copyWith(excludedFolders: imported.excludedFolders);
-    return (await settings.save(merged)).failureOrNull;
+    final failure = (await settings.save(merged)).failureOrNull;
+    // The launcher icon lives on the host instead of the settings rows, so the
+    // imported choice is applied here as the settings screen would.
+    if (failure == null &&
+        applySettings &&
+        merged.appIconId != current.appIconId) {
+      await appIcons?.setIcon(merged.appIconId);
+    }
+    return failure;
   }
 
   Future<Failure?> _importFavorites(

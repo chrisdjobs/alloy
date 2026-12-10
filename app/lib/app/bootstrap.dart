@@ -68,6 +68,9 @@ import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_restore.dart';
 import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
+import 'package:alloy/features/profile_backup/data/file_picker_profile_file_gateway.dart';
+import 'package:alloy/features/profile_backup/data/profile_repository_impl.dart';
+import 'package:alloy/features/profile_backup/presentation/profile_backup_notifier.dart';
 import 'package:alloy/features/settings/data/database/settings_database.dart';
 import 'package:alloy/features/settings/data/drift_settings_repository.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
@@ -331,6 +334,21 @@ Future<void> bootstrap() async {
           return settingsRepository;
         }),
         appIconSwitcherProvider.overrideWithValue(appIconSwitcher),
+        profileRepositoryProvider.overrideWithValue(
+          ProfileRepositoryImpl(
+            settings: settingsRepository,
+            playlists: playlistRepository,
+            library: libraryRepository,
+            appIcons: appIconSwitcher,
+          ),
+        ),
+        profileFileGatewayProvider.overrideWithValue(
+          FilePickerProfileFileGateway(
+            saver: platform.isAndroid || platform.isLinux
+                ? const PublicFileUserFileSaver()
+                : const DartIoUserFileSaver(),
+          ),
+        ),
         onboardingRepositoryProvider.overrideWithValue(onboardingRepository),
         audioPermissionProvider.overrideWithValue(audioPermission),
         diskSpaceProvider.overrideWithValue(diskSpace),
