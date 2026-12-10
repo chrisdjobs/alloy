@@ -16,6 +16,9 @@ abstract final class SettingsCodec {
   /// Row holding the launcher icon preset id.
   static const appIconIdKey = 'app_icon_id';
 
+  /// Preset ids renamed after release, mapped to their current id.
+  static const _renamedAppIconIds = {'evince': 'evion'};
+
   /// Row holding the [AppIconPack] name.
   static const iconPackKey = 'icon_pack';
 
@@ -73,7 +76,7 @@ abstract final class SettingsCodec {
           int.tryParse(entries[accentArgbKey] ?? '') ?? defaults.accentArgb,
       accentFromIcon:
           _decodeBool(entries[accentFromIconKey]) ?? defaults.accentFromIcon,
-      appIconId: _decodeText(entries[appIconIdKey]) ?? defaults.appIconId,
+      appIconId: _decodeAppIconId(entries[appIconIdKey]) ?? defaults.appIconId,
       iconPack:
           _decodeEnum(entries[iconPackKey], AppIconPack.values) ??
           defaults.iconPack,
@@ -200,6 +203,12 @@ abstract final class SettingsCodec {
       'false' => false,
       _ => null,
     };
+  }
+
+  /// Decodes the launcher icon id, following renames of a preset.
+  static String? _decodeAppIconId(String? value) {
+    final id = _decodeText(value);
+    return id == null ? null : _renamedAppIconIds[id] ?? id;
   }
 
   static String? _decodeText(String? value) {

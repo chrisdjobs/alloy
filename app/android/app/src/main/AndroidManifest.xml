@@ -69,10 +69,10 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".MainActivityEvince"
+            android:name=".MainActivityEvion"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_evince"
+            android:icon="@mipmap/ic_launcher_evion"
             android:targetActivity=".LauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
