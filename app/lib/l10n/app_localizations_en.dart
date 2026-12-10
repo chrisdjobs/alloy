@@ -1525,4 +1525,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileImportReportNothing =>
       'There was nothing to import into this device';
+
+  @override
+  String get updatesTitle => 'Updates';
+
+  @override
+  String get updatesSummary => 'Check for a new release';
+
+  @override
+  String get updatesNotificationsTitle => 'Notify me about new versions';
+
+  @override
+  String get updatesNotificationsSummary =>
+      'Checks once a day and posts a notification when a release is available.';
+
+  @override
+  String get updatesNotificationsDenied =>
+      'Notifications are off. Turn them on in the system settings to get update alerts.';
+
+  @override
+  String get updatesNotificationTitle => 'New Alloy version available';
+
+  @override
+  String updatesNotificationBody(String version) {
+    return 'Version $version is ready to install.';
+  }
+
+  @override
+  String get updatesNotificationChannelDescription =>
+      'One alert a day when a new version is published.';
+
+  @override
+  String get updatesCheck => 'Check for updates';
+
+  @override
+  String get updatesChecking => 'Checking for updates…';
+
+  @override
+  String get updatesUpToDate => 'You are on the latest version';
+
+  @override
+  String updatesAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String updatesInstalled(String version) {
+    return 'Installed version: $version';
+  }
+
+  @override
+  String get updatesNotes => 'What\'s new';
+
+  @override
+  String get updatesLater => 'Later';
+
+  @override
+  String get updatesUpdate => 'Update';
+
+  @override
+  String get updatesDownloading => 'Downloading…';
+
+  @override
+  String get updatesReady => 'The download finished. Install it now.';
+
+  @override
+  String get updatesInstall => 'Install';
+
+  @override
+  String get updatesPermissionTitle => 'Allow installs from Alloy';
+
+  @override
+  String get updatesPermissionBody =>
+      'Android needs your permission to install apps from Alloy. Open the settings and turn on installs for this app.';
+
+  @override
+  String get updatesOpenSettings => 'Open settings';
+
+  @override
+  String get updatesInstalling => 'Opening the installer…';
+
+  @override
+  String get updatesFailed => 'The update failed. Try again.';
 }

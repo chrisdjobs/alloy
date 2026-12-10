@@ -349,5 +349,18 @@
     },
     "status": "released",
     "featured": false
+  },
+  {
+    "id": "profile-backup",
+    "name": {
+      "es": "Copia del perfil",
+      "en": "Profile backup"
+    },
+    "description": {
+      "es": "Lleva ajustes, listas y estadísticas a otro dispositivo con un archivo JSON.",
+      "en": "Moves settings, lists and statistics to another device with a JSON file."
+    },
+    "status": "released",
+    "featured": false
   }
 ]

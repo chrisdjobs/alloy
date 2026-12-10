@@ -5,6 +5,7 @@ import 'package:alloy/features/settings/presentation/about_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_labels.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
+import 'package:alloy/features/updater/domain/update_providers.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
@@ -126,6 +127,13 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: l10n.profileBackupSummary,
                   onTap: () => context.push('/settings/backup/export'),
                 ),
+                if (ref.watch(updaterEnabledProvider))
+                  SettingsRow(
+                    icon: context.icons.refresh,
+                    title: l10n.updatesTitle,
+                    subtitle: l10n.updatesSummary,
+                    onTap: () => context.push('/settings/updates'),
+                  ),
                 SettingsRow(
                   icon: context.icons.about,
                   title: l10n.aboutTitle,

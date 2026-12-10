@@ -14,12 +14,14 @@ import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
 import 'package:alloy/core/platform/dart_io_artwork_file_exporter.dart';
 import 'package:alloy/core/platform/dart_io_artwork_store.dart';
+import 'package:alloy/core/platform/dart_io_file_downloader.dart';
 import 'package:alloy/core/platform/dart_io_folder_store.dart';
 import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
 import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
 import 'package:alloy/core/platform/dart_io_local_file_reader.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
 import 'package:alloy/core/platform/dart_io_temp_file_writer.dart';
+import 'package:alloy/core/platform/dart_io_text_file_store.dart';
 import 'package:alloy/core/platform/dart_io_user_file_saver.dart';
 import 'package:alloy/core/platform/disk_space.dart';
 import 'package:alloy/core/platform/file_picker_cover_picker.dart';
@@ -83,6 +85,13 @@ import 'package:alloy/features/share/data/share_plus_gateway.dart';
 import 'package:alloy/features/share/data/share_service_impl.dart';
 import 'package:alloy/features/share/data/unavailable_share_gateway.dart';
 import 'package:alloy/features/share/domain/share_service_ref.dart';
+import 'package:alloy/features/updater/data/file_update_state_store.dart';
+import 'package:alloy/features/updater/data/flutter_local_notifications_update_notifier.dart';
+import 'package:alloy/features/updater/data/shared_preferences_update_notification_store.dart';
+import 'package:alloy/features/updater/data/web_update_service.dart';
+import 'package:alloy/features/updater/data/workmanager_update_notification_scheduler.dart';
+import 'package:alloy/features/updater/domain/update_config.dart';
+import 'package:alloy/features/updater/domain/update_providers.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/gradient_presets.dart';
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
@@ -93,6 +102,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -207,6 +217,14 @@ Future<void> bootstrap() async {
   final notificationPermission = platform.isAndroid
       ? const PermissionHandlerNotificationPermission()
       : const GrantedNotificationPermission();
+  // The daily update check exists only in the web flavor build, only on
+  // Android, and only while the listener keeps the switch on. The store is
+  // shared with the background isolate, so both sides agree on the last
+  // announced release.
+  final updateNotificationStore = updaterEnabled && platform.isAndroid
+      ? SharedPreferencesUpdateNotificationStore()
+      : null;
+  const updateNotificationScheduler = WorkmanagerUpdateNotificationScheduler();
   final notificationGranted =
       await notificationPermission.status() ==
       NotificationPermissionStatus.granted;
@@ -268,6 +286,24 @@ Future<void> bootstrap() async {
       error: error,
       stackTrace: stackTrace,
     );
+  }
+
+  if (updateNotificationStore case final store?) {
+    // Register the daily check before the first frame: WorkManager keeps it
+    // across restarts, and `update` makes this a cheap idempotent call. A
+    // failure must not block the app; the check at app open still works.
+    try {
+      if (await store.notificationsEnabled()) {
+        await updateNotificationScheduler.ensureRegistered();
+      }
+    } on Exception catch (error, stackTrace) {
+      Logger.error(
+        'Could not schedule the background update check',
+        error: error,
+        stackTrace: stackTrace,
+        name: 'updater',
+      );
+    }
   }
 
   runApp(
@@ -350,6 +386,38 @@ Future<void> bootstrap() async {
           ),
         ),
         onboardingRepositoryProvider.overrideWithValue(onboardingRepository),
+        // The updater installs APKs, so it only exists on Android and only
+        // when the release workflow passed --dart-define=UPDATER_ENABLED=true
+        // (web flavor). Everything else keeps the providers unset and never
+        // runs this code.
+        updaterEnabledProvider.overrideWithValue(
+          updaterEnabled && platform.isAndroid,
+        ),
+        if (updaterEnabled && platform.isAndroid) ...[
+          updateServiceProvider.overrideWith((ref) {
+            final client = http.Client();
+            ref.onDispose(client.close);
+            return WebUpdateService(
+              client: client,
+              downloader: DartIoFileDownloader(client: client),
+            );
+          }),
+          updateStateStoreProvider.overrideWith(
+            (ref) => FileUpdateStateStore(store: DartIoTextFileStore()),
+          ),
+          updateNotificationStoreProvider.overrideWithValue(
+            updateNotificationStore!,
+          ),
+          updateNotificationSchedulerProvider.overrideWithValue(
+            updateNotificationScheduler,
+          ),
+          updateNotificationPresenterProvider.overrideWithValue(
+            FlutterLocalNotificationsUpdateNotifier(),
+          ),
+          updateNotificationPermissionProvider.overrideWithValue(
+            notificationPermission,
+          ),
+        ],
         audioPermissionProvider.overrideWithValue(audioPermission),
         diskSpaceProvider.overrideWithValue(diskSpace),
         ringtoneSetterProvider.overrideWithValue(ringtoneSetter),

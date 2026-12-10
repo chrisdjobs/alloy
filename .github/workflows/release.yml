@@ -1,0 +1,378 @@
+name: Release
+
+# Publishing a tag is the only manual step: it builds the signed web APKs,
+# writes the update manifest and creates the GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          # The release notes fall back to the commits since the previous tag.
+          fetch-depth: 0
+
+      - name: Validate the tag against pubspec.yaml
+        id: version
+        # Runs before anything is built, so a wrong tag costs a minute, not a
+        # build.
+        run: |
+          tag="$GITHUB_REF_NAME"
+          version_name="${tag#v}"
+          pubspec_version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n 1)"
+
+          case "$pubspec_version" in
+            *+*) ;;
+            *)
+              echo "::error file=app/pubspec.yaml::Expected 'version: <name>+<build number>', found '$pubspec_version'."
+              exit 1
+              ;;
+          esac
+
+          pubspec_name="${pubspec_version%%+*}"
+          pubspec_code="${pubspec_version##*+}"
+
+          if [ "$version_name" != "$pubspec_name" ]; then
+            echo "::error::Tag '$tag' does not match version '$pubspec_name' in app/pubspec.yaml. Fix the version in pubspec.yaml (and CHANGELOG.md) and tag that commit, or delete this tag."
+            exit 1
+          fi
+
+          case "$pubspec_code" in
+            ''|*[!0-9]*)
+              echo "::error file=app/pubspec.yaml::The build number after '+' must be an integer, found '$pubspec_code'."
+              exit 1
+              ;;
+          esac
+
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "version_code=$pubspec_code" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version_name (base versionCode $pubspec_code) from tag $tag."
+
+      - name: Create the environment file
+        # The app bundles `.env` as an asset; the example file has no secrets.
+        run: cp .env.example .env
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            app/android/**/*.gradle*
+            app/android/**/gradle.properties
+            app/android/**/gradle-wrapper.properties
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-cache-${{ runner.os }}-${{ hashFiles('app/pubspec.lock') }}
+          restore-keys: |
+            pub-cache-${{ runner.os }}-
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate code
+        run: dart run build_runner build
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Write the release keystore
+        # The keystore is written outside the workspace; it is removed at the
+        # end of the job. The signing variables are the ones build.gradle.kts
+        # already reads, so the local key.properties path is untouched.
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/alloy-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          if [ ! -s "$keystore" ]; then
+            echo "::error::KEYSTORE_BASE64 did not decode to a keystore. Check the secret."
+            exit 1
+          fi
+          {
+            printf 'ALLOY_KEYSTORE_PATH=%s\n' "$keystore"
+            printf 'ALLOY_KEYSTORE_PASSWORD=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'ALLOY_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'ALLOY_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the signed web APKs
+        run: >-
+          flutter build apk --release --flavor web --split-per-abi
+          --split-debug-info=build/symbols
+          --dart-define=UPDATER_ENABLED=true
+
+      - name: Collect and verify the APKs
+        env:
+          VERSION: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        # The version code is 10 * base + ABI digit (see build.gradle.kts); the
+        # check below fails the release instead of publishing the wrong APK.
+        run: |
+          build_tools="$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/* | sort -V | tail -n 1)"
+          mkdir -p dist
+
+          abi_digit() {
+            case "$1" in
+              armeabi-v7a) echo 1 ;;
+              arm64-v8a) echo 2 ;;
+              x86_64) echo 3 ;;
+            esac
+          }
+
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            src="build/app/outputs/flutter-apk/app-${abi}-web-release.apk"
+            dst="dist/alloy-${VERSION}-${abi}.apk"
+            if [ ! -f "$src" ]; then
+              echo "::error::Missing $src: the split build did not produce the $abi APK."
+              exit 1
+            fi
+            cp "$src" "$dst"
+
+            expected=$(( VERSION_CODE * 10 + $(abi_digit "$abi") ))
+            actual="$("$build_tools/aapt2" dump badging "$dst" | sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p")"
+            name="$("$build_tools/aapt2" dump badging "$dst" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")"
+
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::$dst has versionCode $actual, expected $expected (10 * $VERSION_CODE + $(abi_digit "$abi"))."
+              exit 1
+            fi
+            if [ "$name" != "$VERSION" ]; then
+              echo "::error::$dst has versionName $name, expected $VERSION."
+              exit 1
+            fi
+            if ! "$build_tools/apksigner" verify "$dst" >/dev/null 2>&1; then
+              echo "::error::$dst is not signed. Check the keystore secrets."
+              exit 1
+            fi
+            echo "$dst: versionCode $actual, versionName $name, signed."
+          done
+
+      - name: Write the release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version_name }}
+          TAG: ${{ github.ref_name }}
+        # The notes come from the version's section in docs/CHANGELOG.md; if it
+        # does not exist, from the commits since the previous tag.
+        run: |
+          notes="$RUNNER_TEMP/release-notes.md"
+          : > "$notes"
+
+          awk -v version="$VERSION" '
+            function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+            /^## / {
+              heading = trim(substr($0, 4))
+              sub(/^\[/, "", heading)
+              sub(/\].*$/, "", heading)
+              sub(/^v/, "", heading)
+              if (match(heading, /^[0-9]+\.[0-9]+\.[0-9]+/)) {
+                heading = substr(heading, 1, RLENGTH)
+              }
+              capturing = (heading == version)
+              next
+            }
+            capturing { count++; lines[count] = $0 }
+            END {
+              start = 1
+              while (start <= count && trim(lines[start]) == "") start++
+              end = count
+              while (end >= start && trim(lines[end]) == "") end--
+              for (i = start; i <= end; i++) print lines[i]
+            }
+          ' ../docs/CHANGELOG.md > "$notes"
+
+          if [ -s "$notes" ]; then
+            echo "Using the $VERSION section of docs/CHANGELOG.md."
+          else
+            previous="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
+            if [ -n "$previous" ]; then
+              {
+                echo "Changes since $previous:"
+                echo
+                git log --no-merges --pretty=format:'- %s' "$previous..$TAG"
+              } > "$notes"
+            else
+              {
+                echo "Changes since the first commit:"
+                echo
+                git log --no-merges --pretty=format:'- %s' -n 50 "$TAG"
+              } > "$notes"
+            fi
+            echo "No $VERSION section in docs/CHANGELOG.md; using commits since $previous."
+          fi
+
+      - name: Write latest.json
+        env:
+          VERSION: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        # latest.json carries the base version code; each installed APK carries
+        # 10 * base + ABI digit (see android/app/build.gradle.kts).
+        run: |
+          apks='{}'
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            file="alloy-${VERSION}-${abi}.apk"
+            url="https://github.com/${REPO}/releases/download/${TAG}/${file}"
+            sha256="$(sha256sum "dist/$file" | cut -d ' ' -f 1)"
+            size="$(stat -c '%s' "dist/$file")"
+            apks="$(jq \
+              --arg abi "$abi" \
+              --arg url "$url" \
+              --arg sha256 "$sha256" \
+              --argjson size "$size" \
+              '. + {($abi): {url: $url, sha256: $sha256, sizeBytes: $size}}' \
+              <<<"$apks")"
+          done
+
+          jq -n \
+            --argjson versionCode "$VERSION_CODE" \
+            --arg versionName "$VERSION" \
+            --arg notes "$(cat "$RUNNER_TEMP/release-notes.md")" \
+            --argjson apks "$apks" \
+            '{versionCode: $versionCode, versionName: $versionName, notes: $notes, apks: $apks}' \
+            > dist/latest.json
+
+          cat dist/latest.json
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version_name }}
+          TAG: ${{ github.ref_name }}
+        # Not a draft and not a pre-release: only then the stable
+        # releases/latest/download/latest.json URL points at this release.
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; uploading the assets again."
+            gh release upload "$TAG" dist/*.apk dist/latest.json --clobber
+          else
+            gh release create "$TAG" \
+              --title "Alloy $VERSION" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --latest \
+              dist/*.apk dist/latest.json
+          fi
+
+      - name: Remove the release keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/alloy-release.jks"
+
+  play-store:
+    name: Play Store bundle (disabled)
+    # Off on purpose. To enable it:
+    #   * a Google Play account and an app entry for com.dynamjobs.alloy,
+    #   * a Play upload key of its own (keytool), stored as the secrets
+    #     PLAY_KEYSTORE_BASE64, PLAY_KEYSTORE_PASSWORD, PLAY_KEY_ALIAS and
+    #     PLAY_KEY_PASSWORD,
+    #   * Play App Signing enabled in the Play Console, and the first bundle
+    #     uploaded by hand so Play registers the app,
+    #   * the upload step itself (the artifact alone does not publish).
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Create the environment file
+        run: cp .env.example .env
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            app/android/**/*.gradle*
+            app/android/**/gradle.properties
+            app/android/**/gradle-wrapper.properties
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-cache-${{ runner.os }}-${{ hashFiles('app/pubspec.lock') }}
+          restore-keys: |
+            pub-cache-${{ runner.os }}-
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate code
+        run: dart run build_runner build
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Write the Play upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/play-upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          {
+            printf 'ALLOY_KEYSTORE_PATH=%s\n' "$keystore"
+            printf 'ALLOY_KEYSTORE_PASSWORD=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'ALLOY_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'ALLOY_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the store bundle
+        run: flutter build appbundle --release --flavor store
+
+      - name: Upload the bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: alloy-store-aab
+          path: app/build/app/outputs/bundle/storeRelease/app-store-release.aab
+          if-no-files-found: error
+
+      - name: Remove the Play upload keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play-upload.jks"

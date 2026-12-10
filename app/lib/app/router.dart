@@ -39,6 +39,7 @@ import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
 import 'package:alloy/features/share/presentation/share_screen.dart';
+import 'package:alloy/features/updater/presentation/update_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -475,6 +476,11 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                     path: 'about',
                     builder: (context, state) =>
                         panelScope(child: const AboutScreen()),
+                  ),
+                  GoRoute(
+                    path: 'updates',
+                    builder: (context, state) =>
+                        panelScope(child: const UpdateScreen()),
                   ),
                 ],
               ),

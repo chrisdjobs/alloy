@@ -4,8 +4,15 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.2.0 - 2026-12-10
 
+- The `web` build can now update itself from GitHub releases: it checks for a
+  new version on startup (at most every 6 hours), shows the release notes,
+  downloads the APK, verifies its SHA-256 and opens the Android installer. A
+  daily background check can post one notification per new version, with a
+  switch in Settings → Updates; tapping the notification opens the update
+  dialog. Store builds (F-Droid, Google Play) keep their own signing and are
+  untouched.
 - Settings now has Profile backup: export the settings, excluded folders,
   playlists, favorites and listening history to a JSON file, then import them
   on another device choosing the categories in a dialog. Tracks are matched in

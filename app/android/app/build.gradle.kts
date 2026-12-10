@@ -1,3 +1,4 @@
+import com.android.build.api.variant.FilterConfiguration
 import java.util.Properties
 
 plugins {
@@ -45,6 +46,9 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications needs the Java 8+ time APIs desugared on
+        // older Android versions, even when only showing a notification.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -67,9 +71,30 @@ android {
         // Both come from pubspec.yaml (`version: <name>+<code>`).
         // With --split-per-abi the Flutter Gradle Plugin automatically makes the
         // versionCode unique per ABI (abi * 1000 + versionCode, with
-        // abi = 1/2/4 for armeabi-v7a/arm64-v8a/x86_64).
+        // abi = 1/2/4 for armeabi-v7a/arm64-v8a/x86_64). Alloy replaces that
+        // scheme with its own one; see the androidComponents callback below.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    flavorDimensions += "dist"
+
+    // Two distribution channels, same applicationId: a device can install one
+    // or the other, never both. Both inherit the applicationId from
+    // defaultConfig on purpose.
+    productFlavors {
+        // Build distributed from alloy's own website. It is the only channel
+        // that will carry the in-app updater: the release workflow builds it
+        // with --dart-define=UPDATER_ENABLED=true.
+        create("web") {
+            dimension = "dist"
+        }
+        // F-Droid and Google Play build. It must never carry the in-app
+        // updater: those stores deliver updates signed with their own key, and
+        // an APK signed by a different key cannot upgrade this one.
+        create("store") {
+            dimension = "dist"
+        }
     }
 
     signingConfigs {
@@ -95,6 +120,41 @@ android {
     }
 }
 
+// Version code of every APK: 10 * base + ABI digit, where base is the number
+// after `+` in pubspec.yaml (flutter.versionCode) and the ABI digit is
+// armeabi-v7a 1, arm64-v8a 2, x86_64 3. Version 1.0.1+7 therefore ships as
+// 71, 72 and 73, which keeps each ABI on its own increasing line.
+//
+// The Flutter Gradle Plugin also rewrites the version code of every
+// --split-per-abi output, to ABI_VERSION * 1000 + base (1/2/4). Its callback
+// is registered when the plugin is applied, and androidComponents callbacks
+// run in registration order, so this one runs later and the value set here
+// wins.
+//
+// Keep this at the top level of the script, never inside afterEvaluate: AGP
+// finalizes VariantOutput.versionCode at the end of configuration and a later
+// write fails with "The value for this property cannot be changed any
+// further". The legacy `android.applicationVariants` /
+// `output.versionCodeOverride` pair from older AGP versions does not compile
+// against the AGP this project builds with (9.x).
+val abiVersionCodes = mapOf(
+    "armeabi-v7a" to 1,
+    "arm64-v8a" to 2,
+    "x86_64" to 3,
+)
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val abiCode = abiVersionCodes[abi] ?: return@forEach
+            output.versionCode.set(flutter.versionCode * 10 + abiCode)
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
@@ -103,4 +163,13 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // desugar_jdk_libs provides the java.time APIs that
+    // flutter_local_notifications uses on old Android versions.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // FileProvider for the web-only updater: the downloaded APK reaches the
+    // system installer as a content URI, which needs androidx.core.
+    implementation("androidx.core:core-ktx:1.16.0")
 }

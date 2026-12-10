@@ -2534,6 +2534,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There was nothing to import into this device'**
   String get profileImportReportNothing;
+
+  /// Settings row and screen that offer in-app updates
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updatesTitle;
+
+  /// Subtitle of the updates settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Check for a new release'**
+  String get updatesSummary;
+
+  /// Switch that enables the daily background update check
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me about new versions'**
+  String get updatesNotificationsTitle;
+
+  /// Subtitle of the background update notifications switch
+  ///
+  /// In en, this message translates to:
+  /// **'Checks once a day and posts a notification when a release is available.'**
+  String get updatesNotificationsSummary;
+
+  /// Toast shown when the notification permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. Turn them on in the system settings to get update alerts.'**
+  String get updatesNotificationsDenied;
+
+  /// Title of the update notification
+  ///
+  /// In en, this message translates to:
+  /// **'New Alloy version available'**
+  String get updatesNotificationTitle;
+
+  /// Body of the update notification
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is ready to install.'**
+  String updatesNotificationBody(String version);
+
+  /// Description of the notification channel in the Android settings
+  ///
+  /// In en, this message translates to:
+  /// **'One alert a day when a new version is published.'**
+  String get updatesNotificationChannelDescription;
+
+  /// Button that reads the release manifest
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updatesCheck;
+
+  /// Progress label while the release manifest loads
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updatesChecking;
+
+  /// Result of a check with nothing newer
+  ///
+  /// In en, this message translates to:
+  /// **'You are on the latest version'**
+  String get updatesUpToDate;
+
+  /// New release found
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updatesAvailable(String version);
+
+  /// Version of the running build
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version: {version}'**
+  String updatesInstalled(String version);
+
+  /// Heading above the release notes
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updatesNotes;
+
+  /// Postpones a release without installing it
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updatesLater;
+
+  /// Starts the download and install of a release
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updatesUpdate;
+
+  /// Progress label while the APK downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get updatesDownloading;
+
+  /// APK verified and waiting for the system installer
+  ///
+  /// In en, this message translates to:
+  /// **'The download finished. Install it now.'**
+  String get updatesReady;
+
+  /// Opens the system installer for the downloaded APK
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updatesInstall;
+
+  /// Title of the install permission prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Allow installs from Alloy'**
+  String get updatesPermissionTitle;
+
+  /// Explains the install unknown apps permission
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs your permission to install apps from Alloy. Open the settings and turn on installs for this app.'**
+  String get updatesPermissionBody;
+
+  /// Opens the system screen that grants installs
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get updatesOpenSettings;
+
+  /// System installer launch in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the installer…'**
+  String get updatesInstalling;
+
+  /// Generic update failure; details go to the log
+  ///
+  /// In en, this message translates to:
+  /// **'The update failed. Try again.'**
+  String get updatesFailed;
 }
 
 class _AppLocalizationsDelegate

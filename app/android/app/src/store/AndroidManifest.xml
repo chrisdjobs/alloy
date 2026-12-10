@@ -1,0 +1,50 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The store flavor receives its updates from F-Droid or Google Play,
+         never from the in-app updater. WorkManager and the notification plugin
+         are Dart dependencies shared by every flavor (Gradle dependencies are
+         not flavor-specific), so their merged Android entries are removed here
+         instead of leaking into the store artifact. Store builds never call
+         either plugin: bootstrap only wires them when UPDATER_ENABLED is set. -->
+    <uses-permission
+        android:name="android.permission.VIBRATE"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.RECEIVE_BOOT_COMPLETED"
+        tools:node="remove"/>
+
+    <application>
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove"/>
+        <service
+            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+            tools:node="remove"/>
+        <!-- Room arrives as a WorkManager dependency and is not used directly. -->
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            tools:node="remove"/>
+        <receiver
+            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+            tools:node="remove"/>
+        <receiver
+            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+            tools:node="remove"/>
+        <receiver
+            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+            tools:node="remove"/>
+        <!-- Keep the startup provider for the other initializers and drop only
+             its WorkManager entry. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                tools:node="remove"/>
+        </provider>
+    </application>
+</manifest>

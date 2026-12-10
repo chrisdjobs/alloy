@@ -15,6 +15,7 @@ import 'package:alloy/features/player/presentation/widgets/playback_rate_sheet.d
 import 'package:alloy/features/player/presentation/widgets/sleep_timer_sheet.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
+import 'package:alloy/features/updater/presentation/update_prompt.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
 import 'package:alloy/shared/design/text_styles.dart';
@@ -430,44 +431,48 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
           child: base,
         );
 
-        if (!wide) return Scaffold(body: shell);
+        if (!wide) {
+          return UpdatePrompt(child: Scaffold(body: shell));
+        }
 
-        return Scaffold(
-          body: Row(
-            children: [
-              SafeArea(
-                right: false,
-                child: NavigationRail(
-                  leading: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                    child: TbdPlaceholder(width: 48, height: 48),
+        return UpdatePrompt(
+          child: Scaffold(
+            body: Row(
+              children: [
+                SafeArea(
+                  right: false,
+                  child: NavigationRail(
+                    leading: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                      child: TbdPlaceholder(width: 48, height: 48),
+                    ),
+                    selectedIndex: AppTab.values.indexOf(current),
+                    onDestinationSelected: (index) =>
+                        _select(AppTab.values[index]),
+                    destinations: [
+                      for (final tab in order)
+                        NavigationRailDestination(
+                          icon: _NavPill(
+                            tab: tab,
+                            selected: false,
+                            width: 180,
+                            glow: glow,
+                          ),
+                          selectedIcon: _NavPill(
+                            tab: tab,
+                            selected: true,
+                            width: 180,
+                            glow: glow,
+                          ),
+                          label: Text(_labelOf(tab, context).toUpperCase()),
+                        ),
+                    ],
                   ),
-                  selectedIndex: AppTab.values.indexOf(current),
-                  onDestinationSelected: (index) =>
-                      _select(AppTab.values[index]),
-                  destinations: [
-                    for (final tab in order)
-                      NavigationRailDestination(
-                        icon: _NavPill(
-                          tab: tab,
-                          selected: false,
-                          width: 180,
-                          glow: glow,
-                        ),
-                        selectedIcon: _NavPill(
-                          tab: tab,
-                          selected: true,
-                          width: 180,
-                          glow: glow,
-                        ),
-                        label: Text(_labelOf(tab, context).toUpperCase()),
-                      ),
-                  ],
                 ),
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: shell),
-            ],
+                const VerticalDivider(width: 1),
+                Expanded(child: shell),
+              ],
+            ),
           ),
         );
       },

@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The web flavor is the only channel that installs its own updates.
+         The permission and the FileProvider stay here, never in src/main or
+         src/store, so F-Droid and Google Play do not see them. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+
+    <application>
+        <!-- Hands the downloaded APK to the system package installer as a
+             content URI; a file:// path is rejected on Android 7+. The cache
+             path matches where the updater saves the download. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/updater_file_paths"/>
+        </provider>
+    </application>
+</manifest>

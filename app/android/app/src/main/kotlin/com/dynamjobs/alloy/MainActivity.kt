@@ -17,6 +17,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.MimeTypeMap
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -119,6 +120,74 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UPDATER_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "canInstallPackages" -> result.success(canInstallPackages())
+                    "openInstallSettings" -> {
+                        try {
+                            openInstallSettings()
+                            result.success(null)
+                        } catch (error: ActivityNotFoundException) {
+                            result.error("settings", "No screen grants installs", error)
+                        }
+                    }
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        if (path == null) {
+                            result.error("invalid", "Missing APK path", null)
+                        } else {
+                            try {
+                                installApk(path)
+                                result.success(null)
+                            } catch (error: Exception) {
+                                result.error("install", error.message, error)
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /** Whether Android lets this app ask to install packages. */
+    private fun canInstallPackages(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            packageManager.canRequestPackageInstalls()
+
+    /** Opens the system screen that grants installs from this app. */
+    private fun openInstallSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:$packageName"),
+            )
+        } else {
+            Intent(Settings.ACTION_SECURITY_SETTINGS)
+        }
+        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /**
+     * Hands the APK at [path] to the system package installer.
+     *
+     * The download lives in the app cache, and Android 7+ rejects file:// URIs,
+     * so it travels as a content URI through the FileProvider declared only in
+     * the web flavor's manifest. The store flavor never reaches this code: its
+     * Dart code has no updater without UPDATER_ENABLED=true.
+     */
+    private fun installApk(path: String) {
+        val file = File(path)
+        require(file.isFile) { "Missing APK: $path" }
+        require(canInstallPackages()) { "Installing unknown apps is off" }
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val intent = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_ACTIVITY_NEW_TASK,
+            )
+        startActivity(intent)
     }
 
     /**
@@ -496,6 +565,7 @@ class MainActivity : AudioServiceActivity() {
         const val MEDIA_STORE_CHANNEL = "com.dynamjobs.alloy/media_store"
         const val RINGTONE_CHANNEL = "com.dynamjobs.alloy/ringtone"
         const val TOAST_CHANNEL = "com.dynamjobs.alloy/toast"
+        const val UPDATER_CHANNEL = "com.dynamjobs.alloy/updater"
 
         /** Channel answers of the ringtone request. */
         const val RINGTONE_APPLIED = "applied"

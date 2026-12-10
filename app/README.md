@@ -72,14 +72,18 @@ flutter gen-l10n
 
 ```sh
 flutter run -d linux                # run on Linux
-flutter run -d <android-device-id>  # run on Android
+flutter run -d <android-device-id> --flavor web   # run on Android
 flutter test                        # unit and widget tests
 flutter test --coverage             # tests plus coverage/lcov.info
 flutter analyze                     # static analysis
 dart format --set-exit-if-changed .
 flutter build linux --release       # release bundle
-flutter build apk --release         # release APK
+flutter build apk --release --flavor store   # release APK (F-Droid/Play)
 ```
+
+Android builds need a flavor: `web` (own updater, published on GitHub Releases)
+or `store` (F-Droid and Play). Both share `com.dynamjobs.alloy`; see
+`android/app/build.gradle.kts`.
 
 Codegen (freezed, drift, riverpod) after changing annotated code:
 
@@ -128,6 +132,23 @@ and pull requests to `main` that touch `app/`:
 - release builds for Linux and the Android APK, uploaded as artifacts
 
 Generated code is not committed, so every job runs `build_runner` first.
+
+## Releases
+
+[`../.github/workflows/release.yml`](../.github/workflows/release.yml) runs on
+every `v*` tag: it checks that the tag matches the version in `pubspec.yaml`,
+runs the checks, builds the signed `web` APKs (per-ABI version codes), writes
+`latest.json` and publishes a GitHub Release. To cut one:
+
+```sh
+./tools/release.sh 1.0.1
+```
+
+It refuses to tag unless the tree is clean, `pubspec.yaml` says `1.0.1`, the
+version has a section in [`../docs/CHANGELOG.md`](../docs/CHANGELOG.md) and the
+tag is new. Flavors and per-ABI version codes live in
+[`android/app/build.gradle.kts`](android/app/build.gradle.kts); the signing
+keystore comes from the repository secrets.
 
 ## Contributing
 

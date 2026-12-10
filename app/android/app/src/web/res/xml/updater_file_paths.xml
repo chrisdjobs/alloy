@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared with the FileProvider of the web flavor only. The updater writes
+     the APK under <cacheDir>/updates, so the installer only gets that folder
+     and never the rest of the app cache. -->
+<paths>
+    <cache-path name="updater" path="updates/"/>
+</paths>

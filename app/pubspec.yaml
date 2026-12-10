@@ -1,7 +1,7 @@
 name: alloy
 description: "Open source, local-first music player for Android and Linux."
 publish_to: 'none'
-version: 0.1.5+1
+version: 0.2.0+1
 
 environment:
   sdk: ^3.14.0
@@ -11,12 +11,14 @@ dependencies:
   audio_service: ^0.18.19
   audio_service_mpris: ^0.2.1
   crypto: ^3.0.8
+  device_info_plus: ^13.3.0
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   file_picker: ^13.4.1
   flutter:
     sdk: flutter
   flutter_dotenv: ^6.0.2
+  flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^3.4.3
@@ -41,7 +43,9 @@ dependencies:
   riverpod_annotation: ^4.0.7
   rxdart: ^0.28.0
   share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
   visibility_detector: ^0.4.0+2
+  workmanager: ^0.10.10
 dev_dependencies:
   build_runner: ^2.17.1
   drift_dev: ^2.35.3

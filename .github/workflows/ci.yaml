@@ -160,11 +160,13 @@ jobs:
         run: dart run build_runner build
 
       - name: Build release APK
-        run: flutter build apk --release
+        # Flavors exist, so a flavor is required. `store` is the F-Droid and
+        # Play variant; the signed web build lives in release.yml.
+        run: flutter build apk --release --flavor store
 
       - name: Upload the APK
         uses: actions/upload-artifact@v7
         with:
           name: alloy-android-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          path: app/build/app/outputs/flutter-apk/app-store-release.apk
           if-no-files-found: error

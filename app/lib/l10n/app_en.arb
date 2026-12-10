@@ -1927,5 +1927,116 @@
   "profileImportReportNothing": "There was nothing to import into this device",
   "@profileImportReportNothing": {
     "description": "Import report shown when no category matched the local data"
+  },
+  "updatesTitle": "Updates",
+  "@updatesTitle": {
+    "description": "Settings row and screen that offer in-app updates"
+  },
+  "updatesSummary": "Check for a new release",
+  "@updatesSummary": {
+    "description": "Subtitle of the updates settings row"
+  },
+  "updatesNotificationsTitle": "Notify me about new versions",
+  "@updatesNotificationsTitle": {
+    "description": "Switch that enables the daily background update check"
+  },
+  "updatesNotificationsSummary": "Checks once a day and posts a notification when a release is available.",
+  "@updatesNotificationsSummary": {
+    "description": "Subtitle of the background update notifications switch"
+  },
+  "updatesNotificationsDenied": "Notifications are off. Turn them on in the system settings to get update alerts.",
+  "@updatesNotificationsDenied": {
+    "description": "Toast shown when the notification permission is denied"
+  },
+  "updatesNotificationTitle": "New Alloy version available",
+  "@updatesNotificationTitle": {
+    "description": "Title of the update notification"
+  },
+  "updatesNotificationBody": "Version {version} is ready to install.",
+  "@updatesNotificationBody": {
+    "description": "Body of the update notification",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesNotificationChannelDescription": "One alert a day when a new version is published.",
+  "@updatesNotificationChannelDescription": {
+    "description": "Description of the notification channel in the Android settings"
+  },
+  "updatesCheck": "Check for updates",
+  "@updatesCheck": {
+    "description": "Button that reads the release manifest"
+  },
+  "updatesChecking": "Checking for updates…",
+  "@updatesChecking": {
+    "description": "Progress label while the release manifest loads"
+  },
+  "updatesUpToDate": "You are on the latest version",
+  "@updatesUpToDate": {
+    "description": "Result of a check with nothing newer"
+  },
+  "updatesAvailable": "Version {version} is available",
+  "@updatesAvailable": {
+    "description": "New release found",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesInstalled": "Installed version: {version}",
+  "@updatesInstalled": {
+    "description": "Version of the running build",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesNotes": "What's new",
+  "@updatesNotes": {
+    "description": "Heading above the release notes"
+  },
+  "updatesLater": "Later",
+  "@updatesLater": {
+    "description": "Postpones a release without installing it"
+  },
+  "updatesUpdate": "Update",
+  "@updatesUpdate": {
+    "description": "Starts the download and install of a release"
+  },
+  "updatesDownloading": "Downloading…",
+  "@updatesDownloading": {
+    "description": "Progress label while the APK downloads"
+  },
+  "updatesReady": "The download finished. Install it now.",
+  "@updatesReady": {
+    "description": "APK verified and waiting for the system installer"
+  },
+  "updatesInstall": "Install",
+  "@updatesInstall": {
+    "description": "Opens the system installer for the downloaded APK"
+  },
+  "updatesPermissionTitle": "Allow installs from Alloy",
+  "@updatesPermissionTitle": {
+    "description": "Title of the install permission prompt"
+  },
+  "updatesPermissionBody": "Android needs your permission to install apps from Alloy. Open the settings and turn on installs for this app.",
+  "@updatesPermissionBody": {
+    "description": "Explains the install unknown apps permission"
+  },
+  "updatesOpenSettings": "Open settings",
+  "@updatesOpenSettings": {
+    "description": "Opens the system screen that grants installs"
+  },
+  "updatesInstalling": "Opening the installer…",
+  "@updatesInstalling": {
+    "description": "System installer launch in progress"
+  },
+  "updatesFailed": "The update failed. Try again.",
+  "@updatesFailed": {
+    "description": "Generic update failure; details go to the log"
   }
 }

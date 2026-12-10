@@ -1531,4 +1531,86 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get profileImportReportNothing =>
       'No había nada que importar a este dispositivo';
+
+  @override
+  String get updatesTitle => 'Actualizaciones';
+
+  @override
+  String get updatesSummary => 'Buscar una versión nueva';
+
+  @override
+  String get updatesNotificationsTitle => 'Avisarme de nuevas versiones';
+
+  @override
+  String get updatesNotificationsSummary =>
+      'Comprueba una vez al día y avisa cuando hay una versión disponible.';
+
+  @override
+  String get updatesNotificationsDenied =>
+      'Las notificaciones están desactivadas. Actívalas en los ajustes del sistema para recibir avisos de nuevas versiones.';
+
+  @override
+  String get updatesNotificationTitle => 'Nueva versión de Alloy disponible';
+
+  @override
+  String updatesNotificationBody(String version) {
+    return 'La versión $version ya se puede instalar.';
+  }
+
+  @override
+  String get updatesNotificationChannelDescription =>
+      'Un aviso al día cuando se publica una versión nueva.';
+
+  @override
+  String get updatesCheck => 'Buscar actualizaciones';
+
+  @override
+  String get updatesChecking => 'Buscando actualizaciones…';
+
+  @override
+  String get updatesUpToDate => 'Tienes la última versión';
+
+  @override
+  String updatesAvailable(String version) {
+    return 'La versión $version está disponible';
+  }
+
+  @override
+  String updatesInstalled(String version) {
+    return 'Versión instalada: $version';
+  }
+
+  @override
+  String get updatesNotes => 'Novedades';
+
+  @override
+  String get updatesLater => 'Más tarde';
+
+  @override
+  String get updatesUpdate => 'Actualizar';
+
+  @override
+  String get updatesDownloading => 'Descargando…';
+
+  @override
+  String get updatesReady => 'La descarga terminó. Instálala ahora.';
+
+  @override
+  String get updatesInstall => 'Instalar';
+
+  @override
+  String get updatesPermissionTitle => 'Permite instalar desde Alloy';
+
+  @override
+  String get updatesPermissionBody =>
+      'Android necesita tu permiso para instalar apps desde Alloy. Abre los ajustes y activa la instalación para esta app.';
+
+  @override
+  String get updatesOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get updatesInstalling => 'Abriendo el instalador…';
+
+  @override
+  String get updatesFailed => 'La actualización falló. Inténtalo de nuevo.';
 }
