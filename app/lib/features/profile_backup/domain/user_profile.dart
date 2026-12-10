@@ -68,6 +68,38 @@ abstract class ProfileStatistics with _$ProfileStatistics {
   }) = _ProfileStatistics;
 }
 
+/// Lyrics Alloy saved for one track, with their cached translations.
+///
+/// The text is what the scan read from the tags or what an online source
+/// returned, never the audio itself. A translation carries the hash of the
+/// source lines it was made from, so it is only restored when it still matches
+/// the lyrics on the new device.
+@freezed
+abstract class ProfileLyrics with _$ProfileLyrics {
+  /// Creates a lyrics entry.
+  // Freezed only recognizes the class name in redirecting factories.
+  // ignore: unnecessary_type_name_in_constructor
+  const factory ProfileLyrics({
+    required ProfileTrackRef track,
+    required String text,
+    @Default(<ProfileLyricsTranslation>[])
+    List<ProfileLyricsTranslation> translations,
+  }) = _ProfileLyrics;
+}
+
+/// One cached translation of a profile lyrics entry.
+@freezed
+abstract class ProfileLyricsTranslation with _$ProfileLyricsTranslation {
+  /// Creates a cached translation.
+  // Freezed only recognizes the class name in redirecting factories.
+  // ignore: unnecessary_type_name_in_constructor
+  const factory ProfileLyricsTranslation({
+    required String language,
+    required String lyricsHash,
+    required List<String?> lines,
+  }) = _ProfileLyricsTranslation;
+}
+
 /// Everything the listener can move to another device.
 @freezed
 abstract class UserProfile with _$UserProfile {
@@ -81,5 +113,6 @@ abstract class UserProfile with _$UserProfile {
     @Default(<ProfilePlaylist>[]) List<ProfilePlaylist> playlists,
     @Default(<ProfileTrackRef>[]) List<ProfileTrackRef> favorites,
     @Default(ProfileStatistics()) ProfileStatistics statistics,
+    @Default(<ProfileLyrics>[]) List<ProfileLyrics> lyrics,
   }) = _UserProfile;
 }

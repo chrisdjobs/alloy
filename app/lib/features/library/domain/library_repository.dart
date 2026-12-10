@@ -2,6 +2,7 @@ import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
+import 'package:alloy/features/library/domain/lyrics_archive.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/play_recorder.dart';
 import 'package:alloy/features/library/domain/track.dart';
@@ -88,6 +89,21 @@ abstract interface class LibraryRepository
   /// The picked image lives in the app; the audio file is never rewritten and
   /// the choice survives rescans.
   Future<Result<void>> setTrackCover(String trackId, ArtworkRef ref);
+
+  /// Every track that has lyrics stored, translations included.
+  ///
+  /// The lyrics are the ones the scan read from the tags plus the online hits
+  /// Alloy saved, so a profile can carry them to another device.
+  Future<List<StoredLyrics>> storedLyrics();
+
+  /// Stores the lyrics and translations this library does not have yet.
+  ///
+  /// Lyrics already on the device win, except that timed lyrics replace plain
+  /// ones. A translation is only stored when its source hash matches the final
+  /// lyrics, so a stale cache never comes back.
+  Future<Result<LyricsRestoreReport>> restoreLyrics(
+    Iterable<StoredLyrics> entries,
+  );
 
   /// Hides or shows [trackId] in the library browse.
   ///

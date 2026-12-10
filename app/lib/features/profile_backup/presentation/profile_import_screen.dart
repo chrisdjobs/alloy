@@ -118,6 +118,10 @@ String _reportMessage(
       l10n.profileImportReportFavorites(report.favorites),
     if (selection.statistics && report.plays > 0)
       l10n.profileImportReportPlays(report.plays),
+    if (selection.lyrics && report.lyrics > 0)
+      l10n.profileImportReportLyrics(report.lyrics),
+    if (selection.lyrics && report.translations > 0)
+      l10n.profileImportReportTranslations(report.translations),
     if (report.missingTracks > 0)
       l10n.profileImportReportMissing(report.missingTracks),
   ];
@@ -142,8 +146,10 @@ class _ImportDialogState extends State<_ImportDialog> {
   var _excludedFolders = true;
   var _lists = true;
   var _statistics = true;
+  var _lyrics = true;
 
-  bool get _any => _settings || _excludedFolders || _lists || _statistics;
+  bool get _any =>
+      _settings || _excludedFolders || _lists || _statistics || _lyrics;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +193,12 @@ class _ImportDialogState extends State<_ImportDialog> {
               value: _statistics,
               onChanged: (value) => setState(() => _statistics = value),
             ),
+            _ImportCheck(
+              title: l10n.profileImportLyrics,
+              subtitle: l10n.profileImportLyricsHint,
+              value: _lyrics,
+              onChanged: (value) => setState(() => _lyrics = value),
+            ),
             if (!_any)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -214,6 +226,7 @@ class _ImportDialogState extends State<_ImportDialog> {
                     playlists: _lists,
                     favorites: _lists,
                     statistics: _statistics,
+                    lyrics: _lyrics,
                   ),
                 )
               : null,

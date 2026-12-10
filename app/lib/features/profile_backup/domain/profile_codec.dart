@@ -115,6 +115,10 @@ abstract final class ProfileCodec {
               ?_playFromJson(item),
           ],
         ),
+        lyrics: [
+          for (final item in _asList(map['lyrics']) ?? const [])
+            ?_lyricsFromJson(item),
+        ],
       ),
     );
   }
@@ -158,6 +162,21 @@ abstract final class ProfileCodec {
             },
         ],
       },
+      'lyrics': [
+        for (final lyrics in profile.lyrics)
+          {
+            'track': _trackRefToJson(lyrics.track),
+            'text': lyrics.text,
+            'translations': [
+              for (final translation in lyrics.translations)
+                {
+                  'language': translation.language,
+                  'hash': translation.lyricsHash,
+                  'lines': translation.lines,
+                },
+            ],
+          },
+      ],
     };
   }
 
@@ -270,6 +289,50 @@ abstract final class ProfileCodec {
     final playedAt = DateTime.tryParse(_asText(map['playedAt']) ?? '');
     if (trackId == null || playedAt == null) return null;
     return ProfilePlay(trackId: trackId, playedAt: playedAt);
+  }
+
+  static ProfileLyrics? _lyricsFromJson(Object? value) {
+    final map = _asMap(value);
+    if (map == null) return null;
+    final track = _trackRefFromJson(map['track']);
+    // The text keeps its line breaks; a blank entry carries nothing.
+    final text = _asText(map['text']);
+    if (track == null || text == null) return null;
+    return ProfileLyrics(
+      track: track,
+      text: text,
+      translations: [
+        for (final item in _asList(map['translations']) ?? const [])
+          ?_translationFromJson(item),
+      ],
+    );
+  }
+
+  static ProfileLyricsTranslation? _translationFromJson(Object? value) {
+    final map = _asMap(value);
+    if (map == null) return null;
+    final language = _asText(map['language']);
+    final hash = _asText(map['hash']);
+    final lines = _lines(map['lines']);
+    if (language == null || hash == null || lines == null || lines.isEmpty) {
+      return null;
+    }
+    return ProfileLyricsTranslation(
+      language: language,
+      lyricsHash: hash,
+      lines: lines,
+    );
+  }
+
+  /// Decodes one entry per source line; a non-string entry becomes null.
+  static List<String?>? _lines(Object? value) {
+    final list = _asList(value);
+    if (list == null) return null;
+    final lines = <String?>[];
+    for (final item in list) {
+      lines.add(item is String ? item : null);
+    }
+    return lines;
   }
 
   static List<AppTab>? _navOrder(Object? value) {

@@ -90,6 +90,11 @@ class _ProfileExportScreenState extends ConsumerState<ProfileExportScreen> {
           subtitle: l10n.profileStatisticsHint,
         ),
         ProfileRow(
+          icon: context.icons.lyrics,
+          title: l10n.profileLyricsSection,
+          subtitle: l10n.profileLyricsHint,
+        ),
+        ProfileRow(
           icon: context.icons.folder,
           title: l10n.profileExcludedFoldersSection,
           subtitle: l10n.profileExcludedFoldersHint,

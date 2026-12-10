@@ -4,6 +4,7 @@ import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
+import 'package:alloy/features/library/domain/lyrics_archive.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/features/playlists/domain/playlist_repository.dart';
@@ -64,6 +65,30 @@ final class ProfileRepositoryImpl implements ProfileRepository {
         statisticsIds.toList(growable: false),
       );
 
+      final storedLyrics = await library.storedLyrics();
+      final lyricsById = {
+        for (final entry in storedLyrics) entry.trackId: entry,
+      };
+      final lyricsTracks = await library.tracksByIds(
+        lyricsById.keys.toList(growable: false),
+      );
+      final exportedLyrics = [
+        for (final track in lyricsTracks)
+          if (lyricsById[track.id] case final entry?)
+            ProfileLyrics(
+              track: _toRef(track),
+              text: entry.text,
+              translations: [
+                for (final translation in entry.translations)
+                  ProfileLyricsTranslation(
+                    language: translation.language,
+                    lyricsHash: translation.lyricsHash,
+                    lines: translation.lines,
+                  ),
+              ],
+            ),
+      ];
+
       return Ok(
         UserProfile(
           exportedAt: DateTime.now(),
@@ -77,6 +102,7 @@ final class ProfileRepositoryImpl implements ProfileRepository {
                 ProfilePlay(trackId: record.trackId, playedAt: record.playedAt),
             ],
           ),
+          lyrics: exportedLyrics,
         ),
       );
     } on Exception catch (error, stackTrace) {
@@ -105,7 +131,10 @@ final class ProfileRepositoryImpl implements ProfileRepository {
 
       final report = _ReportBuilder();
       final needsTracks =
-          selection.playlists || selection.favorites || selection.statistics;
+          selection.playlists ||
+          selection.favorites ||
+          selection.statistics ||
+          selection.lyrics;
       if (needsTracks) {
         final resolver = _TrackResolver(await library.tracksStream().first);
         if (selection.favorites) {
@@ -130,6 +159,10 @@ final class ProfileRepositoryImpl implements ProfileRepository {
             resolver,
             report,
           );
+          if (failure != null) return Err(failure);
+        }
+        if (selection.lyrics) {
+          final failure = await _importLyrics(profile.lyrics, resolver, report);
           if (failure != null) return Err(failure);
         }
       }
@@ -258,6 +291,44 @@ final class ProfileRepositoryImpl implements ProfileRepository {
     return null;
   }
 
+  Future<Failure?> _importLyrics(
+    List<ProfileLyrics> imported,
+    _TrackResolver resolver,
+    _ReportBuilder report,
+  ) async {
+    final entries = <StoredLyrics>[];
+    for (final item in imported) {
+      final id = resolver.resolve(item.track);
+      if (id == null) {
+        report.missingTracks++;
+        continue;
+      }
+      entries.add(
+        StoredLyrics(
+          trackId: id,
+          text: item.text,
+          translations: [
+            for (final translation in item.translations)
+              StoredLyricsTranslation(
+                language: translation.language,
+                lyricsHash: translation.lyricsHash,
+                lines: translation.lines,
+              ),
+          ],
+        ),
+      );
+    }
+    if (entries.isEmpty) return null;
+    final restored = await library.restoreLyrics(entries);
+    final failure = restored.failureOrNull;
+    if (failure != null) return failure;
+    final value = restored.valueOrNull;
+    report
+      ..lyrics = value?.lyrics ?? 0
+      ..translations = value?.translations ?? 0;
+    return null;
+  }
+
   ProfileTrackRef _toRef(Track track) {
     return ProfileTrackRef(
       id: track.id,
@@ -275,6 +346,8 @@ final class _ReportBuilder {
   int tracks = 0;
   int favorites = 0;
   int plays = 0;
+  int lyrics = 0;
+  int translations = 0;
   int missingTracks = 0;
 
   ProfileImportReport build() => ProfileImportReport(
@@ -282,6 +355,8 @@ final class _ReportBuilder {
     tracks: tracks,
     favorites: favorites,
     plays: plays,
+    lyrics: lyrics,
+    translations: translations,
     missingTracks: missingTracks,
   );
 }

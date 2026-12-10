@@ -1338,7 +1338,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileExportBody =>
-      'Guarda un archivo con tus ajustes, listas e historial de escucha. Tus archivos de música no se incluyen: el dispositivo nuevo escanea sus propias carpetas.';
+      'Guarda un archivo con tus ajustes, listas, letras guardadas e historial de escucha. Tus archivos de música no se incluyen: el dispositivo nuevo escanea sus propias carpetas.';
 
   @override
   String get profileExportIncludesTitle => 'Qué incluye el archivo';
@@ -1363,6 +1363,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get profileStatisticsHint =>
       'Historial de reproducción, para conservar lo más escuchado, el gráfico de actividad y la racha.';
+
+  @override
+  String get profileLyricsSection => 'Letras guardadas';
+
+  @override
+  String get profileLyricsHint =>
+      'Las letras que Alloy guardó de los tags o de internet, con sus traducciones. Añaden peso al archivo.';
 
   @override
   String get profileExcludedFoldersSection => 'Carpetas excluidas';
@@ -1457,6 +1464,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Añade al historial las reproducciones importadas; las existentes se conservan.';
 
   @override
+  String get profileImportLyrics => 'Letras guardadas';
+
+  @override
+  String get profileImportLyricsHint =>
+      'Restaura las letras guardadas y sus traducciones que encuentre en esta biblioteca.';
+
+  @override
   String get profileImportAction => 'Importar selección';
 
   @override
@@ -1513,6 +1527,28 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$count reproducciones',
       one: '1 reproducción',
       zero: 'Sin reproducciones',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones con letra',
+      one: '1 canción con letra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportTranslations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count traducciones',
+      one: '1 traducción',
     );
     return '$_temp0';
   }

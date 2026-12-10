@@ -2274,7 +2274,7 @@ abstract class AppLocalizations {
   /// Explains what the exported profile carries and that music files stay out
   ///
   /// In en, this message translates to:
-  /// **'Save a file with your settings, lists and listening history. Your music files are not included: the new device scans its own folders.'**
+  /// **'Save a file with your settings, lists, saved lyrics and listening history. Your music files are not included: the new device scans its own folders.'**
   String get profileExportBody;
 
   /// Section title of the export screen that lists the categories in the file
@@ -2318,6 +2318,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play history, so the most played, the activity chart and the streak carry over.'**
   String get profileStatisticsHint;
+
+  /// Profile category with the lyrics Alloy saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved lyrics'**
+  String get profileLyricsSection;
+
+  /// Details of the saved lyrics category of a profile
+  ///
+  /// In en, this message translates to:
+  /// **'The lyrics Alloy saved from tags or online, with their translations. They make the file bigger.'**
+  String get profileLyricsHint;
 
   /// Profile category with the folders the device scan skips
   ///
@@ -2475,6 +2487,18 @@ abstract class AppLocalizations {
   /// **'Adds the imported plays to the history; existing plays are kept.'**
   String get profileImportStatisticsHint;
 
+  /// Import category for the lyrics Alloy saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved lyrics'**
+  String get profileImportLyrics;
+
+  /// Details of the saved lyrics import category
+  ///
+  /// In en, this message translates to:
+  /// **'Restores the saved lyrics and translations found in this library.'**
+  String get profileImportLyricsHint;
+
   /// Button that applies the marked import categories
   ///
   /// In en, this message translates to:
@@ -2522,6 +2546,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No plays} =1{1 play} other{{count} plays}}'**
   String profileImportReportPlays(int count);
+
+  /// Tracks whose saved lyrics were carried over by the import report
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song with lyrics} other{{count} songs with lyrics}}'**
+  String profileImportReportLyrics(int count);
+
+  /// Cached lyrics translations carried over by the import report
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 translation} other{{count} translations}}'**
+  String profileImportReportTranslations(int count);
 
   /// Tracks of the profile that do not exist on this device
   ///

@@ -5,6 +5,7 @@ import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
+import 'package:alloy/features/library/domain/lyrics_archive.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
 
@@ -277,6 +278,32 @@ final class FakeLibraryRepository implements LibraryRepository {
       );
     }
     return Ok(incoming.length);
+  }
+
+  /// Value returned by [storedLyrics].
+  List<StoredLyrics> storedLyricsResult = const [];
+
+  /// Lyrics restored through [restoreLyrics].
+  final List<StoredLyrics> restoredLyrics = [];
+
+  @override
+  Future<List<StoredLyrics>> storedLyrics() async => storedLyricsResult;
+
+  @override
+  Future<Result<LyricsRestoreReport>> restoreLyrics(
+    Iterable<StoredLyrics> entries,
+  ) async {
+    final incoming = [...entries];
+    restoredLyrics.addAll(incoming);
+    return Ok(
+      LyricsRestoreReport(
+        lyrics: incoming.length,
+        translations: incoming.fold(
+          0,
+          (count, entry) => count + entry.translations.length,
+        ),
+      ),
+    );
   }
 
   @override

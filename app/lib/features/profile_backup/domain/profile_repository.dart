@@ -16,6 +16,7 @@ abstract class ProfileImportSelection with _$ProfileImportSelection {
     @Default(true) bool playlists,
     @Default(true) bool favorites,
     @Default(true) bool statistics,
+    @Default(true) bool lyrics,
   }) = _ProfileImportSelection;
 }
 
@@ -33,6 +34,8 @@ abstract class ProfileImportReport with _$ProfileImportReport {
     @Default(0) int tracks,
     @Default(0) int favorites,
     @Default(0) int plays,
+    @Default(0) int lyrics,
+    @Default(0) int translations,
     @Default(0) int missingTracks,
   }) = _ProfileImportReport;
 }

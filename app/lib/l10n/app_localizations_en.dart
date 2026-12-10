@@ -1336,7 +1336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileExportBody =>
-      'Save a file with your settings, lists and listening history. Your music files are not included: the new device scans its own folders.';
+      'Save a file with your settings, lists, saved lyrics and listening history. Your music files are not included: the new device scans its own folders.';
 
   @override
   String get profileExportIncludesTitle => 'What the file includes';
@@ -1361,6 +1361,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileStatisticsHint =>
       'Play history, so the most played, the activity chart and the streak carry over.';
+
+  @override
+  String get profileLyricsSection => 'Saved lyrics';
+
+  @override
+  String get profileLyricsHint =>
+      'The lyrics Alloy saved from tags or online, with their translations. They make the file bigger.';
 
   @override
   String get profileExcludedFoldersSection => 'Excluded folders';
@@ -1452,6 +1459,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds the imported plays to the history; existing plays are kept.';
 
   @override
+  String get profileImportLyrics => 'Saved lyrics';
+
+  @override
+  String get profileImportLyricsHint =>
+      'Restores the saved lyrics and translations found in this library.';
+
+  @override
   String get profileImportAction => 'Import selected';
 
   @override
@@ -1507,6 +1521,28 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count plays',
       one: '1 play',
       zero: 'No plays',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportLyrics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs with lyrics',
+      one: '1 song with lyrics',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportTranslations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count translations',
+      one: '1 translation',
     );
     return '$_temp0';
   }

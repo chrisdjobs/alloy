@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/failure.dart';
@@ -11,8 +12,12 @@ import 'package:alloy/features/library/data/database/app_database.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
+import 'package:alloy/features/library/domain/lyrics_archive.dart';
+import 'package:alloy/features/library/domain/lyrics_parser.dart';
+import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 
 /// [LibraryRepository] backed by one [MusicSource] and the platform pickers.
@@ -499,6 +504,141 @@ final class LibraryRepositoryImpl implements LibraryRepository {
   /// Identity of one play, so an import never stores it twice.
   String _playKey(String trackId, DateTime playedAt) =>
       '$trackId@${playedAt.microsecondsSinceEpoch}';
+
+  @override
+  Future<List<StoredLyrics>> storedLyrics() async {
+    final rows = await database
+        .customSelect(
+          'SELECT id, lyrics FROM tracks '
+          "WHERE lyrics IS NOT NULL AND TRIM(lyrics) <> ''",
+        )
+        .get();
+    if (rows.isEmpty) return const [];
+    final translations = await database
+        .select(database.lyricsTranslations)
+        .get();
+    final byTrack = <String, List<StoredLyricsTranslation>>{};
+    for (final row in translations) {
+      byTrack
+          .putIfAbsent(row.trackId, () => [])
+          .add(
+            StoredLyricsTranslation(
+              language: row.language,
+              lyricsHash: row.lyricsHash,
+              lines: row.translation.split('\n'),
+            ),
+          );
+    }
+    return [
+      for (final row in rows)
+        StoredLyrics(
+          trackId: row.read<String>('id'),
+          text: row.read<String>('lyrics'),
+          translations: byTrack[row.read<String>('id')] ?? const [],
+        ),
+    ];
+  }
+
+  @override
+  Future<Result<LyricsRestoreReport>> restoreLyrics(
+    Iterable<StoredLyrics> entries,
+  ) async {
+    final incoming = [...entries];
+    if (incoming.isEmpty) return const Ok(LyricsRestoreReport());
+    try {
+      final ids = {for (final entry in incoming) entry.trackId};
+      final rows = await (database.select(
+        database.tracks,
+      )..where((row) => row.id.isIn(ids))).get();
+      final current = {for (final row in rows) row.id: row.lyrics};
+      var restored = 0;
+      var translations = 0;
+      await database.transaction(() async {
+        for (final entry in incoming) {
+          if (!current.containsKey(entry.trackId)) continue;
+          final existing = current[entry.trackId] ?? '';
+          final finalText = _preferredLyrics(existing, entry.text);
+          if (finalText.trim().isEmpty) continue;
+          if (finalText != existing) {
+            final changed =
+                await (database.update(database.tracks)
+                      ..where((row) => row.id.equals(entry.trackId)))
+                    .write(TracksCompanion(lyrics: Value(finalText)));
+            if (changed == 0) continue;
+            current[entry.trackId] = finalText;
+            restored++;
+          }
+          final hash = _lyricsHash(finalText);
+          final seen = <String>{};
+          final restoredTranslations = <LyricsTranslationsCompanion>[];
+          for (final translation in entry.translations) {
+            final language = translation.language.trim();
+            if (language.isEmpty ||
+                translation.lines.isEmpty ||
+                translation.lyricsHash != hash ||
+                !seen.add('$language@$hash')) {
+              continue;
+            }
+            restoredTranslations.add(
+              LyricsTranslationsCompanion.insert(
+                trackId: entry.trackId,
+                language: language,
+                lyricsHash: hash,
+                translation: translation.lines
+                    .map((line) => line ?? '')
+                    .join('\n'),
+                lineCount: translation.lines.length,
+              ),
+            );
+          }
+          if (restoredTranslations.isEmpty) continue;
+          await database.batch((batch) {
+            batch.insertAll(
+              database.lyricsTranslations,
+              restoredTranslations,
+              mode: InsertMode.insertOrReplace,
+            );
+          });
+          translations += restoredTranslations.length;
+        }
+      });
+      return Ok(
+        LyricsRestoreReport(lyrics: restored, translations: translations),
+      );
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.io(
+          message: 'Could not restore the lyrics',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  /// Lyrics to keep when [existing] and [imported] meet.
+  ///
+  /// What the new device already read wins, so an import never replaces a
+  /// newer tag; timed lyrics do replace plain ones, like the lyrics resolver.
+  String _preferredLyrics(String existing, String imported) {
+    if (existing.trim().isEmpty) return imported;
+    final local = parseLyrics(existing);
+    final incoming = parseLyrics(imported);
+    return !local.hasSynced && incoming.hasSynced ? imported : existing;
+  }
+
+  /// Hash the translation cache uses for [text].
+  ///
+  /// It is built from the parsed source lines, exactly like
+  /// `CachedTranslationService`, so a restored translation is only stored when
+  /// it still belongs to these lyrics.
+  String _lyricsHash(String text) {
+    final lyrics = parseLyrics(text);
+    final lines = lyrics.hasSynced
+        ? [for (final line in lyrics.synced) line.text]
+        : lyrics.plain.split('\n');
+    return sha256.convert(utf8.encode(lines.join('\n'))).toString();
+  }
 
   @override
   Future<void> recordPlay(String trackId) async {
