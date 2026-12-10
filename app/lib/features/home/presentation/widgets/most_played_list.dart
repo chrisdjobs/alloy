@@ -48,9 +48,11 @@ class _MostPlayedListState extends State<MostPlayedList> {
     final entries = widget.entries;
     if (entries.isEmpty) return const SizedBox.shrink();
     final tracks = [for (final entry in entries) entry.track];
+    final canToggle = entries.length > _collapsedCount;
     final visible = _expanded
         ? entries
         : entries.take(_collapsedCount).toList(growable: false);
+    final primary = Theme.of(context).colorScheme.primary;
 
     return Column(
       children: [
@@ -73,26 +75,53 @@ class _MostPlayedListState extends State<MostPlayedList> {
             ],
           ),
         ),
-        for (var i = 0; i < visible.length; i++)
-          MostPlayedRow(
-            rank: i + 1,
-            entry: visible[i],
-            onTap: () => widget.onPlay(tracks, i),
-          ),
-        if (!_expanded && entries.length > _collapsedCount)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => setState(() => _expanded = true),
-              child: Text(
-                l10n.seeAll,
-                style: AppTextStyles.body.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+        AnimatedSize(
+          duration: AppDurations.rankingSwitch,
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: AppDurations.rankingSwitch,
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final slide = Tween<Offset>(
+                begin: const Offset(0, 0.015),
+                end: Offset.zero,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: slide, child: child),
+              );
+            },
+            // Keying by window and expansion cross-fades the ranking when the
+            // period changes or the list opens and closes.
+            child: Column(
+              key: ValueKey('${widget.period.name}-$_expanded'),
+              children: [
+                for (var i = 0; i < visible.length; i++)
+                  MostPlayedRow(
+                    rank: i + 1,
+                    entry: visible[i],
+                    onTap: () => widget.onPlay(tracks, i),
+                  ),
+                if (canToggle)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () => setState(() => _expanded = !_expanded),
+                      child: Text(
+                        _expanded ? l10n.seeLess : l10n.seeAll,
+                        style: AppTextStyles.body.copyWith(
+                          color: primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
+        ),
       ],
     );
   }

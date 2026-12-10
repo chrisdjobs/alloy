@@ -378,4 +378,8 @@ abstract final class AppDurations {
 
   /// Fade and slide between two onboarding screens.
   static const Duration onboardingStep = Duration(milliseconds: 280);
+
+  /// Cross-fade of the most played ranking when the period or its length
+  /// changes.
+  static const Duration rankingSwitch = Duration(milliseconds: 260);
 }
