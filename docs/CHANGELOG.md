@@ -4,6 +4,13 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## 0.2.1 - 2026-12-10
+
+- Profile backup now also carries the saved lyrics and their cached
+  translations. The import dialog has its own category, and the report counts
+  the songs with lyrics and the translations that the new library received.
+  The audio files are still never included.
+
 ## 0.2.0 - 2026-12-10
 
 - The `web` build can now update itself from GitHub releases: it checks for a
@@ -14,11 +21,11 @@ file.
   dialog. Store builds (F-Droid, Google Play) keep their own signing and are
   untouched.
 - Settings now has Profile backup: export the settings, excluded folders,
-  playlists, favorites, listening history and saved lyrics (with translations)
-  to a JSON file, then import them on another device choosing the categories in
-  a dialog. Tracks are matched in the new library by id, metadata fingerprint or
-  title and artist, and the ones that are missing are reported instead of
-  failing; audio files are never included.
+  playlists, favorites and listening history to a JSON file, then import them
+  on another device choosing the categories in a dialog. Tracks are matched in
+  the new library by id, metadata fingerprint or title and artist, and the ones
+  that are missing are reported instead of failing; audio files are never
+  included.
 - The Android playback notification now shows a favorite toggle instead of the
   stop button: the current track can be saved or removed from Favorites without
   opening the app. Linux media controls are unchanged.
