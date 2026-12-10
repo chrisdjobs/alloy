@@ -71,8 +71,8 @@
       "en": "OS media controls"
     },
     "description": {
-      "es": "Notificación y sesión multimedia en Android; MPRIS y teclas multimedia en Linux.",
-      "en": "Notification and media session on Android; MPRIS and media keys on Linux."
+      "es": "Notificación en Android con favorito; MPRIS y teclas multimedia en Linux.",
+      "en": "Android notification with a favorite toggle; MPRIS and media keys on Linux."
     },
     "status": "released",
     "featured": true
@@ -149,8 +149,8 @@
       "en": "Now playing"
     },
     "description": {
-      "es": "Carátula, barra de progreso, letras, cola y un degradado que sale de la portada.",
-      "en": "Cover, seek bar, lyrics, queue and a gradient derived from the artwork."
+      "es": "Carátula, barra de progreso, letras, cola y degradado y color de acento que salen de la portada.",
+      "en": "Cover, seek bar, lyrics, queue, and gradient and accent derived from the artwork."
     },
     "status": "released",
     "featured": false
@@ -201,8 +201,8 @@
       "en": "Discover"
     },
     "description": {
-      "es": "Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca.",
-      "en": "A card deck with 30-second previews to rediscover your library."
+      "es": "Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca y guardar favoritos.",
+      "en": "A card deck with 30-second previews to rediscover your library and save favorites."
     },
     "status": "released",
     "featured": false
@@ -253,8 +253,34 @@
       "en": "Metadata editor"
     },
     "description": {
-      "es": "Edita los campos de una pista y su carátula.",
-      "en": "Edits a track's fields and its cover."
+      "es": "Edita una pista y su carátula, el nombre de un artista o los campos de un álbum.",
+      "en": "Edits a track and its cover, an artist name or an album's fields."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "library-menus",
+    "name": {
+      "es": "Menús de biblioteca",
+      "en": "Library menus"
+    },
+    "description": {
+      "es": "Opciones por pista, artista y álbum: reproducir, encolar, ocultar, fijar, editar o borrar.",
+      "en": "Per-track, artist and album options: play, queue, hide, pin, edit or delete."
+    },
+    "status": "released",
+    "featured": false
+  },
+  {
+    "id": "multi-select",
+    "name": {
+      "es": "Selección múltiple",
+      "en": "Multi-select"
+    },
+    "description": {
+      "es": "Mantén pulsado para marcar pistas, artistas o álbumes; selecciona todo y bórralos juntos.",
+      "en": "Long-press to mark tracks, artists or albums; select all and delete them together."
     },
     "status": "released",
     "featured": false
@@ -266,8 +292,8 @@
       "en": "Hide tracks"
     },
     "description": {
-      "es": "Oculta una pista de la biblioteca o de las estadísticas sin borrarla.",
-      "en": "Hides a track from the library or statistics without deleting it."
+      "es": "Oculta pistas, artistas o álbumes de la biblioteca o de las estadísticas sin borrarlos.",
+      "en": "Hides tracks, artists or albums from the library or statistics without deleting them."
     },
     "status": "released",
     "featured": false
