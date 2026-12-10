@@ -121,6 +121,12 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => context.push('/settings/privacy'),
                 ),
                 SettingsRow(
+                  icon: context.icons.save,
+                  title: l10n.profileBackupTitle,
+                  subtitle: l10n.profileBackupSummary,
+                  onTap: () => context.push('/settings/backup/export'),
+                ),
+                SettingsRow(
                   icon: context.icons.about,
                   title: l10n.aboutTitle,
                   subtitle: packageInfo == null

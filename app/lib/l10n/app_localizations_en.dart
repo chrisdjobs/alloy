@@ -1323,4 +1323,206 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDoneAction => 'Let\'s go';
+
+  @override
+  String get profileBackupTitle => 'Profile backup';
+
+  @override
+  String get profileBackupSummary =>
+      'Settings, lists and statistics for another device';
+
+  @override
+  String get profileExportTitle => 'Export profile';
+
+  @override
+  String get profileExportBody =>
+      'Save a file with your settings, lists and listening history. Your music files are not included: the new device scans its own folders.';
+
+  @override
+  String get profileExportIncludesTitle => 'What the file includes';
+
+  @override
+  String get profileSettingsSection => 'Settings and appearance';
+
+  @override
+  String get profileSettingsHint =>
+      'Accent color, icon pack, app icon, language, audio, playback and Discover.';
+
+  @override
+  String get profileListsSection => 'Lists and favorites';
+
+  @override
+  String get profileListsHint =>
+      'Your playlists and favorite tracks. The new device looks each song up in its own library.';
+
+  @override
+  String get profileStatisticsSection => 'Listening statistics';
+
+  @override
+  String get profileStatisticsHint =>
+      'Play history, so the most played, the activity chart and the streak carry over.';
+
+  @override
+  String get profileExcludedFoldersSection => 'Excluded folders';
+
+  @override
+  String get profileExcludedFoldersHint => 'The folders the device scan skips.';
+
+  @override
+  String get profileExportAction => 'Save profile file';
+
+  @override
+  String get profileExportSaving => 'Saving…';
+
+  @override
+  String profileExportedTo(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String get profileExportFailed => 'Could not save the profile file';
+
+  @override
+  String get profileExportNote =>
+      'The file is readable text: anyone with it can see your lists and settings. Keep it somewhere safe.';
+
+  @override
+  String get profileImportSection => 'Moving to another phone?';
+
+  @override
+  String get profileImportSummary =>
+      'Use a profile file saved on another device';
+
+  @override
+  String get profileImportTitle => 'Import profile';
+
+  @override
+  String get profileImportBody =>
+      'Choose the file you exported on the other device. You decide what to bring over before anything changes.';
+
+  @override
+  String get profileImportChoose => 'Choose profile file';
+
+  @override
+  String get profileImportReading => 'Reading…';
+
+  @override
+  String get profileImportFileHint => 'Only .json files exported by Alloy';
+
+  @override
+  String get profileImportInvalid => 'That file is not a valid Alloy profile';
+
+  @override
+  String get profileImportNewer =>
+      'This profile was created by a newer version of Alloy';
+
+  @override
+  String get profileImportDialogTitle => 'What do you want to import?';
+
+  @override
+  String get profileImportDialogBody =>
+      'Only the marked categories change on this device. Everything else keeps its current value.';
+
+  @override
+  String get profileImportSettings => 'Settings and appearance';
+
+  @override
+  String get profileImportSettingsHint =>
+      'Accent, icons, language, audio and playback.';
+
+  @override
+  String get profileImportLists => 'Lists and favorites';
+
+  @override
+  String get profileImportListsHint =>
+      'Playlists and favorite tracks found in this library.';
+
+  @override
+  String get profileImportExcludedFolders => 'Excluded folders';
+
+  @override
+  String get profileImportExcludedFoldersHint =>
+      'Replaces the folders this device skips when scanning.';
+
+  @override
+  String get profileImportStatistics => 'Listening statistics';
+
+  @override
+  String get profileImportStatisticsHint =>
+      'Adds the imported plays to the history; existing plays are kept.';
+
+  @override
+  String get profileImportAction => 'Import selected';
+
+  @override
+  String get profileImportNothingSelected => 'Select at least one category';
+
+  @override
+  String get profileImportFailed => 'Could not import the profile';
+
+  @override
+  String get profileImportReportTitle => 'Profile imported';
+
+  @override
+  String profileImportReportLists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lists',
+      one: '1 list',
+      zero: 'No lists',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+      zero: 'No tracks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportFavorites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favorites',
+      one: '1 favorite',
+      zero: 'No favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+      zero: 'No plays',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks were not found in this library',
+      one: '1 track was not found in this library',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileImportReportNothing =>
+      'There was nothing to import into this device';
 }

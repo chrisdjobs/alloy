@@ -17,6 +17,17 @@ abstract final class ProfileCodec {
   /// Value of the `format` field that marks a file as an Alloy profile.
   static const String formatTag = 'alloy-profile';
 
+  /// Start of the failure message of a file from a newer build.
+  static const String _newerVersionPrefix =
+      'The profile was created by a newer Alloy';
+
+  /// Whether [failure] means the file comes from a newer build.
+  ///
+  /// The screens use it to explain that updating Alloy is what unlocks the
+  /// file, instead of calling it corrupt.
+  static bool isFromNewerVersion(Failure failure) =>
+      failure.message?.startsWith(_newerVersionPrefix) ?? false;
+
   /// Encodes [profile] as the bytes of a JSON file.
   static Uint8List encode(UserProfile profile) {
     return Uint8List.fromList(utf8.encode(jsonEncode(toJson(profile))));
@@ -70,10 +81,7 @@ abstract final class ProfileCodec {
     }
     if (version > userProfileVersion) {
       return Err(
-        Failure.parse(
-          message:
-              'The profile was created by a newer Alloy (version $version)',
-        ),
+        Failure.parse(message: '$_newerVersionPrefix (version $version)'),
       );
     }
     final exportedAt = DateTime.tryParse(_asText(map['exportedAt']) ?? '');

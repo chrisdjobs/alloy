@@ -1325,4 +1325,210 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingDoneAction => 'Entrar';
+
+  @override
+  String get profileBackupTitle => 'Copia del perfil';
+
+  @override
+  String get profileBackupSummary =>
+      'Ajustes, listas y estadísticas para otro dispositivo';
+
+  @override
+  String get profileExportTitle => 'Exportar perfil';
+
+  @override
+  String get profileExportBody =>
+      'Guarda un archivo con tus ajustes, listas e historial de escucha. Tus archivos de música no se incluyen: el dispositivo nuevo escanea sus propias carpetas.';
+
+  @override
+  String get profileExportIncludesTitle => 'Qué incluye el archivo';
+
+  @override
+  String get profileSettingsSection => 'Ajustes y apariencia';
+
+  @override
+  String get profileSettingsHint =>
+      'Color de acento, pack de iconos, icono de la app, idioma, audio, reproducción y Descubrir.';
+
+  @override
+  String get profileListsSection => 'Listas y favoritos';
+
+  @override
+  String get profileListsHint =>
+      'Tus listas y pistas favoritas. El dispositivo nuevo busca cada canción en su propia biblioteca.';
+
+  @override
+  String get profileStatisticsSection => 'Estadísticas de escucha';
+
+  @override
+  String get profileStatisticsHint =>
+      'Historial de reproducción, para conservar lo más escuchado, el gráfico de actividad y la racha.';
+
+  @override
+  String get profileExcludedFoldersSection => 'Carpetas excluidas';
+
+  @override
+  String get profileExcludedFoldersHint =>
+      'Las carpetas que el escaneo del dispositivo omite.';
+
+  @override
+  String get profileExportAction => 'Guardar archivo del perfil';
+
+  @override
+  String get profileExportSaving => 'Guardando…';
+
+  @override
+  String profileExportedTo(String path) {
+    return 'Guardado en $path';
+  }
+
+  @override
+  String get profileExportFailed => 'No se pudo guardar el archivo del perfil';
+
+  @override
+  String get profileExportNote =>
+      'El archivo es texto legible: cualquiera que lo tenga puede ver tus listas y ajustes. Guárdalo en un lugar seguro.';
+
+  @override
+  String get profileImportSection => '¿Te mudas a otro teléfono?';
+
+  @override
+  String get profileImportSummary =>
+      'Usa un archivo del perfil guardado en otro dispositivo';
+
+  @override
+  String get profileImportTitle => 'Importar perfil';
+
+  @override
+  String get profileImportBody =>
+      'Elige el archivo que exportaste en el otro dispositivo. Tú decides qué traer antes de cambiar nada.';
+
+  @override
+  String get profileImportChoose => 'Elegir archivo del perfil';
+
+  @override
+  String get profileImportReading => 'Leyendo…';
+
+  @override
+  String get profileImportFileHint =>
+      'Solo archivos .json exportados por Alloy';
+
+  @override
+  String get profileImportInvalid =>
+      'Ese archivo no es un perfil válido de Alloy';
+
+  @override
+  String get profileImportNewer =>
+      'Este perfil lo creó una versión más reciente de Alloy';
+
+  @override
+  String get profileImportDialogTitle => '¿Qué quieres importar?';
+
+  @override
+  String get profileImportDialogBody =>
+      'Solo cambian las categorías marcadas en este dispositivo. Lo demás conserva su valor actual.';
+
+  @override
+  String get profileImportSettings => 'Ajustes y apariencia';
+
+  @override
+  String get profileImportSettingsHint =>
+      'Acento, iconos, idioma, audio y reproducción.';
+
+  @override
+  String get profileImportLists => 'Listas y favoritos';
+
+  @override
+  String get profileImportListsHint =>
+      'Listas y pistas favoritas que existan en esta biblioteca.';
+
+  @override
+  String get profileImportExcludedFolders => 'Carpetas excluidas';
+
+  @override
+  String get profileImportExcludedFoldersHint =>
+      'Reemplaza las carpetas que este dispositivo omite al escanear.';
+
+  @override
+  String get profileImportStatistics => 'Estadísticas de escucha';
+
+  @override
+  String get profileImportStatisticsHint =>
+      'Añade al historial las reproducciones importadas; las existentes se conservan.';
+
+  @override
+  String get profileImportAction => 'Importar selección';
+
+  @override
+  String get profileImportNothingSelected =>
+      'Selecciona al menos una categoría';
+
+  @override
+  String get profileImportFailed => 'No se pudo importar el perfil';
+
+  @override
+  String get profileImportReportTitle => 'Perfil importado';
+
+  @override
+  String profileImportReportLists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listas',
+      one: '1 lista',
+      zero: 'Sin listas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pistas',
+      one: '1 pista',
+      zero: 'Sin pistas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportFavorites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favoritos',
+      one: '1 favorito',
+      zero: 'Sin favoritos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reproducciones',
+      one: '1 reproducción',
+      zero: 'Sin reproducciones',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileImportReportMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pistas no se encontraron en esta biblioteca',
+      one: '1 pista no se encontró en esta biblioteca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileImportReportNothing =>
+      'No había nada que importar a este dispositivo';
 }

@@ -24,6 +24,8 @@ import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
+import 'package:alloy/features/profile_backup/presentation/profile_export_screen.dart';
+import 'package:alloy/features/profile_backup/presentation/profile_import_screen.dart';
 import 'package:alloy/features/settings/presentation/about_screen.dart';
 import 'package:alloy/features/settings/presentation/appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/audio_screen.dart';
@@ -458,6 +460,16 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                     path: 'privacy',
                     builder: (context, state) =>
                         panelScope(child: const PrivacyScreen()),
+                  ),
+                  GoRoute(
+                    path: 'backup/export',
+                    builder: (context, state) =>
+                        panelScope(child: const ProfileExportScreen()),
+                  ),
+                  GoRoute(
+                    path: 'backup/import',
+                    builder: (context, state) =>
+                        panelScope(child: const ProfileImportScreen()),
                   ),
                   GoRoute(
                     path: 'about',

@@ -1709,5 +1709,223 @@
   "onboardingDoneAction": "Let's go",
   "@onboardingDoneAction": {
     "description": "Leaves the onboarding and opens Home"
+  },
+  "profileBackupTitle": "Profile backup",
+  "@profileBackupTitle": {
+    "description": "Settings row and screen title for exporting and importing the profile"
+  },
+  "profileBackupSummary": "Settings, lists and statistics for another device",
+  "@profileBackupSummary": {
+    "description": "Subtitle of the profile backup row in the settings hub"
+  },
+  "profileExportTitle": "Export profile",
+  "@profileExportTitle": {
+    "description": "Title of the screen that saves the profile file"
+  },
+  "profileExportBody": "Save a file with your settings, lists and listening history. Your music files are not included: the new device scans its own folders.",
+  "@profileExportBody": {
+    "description": "Explains what the exported profile carries and that music files stay out"
+  },
+  "profileExportIncludesTitle": "What the file includes",
+  "@profileExportIncludesTitle": {
+    "description": "Section title of the export screen that lists the categories in the file"
+  },
+  "profileSettingsSection": "Settings and appearance",
+  "@profileSettingsSection": {
+    "description": "Profile category with the visual and behavioural preferences"
+  },
+  "profileSettingsHint": "Accent color, icon pack, app icon, language, audio, playback and Discover.",
+  "@profileSettingsHint": {
+    "description": "Details of the settings category of a profile"
+  },
+  "profileListsSection": "Lists and favorites",
+  "@profileListsSection": {
+    "description": "Profile category with custom playlists and favorite tracks"
+  },
+  "profileListsHint": "Your playlists and favorite tracks. The new device looks each song up in its own library.",
+  "@profileListsHint": {
+    "description": "Details of the lists category of a profile"
+  },
+  "profileStatisticsSection": "Listening statistics",
+  "@profileStatisticsSection": {
+    "description": "Profile category with the play history"
+  },
+  "profileStatisticsHint": "Play history, so the most played, the activity chart and the streak carry over.",
+  "@profileStatisticsHint": {
+    "description": "Details of the statistics category of a profile"
+  },
+  "profileExcludedFoldersSection": "Excluded folders",
+  "@profileExcludedFoldersSection": {
+    "description": "Profile category with the folders the device scan skips"
+  },
+  "profileExcludedFoldersHint": "The folders the device scan skips.",
+  "@profileExcludedFoldersHint": {
+    "description": "Details of the excluded folders category of a profile"
+  },
+  "profileExportAction": "Save profile file",
+  "@profileExportAction": {
+    "description": "Button that exports and saves the profile file"
+  },
+  "profileExportSaving": "Saving…",
+  "@profileExportSaving": {
+    "description": "Button state while the profile file is written"
+  },
+  "profileExportedTo": "Saved to {path}",
+  "@profileExportedTo": {
+    "description": "Confirmation after the profile file was written",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "profileExportFailed": "Could not save the profile file",
+  "@profileExportFailed": {
+    "description": "Error shown when the profile file cannot be written"
+  },
+  "profileExportNote": "The file is readable text: anyone with it can see your lists and settings. Keep it somewhere safe.",
+  "@profileExportNote": {
+    "description": "Privacy note under the export action"
+  },
+  "profileImportSection": "Moving to another phone?",
+  "@profileImportSection": {
+    "description": "Section title of the export screen that leads to the import flow"
+  },
+  "profileImportSummary": "Use a profile file saved on another device",
+  "@profileImportSummary": {
+    "description": "Subtitle of the row that opens the import screen"
+  },
+  "profileImportTitle": "Import profile",
+  "@profileImportTitle": {
+    "description": "Title of the screen that reads a profile file"
+  },
+  "profileImportBody": "Choose the file you exported on the other device. You decide what to bring over before anything changes.",
+  "@profileImportBody": {
+    "description": "Explains the import flow and that the listener chooses the categories"
+  },
+  "profileImportChoose": "Choose profile file",
+  "@profileImportChoose": {
+    "description": "Button that opens the file picker for a profile"
+  },
+  "profileImportReading": "Reading…",
+  "@profileImportReading": {
+    "description": "Button state while the profile file is decoded"
+  },
+  "profileImportFileHint": "Only .json files exported by Alloy",
+  "@profileImportFileHint": {
+    "description": "Hint under the import button about the file type"
+  },
+  "profileImportInvalid": "That file is not a valid Alloy profile",
+  "@profileImportInvalid": {
+    "description": "Error shown when the picked file is not a profile"
+  },
+  "profileImportNewer": "This profile was created by a newer version of Alloy",
+  "@profileImportNewer": {
+    "description": "Error shown when the profile file format is newer than this build"
+  },
+  "profileImportDialogTitle": "What do you want to import?",
+  "@profileImportDialogTitle": {
+    "description": "Title of the dialog with the import categories"
+  },
+  "profileImportDialogBody": "Only the marked categories change on this device. Everything else keeps its current value.",
+  "@profileImportDialogBody": {
+    "description": "Explains that unmarked categories are left untouched"
+  },
+  "profileImportSettings": "Settings and appearance",
+  "@profileImportSettings": {
+    "description": "Import category for the visual and behavioural preferences"
+  },
+  "profileImportSettingsHint": "Accent, icons, language, audio and playback.",
+  "@profileImportSettingsHint": {
+    "description": "Details of the settings import category"
+  },
+  "profileImportLists": "Lists and favorites",
+  "@profileImportLists": {
+    "description": "Import category for custom playlists and favorite tracks"
+  },
+  "profileImportListsHint": "Playlists and favorite tracks found in this library.",
+  "@profileImportListsHint": {
+    "description": "Details of the lists import category"
+  },
+  "profileImportExcludedFolders": "Excluded folders",
+  "@profileImportExcludedFolders": {
+    "description": "Import category for the folders the device scan skips"
+  },
+  "profileImportExcludedFoldersHint": "Replaces the folders this device skips when scanning.",
+  "@profileImportExcludedFoldersHint": {
+    "description": "Details of the excluded folders import category"
+  },
+  "profileImportStatistics": "Listening statistics",
+  "@profileImportStatistics": {
+    "description": "Import category for the play history"
+  },
+  "profileImportStatisticsHint": "Adds the imported plays to the history; existing plays are kept.",
+  "@profileImportStatisticsHint": {
+    "description": "Details of the statistics import category"
+  },
+  "profileImportAction": "Import selected",
+  "@profileImportAction": {
+    "description": "Button that applies the marked import categories"
+  },
+  "profileImportNothingSelected": "Select at least one category",
+  "@profileImportNothingSelected": {
+    "description": "Hint shown when every import category is unchecked"
+  },
+  "profileImportFailed": "Could not import the profile",
+  "@profileImportFailed": {
+    "description": "Error shown when applying the profile fails"
+  },
+  "profileImportReportTitle": "Profile imported",
+  "@profileImportReportTitle": {
+    "description": "Title of the report shown after importing a profile"
+  },
+  "profileImportReportLists": "{count, plural, =0{No lists} =1{1 list} other{{count} lists}}",
+  "@profileImportReportLists": {
+    "description": "Lists carried over by the import report",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileImportReportTracks": "{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}",
+  "@profileImportReportTracks": {
+    "description": "Tracks carried over by the import report",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileImportReportFavorites": "{count, plural, =0{No favorites} =1{1 favorite} other{{count} favorites}}",
+  "@profileImportReportFavorites": {
+    "description": "Favorites carried over by the import report",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileImportReportPlays": "{count, plural, =0{No plays} =1{1 play} other{{count} plays}}",
+  "@profileImportReportPlays": {
+    "description": "Plays carried over by the import report",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileImportReportMissing": "{count, plural, =1{1 track was not found in this library} other{{count} tracks were not found in this library}}",
+  "@profileImportReportMissing": {
+    "description": "Tracks of the profile that do not exist on this device",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileImportReportNothing": "There was nothing to import into this device",
+  "@profileImportReportNothing": {
+    "description": "Import report shown when no category matched the local data"
   }
 }

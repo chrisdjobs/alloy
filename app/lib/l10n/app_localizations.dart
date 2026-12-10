@@ -2252,6 +2252,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let\'s go'**
   String get onboardingDoneAction;
+
+  /// Settings row and screen title for exporting and importing the profile
+  ///
+  /// In en, this message translates to:
+  /// **'Profile backup'**
+  String get profileBackupTitle;
+
+  /// Subtitle of the profile backup row in the settings hub
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, lists and statistics for another device'**
+  String get profileBackupSummary;
+
+  /// Title of the screen that saves the profile file
+  ///
+  /// In en, this message translates to:
+  /// **'Export profile'**
+  String get profileExportTitle;
+
+  /// Explains what the exported profile carries and that music files stay out
+  ///
+  /// In en, this message translates to:
+  /// **'Save a file with your settings, lists and listening history. Your music files are not included: the new device scans its own folders.'**
+  String get profileExportBody;
+
+  /// Section title of the export screen that lists the categories in the file
+  ///
+  /// In en, this message translates to:
+  /// **'What the file includes'**
+  String get profileExportIncludesTitle;
+
+  /// Profile category with the visual and behavioural preferences
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and appearance'**
+  String get profileSettingsSection;
+
+  /// Details of the settings category of a profile
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color, icon pack, app icon, language, audio, playback and Discover.'**
+  String get profileSettingsHint;
+
+  /// Profile category with custom playlists and favorite tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Lists and favorites'**
+  String get profileListsSection;
+
+  /// Details of the lists category of a profile
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlists and favorite tracks. The new device looks each song up in its own library.'**
+  String get profileListsHint;
+
+  /// Profile category with the play history
+  ///
+  /// In en, this message translates to:
+  /// **'Listening statistics'**
+  String get profileStatisticsSection;
+
+  /// Details of the statistics category of a profile
+  ///
+  /// In en, this message translates to:
+  /// **'Play history, so the most played, the activity chart and the streak carry over.'**
+  String get profileStatisticsHint;
+
+  /// Profile category with the folders the device scan skips
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded folders'**
+  String get profileExcludedFoldersSection;
+
+  /// Details of the excluded folders category of a profile
+  ///
+  /// In en, this message translates to:
+  /// **'The folders the device scan skips.'**
+  String get profileExcludedFoldersHint;
+
+  /// Button that exports and saves the profile file
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile file'**
+  String get profileExportAction;
+
+  /// Button state while the profile file is written
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get profileExportSaving;
+
+  /// Confirmation after the profile file was written
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String profileExportedTo(String path);
+
+  /// Error shown when the profile file cannot be written
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the profile file'**
+  String get profileExportFailed;
+
+  /// Privacy note under the export action
+  ///
+  /// In en, this message translates to:
+  /// **'The file is readable text: anyone with it can see your lists and settings. Keep it somewhere safe.'**
+  String get profileExportNote;
+
+  /// Section title of the export screen that leads to the import flow
+  ///
+  /// In en, this message translates to:
+  /// **'Moving to another phone?'**
+  String get profileImportSection;
+
+  /// Subtitle of the row that opens the import screen
+  ///
+  /// In en, this message translates to:
+  /// **'Use a profile file saved on another device'**
+  String get profileImportSummary;
+
+  /// Title of the screen that reads a profile file
+  ///
+  /// In en, this message translates to:
+  /// **'Import profile'**
+  String get profileImportTitle;
+
+  /// Explains the import flow and that the listener chooses the categories
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file you exported on the other device. You decide what to bring over before anything changes.'**
+  String get profileImportBody;
+
+  /// Button that opens the file picker for a profile
+  ///
+  /// In en, this message translates to:
+  /// **'Choose profile file'**
+  String get profileImportChoose;
+
+  /// Button state while the profile file is decoded
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get profileImportReading;
+
+  /// Hint under the import button about the file type
+  ///
+  /// In en, this message translates to:
+  /// **'Only .json files exported by Alloy'**
+  String get profileImportFileHint;
+
+  /// Error shown when the picked file is not a profile
+  ///
+  /// In en, this message translates to:
+  /// **'That file is not a valid Alloy profile'**
+  String get profileImportInvalid;
+
+  /// Error shown when the profile file format is newer than this build
+  ///
+  /// In en, this message translates to:
+  /// **'This profile was created by a newer version of Alloy'**
+  String get profileImportNewer;
+
+  /// Title of the dialog with the import categories
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to import?'**
+  String get profileImportDialogTitle;
+
+  /// Explains that unmarked categories are left untouched
+  ///
+  /// In en, this message translates to:
+  /// **'Only the marked categories change on this device. Everything else keeps its current value.'**
+  String get profileImportDialogBody;
+
+  /// Import category for the visual and behavioural preferences
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and appearance'**
+  String get profileImportSettings;
+
+  /// Details of the settings import category
+  ///
+  /// In en, this message translates to:
+  /// **'Accent, icons, language, audio and playback.'**
+  String get profileImportSettingsHint;
+
+  /// Import category for custom playlists and favorite tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Lists and favorites'**
+  String get profileImportLists;
+
+  /// Details of the lists import category
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists and favorite tracks found in this library.'**
+  String get profileImportListsHint;
+
+  /// Import category for the folders the device scan skips
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded folders'**
+  String get profileImportExcludedFolders;
+
+  /// Details of the excluded folders import category
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the folders this device skips when scanning.'**
+  String get profileImportExcludedFoldersHint;
+
+  /// Import category for the play history
+  ///
+  /// In en, this message translates to:
+  /// **'Listening statistics'**
+  String get profileImportStatistics;
+
+  /// Details of the statistics import category
+  ///
+  /// In en, this message translates to:
+  /// **'Adds the imported plays to the history; existing plays are kept.'**
+  String get profileImportStatisticsHint;
+
+  /// Button that applies the marked import categories
+  ///
+  /// In en, this message translates to:
+  /// **'Import selected'**
+  String get profileImportAction;
+
+  /// Hint shown when every import category is unchecked
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one category'**
+  String get profileImportNothingSelected;
+
+  /// Error shown when applying the profile fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import the profile'**
+  String get profileImportFailed;
+
+  /// Title of the report shown after importing a profile
+  ///
+  /// In en, this message translates to:
+  /// **'Profile imported'**
+  String get profileImportReportTitle;
+
+  /// Lists carried over by the import report
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No lists} =1{1 list} other{{count} lists}}'**
+  String profileImportReportLists(int count);
+
+  /// Tracks carried over by the import report
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}'**
+  String profileImportReportTracks(int count);
+
+  /// Favorites carried over by the import report
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No favorites} =1{1 favorite} other{{count} favorites}}'**
+  String profileImportReportFavorites(int count);
+
+  /// Plays carried over by the import report
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No plays} =1{1 play} other{{count} plays}}'**
+  String profileImportReportPlays(int count);
+
+  /// Tracks of the profile that do not exist on this device
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track was not found in this library} other{{count} tracks were not found in this library}}'**
+  String profileImportReportMissing(int count);
+
+  /// Import report shown when no category matched the local data
+  ///
+  /// In en, this message translates to:
+  /// **'There was nothing to import into this device'**
+  String get profileImportReportNothing;
 }
 
 class _AppLocalizationsDelegate
