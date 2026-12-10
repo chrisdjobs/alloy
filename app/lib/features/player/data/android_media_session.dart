@@ -1,16 +1,21 @@
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/features/player/data/android_playback_engine.dart';
+import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/domain/media_session.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 
 /// Starts the Android media session behind the playback notification.
 final class AndroidMediaSession implements MediaSession {
   /// Creates the starter around the library and artwork dependencies.
+  ///
+  /// [favoriteControls] replaces the notification's stop button with a
+  /// favorite toggle.
   new({
     required this.resolveUri,
     required this.artworkRepository,
     required this.artworkExporter,
+    this.favoriteControls,
   });
 
   /// Turns a track into the URI the player opens.
@@ -21,6 +26,9 @@ final class AndroidMediaSession implements MediaSession {
 
   /// Writes covers to a file the system media session can read.
   final ArtworkFileExporter artworkExporter;
+
+  /// Favorite wiring of the notification, when the library supports it.
+  final FavoriteControls? favoriteControls;
 
   /// Whether the session was started in this app run.
   ///
@@ -35,6 +43,7 @@ final class AndroidMediaSession implements MediaSession {
       resolveUri: resolveUri,
       artworkRepository: artworkRepository,
       artworkExporter: artworkExporter,
+      favoriteControls: favoriteControls,
     );
     _started = true;
     return engine;

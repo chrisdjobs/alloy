@@ -22,6 +22,7 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
     required TrackUriResolver resolveUri,
     required ArtworkRepository artworkRepository,
     required ArtworkFileExporter artworkExporter,
+    FavoriteControls? favoriteControls,
   }) async {
     // One effect instance per player: just_audio refuses to share one.
     final equalizer = AndroidEqualizer();
@@ -30,6 +31,7 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
         resolveUri: resolveUri,
         artworkRepository: artworkRepository,
         artworkExporter: artworkExporter,
+        favoriteControls: favoriteControls,
         audioPipeline: AudioPipeline(androidAudioEffects: [equalizer]),
       ),
       config: const AudioServiceConfig(
