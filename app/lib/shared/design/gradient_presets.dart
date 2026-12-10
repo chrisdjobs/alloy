@@ -91,11 +91,11 @@ abstract final class AppGradientPresets {
       ],
     ),
     GradientPreset(
-      id: 'evince',
-      name: 'evince',
+      id: 'evion',
+      name: 'evion',
       base: Color(0xFF110D0B),
       accent: Color(0xFF6A0DAD),
-      iconAsset: 'assets/icon/presets/evince/icon_legacy_1024.png',
+      iconAsset: 'assets/icon/presets/evion/icon_legacy_1024.png',
       glow: [
         RadialGradient(
           center: Alignment(0.013, -0.6161),

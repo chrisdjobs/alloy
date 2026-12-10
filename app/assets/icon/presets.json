@@ -289,10 +289,10 @@
         "monochrome": "assets/icon/ic_launcher_monochrome.png"
       }
     },
-    "evince": {
+    "evion": {
       "schema": 5,
-      "id": "evince",
-      "name": "evince",
+      "id": "evion",
+      "name": "evion",
       "approximate": false,
       "base": "#110D0B",
       "layers": [
@@ -401,9 +401,9 @@
         "seed": 1245315470
       },
       "icon": {
-        "dir": "assets/icon/presets/evince",
-        "legacy": "assets/icon/presets/evince/icon_legacy_1024.png",
-        "adaptive_background": "assets/icon/presets/evince/icon_adaptive_background.png",
+        "dir": "assets/icon/presets/evion",
+        "legacy": "assets/icon/presets/evion/icon_legacy_1024.png",
+        "adaptive_background": "assets/icon/presets/evion/icon_adaptive_background.png",
         "foreground": "assets/icon/presets/default/ic_launcher_foreground.png",
         "monochrome": "assets/icon/ic_launcher_monochrome.png"
       }
