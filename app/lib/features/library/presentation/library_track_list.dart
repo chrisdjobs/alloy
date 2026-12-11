@@ -67,39 +67,49 @@ class LibraryTrackList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    // Fixed row extents: the sliver then knows every offset up front and never
+    // estimates the scroll extent, so fast scrollbar drags and flings over
+    // thousands of rows stay cheap instead of correcting themselves frame after
+    // frame. The shuffle row keeps its natural height in its own sliver.
+    return CustomScrollView(
       controller: controller,
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      itemCount: tracks.length + 1,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return _ShuffleAllRow(onTap: () => onShuffleAll(tracks));
-        }
-        final trackIndex = index - 1;
-        final track = tracks[trackIndex];
-        final toggle = onToggleSelection;
-        return TrackTile(
-          track: track,
-          showDuration: showDuration,
-          isCurrent: track.id == currentTrackId,
-          isPlaying: isPlaying,
-          isSelected: selectedIds.contains(track.id),
-          selecting: selectedIds.isNotEmpty,
-          onLongPress: toggle == null ? null : () => toggle(track),
-          onSelect: toggle == null ? null : () => toggle(track),
-          onTap: () {
-            // While a selection is open, a tap marks the row instead of
-            // starting playback.
-            if (toggle != null && selectedIds.isNotEmpty) {
-              toggle(track);
-            } else {
-              onPlay(tracks, trackIndex);
-            }
-          },
-          onPlayNext: onPlayNext,
-          onAddToQueue: onAddToQueue,
-        );
-      },
+      slivers: [
+        SliverToBoxAdapter(
+          child: _ShuffleAllRow(onTap: () => onShuffleAll(tracks)),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          sliver: SliverFixedExtentList.builder(
+            itemExtent: AppSizing.trackRow,
+            itemCount: tracks.length,
+            itemBuilder: (context, trackIndex) {
+              final track = tracks[trackIndex];
+              final toggle = onToggleSelection;
+              return TrackTile(
+                track: track,
+                showDuration: showDuration,
+                isCurrent: track.id == currentTrackId,
+                isPlaying: isPlaying,
+                isSelected: selectedIds.contains(track.id),
+                selecting: selectedIds.isNotEmpty,
+                onLongPress: toggle == null ? null : () => toggle(track),
+                onSelect: toggle == null ? null : () => toggle(track),
+                onTap: () {
+                  // While a selection is open, a tap marks the row instead of
+                  // starting playback.
+                  if (toggle != null && selectedIds.isNotEmpty) {
+                    toggle(track);
+                  } else {
+                    onPlay(tracks, trackIndex);
+                  }
+                },
+                onPlayNext: onPlayNext,
+                onAddToQueue: onAddToQueue,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

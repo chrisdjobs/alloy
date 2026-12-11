@@ -50,17 +50,18 @@ final class AlphabeticalScrollbar<T> extends StatefulWidget {
       _AlphabeticalScrollbarState<T>();
 }
 
+/// Letter and top offset of the badge while it is on screen.
+typedef _BadgeState = ({String letter, double top});
+
 class _AlphabeticalScrollbarState<T> extends State<AlphabeticalScrollbar<T>> {
   Timer? _hideTimer;
 
-  /// Whether the badge is on screen; it only shows while the thumb does.
-  bool _visible = false;
-
-  /// Letter currently drawn, kept between frames to avoid needless rebuilds.
-  String? _letter;
-
-  /// Distance from the top of the viewport to the badge, following the thumb.
-  double _badgeTop = 0;
+  /// Badge drawn over the list; null while it is hidden.
+  ///
+  /// Kept outside `setState` on purpose: scroll updates arrive on every frame,
+  /// and rebuilding this widget would rebuild the [Scrollbar] around it too.
+  /// Only the badge listens, so scrolling never touches the wrapped list.
+  final _badge = ValueNotifier<_BadgeState?>(null);
 
   /// Letter of the item at the top of the viewport.
   ///
@@ -114,19 +115,12 @@ class _AlphabeticalScrollbarState<T> extends State<AlphabeticalScrollbar<T>> {
     if (metrics.axis != Axis.vertical || !metrics.hasContentDimensions) return;
     if (metrics.maxScrollExtent <= metrics.minScrollExtent) return;
 
-    final letter = _letterAt(metrics);
-    final top = _badgeTopFor(metrics);
+    _badge.value = (letter: _letterAt(metrics), top: _badgeTopFor(metrics));
 
     _hideTimer?.cancel();
-    setState(() {
-      _letter = letter;
-      _badgeTop = top;
-      _visible = true;
-    });
-
     _hideTimer = Timer(_badgeHold, () {
       if (!mounted) return;
-      setState(() => _visible = false);
+      _badge.value = null;
     });
   }
 
@@ -135,6 +129,7 @@ class _AlphabeticalScrollbarState<T> extends State<AlphabeticalScrollbar<T>> {
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _badge.dispose();
     super.dispose();
   }
 
@@ -152,12 +147,25 @@ class _AlphabeticalScrollbarState<T> extends State<AlphabeticalScrollbar<T>> {
         child: Stack(
           children: [
             widget.child,
-            if (_visible && _letter != null)
-              Positioned(
-                top: _badgeTop,
-                right: AppSpacing.md,
-                child: IgnorePointer(child: _LetterBadge(letter: _letter!)),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ValueListenableBuilder<_BadgeState?>(
+                  valueListenable: _badge,
+                  builder: (context, badge, _) {
+                    if (badge == null) return const SizedBox.shrink();
+                    return Stack(
+                      children: [
+                        Positioned(
+                          top: badge.top,
+                          right: AppSpacing.md,
+                          child: _LetterBadge(letter: badge.letter),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
+            ),
           ],
         ),
       ),
@@ -175,8 +183,14 @@ String _normalizeInitial(String text) {
   if (trimmed.isEmpty) return '#';
 
   final letter = trimmed.substring(0, 1).toUpperCase();
-  return RegExp('[A-Z]').hasMatch(letter) ? letter : '#';
+  final unit = letter.codeUnitAt(0);
+  return unit >= _upperA && unit <= _upperZ ? letter : '#';
 }
+
+/// Code units of `A` and `Z`; checked on every scroll frame, so the check
+/// avoids compiling a regular expression each time.
+const _upperA = 0x41;
+const _upperZ = 0x5A;
 
 /// Rounded badge drawn beside the scrollbar thumb.
 final class _LetterBadge extends StatelessWidget {
