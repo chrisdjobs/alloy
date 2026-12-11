@@ -6,11 +6,15 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:flutter/foundation.dart' show clampDouble, listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Height of the queue sheet as a fraction of the screen.
 const double _sheetHeightFactor = 0.85;
+
+/// Fraction of the queue list where the playing row is centred.
+const double _currentRowAlignment = 0.5;
 
 /// Shows the playback queue over the now-playing screen.
 Future<void> showQueueSheet(
@@ -203,7 +207,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
   }
 }
 
-class _QueueList extends ConsumerWidget {
+class _QueueList extends ConsumerStatefulWidget {
   const new({
     required this.queue,
     required this.index,
@@ -221,13 +225,94 @@ class _QueueList extends ConsumerWidget {
   final ValueChanged<Track>? onToggleFavorite;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_QueueList> createState() => _QueueListState();
+}
+
+class _QueueListState extends ConsumerState<_QueueList> {
+  /// Height assumed for a row the list has not built yet.
+  ///
+  /// A row is the 48 px artwork plus its vertical padding, so this is the exact
+  /// height at the default text size; the row is centred right after, which
+  /// corrects any drift from another text scale.
+  static const double _fallbackRowHeight =
+      AppSizing.coverRow + 2 * AppSpacing.sm;
+
+  /// Anchors the row of the playing track so it can be scrolled into view.
+  ///
+  /// The row keeps its own value key for the reorder animation, so this one
+  /// sits on the content of the row.
+  final GlobalKey _currentRowKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Open the queue already showing the playing track instead of its top.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToCurrent(animate: false),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _QueueList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Follow playback, but not a reorder or an insert: only an index move over
+    // the same queue means a different track is playing.
+    if (widget.index == oldWidget.index) return;
+    if (!listEquals(widget.queue, oldWidget.queue)) return;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToCurrent(animate: true),
+    );
+  }
+
+  /// Brings the row of the playing track to the middle of the list.
+  ///
+  /// Instant on open (the sheet is already animating) and animated while the
+  /// sheet is on screen and playback moves to another track.
+  void _scrollToCurrent({required bool animate}) {
+    if (!mounted) return;
+    final index = widget.index;
+    if (index == null || index < 0 || index >= widget.queue.length) return;
+
+    final row = _currentRowKey.currentContext;
+    if (row != null) {
+      _reveal(row, animate: animate);
+      return;
+    }
+    // A long queue has not built the row yet: jump to its estimated offset so
+    // the delegate builds it, then centre it exactly on the next frame.
+    final controller = widget.scrollController;
+    if (!controller.hasClients) return;
+    final position = controller.position;
+    final target =
+        index * _fallbackRowHeight -
+        (position.viewportDimension - _fallbackRowHeight) / 2;
+    controller.jumpTo(
+      clampDouble(target, position.minScrollExtent, position.maxScrollExtent),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final row = _currentRowKey.currentContext;
+      if (row != null) _reveal(row, animate: animate);
+    });
+  }
+
+  void _reveal(BuildContext row, {required bool animate}) {
+    Scrollable.ensureVisible(
+      row,
+      alignment: _currentRowAlignment,
+      duration: animate ? AppDurations.queueScroll : Duration.zero,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // A queue can legitimately hold the same track twice (a playlist may
     // repeat it), and the reorderable list needs a unique key per row: the
     // second copy gets an occurrence suffix instead of sharing the first key.
     final occurrences = <String, int>{};
     final rowKeys = <Key>[];
-    for (final track in queue) {
+    for (final track in widget.queue) {
       final count = occurrences.update(
         track.id,
         (seen) => seen + 1,
@@ -236,26 +321,27 @@ class _QueueList extends ConsumerWidget {
       rowKeys.add(ValueKey(count == 0 ? track.id : '${track.id}#$count'));
     }
     return ReorderableListView.builder(
-      scrollController: scrollController,
+      scrollController: widget.scrollController,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      itemCount: queue.length,
+      itemCount: widget.queue.length,
       buildDefaultDragHandles: false,
       proxyDecorator: _rowProxy,
       onReorderItem: (oldIndex, newIndex) =>
           ref.read(playerProvider.notifier).reorderQueue(oldIndex, newIndex),
       itemBuilder: (context, position) {
-        final track = queue[position];
-        final current = position == index;
+        final track = widget.queue[position];
+        final current = position == widget.index;
         return _QueueRow(
           key: rowKeys[position],
+          scrollKey: current ? _currentRowKey : null,
           index: position,
           track: track,
           current: current,
-          playing: current && playing,
-          favorite: favoriteTrackIds.contains(track.id),
-          onToggleFavorite: onToggleFavorite == null
+          playing: current && widget.playing,
+          favorite: widget.favoriteTrackIds.contains(track.id),
+          onToggleFavorite: widget.onToggleFavorite == null
               ? null
-              : () => onToggleFavorite!(track),
+              : () => widget.onToggleFavorite!(track),
           onTap: () =>
               ref.read(playerProvider.notifier).playQueueItem(position),
         );
@@ -282,6 +368,7 @@ class _QueueRow extends StatelessWidget {
     required this.favorite,
     required this.onTap,
     this.onToggleFavorite,
+    this.scrollKey,
     super.key,
   });
 
@@ -293,13 +380,19 @@ class _QueueRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onToggleFavorite;
 
+  /// Key the row answers to when the list scrolls to the playing track.
+  ///
+  /// It sits on the content because the row's own key identifies the row for
+  /// the reorder animation.
+  final GlobalKey? scrollKey;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final duration = track.duration;
 
-    return InkWell(
+    final row = InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -377,6 +470,8 @@ class _QueueRow extends StatelessWidget {
         ),
       ),
     );
+    final scrollKey = this.scrollKey;
+    return scrollKey == null ? row : KeyedSubtree(key: scrollKey, child: row);
   }
 }
 

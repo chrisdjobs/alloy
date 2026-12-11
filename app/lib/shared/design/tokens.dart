@@ -380,6 +380,9 @@ abstract final class AppDurations {
   /// Scroll of the lyrics view down to the active line.
   static const Duration lyricsScroll = Duration(milliseconds: 400);
 
+  /// Scroll of the queue list to the playing row when it changes.
+  static const Duration queueScroll = Duration(milliseconds: 400);
+
   /// Pause at the start of a marquee title before each scroll loop.
   static const Duration marqueeHold = Duration(seconds: 2);
 
