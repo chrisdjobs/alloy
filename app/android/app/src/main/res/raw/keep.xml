@@ -4,6 +4,9 @@
   resource shrinker cannot see the references and strips them from release
   builds. Without them the Android 13 custom action for stop fails to build and
   the media notification never updates.
+
+  The update notification icons are resolved by the same kind of name lookup
+  from Dart, so they need the same protection.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/audio_service_*" />
+    tools:keep="@drawable/audio_service_*,@drawable/ic_stat_alloy,@drawable/notification_large" />

@@ -26,6 +26,14 @@ final class FlutterLocalNotificationsUpdateNotifier
   /// Payload that marks a tap as an update alert.
   static const payload = 'update';
 
+  /// Monochrome silhouette the status bar paints; the plugin resolves it by
+  /// name, so it must stay a `drawable` resource.
+  static const _smallIcon = 'ic_stat_alloy';
+
+  /// Colored logo shown in the notification shade. Without it Android leaves
+  /// the large-icon slot empty and only draws the tiny status icon.
+  static const _largeIcon = 'notification_large';
+
   static const _notificationId = 2001;
 
   final FlutterLocalNotificationsPlugin _plugin;
@@ -34,7 +42,7 @@ final class FlutterLocalNotificationsUpdateNotifier
   Future<void> initialize({required void Function() onTap}) async {
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings(_smallIcon),
       ),
       onDidReceiveNotificationResponse: (response) {
         if (response.payload == payload) onTap();
@@ -74,6 +82,7 @@ final class FlutterLocalNotificationsUpdateNotifier
           channel.name,
           channelDescription: channel.description,
           enableVibration: false,
+          largeIcon: const DrawableResourceAndroidBitmap(_largeIcon),
         ),
       ),
       payload: payload,
