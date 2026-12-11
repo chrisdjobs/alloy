@@ -12,8 +12,9 @@ final audioWaveformExtractorProvider = Provider<AudioWaveformExtractor>(
 
 /// Keeps only the waveform request of the track that is playing.
 ///
-/// Skipping tracks fast cancels the previous request, so a stale file is
-/// dropped instead of holding the decoder while the new track waits.
+/// Skipping tracks fast marks the previous request as stale: the native decode
+/// keeps running, but its result is dropped instead of being returned or
+/// cached.
 final class WaveformRequestTracker {
   WaveformCancelToken? _active;
 
@@ -39,9 +40,10 @@ final waveformRequestTrackerProvider = Provider<WaveformRequestTracker>(
 
 /// Waveform peaks for the audio file at [filePath], or null when unavailable.
 ///
-/// Starting a new track cancels the pending request, and the extractor drops
-/// the cancelled result without writing it to the disk cache. That cache still
-/// makes reopening the panel cheap.
+/// `AudioDecoder.getWaveform` cannot be interrupted once it starts, so a new
+/// track only marks the pending request as stale; the extractor drops that
+/// result without writing it to the disk cache. The cache still makes
+/// reopening the panel cheap.
 @riverpod
 Future<List<double>?> trackWaveform(Ref ref, String filePath) {
   final tracker = ref.watch(waveformRequestTrackerProvider);
