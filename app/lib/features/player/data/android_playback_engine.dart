@@ -37,6 +37,10 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.dynamjobs.alloy.channel.audio',
         androidNotificationChannelName: 'Playback',
+        // The launcher icon is an adaptive icon; Android renders its alpha as a
+        // plain white dot. This monochrome drawable keeps the ring and dot
+        // readable in the media notification.
+        androidNotificationIcon: 'drawable/ic_stat_alloy',
         androidNotificationOngoing: true,
       ),
     );
