@@ -86,24 +86,18 @@ class SettingsScreen extends ConsumerWidget {
           ),*/
                 const SizedBox(height: AppSpacing.xl),
                 SettingsRow(
+                  icon: context.icons.save,
+                  title: l10n.profileBackupTitle,
+                  subtitle: l10n.profileBackupSummary,
+                  onTap: () => context.push('/settings/backup/export'),
+                ),
+                SettingsRow(
                   icon: context.icons.appearance,
                   title: l10n.appearanceTitle,
                   subtitle: l10n.appearanceSummary(
                     iconPackName(l10n, settings.iconPack),
                   ),
                   onTap: () => context.push('/settings/appearance'),
-                ),
-                SettingsRow(
-                  icon: context.icons.language,
-                  title: l10n.languageTitle,
-                  subtitle: languageName(l10n, settings.localeCode),
-                  onTap: () => context.push('/settings/language'),
-                ),
-                SettingsRow(
-                  icon: context.icons.audio,
-                  title: l10n.audioTitle,
-                  subtitle: equalizerPresetName(l10n, settings.equalizerPreset),
-                  onTap: () => context.push('/settings/audio'),
                 ),
                 SettingsRow(
                   icon: context.icons.folder,
@@ -116,16 +110,16 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => context.push('/settings/storage'),
                 ),
                 SettingsRow(
-                  icon: context.icons.privacy,
-                  title: l10n.privacyTitle,
-                  subtitle: l10n.privacySummary,
-                  onTap: () => context.push('/settings/privacy'),
+                  icon: context.icons.audio,
+                  title: l10n.audioTitle,
+                  subtitle: equalizerPresetName(l10n, settings.equalizerPreset),
+                  onTap: () => context.push('/settings/audio'),
                 ),
                 SettingsRow(
-                  icon: context.icons.save,
-                  title: l10n.profileBackupTitle,
-                  subtitle: l10n.profileBackupSummary,
-                  onTap: () => context.push('/settings/backup/export'),
+                  icon: context.icons.language,
+                  title: l10n.languageTitle,
+                  subtitle: languageName(l10n, settings.localeCode),
+                  onTap: () => context.push('/settings/language'),
                 ),
                 if (ref.watch(updaterEnabledProvider))
                   SettingsRow(
@@ -134,6 +128,12 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: l10n.updatesSummary,
                     onTap: () => context.push('/settings/updates'),
                   ),
+                SettingsRow(
+                  icon: context.icons.privacy,
+                  title: l10n.privacyTitle,
+                  subtitle: l10n.privacySummary,
+                  onTap: () => context.push('/settings/privacy'),
+                ),
                 SettingsRow(
                   icon: context.icons.about,
                   title: l10n.aboutTitle,
