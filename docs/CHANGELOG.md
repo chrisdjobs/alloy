@@ -9,9 +9,11 @@ file.
 - The now-playing seek bar now shows the real waveform of the track. The audio
   is decoded with the platform's own decoders (no FFmpeg) and its peaks are
   cached in the app's cache folder, so reopening a track does not decode it
-  again. The bars grow out of the progress line when the peaks arrive instead of
-  snapping into place. Tracks that cannot be analysed, and the Discover preview,
-  keep a plain progress line.
+  again. Skipping tracks cancels the pending decode of the previous one, so the
+  seek bar only ever works on the track that is playing. The bars grow out of
+  the progress line when the peaks arrive instead of snapping into place.
+  Tracks that cannot be analysed, and the Discover preview, keep a plain
+  progress line.
 
 ## 0.2.1 - 2026-12-10
 

@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:alloy/core/logger.dart';
+import 'package:alloy/core/platform/waveform_cancel_token.dart';
 import 'package:audio_decoder/audio_decoder.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -13,8 +14,12 @@ import 'package:path_provider/path_provider.dart';
 /// Reads the normalized amplitude envelope of a local audio file.
 abstract interface class AudioWaveformExtractor {
   /// Peaks for the file at [filePath], normalized to 0.0–1.0, or null when
-  /// the file is missing or cannot be decoded.
-  Future<List<double>?> peaks(String filePath);
+  /// the file is missing, cannot be decoded, or [cancelToken] was cancelled
+  /// before the work finished.
+  Future<List<double>?> peaks(
+    String filePath, {
+    WaveformCancelToken? cancelToken,
+  });
 }
 
 /// [AudioWaveformExtractor] backed by the platform decoder, with a disk cache.
@@ -42,15 +47,26 @@ final class CachedAudioWaveformExtractor implements AudioWaveformExtractor {
   final int sampleCount;
 
   @override
-  Future<List<double>?> peaks(String filePath) async {
+  Future<List<double>?> peaks(
+    String filePath, {
+    WaveformCancelToken? cancelToken,
+  }) async {
+    if (cancelToken?.isCancelled ?? false) return null;
+
     final key = _cacheKey(filePath);
     if (key == null) return null;
 
     final cached = await _readCache(key);
     if (cached != null) return cached;
+    // A skip may have happened while the cache was read; do not start the
+    // expensive decode for a track that is no longer playing.
+    if (cancelToken?.isCancelled ?? false) return null;
 
-    final peaks = await _decode(filePath);
+    final peaks = await _decode(filePath, cancelToken: cancelToken);
     if (peaks == null) return null;
+    // The decode cannot be interrupted, but a stale result is dropped instead
+    // of being returned and written to the cache.
+    if (cancelToken?.isCancelled ?? false) return null;
     await _writeCache(key, peaks);
     return peaks;
   }
@@ -71,7 +87,11 @@ final class CachedAudioWaveformExtractor implements AudioWaveformExtractor {
     }
   }
 
-  Future<List<double>?> _decode(String filePath) async {
+  Future<List<double>?> _decode(
+    String filePath, {
+    WaveformCancelToken? cancelToken,
+  }) async {
+    if (cancelToken?.isCancelled ?? false) return null;
     File? wav;
     try {
       final directory = await _cacheDirectory();
@@ -82,6 +102,8 @@ final class CachedAudioWaveformExtractor implements AudioWaveformExtractor {
           'decode_${DateTime.now().microsecondsSinceEpoch}.wav',
         ),
       );
+      // The conversion is the expensive step; skip it for a stale request.
+      if (cancelToken?.isCancelled ?? false) return null;
       await AudioDecoder.convertToWav(
         filePath,
         wav.path,
@@ -89,8 +111,11 @@ final class CachedAudioWaveformExtractor implements AudioWaveformExtractor {
         channels: 1,
         bitDepth: 16,
       );
+      if (cancelToken?.isCancelled ?? false) return null;
       final bytes = await wav.readAsBytes();
+      if (cancelToken?.isCancelled ?? false) return null;
       final peaks = await Isolate.run(() => _peaksFromWav(bytes, sampleCount));
+      if (cancelToken?.isCancelled ?? false) return null;
       return peaks.isEmpty ? null : peaks;
     } on Exception catch (error) {
       // A damaged file or a platform without a decoder keeps the plain bar.

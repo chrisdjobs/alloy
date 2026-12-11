@@ -80,7 +80,8 @@ characters. Update this table whenever a feature is added or changed.
   also while shuffled; shuffle; repeat off, all and one.
 - Mini-player over the shell and a full now-playing screen with cover, a seek
   bar drawn from the real audio waveform (a plain progress line while it loads
-  or cannot be analysed), queue controls and track details.
+  or cannot be analysed; skipping tracks cancels the previous decode), queue
+  controls and track details.
 - Playback speed and a sleep timer (end of track or custom time).
 - Playback session restore on startup.
 - Equalizer with presets and per-band control.
