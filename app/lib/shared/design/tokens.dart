@@ -174,6 +174,9 @@ abstract final class AppSizing {
   /// Gap between two bars of the waveform seek bar.
   static const double waveformBarGap = 2;
 
+  /// Thickness of the plain progress line shown while a track has no waveform.
+  static const double seekBarLineHeight = 4;
+
   /// Height of the compact bottom bar.
   static const double navBarHeight = 68;
 
@@ -366,6 +369,10 @@ abstract final class AppDurations {
 
   /// Return of a swiped cover or title to its resting position.
   static const Duration playerSwipe = Duration(milliseconds: 200);
+
+  /// Growth of the seek bar's waveform out of its plain progress line once the
+  /// peaks of a track arrive, and back into the line when they go away.
+  static const Duration waveformMorph = Duration(milliseconds: 320);
 
   /// Highlight of the active lyric line.
   static const Duration lyricsLine = Duration(milliseconds: 220);

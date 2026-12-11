@@ -8,6 +8,7 @@ import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
+import 'package:alloy/features/player/presentation/track_waveform_provider.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_body.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_options_sheet.dart';
 import 'package:alloy/features/player/presentation/widgets/now_playing_actions.dart';
@@ -518,6 +519,7 @@ class _PlayerTransport extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(playerProvider.notifier);
     final technical = _technicalLine(l10n, state, track);
+    final peaks = ref.watch(trackWaveformProvider(track.sourceItemId)).value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -525,7 +527,7 @@ class _PlayerTransport extends ConsumerWidget {
         SeekBar(
           position: state.position,
           duration: state.duration,
-          seed: track.id.hashCode,
+          peaks: peaks,
           playedColor: accent,
           onSeek: (position) => unawaited(notifier.seek(position)),
         ),

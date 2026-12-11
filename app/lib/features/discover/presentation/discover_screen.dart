@@ -737,7 +737,6 @@ class _Deck extends StatelessWidget {
           SeekBar(
             position: position,
             duration: seekable ? total : null,
-            seed: track.id.hashCode,
             onSeek: onSeek,
           ),
           Row(

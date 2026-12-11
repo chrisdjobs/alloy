@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  audio_decoder: ^0.8.1
   audio_metadata_reader: ^1.8.1
   audio_service: ^0.18.19
   audio_service_mpris: ^0.2.1
