@@ -84,6 +84,7 @@ class LibraryTrackList extends StatelessWidget {
           isCurrent: track.id == currentTrackId,
           isPlaying: isPlaying,
           isSelected: selectedIds.contains(track.id),
+          selecting: selectedIds.isNotEmpty,
           onLongPress: toggle == null ? null : () => toggle(track),
           onSelect: toggle == null ? null : () => toggle(track),
           onTap: () {

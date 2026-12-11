@@ -5,6 +5,7 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:alloy/shared/widgets/selection_circle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -107,12 +108,30 @@ class _AlbumTile extends ConsumerWidget {
       child: InkWell(
         onTap: selecting ? toggle : onTap,
         onLongPress: toggle,
+        enableFeedback: false,
         borderRadius: AppRadii.card,
         splashFactory: NoSplash.splashFactory,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ArtworkImage(artworkRef: album.artworkRef, size: coverSize),
+            Stack(
+              children: [
+                ArtworkImage(artworkRef: album.artworkRef, size: coverSize),
+                if (selecting)
+                  Positioned(
+                    top: AppSpacing.sm,
+                    right: AppSpacing.sm,
+                    child: DecoratedBox(
+                      // The scrim keeps the empty ring visible on any cover.
+                      decoration: const BoxDecoration(
+                        color: AppColors.backdropScrim,
+                        shape: BoxShape.circle,
+                      ),
+                      child: SelectionCircle(selected: selected),
+                    ),
+                  ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               album.title,

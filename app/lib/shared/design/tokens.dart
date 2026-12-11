@@ -319,6 +319,9 @@ abstract final class AppSizing {
   /// Stroke of the round selection control of a duplicate row.
   static const double selectionDotStroke = 2;
 
+  /// Glyph inside the round selection control.
+  static const double selectionDotGlyph = 14;
+
   /// Circle behind the glyph of an onboarding screen.
   static const double onboardingIcon = 96;
 

@@ -6,6 +6,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:alloy/shared/widgets/selection_circle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,6 +87,7 @@ class _ArtistTile extends ConsumerWidget {
       child: InkWell(
         onTap: selecting ? toggle : onTap,
         onLongPress: toggle,
+        enableFeedback: false,
         splashFactory: NoSplash.splashFactory,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -120,16 +122,18 @@ class _ArtistTile extends ConsumerWidget {
                   ),
                 ),
                 SizedBox(
-                  width: AppSizing.trackMenuIcon,
-                  child: selected
-                      ? null
-                      : Center(
-                          child: Icon(
+                  width: selecting
+                      ? AppSizing.selectionDot
+                      : AppSizing.trackMenuIcon,
+                  child: Center(
+                    child: selecting
+                        ? SelectionCircle(selected: selected)
+                        : Icon(
                             context.icons.forward,
                             color: AppColors.textMuted,
                             size: 18,
                           ),
-                        ),
+                  ),
                 ),
               ],
             ),

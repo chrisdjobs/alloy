@@ -18,6 +18,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:alloy/shared/widgets/selection_circle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,7 @@ class TrackTile extends ConsumerWidget {
     this.isCurrent = false,
     this.isPlaying = false,
     this.isSelected = false,
+    this.selecting = false,
     this.onLongPress,
     this.onSelect,
     super.key,
@@ -70,6 +72,10 @@ class TrackTile extends ConsumerWidget {
   /// Whether the row is marked in the selection mode.
   final bool isSelected;
 
+  /// Whether the list is in selection mode; the row then shows the selection
+  /// circle instead of the options menu.
+  final bool selecting;
+
   /// Starts the selection mode on the row; null outside the library list.
   final VoidCallback? onLongPress;
 
@@ -88,6 +94,7 @@ class TrackTile extends ConsumerWidget {
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
+        enableFeedback: false,
         splashFactory: NoSplash.splashFactory,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -144,8 +151,11 @@ class TrackTile extends ConsumerWidget {
                       ),
                     ),
                   ),
-                if (isSelected)
-                  const SizedBox(width: kMinInteractiveDimension)
+                if (selecting)
+                  SizedBox(
+                    width: kMinInteractiveDimension,
+                    child: Center(child: SelectionCircle(selected: isSelected)),
+                  )
                 else
                   TrackOptionsMenu(
                     track: track,
