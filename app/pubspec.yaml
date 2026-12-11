@@ -1,7 +1,7 @@
 name: alloy
 description: "Open source, local-first music player for Android and Linux."
 publish_to: 'none'
-version: 0.2.1+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.14.0

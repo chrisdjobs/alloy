@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.3.0 - 2026-12-11
 
 - The now-playing seek bar now shows the real waveform of the track. The audio
   is decoded with the platform's own decoders (no FFmpeg) and its peaks are
