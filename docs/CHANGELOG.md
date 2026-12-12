@@ -4,8 +4,19 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.3.1 - 2026-12-12
 
+- The player cover no longer blinks when the track changes: the next cover is
+  prepared in the background, so title and artwork swap on the same frame, and
+  when a skip lands before it is ready the previous cover stays on screen
+  instead of flashing the placeholder. Playback also no longer waits for the
+  current track's artwork extraction. The system notification may show without
+  artwork for a moment on the first load of a queue.
+- Cover-derived accents are now stronger and truer to the artwork: reds and
+  pinks stay strong instead of turning pale, vivid colors keep their
+  saturation, and covers without a hue (black and white art) get a crisp
+  near-white accent instead of a washed-out grey. The darkened backdrop
+  gradient is unchanged.
 - Share cards now travel as a video on Android. The card and the audio segment
   are muxed into one MP4 with the platform encoder (no FFmpeg binary), so
   WhatsApp, Instagram and the like open it as a story or a status instead of
