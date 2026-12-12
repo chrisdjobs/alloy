@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## 0.3.1 - 2026-12-12
+## 0.3.2 - 2026-12-12
 
 - The player cover no longer blinks when the track changes: the next cover is
   prepared in the background, so title and artwork swap on the same frame, and
@@ -24,6 +24,8 @@ file.
   with the segment; a card shared with the audio switch off is a silent video.
   Saving writes the MP4 into `Downloads/Alloy`; Linux, which has no encoder
   yet, keeps saving the image and the audio segment.
+- The release APKs build again: the bundled video encoder module now compiles
+  against the same Android SDK as the app instead of API 33.
 
 ## 0.3.0 - 2026-12-11
 
