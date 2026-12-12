@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:alloy/core/artwork/artwork_providers.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -10,6 +9,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
+import 'package:alloy/shared/widgets/artwork_visual_transition.dart';
 import 'package:alloy/shared/widgets/cover_backdrop.dart';
 import 'package:alloy/shared/widgets/marquee_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,7 +113,7 @@ class _PlayerBar extends ConsumerStatefulWidget {
 }
 
 class _PlayerBarState extends ConsumerState<_PlayerBar>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ArtworkVisualTransition<_PlayerBar> {
   /// Horizontal travel of the finger since the drag started.
   var _dragStartX = 0.0;
   var _dragDeltaX = 0.0;
@@ -174,17 +174,11 @@ class _PlayerBarState extends ConsumerState<_PlayerBar>
     final track = widget.state.track!;
     final artworkRef = track.artworkRef;
     // Same cover accent as the now-playing screen, so both player surfaces
-    // paint the track in the same color.
+    // paint the track in the same color. The previous accent is kept while
+    // the next cover loads, so the bar never flashes the theme accent.
     final visual = artworkRef == null
         ? null
-        : ref
-              .watch(
-                artworkVisualProvider((
-                  artworkRef: artworkRef,
-                  size: ArtworkSize.small,
-                )),
-              )
-              .value;
+        : watchArtworkVisual((artworkRef: artworkRef, size: ArtworkSize.small));
     final accent = CoverAccent.of(context, visual);
 
     return GestureDetector(

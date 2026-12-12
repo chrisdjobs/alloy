@@ -19,6 +19,7 @@ import 'package:alloy/shared/design/cover_accent.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/widgets/artwork_visual_transition.dart';
 import 'package:alloy/shared/widgets/cover_gradient.dart';
 import 'package:alloy/shared/widgets/marquee_text.dart';
 import 'package:alloy/shared/widgets/no_cover_tile.dart';
@@ -93,10 +94,49 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
   /// Horizontal offset of the cover while it follows the finger.
   late final AnimationController _coverShift;
 
+  /// Cover already prepared for the next track, so it is only warmed once.
+  ArtworkRef? _warmedCover;
+
   @override
   void initState() {
     super.initState();
     _coverShift = AnimationController.unbounded(vsync: this);
+    _warmNextCover(ref.read(playerProvider).value);
+  }
+
+  /// Prepares the next track's cover so a track change paints it right away.
+  ///
+  /// The panel requests the large variant, and decoding it on the change frame
+  /// leaves the previous cover on screen for a moment. Resolving the visual
+  /// and its image ahead of time keeps the old cover from lingering; when the
+  /// change is too fast (a skip) the panel still holds the previous visual
+  /// instead of flashing the placeholder.
+  void _warmNextCover(PlaybackState? state) {
+    final queue = state?.queue;
+    final index = state?.queueIndex;
+    if (queue == null || index == null || queue.isEmpty) return;
+    final cover = queue[(index + 1) % queue.length].artworkRef;
+    if (cover == null || cover == _warmedCover) return;
+    _warmedCover = cover;
+    unawaited(_precacheCover(cover));
+  }
+
+  Future<void> _precacheCover(ArtworkRef cover) async {
+    try {
+      final visual = await ref.read(
+        artworkVisualProvider((artworkRef: cover, size: ArtworkSize.large))
+            .future,
+      );
+      if (!mounted || visual == null) return;
+      await precacheImage(
+        MemoryImage(visual.cover),
+        context,
+        onError: (_, _) {},
+      );
+    } on Object {
+      // A cover that cannot be prepared is not an error: the panel keeps the
+      // previous one until the normal request resolves.
+    }
   }
 
   @override
@@ -145,6 +185,7 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(playerProvider).value;
+    ref.listen(playerProvider, (previous, next) => _warmNextCover(next.value));
     final track = state?.track;
     final media = MediaQuery.of(context);
     final safeTop = media.padding.top;
@@ -218,32 +259,31 @@ class _NowPlayingPanelState extends ConsumerState<NowPlayingPanel>
 ///
 /// The artwork is resolved once at the large variant and only its box changes,
 /// so the drag never re-decodes the image frame by frame.
-class _PanelCover extends ConsumerWidget {
+class _PanelCover extends ConsumerStatefulWidget {
   const new({required this.artworkRef, required this.size});
 
   final ArtworkRef? artworkRef;
   final double size;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final reference = artworkRef;
+  ConsumerState<_PanelCover> createState() => _PanelCoverState();
+}
+
+class _PanelCoverState extends ConsumerState<_PanelCover>
+    with ArtworkVisualTransition<_PanelCover> {
+  @override
+  Widget build(BuildContext context) {
+    final reference = widget.artworkRef;
     final visual = reference == null
         ? null
-        : ref
-              .watch(
-                artworkVisualProvider((
-                  artworkRef: reference,
-                  size: ArtworkSize.large,
-                )),
-              )
-              .value;
+        : watchArtworkVisual((artworkRef: reference, size: ArtworkSize.large));
 
     return ClipRRect(
       borderRadius: AppRadii.artworkLarge,
       child: SizedBox.square(
-        dimension: size,
+        dimension: widget.size,
         child: visual == null
-            ? NoCoverTile(size: size)
+            ? NoCoverTile(size: widget.size)
             : Image.memory(
                 visual.cover,
                 fit: BoxFit.cover,
@@ -272,7 +312,7 @@ class _PanelLyrics extends StatelessWidget {
 /// Header, body and actions of the expanded panel.
 ///
 /// The lyrics take the cover slot; the track info and the transport stay put.
-class _PanelContent extends ConsumerWidget {
+class _PanelContent extends ConsumerStatefulWidget {
   const new({
     required this.state,
     required this.track,
@@ -297,8 +337,14 @@ class _PanelContent extends ConsumerWidget {
   final ValueChanged<Track>? onAddToPlaylist;
   final ValueChanged<NowPlayingMenuAction> onAction;
 
+  @override
+  ConsumerState<_PanelContent> createState() => _PanelContentState();
+}
+
+class _PanelContentState extends ConsumerState<_PanelContent>
+    with ArtworkVisualTransition<_PanelContent> {
   /// Entries the overflow menu offers for [track].
-  static List<NowPlayingMenuAction> _menuActions(Track track) {
+  List<NowPlayingMenuAction> _menuActions(Track track) {
     return [
       NowPlayingMenuAction.toggleFavorite,
       NowPlayingMenuAction.addToPlaylist,
@@ -317,21 +363,14 @@ class _PanelContent extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final loadedState = state;
-    final loadedTrack = track;
+    final loadedState = widget.state;
+    final loadedTrack = widget.track;
     final reference = loadedTrack?.artworkRef;
     final visual = reference == null
         ? null
-        : ref
-              .watch(
-                artworkVisualProvider((
-                  artworkRef: reference,
-                  size: ArtworkSize.large,
-                )),
-              )
-              .value;
+        : watchArtworkVisual((artworkRef: reference, size: ArtworkSize.large));
     final accent = CoverAccent.of(context, visual);
 
     void close() => ref.read(playerPanelProvider).collapse();
@@ -348,7 +387,7 @@ class _PanelContent extends ConsumerWidget {
             AppSpacing.xl,
             0,
             AppSpacing.xl,
-            AppSpacing.sm + bottomInset,
+            AppSpacing.sm + widget.bottomInset,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -358,7 +397,7 @@ class _PanelContent extends ConsumerWidget {
                 child: _Header(
                   title: loadedTrack?.album ?? l10n.nowPlaying,
                   onClose: close,
-                  onLyricsOptions: showLyrics ? openLyricsOptions : null,
+                  onLyricsOptions: widget.showLyrics ? openLyricsOptions : null,
                 ),
               ),
               Expanded(
@@ -371,9 +410,9 @@ class _PanelContent extends ConsumerWidget {
                             // The lyrics take the whole slot of the cover, gaps
                             // included, so only the artwork disappears; the
                             // title below it and the transport never move.
-                            if (showLyrics)
+                            if (widget.showLyrics)
                               SizedBox(
-                                height: coverSize + 2 * AppSpacing.xxl,
+                                height: widget.coverSize + 2 * AppSpacing.xxl,
                                 child: _PanelLyrics(
                                   track: loadedTrack,
                                   accent: accent,
@@ -381,22 +420,22 @@ class _PanelContent extends ConsumerWidget {
                               )
                             else ...[
                               const SizedBox(height: AppSpacing.xxl),
-                              SizedBox(height: coverSize),
+                              SizedBox(height: widget.coverSize),
                               const SizedBox(height: AppSpacing.xxl),
                             ],
                             _TrackInfo(
                               track: loadedTrack,
                               accent: accent,
                               isPlaying: loadedState.playing,
-                              isFavorite: favoriteTrackIds.contains(
+                              isFavorite: widget.favoriteTrackIds.contains(
                                 loadedTrack.id,
                               ),
-                              onToggleFavorite: onToggleFavorite == null
+                              onToggleFavorite: widget.onToggleFavorite == null
                                   ? null
-                                  : () => onToggleFavorite!(loadedTrack),
-                              onAddToPlaylist: onAddToPlaylist == null
+                                  : () => widget.onToggleFavorite!(loadedTrack),
+                              onAddToPlaylist: widget.onAddToPlaylist == null
                                   ? null
-                                  : () => onAddToPlaylist!(loadedTrack),
+                                  : () => widget.onAddToPlaylist!(loadedTrack),
                             ),
                             const SizedBox(height: AppSpacing.md),
                             _PlayerTransport(
@@ -412,17 +451,17 @@ class _PanelContent extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.sm),
                 NowPlayingActions(
                   actions: _menuActions(loadedTrack),
-                  isFavorite: favoriteTrackIds.contains(loadedTrack.id),
-                  onAction: onAction,
+                  isFavorite: widget.favoriteTrackIds.contains(loadedTrack.id),
+                  onAction: widget.onAction,
                   onShare: () => context.push('/share', extra: loadedTrack),
-                  lyricsSelected: showLyrics,
-                  onLyrics: onToggleLyrics,
+                  lyricsSelected: widget.showLyrics,
+                  onLyrics: widget.onToggleLyrics,
                   accent: accent,
                   onQueue: () => unawaited(
                     showQueueSheet(
                       context,
-                      onToggleFavorite: onToggleFavorite,
-                      onAddToPlaylist: onAddToPlaylist,
+                      onToggleFavorite: widget.onToggleFavorite,
+                      onAddToPlaylist: widget.onAddToPlaylist,
                     ),
                   ),
                 ),

@@ -1,7 +1,7 @@
-import 'package:alloy/core/artwork/artwork_providers.dart';
 import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/shared/design/tokens.dart';
+import 'package:alloy/shared/widgets/artwork_visual_transition.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,8 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// A tiny cover that was blurred once by the artwork pipeline is scaled up, so
 /// nothing is filtered while lists scroll. Multiplying it with its dominant
 /// color keeps every pixel at most as bright as the color that was darkened
-/// for text contrast; the scrim darkens it further.
-class CoverBackdrop extends ConsumerWidget {
+/// for text contrast; the scrim darkens it further. While the next cover
+/// loads the previous one stays visible, so a track change never flashes the
+/// fallback.
+class CoverBackdrop extends ConsumerStatefulWidget {
   /// Renders the backdrop for [artworkRef], or [fallback] without a cover.
   const new({required this.artworkRef, required this.fallback, super.key});
 
@@ -22,19 +24,18 @@ class CoverBackdrop extends ConsumerWidget {
   final Widget fallback;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final reference = artworkRef;
+  ConsumerState<CoverBackdrop> createState() => _CoverBackdropState();
+}
+
+class _CoverBackdropState extends ConsumerState<CoverBackdrop>
+    with ArtworkVisualTransition<CoverBackdrop> {
+  @override
+  Widget build(BuildContext context) {
+    final reference = widget.artworkRef;
     final visual = reference == null
         ? null
-        : ref
-              .watch(
-                artworkVisualProvider((
-                  artworkRef: reference,
-                  size: ArtworkSize.small,
-                )),
-              )
-              .value;
-    if (visual == null) return fallback;
+        : watchArtworkVisual((artworkRef: reference, size: ArtworkSize.small));
+    if (visual == null) return widget.fallback;
 
     final color = Color(visual.backdropColorArgb);
     // Image.color blends per draw call. ColorFiltered would open a saveLayer

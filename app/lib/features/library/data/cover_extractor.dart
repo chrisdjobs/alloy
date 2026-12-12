@@ -115,8 +115,8 @@ Future<List<int>> _rankedColors(img.Image square) async {
 /// Near-black neutrals are skipped, so a mostly black cover lends the color of
 /// its lighter subjects instead of painting the accents black. The first
 /// chromatic color wins; a cover with no hue at all (black and white art)
-/// falls back to its best neutral. Either way the tone is lifted into the range
-/// the dark UI needs, keeping the hue and chroma of the cover.
+/// falls back to a crisp neutral. The hue and chroma of the cover are kept;
+/// only the tone moves into the band the dark UI needs.
 int _accentFor(List<int> ranked) {
   Hct? neutral;
   Hct? chromatic;
@@ -131,17 +131,39 @@ int _accentFor(List<int> ranked) {
     }
   }
 
-  return _readableAccent(chromatic ?? neutral ?? Hct.fromInt(ranked.first));
+  return chromatic == null
+      ? _neutralAccent(neutral ?? Hct.fromInt(ranked.first))
+      : _readableAccent(chromatic);
 }
 
 /// Whether [hct] is a dark color with no useful hue, such as a black backdrop.
 bool _isNearBlack(Hct hct) =>
     hct.tone < _nearBlackTone && hct.chroma < _nearBlackChroma;
 
+/// Whether [hue] belongs to the red-to-pink arc of the HCT wheel.
+///
+/// Those hues turn salmon or pastel when lifted high, while green, blue and
+/// purple stay recognizable at the top of the general band.
+bool _isWarmHue(double hue) => hue < _warmHueEnd || hue >= _warmHueStart;
+
 /// Moves [hct] into the accent tone band without touching its hue.
+///
+/// Warm hues get their own, lower band so a cover red stays a strong red
+/// instead of becoming a pale pink. Chroma is kept, so a vivid cover color
+/// stays vivid.
 int _readableAccent(Hct hct) {
-  final tone = hct.tone.clamp(_minAccentTone, _maxAccentTone);
+  final tone = _isWarmHue(hct.hue)
+      ? hct.tone.clamp(_minWarmAccentTone, _maxWarmAccentTone)
+      : hct.tone.clamp(_minAccentTone, _maxAccentTone);
   return Hct.from(hct.hue, hct.chroma, tone).toInt();
+}
+
+/// Lifts [hct] to a crisp near-white, the accent for art without a hue.
+///
+/// A tinted grey at the general band reads washed out (a weak beige instead
+/// of a clean white), so black-and-white covers get a bright neutral.
+int _neutralAccent(Hct hct) {
+  return Hct.from(hct.hue, hct.chroma, _neutralAccentTone).toInt();
 }
 
 /// Tone below which a color without hue counts as black.
@@ -151,11 +173,25 @@ const _nearBlackTone = 12.0;
 const _nearBlackChroma = 6.0;
 
 /// Chroma from which a cover color counts as the accent hue.
-const _minAccentChroma = 8.0;
+///
+/// Tinted greys below it read muddy on the dark UI, so they fall back to the
+/// neutral accent.
+const _minAccentChroma = 16.0;
 
-/// Accent tone band: the app's own accent sits around tone 80 of 100.
-const _minAccentTone = 80.0;
-const _maxAccentTone = 90.0;
+/// Accent tone band for cool hues, the light range the player was tuned for.
+const _minAccentTone = 76.0;
+const _maxAccentTone = 84.0;
+
+/// Accent tone band for warm hues; above it reds read as salmon and pink.
+const _minWarmAccentTone = 52.0;
+const _maxWarmAccentTone = 62.0;
+
+/// Crisp tone for the neutral accent of a cover without hue.
+const _neutralAccentTone = 92.0;
+
+/// Warm red-to-pink arc of the HCT wheel, wrapping around 0.
+const _warmHueStart = 330.0;
+const _warmHueEnd = 60.0;
 
 int _average(List<int> pixels) {
   var red = 0;

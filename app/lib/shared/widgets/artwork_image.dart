@@ -1,7 +1,7 @@
-import 'package:alloy/core/artwork/artwork_providers.dart';
 import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/shared/design/tokens.dart';
+import 'package:alloy/shared/widgets/artwork_visual_transition.dart';
 import 'package:alloy/shared/widgets/no_cover_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +36,8 @@ class ArtworkImage extends ConsumerStatefulWidget {
   ConsumerState<ArtworkImage> createState() => _ArtworkImageState();
 }
 
-class _ArtworkImageState extends ConsumerState<ArtworkImage> {
+class _ArtworkImageState extends ConsumerState<ArtworkImage>
+    with ArtworkVisualTransition<ArtworkImage> {
   /// Counts the visuals shown so far; keys the switcher entries.
   ///
   /// The switcher derives each entry key from the child key, so repeating a
@@ -52,16 +53,12 @@ class _ArtworkImageState extends ConsumerState<ArtworkImage> {
     final reference = widget.artworkRef;
     final visual = reference == null
         ? null
-        : ref
-              .watch(
-                artworkVisualProvider((
-                  artworkRef: reference,
-                  size: widget.size > ArtworkImage._largeThreshold
-                      ? ArtworkSize.large
-                      : ArtworkSize.small,
-                )),
-              )
-              .value;
+        : watchArtworkVisual((
+            artworkRef: reference,
+            size: widget.size > ArtworkImage._largeThreshold
+                ? ArtworkSize.large
+                : ArtworkSize.small,
+          ));
 
     // Covers compare by identity and refs by value: either way the key only
     // changes when the picture on screen changes.

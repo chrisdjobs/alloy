@@ -128,12 +128,13 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// Watches the favorites while the handler lives.
   StreamSubscription<Set<String>>? _favoritesWatch;
 
-  /// Replaces the queue and preloads the track at [initialIndex].
+  /// Replaces the queue and starts the track at [initialIndex].
   ///
-  /// Only the cover of the track about to play is resolved here: the media
-  /// session shows that one. Resolving the whole queue first made every track
-  /// tap wait for one artwork export per queued track, so a large library made
-  /// playback start slower and slower.
+  /// Covers never delay the first sound: the current one and the look-ahead
+  /// window resolve in the background after the audio sources are set, and
+  /// the notification picks up its art when they land. Resolving artwork
+  /// before playback made every track tap wait for an extraction; resolving
+  /// the whole queue made a large library slower and slower.
   Future<void> setPlaylist(List<Track> tracks, {int initialIndex = 0}) async {
     final request = ++_playlistRequest;
     _artworkRefs
@@ -141,17 +142,14 @@ final class AlloyAudioHandler extends BaseAudioHandler
       ..addEntries([
         for (final track in tracks) MapEntry(track.id, track.artworkRef),
       ]);
-    final currentArtUri = await _artworkUri(tracks[initialIndex].artworkRef);
-    if (request != _playlistRequest) return;
     queue.add([
-      for (var i = 0; i < tracks.length; i++)
+      for (final track in tracks)
         MediaItem(
-          id: tracks[i].id,
-          title: tracks[i].title,
-          artist: tracks[i].artist,
-          album: tracks[i].album,
-          duration: tracks[i].duration,
-          artUri: i == initialIndex ? currentArtUri : null,
+          id: track.id,
+          title: track.title,
+          artist: track.artist,
+          album: track.album,
+          duration: track.duration,
         ),
     ]);
     await player.setAudioSources(
@@ -321,17 +319,25 @@ final class AlloyAudioHandler extends BaseAudioHandler
 
   /// Resolves the covers around [fromIndex] away from the playback path.
   ///
-  /// Only a short window is covered: the session shows the current item, and
-  /// exporting every cover of a 10k-track queue would be the very work this
-  /// path avoids. When a track reaches the head of the queue, its own cover is
-  /// resolved by [_broadcastCurrentItem]. The queue is broadcast once per
-  /// window, since each broadcast serializes the whole queue to the platform.
+  /// The next track is resolved first: its cover has to be cached when it
+  /// becomes current, or the player paints a placeholder while it extracts.
+  /// The current track follows (its art may still be missing after a fresh
+  /// load) and then the rest of a short window. Only a short window is
+  /// covered: the session shows the current item, and exporting every cover
+  /// of a 10k-track queue would be the very work this path avoids. The queue
+  /// is broadcast once per window, since each broadcast serializes the whole
+  /// queue to the platform.
   Future<void> _warmArtwork(int fromIndex, int request) async {
     final items = queue.value;
     if (items.isEmpty) return;
     final end = math.min(fromIndex + _artworkLookAhead + 1, items.length);
+    final order = <int>[
+      if (fromIndex + 1 < end) fromIndex + 1,
+      if (fromIndex < end) fromIndex,
+      for (var i = fromIndex + 2; i < end; i++) i,
+    ];
     final resolved = <String, Uri>{};
-    for (var i = fromIndex; i < end; i++) {
+    for (final i in order) {
       if (request != _playlistRequest) return;
       final item = items[i];
       if (item.artUri != null || !_warming.add(item.id)) continue;
@@ -459,11 +465,9 @@ final class AlloyAudioHandler extends BaseAudioHandler
     // Skipping while paused emits no player state event, so the controls have
     // to follow the new track here for the favorite button to stay honest.
     if (_favoriteControls != null) _broadcastState(player.playerState);
-    // A track that starts without its cover gets it resolved next; the rest of
-    // the queue already warmed a look-ahead window.
-    if (item.artUri == null) {
-      unawaited(_warmArtwork(index, _playlistRequest));
-    }
+    // Resolving the window here warms the next track's cover while the
+    // current one plays, so it is already cached when its turn comes.
+    unawaited(_warmArtwork(index, _playlistRequest));
   }
 
   AudioProcessingState _audioProcessingState(ProcessingState state) {
