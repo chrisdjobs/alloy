@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.3.3 - 2026-12-12
 
 - The waveform of a track now appears much faster on device. The seek bar used
   to convert the whole track into a temporary WAV and reduce that file to
