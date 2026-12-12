@@ -26,7 +26,7 @@ final class ShareConfig {
   /// Chosen background treatment.
   final ShareStyle style;
 
-  /// Whether the audio segment travels with the image.
+  /// Whether the audio segment travels with the card.
   final bool withAudio;
 
   /// Start of the shared audio segment.

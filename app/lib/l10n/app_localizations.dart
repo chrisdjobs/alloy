@@ -1665,12 +1665,6 @@ abstract class AppLocalizations {
   /// **'Copy text'**
   String get shareCopyText;
 
-  /// Share action that shares only the audio segment
-  ///
-  /// In en, this message translates to:
-  /// **'Audio file'**
-  String get shareAudioFile;
-
   /// Confirmation after copying the share text
   ///
   /// In en, this message translates to:

@@ -22,6 +22,7 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter
+  flutter_quick_video_encoder: ^1.7.2
   flutter_riverpod: ^3.4.3
   freezed_annotation: ^3.1.0
   go_router: ^18.1.4

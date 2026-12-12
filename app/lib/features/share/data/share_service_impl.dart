@@ -17,12 +17,14 @@ import 'package:alloy/features/share/domain/share_config.dart';
 import 'package:alloy/features/share/domain/share_file_saver.dart';
 import 'package:alloy/features/share/domain/share_gateway.dart';
 import 'package:alloy/features/share/domain/share_service.dart';
+import 'package:alloy/features/share/domain/share_video_renderer.dart';
 
 /// [ShareService] that renders the card, cuts the audio and uses the platform.
 final class ShareServiceImpl implements ShareService {
   /// Creates the service with its platform pieces.
   const new({
     required this.renderer,
+    required this.videoRenderer,
     required this.artwork,
     required this.resolveUri,
     required this.files,
@@ -32,6 +34,9 @@ final class ShareServiceImpl implements ShareService {
 
   /// Draws the card.
   final ShareCardRenderer renderer;
+
+  /// Encodes the card and its audio into one MP4, when the platform can.
+  final ShareVideoRenderer videoRenderer;
 
   /// Source of the cover and its dominant color.
   final ArtworkRepository artwork;
@@ -109,6 +114,34 @@ final class ShareServiceImpl implements ShareService {
         width: config.format.exportWidth,
       );
       final name = _baseName(track);
+      if (config.withAudio && audio == null) {
+        // The listener asked for audio and the track could not provide it;
+        // the screen reports it instead of encoding a video that would lose
+        // the segment.
+        return Ok(ShareArtifacts(imageBytes: image, imageName: '$name.png'));
+      }
+      if (videoRenderer.supported) {
+        try {
+          final video = await videoRenderer.renderMp4(
+            imageBytes: image,
+            audioBytes: audio,
+            width: config.format.exportWidth,
+            height: config.format.exportHeight,
+            duration: config.length,
+          );
+          return Ok(
+            ShareArtifacts(
+              videoBytes: video,
+              videoName: '$name.mp4',
+              videoHasAudio: audio != null,
+            ),
+          );
+        } on Exception catch (error) {
+          // A device without a usable encoder still gets the image and the
+          // audio segment instead of losing the share.
+          Logger.warning('Could not encode the share video: $error');
+        }
+      }
       return Ok(
         ShareArtifacts(
           imageBytes: image,
@@ -130,12 +163,22 @@ final class ShareServiceImpl implements ShareService {
 
   @override
   Future<Result<void>> share(ShareArtifacts artifacts, {String? text}) {
+    if (artifacts.hasVideo) {
+      return gateway.shareFiles([
+        ShareFile(
+          name: artifacts.videoName!,
+          bytes: artifacts.videoBytes!,
+          mimeType: 'video/mp4',
+        ),
+      ], text: text);
+    }
     return gateway.shareFiles([
-      ShareFile(
-        name: artifacts.imageName,
-        bytes: artifacts.imageBytes,
-        mimeType: 'image/png',
-      ),
+      if (artifacts.hasImage)
+        ShareFile(
+          name: artifacts.imageName!,
+          bytes: artifacts.imageBytes!,
+          mimeType: 'image/png',
+        ),
       if (artifacts.hasAudio)
         ShareFile(
           name: artifacts.audioName!,
@@ -146,29 +189,8 @@ final class ShareServiceImpl implements ShareService {
   }
 
   @override
-  Future<Result<void>> shareAudio(ShareArtifacts artifacts, {String? text}) {
-    if (!artifacts.hasAudio) {
-      return Future.value(
-        const Err(Failure.notFound(message: 'The share has no audio segment')),
-      );
-    }
-    return gateway.shareFiles([
-      ShareFile(
-        name: artifacts.audioName!,
-        bytes: artifacts.audioBytes!,
-        mimeType: 'audio/mpeg',
-      ),
-    ], text: text);
-  }
-
-  @override
   Future<Result<ShareSavedFiles>> save(ShareArtifacts artifacts) {
-    return saver.save(
-      imageName: artifacts.imageName,
-      imageBytes: artifacts.imageBytes,
-      audioName: artifacts.hasAudio ? artifacts.audioName : null,
-      audioBytes: artifacts.hasAudio ? artifacts.audioBytes : null,
-    );
+    return saver.save(artifacts);
   }
 
   Future<ShareCardData> _data({

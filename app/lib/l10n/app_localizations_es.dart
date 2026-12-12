@@ -956,9 +956,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareCopyText => 'Copiar texto';
 
   @override
-  String get shareAudioFile => 'Archivo de audio';
-
-  @override
   String get shareCopied => 'Texto copiado';
 
   @override

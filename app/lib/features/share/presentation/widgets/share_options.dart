@@ -207,7 +207,7 @@ const _previewGradients = <ShareStyle, List<Color>>{
   ShareStyle.dusk: [Color(0xFF3B3F8F), Color(0xFF121430)],
 };
 
-/// Switch that decides whether the audio segment travels with the image.
+/// Switch that decides whether the audio segment travels with the card.
 class ShareAudioSwitch extends StatelessWidget {
   /// Creates the switch.
   const new({

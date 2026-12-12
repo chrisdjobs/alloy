@@ -266,7 +266,7 @@ class ShareSession extends _$ShareSession {
   /// time: the segment starts at the first chosen line, so a listener at the
   /// beginning can pick lines from the middle and the audio follows. When the
   /// audio travels with the card, lines that start past the segment end are
-  /// dropped so both cover the same stretch; an image-only share keeps every
+  /// dropped so both cover the same stretch; a card without audio keeps every
   /// chosen line.
   void setLineRange(int first, int last) {
     final synced = state.lyrics;
@@ -328,7 +328,10 @@ class ShareSession extends _$ShareSession {
     _update(state.config.copyWith(clearLineRange: true));
   }
 
-  /// Builds the card and opens the platform share sheet with its audio.
+  /// Builds the card and opens the platform share sheet with it.
+  ///
+  /// Android sends one video that carries the audio segment; the platforms
+  /// without an encoder send the card and, when it travels, its audio.
   Future<ShareActionOutcome> share() async {
     if (state.busy) return ShareActionOutcome.busy;
     final config = state.config;
@@ -338,27 +341,22 @@ class ShareSession extends _$ShareSession {
       state = state.copyWith(busy: false);
       return ShareActionOutcome.noAudio;
     }
-    return await _shareFiles(prepared, audioOnly: false);
+    return await _shareFiles(prepared);
   }
 
-  /// Builds the segment and opens the platform share sheet with only audio.
-  Future<ShareActionOutcome> shareAudio() async {
+  /// Saves the card as a video where the listener can find it.
+  ///
+  /// Platforms without a video encoder save the image and the audio segment
+  /// instead, and the state reports where each one landed.
+  Future<ShareActionOutcome> save() async {
     if (state.busy) return ShareActionOutcome.busy;
-    if (!state.canExtractAudio) return ShareActionOutcome.noAudio;
-    final prepared = await _prepare(state.config.copyWith(withAudio: true));
+    final config = state.config;
+    final prepared = await _prepare(config);
     if (prepared == null) return ShareActionOutcome.failed;
-    if (!prepared.hasAudio) {
+    if (config.withAudio && !prepared.hasAudio) {
       state = state.copyWith(busy: false);
       return ShareActionOutcome.noAudio;
     }
-    return await _shareFiles(prepared, audioOnly: true);
-  }
-
-  /// Saves the card as a PNG where the listener can find it.
-  Future<ShareActionOutcome> save() async {
-    if (state.busy) return ShareActionOutcome.busy;
-    final prepared = await _prepare(state.config);
-    if (prepared == null) return ShareActionOutcome.failed;
     final saved = await ref.read(shareServiceProvider).save(prepared);
     if (!_alive) return ShareActionOutcome.busy;
     final files = saved.valueOrNull;
@@ -368,7 +366,7 @@ class ShareSession extends _$ShareSession {
     }
     state = state.copyWith(
       busy: false,
-      savedPath: files.image,
+      savedPath: files.video ?? files.image,
       savedAudioPath: files.audio,
       clearSavedAudioPath: files.audio == null,
     );
@@ -396,14 +394,9 @@ class ShareSession extends _$ShareSession {
     return artifacts;
   }
 
-  Future<ShareActionOutcome> _shareFiles(
-    ShareArtifacts artifacts, {
-    required bool audioOnly,
-  }) async {
+  Future<ShareActionOutcome> _shareFiles(ShareArtifacts artifacts) async {
     final service = ref.read(shareServiceProvider);
-    final result = audioOnly
-        ? await service.shareAudio(artifacts, text: _shareText())
-        : await service.share(artifacts, text: _shareText());
+    final result = await service.share(artifacts, text: _shareText());
     if (!_alive) return ShareActionOutcome.busy;
     state = state.copyWith(busy: false);
     return result.isOk ? ShareActionOutcome.done : ShareActionOutcome.failed;
@@ -459,7 +452,7 @@ class ShareSession extends _$ShareSession {
   /// Publishes [config] and the lines it draws.
   ///
   /// [dropLineRange] clears an explicit line range first, but only while audio
-  /// travels: the card has to follow the stretch then. An image-only card
+  /// travels: the card has to follow the stretch then. A card without audio
   /// keeps the lines the listener chose while the preview moves.
   void _update(ShareConfig config, {bool dropLineRange = false}) {
     final next = dropLineRange && config.hasLineRange && config.withAudio
@@ -580,7 +573,8 @@ final class ShareState {
   /// Whether a share or save action is running.
   final bool busy;
 
-  /// Location of the last saved image, when the save succeeded.
+  /// Location of the last saved share file: the video when the platform
+  /// encodes one, the card image otherwise.
   final String? savedPath;
 
   /// Location of the last saved audio segment, when the share carried one.

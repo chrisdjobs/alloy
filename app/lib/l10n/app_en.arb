@@ -1252,10 +1252,6 @@
   "@shareCopyText": {
     "description": "Share action that copies the track and lyrics as text"
   },
-  "shareAudioFile": "Audio file",
-  "@shareAudioFile": {
-    "description": "Share action that shares only the audio segment"
-  },
   "shareCopied": "Text copied",
   "@shareCopied": {
     "description": "Confirmation after copying the share text"

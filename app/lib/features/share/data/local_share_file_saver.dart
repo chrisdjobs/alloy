@@ -1,11 +1,10 @@
-import 'dart:typed_data';
-
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/user_file_saver.dart';
 import 'package:alloy/core/result.dart';
+import 'package:alloy/features/share/domain/share_artifacts.dart';
 import 'package:alloy/features/share/domain/share_file_saver.dart';
 
-/// [ShareFileSaver] that hands both files to a [UserFileSaver].
+/// [ShareFileSaver] that hands the exported files to a [UserFileSaver].
 final class LocalShareFileSaver implements ShareFileSaver {
   /// Creates the saver.
   const new({required this.saver});
@@ -14,25 +13,33 @@ final class LocalShareFileSaver implements ShareFileSaver {
   final UserFileSaver saver;
 
   @override
-  Future<Result<ShareSavedFiles>> save({
-    required String imageName,
-    required Uint8List imageBytes,
-    String? audioName,
-    Uint8List? audioBytes,
-  }) async {
+  Future<Result<ShareSavedFiles>> save(ShareArtifacts artifacts) async {
     try {
+      if (artifacts.hasVideo) {
+        final video = await saver.save(
+          name: artifacts.videoName!,
+          bytes: artifacts.videoBytes!,
+          mimeType: 'video/mp4',
+        );
+        return Ok(ShareSavedFiles(video: video));
+      }
+      if (!artifacts.hasImage) {
+        return const Err(
+          Failure.notFound(message: 'The share has no file to save'),
+        );
+      }
       final image = await saver.save(
-        name: imageName,
-        bytes: imageBytes,
+        name: artifacts.imageName!,
+        bytes: artifacts.imageBytes!,
         mimeType: 'image/png',
       );
-      final audio = audioName == null || audioBytes == null
-          ? null
-          : await saver.save(
-              name: audioName,
-              bytes: audioBytes,
+      final audio = artifacts.hasAudio
+          ? await saver.save(
+              name: artifacts.audioName!,
+              bytes: artifacts.audioBytes!,
               mimeType: 'audio/mpeg',
-            );
+            )
+          : null;
       return Ok(ShareSavedFiles(image: image, audio: audio));
     } on Exception catch (error, stackTrace) {
       return Err(

@@ -257,20 +257,14 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     _report(outcome);
   }
 
-  Future<void> _shareAudio() async {
-    final outcome = await _session.shareAudio();
-    if (!mounted) return;
-    _report(outcome);
-  }
-
   Future<void> _save() async {
     final outcome = await _session.save();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     if (outcome == ShareActionOutcome.done) {
       final state = ref.read(shareSessionProvider(widget.track));
-      final image = state.savedPath;
-      _show(image == null ? l10n.shareSaved : l10n.shareSavedTo(image));
+      final saved = state.savedPath;
+      _show(saved == null ? l10n.shareSaved : l10n.shareSavedTo(saved));
       final audio = state.savedAudioPath;
       if (audio != null) _show(l10n.shareSavedTo(audio));
       return;
@@ -415,11 +409,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
             ),
             _ActionsBar(
               canShare: canShare,
-              canAudio: state.canExtractAudio,
-              withAudio: state.config.withAudio,
               busy: state.busy,
               onShare: () => unawaited(_share()),
-              onShareAudio: () => unawaited(_shareAudio()),
               onSave: () => unawaited(_save()),
               onCopy: () => unawaited(_copy()),
             ),
@@ -487,21 +478,15 @@ class _LyricsSection extends StatelessWidget {
 class _ActionsBar extends StatelessWidget {
   const new({
     required this.canShare,
-    required this.canAudio,
-    required this.withAudio,
     required this.busy,
     required this.onShare,
-    required this.onShareAudio,
     required this.onSave,
     required this.onCopy,
   });
 
   final bool canShare;
-  final bool canAudio;
-  final bool withAudio;
   final bool busy;
   final VoidCallback onShare;
-  final VoidCallback onShareAudio;
   final VoidCallback onSave;
   final VoidCallback onCopy;
 
@@ -562,12 +547,6 @@ class _ActionsBar extends StatelessWidget {
                     icon: Icon(icons.duplicates, size: AppSizing.chipIcon),
                     label: Text(l10n.shareCopyText),
                   ),
-                  if (canShare && canAudio && withAudio)
-                    TextButton.icon(
-                      onPressed: busy ? null : onShareAudio,
-                      icon: Icon(icons.track, size: AppSizing.chipIcon),
-                      label: Text(l10n.shareAudioFile),
-                    ),
                 ],
               ),
             ],

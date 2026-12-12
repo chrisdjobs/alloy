@@ -15,7 +15,7 @@ characters. Update this table whenever a feature is added or changed.
 | search | Búsqueda | Search | Busca a la vez en pistas, álbumes y artistas. | Search tracks, albums and artists at once. | released | true |
 | lyrics | Letras | Lyrics | Letras de los tags con tiempo o en texto plano, y LRCLIB cuando faltan. | Lyrics from tags, timed or plain, and LRCLIB when they are missing. | released | true |
 | playlists | Listas y favoritos | Playlists and favorites | Crea listas, añade pistas y guarda favoritos, con carátulas de collage. | Create playlists, add tracks and save favorites, with collage covers. | released | true |
-| share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y guarda o comparte la imagen con el audio. | Pick a segment and its lyrics, then save or share the image with the audio. | released | true |
+| share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y comparte o guarda la tarjeta como vídeo con el audio. | Pick a segment and its lyrics, then share or save the card as a video with the audio. | released | true |
 | equalizer | Ecualizador | Equalizer | Presets y control por banda. | Presets and per-band control. | released | true |
 | media-controls | Controles del sistema | OS media controls | Notificación en Android con favorito; MPRIS y teclas multimedia en Linux. | Android notification with a favorite toggle; MPRIS and media keys on Linux. | released | true |
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
@@ -110,9 +110,12 @@ characters. Update this table whenever a feature is added or changed.
 ## Share
 
 - Share card editor with a track segment, synced lyrics selection, preview and
-  file export/share. Saving writes the image and the audio segment into the
-  public Downloads folder (`Downloads/Alloy`), visible to the gallery and other
-  apps; sharing sends both files from a temporary folder the system can clean.
+  file export/share. On Android the export is one MP4: the card as a still
+  frame with the audio segment muxed in by the platform encoder, silent when
+  the audio switch is off. Saving writes the video into the public Downloads
+  folder (`Downloads/Alloy`), visible to the gallery and other apps, and
+  sharing sends it from a temporary folder the system can clean. Linux has no
+  video encoder yet, so saving there writes the image and the audio segment.
 
 ## Personalization and settings
 

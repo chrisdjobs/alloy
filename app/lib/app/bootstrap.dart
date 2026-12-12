@@ -79,11 +79,13 @@ import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/audio_permission_provider.dart';
 import 'package:alloy/features/settings/presentation/disk_space_provider.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
+import 'package:alloy/features/share/data/android_share_video_renderer.dart';
 import 'package:alloy/features/share/data/dart_ui_share_card_renderer.dart';
 import 'package:alloy/features/share/data/local_share_file_saver.dart';
 import 'package:alloy/features/share/data/share_plus_gateway.dart';
 import 'package:alloy/features/share/data/share_service_impl.dart';
 import 'package:alloy/features/share/data/unavailable_share_gateway.dart';
+import 'package:alloy/features/share/data/unavailable_share_video_renderer.dart';
 import 'package:alloy/features/share/domain/share_service_ref.dart';
 import 'package:alloy/features/updater/data/file_update_state_store.dart';
 import 'package:alloy/features/updater/data/flutter_local_notifications_update_notifier.dart';
@@ -323,6 +325,13 @@ Future<void> bootstrap() async {
         shareServiceProvider.overrideWithValue(
           ShareServiceImpl(
             renderer: const DartUiShareCardRenderer(),
+            // Android encodes the card and its audio into one MP4. Linux has
+            // no share sheet and keeps the PNG and the segment apart on save.
+            videoRenderer: platform.isAndroid
+                ? const AndroidShareVideoRenderer(
+                    tempFiles: DartIoTempFileWriter(),
+                  )
+                : const UnavailableShareVideoRenderer(),
             artwork: artworkRepository,
             resolveUri: source.resolveUri,
             files: const DartIoLocalFileReader(),
