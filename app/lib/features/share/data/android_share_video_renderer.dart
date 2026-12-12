@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:alloy/core/logger.dart';
+import 'package:alloy/core/platform/native_audio_channel.dart';
 import 'package:alloy/core/platform/temp_file_writer.dart';
 import 'package:alloy/features/share/domain/share_video_renderer.dart';
-import 'package:audio_decoder/audio_decoder.dart';
 import 'package:flutter_quick_video_encoder/flutter_quick_video_encoder.dart';
 
 /// [ShareVideoRenderer] backed by the Android hardware encoder.
@@ -15,11 +15,15 @@ final class AndroidShareVideoRenderer implements ShareVideoRenderer {
   /// Creates the renderer.
   ///
   /// [tempFiles] reserves the file the native muxer writes before its bytes
-  /// are read back into memory and the file is removed.
-  const new({required this.tempFiles});
+  /// are read back into memory and the file is removed. [decoder] turns the
+  /// MP3 segment into the PCM the muxer expects.
+  const new({required this.tempFiles, required this.decoder});
 
   /// Temporary file the encoder writes.
   final TempFileWriter tempFiles;
+
+  /// Host decoder for the audio segment.
+  final NativeAudioChannel decoder;
 
   /// Frames per second of the exported video.
   static const int fps = 5;
@@ -102,18 +106,18 @@ final class AndroidShareVideoRenderer implements ShareVideoRenderer {
 
   /// Decodes [audioBytes] into exactly [length] bytes of little-endian PCM.
   ///
-  /// The native decoder resamples to the encoder format. A missing or damaged
+  /// The host decoder resamples to the encoder format. A missing or damaged
   /// segment falls back to silence, so the video still plays.
   Future<Uint8List> _pcm(Uint8List? audioBytes, {required int length}) async {
     if (audioBytes == null || audioBytes.isEmpty) return Uint8List(length);
     try {
-      final decoded = await AudioDecoder.convertToWavBytes(
-        audioBytes,
+      final decoded = await decoder.decodePcm(
+        inputData: audioBytes,
         formatHint: 'mp3',
         sampleRate: sampleRate,
         channels: audioChannels,
-        includeHeader: false,
       );
+      if (decoded == null) return Uint8List(length);
       if (decoded.length == length) return decoded;
       final pcm = Uint8List(length)
         ..setRange(

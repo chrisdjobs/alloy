@@ -30,6 +30,7 @@ import 'package:alloy/core/platform/media_store_audio_files.dart';
 import 'package:alloy/core/platform/media_store_file_deleter.dart';
 import 'package:alloy/core/platform/method_channel_disk_space.dart';
 import 'package:alloy/core/platform/method_channel_ringtone_setter.dart';
+import 'package:alloy/core/platform/native_audio_channel.dart';
 import 'package:alloy/core/platform/notification_permission.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
 import 'package:alloy/core/platform/permission_handler_notification_permission.dart';
@@ -70,6 +71,7 @@ import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_restore.dart';
 import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
+import 'package:alloy/features/player/presentation/track_waveform_provider.dart';
 import 'package:alloy/features/profile_backup/data/file_picker_profile_file_gateway.dart';
 import 'package:alloy/features/profile_backup/data/profile_repository_impl.dart';
 import 'package:alloy/features/profile_backup/presentation/profile_backup_notifier.dart';
@@ -158,6 +160,13 @@ Future<void> bootstrap() async {
   final toastPresenter = platform.isAndroid
       ? const MethodChannelToastPresenter()
       : const UnsupportedToastPresenter();
+  // Android decodes with MediaCodec through the app's own channel; Linux uses
+  // the system ffmpeg when it exists and otherwise keeps the plain seek bar.
+  final nativeAudioChannel = platform.isAndroid
+      ? const MethodChannelNativeAudioChannel()
+      : platform.isLinux
+      ? const FfmpegCliNativeAudioChannel()
+      : const UnsupportedNativeAudioChannel();
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
@@ -328,8 +337,9 @@ Future<void> bootstrap() async {
             // Android encodes the card and its audio into one MP4. Linux has
             // no share sheet and keeps the PNG and the segment apart on save.
             videoRenderer: platform.isAndroid
-                ? const AndroidShareVideoRenderer(
-                    tempFiles: DartIoTempFileWriter(),
+                ? AndroidShareVideoRenderer(
+                    tempFiles: const DartIoTempFileWriter(),
+                    decoder: nativeAudioChannel,
                   )
                 : const UnavailableShareVideoRenderer(),
             artwork: artworkRepository,
@@ -431,6 +441,7 @@ Future<void> bootstrap() async {
         diskSpaceProvider.overrideWithValue(diskSpace),
         ringtoneSetterProvider.overrideWithValue(ringtoneSetter),
         toastPresenterProvider.overrideWithValue(toastPresenter),
+        nativeAudioChannelProvider.overrideWithValue(nativeAudioChannel),
         notificationPermissionProvider.overrideWithValue(
           notificationPermission,
         ),

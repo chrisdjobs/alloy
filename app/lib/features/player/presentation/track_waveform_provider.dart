@@ -1,13 +1,22 @@
 import 'package:alloy/core/platform/audio_waveform_extractor.dart';
+import 'package:alloy/core/platform/native_audio_channel.dart';
 import 'package:alloy/core/platform/waveform_cancel_token.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'track_waveform_provider.g.dart';
 
-/// Extracts waveforms for local files; tests override it with a fake.
+/// Host decoder used by the waveform and the share video; bootstrap replaces
+/// it with the platform one, and tests override it with a fake.
+final nativeAudioChannelProvider = Provider<NativeAudioChannel>(
+  (ref) => const UnsupportedNativeAudioChannel(),
+);
+
+/// Extracts waveforms through [nativeAudioChannelProvider].
 final audioWaveformExtractorProvider = Provider<AudioWaveformExtractor>(
-  (ref) => const CachedAudioWaveformExtractor(),
+  (ref) => CachedAudioWaveformExtractor(
+    channel: ref.watch(nativeAudioChannelProvider),
+  ),
 );
 
 /// Keeps only the waveform request of the track that is playing.
@@ -39,9 +48,9 @@ final waveformRequestTrackerProvider = Provider<WaveformRequestTracker>(
 
 /// Waveform peaks for the audio file at [filePath], or null when unavailable.
 ///
-/// Starting a new track cancels the pending request, and the extractor drops
-/// the cancelled result without writing it to the disk cache. That cache still
-/// makes reopening the panel cheap.
+/// Starting a new track cancels the pending request, and the host decoder
+/// stops the stale decode instead of completing it. That cache still makes
+/// reopening the panel cheap.
 @riverpod
 Future<List<double>?> trackWaveform(Ref ref, String filePath) {
   final tracker = ref.watch(waveformRequestTrackerProvider);

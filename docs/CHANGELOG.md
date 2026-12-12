@@ -4,6 +4,18 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- The waveform of a track now appears much faster on device. The seek bar used
+  to convert the whole track into a temporary WAV and reduce that file to
+  peaks; the platform decoder now streams the audio and measures the energy
+  of short windows on the way, so a full track costs one decode with no
+  temporary file and no second pass. Skipping tracks also stops the running
+  decode instead of letting it finish. The `audio_decoder` package is gone:
+  Android uses its own `MediaCodec` path for the waveform and for the share
+  video's audio, and Linux uses the system `ffmpeg` when it is installed
+  (without it the seek bar keeps its plain progress line).
+
 ## 0.3.2 - 2026-12-12
 
 - The player cover no longer blinks when the track changes: the next cover is

@@ -22,6 +22,7 @@ import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 class MainActivity : AudioServiceActivity() {
     /** Deletion waiting for the user's answer to the system prompt. */
@@ -143,6 +144,77 @@ class MainActivity : AudioServiceActivity() {
                             } catch (error: Exception) {
                                 result.error("install", error.message, error)
                             }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WAVEFORM_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "extractWaveform" -> {
+                        val filePath = call.argument<String>("filePath")
+                        val sampleCount = call.argument<Int>("sampleCount") ?: 240
+                        val requestId = call.argument<String>("requestId")
+                        if (filePath == null || requestId == null) {
+                            result.error("invalid", "Missing file path or request id", null)
+                            return@setMethodCallHandler
+                        }
+                        activeWaveforms.add(requestId)
+                        // The decode runs off the platform thread; the codec
+                        // writes no file and the peaks come back as a handful
+                        // of doubles.
+                        Thread {
+                            try {
+                                val peaks = WaveformDecoder.peaks(filePath, sampleCount) {
+                                    cancelledWaveforms.contains(requestId)
+                                }
+                                runOnUiThread { result.success(peaks) }
+                            } catch (error: Exception) {
+                                runOnUiThread {
+                                    result.error("waveform", error.message, null)
+                                }
+                            } finally {
+                                activeWaveforms.remove(requestId)
+                                cancelledWaveforms.remove(requestId)
+                            }
+                        }.start()
+                    }
+                    "cancelWaveform" -> {
+                        val requestId = call.argument<String>("requestId")
+                        if (requestId == null) {
+                            result.error("invalid", "Missing request id", null)
+                        } else {
+                            if (activeWaveforms.contains(requestId)) {
+                                cancelledWaveforms.add(requestId)
+                            }
+                            result.success(null)
+                        }
+                    }
+                    "decodePcm" -> {
+                        val input = call.argument<ByteArray>("inputData")
+                        val formatHint = call.argument<String>("formatHint") ?: "mp3"
+                        val sampleRate = call.argument<Int>("sampleRate") ?: 44100
+                        val channels = call.argument<Int>("channels") ?: 2
+                        if (input == null) {
+                            result.error("invalid", "Missing audio data", null)
+                        } else {
+                            Thread {
+                                try {
+                                    val pcm = WaveformDecoder.decodePcm(
+                                        input,
+                                        formatHint,
+                                        sampleRate,
+                                        channels,
+                                        cacheDir,
+                                    )
+                                    runOnUiThread { result.success(pcm) }
+                                } catch (error: Exception) {
+                                    runOnUiThread {
+                                        result.error("decode", error.message, null)
+                                    }
+                                }
+                            }.start()
                         }
                     }
                     else -> result.notImplemented()
@@ -559,6 +631,12 @@ class MainActivity : AudioServiceActivity() {
         val result: MethodChannel.Result,
     )
 
+    /** Waveform requests whose decode is running right now. */
+    private val activeWaveforms = ConcurrentHashMap.newKeySet<String>()
+
+    /** Waveform requests the listener skipped; polled by the decoder. */
+    private val cancelledWaveforms = ConcurrentHashMap.newKeySet<String>()
+
     private companion object {
         const val APP_ICON_CHANNEL = "com.dynamjobs.alloy/app_icon"
         const val STORAGE_CHANNEL = "com.dynamjobs.alloy/storage"
@@ -566,6 +644,7 @@ class MainActivity : AudioServiceActivity() {
         const val RINGTONE_CHANNEL = "com.dynamjobs.alloy/ringtone"
         const val TOAST_CHANNEL = "com.dynamjobs.alloy/toast"
         const val UPDATER_CHANNEL = "com.dynamjobs.alloy/updater"
+        const val WAVEFORM_CHANNEL = "com.dynamjobs.alloy/waveform"
 
         /** Channel answers of the ringtone request. */
         const val RINGTONE_APPLIED = "applied"
