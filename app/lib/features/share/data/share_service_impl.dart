@@ -9,6 +9,7 @@ import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/share/data/mp3_segment_cutter.dart';
+import 'package:alloy/features/share/domain/share_card.dart';
 import 'package:alloy/features/share/domain/share_card_data.dart';
 import 'package:alloy/features/share/domain/share_card_labels.dart';
 import 'package:alloy/features/share/domain/share_card_preview.dart';
@@ -105,29 +106,38 @@ final class ShareServiceImpl implements ShareService {
   }) async {
     try {
       final audio = config.withAudio ? await _cutAudio(track, config) : null;
-      final image = await _render(
-        track: track,
-        config: config.copyWith(withAudio: audio != null),
-        labels: labels,
-        lines: lines,
-        activeLine: activeLine,
-        width: config.format.exportWidth,
-      );
+      final effective = config.copyWith(withAudio: audio != null);
       final name = _baseName(track);
+      final width = config.format.exportWidth;
+      final height = config.format.exportHeight;
       if (config.withAudio && audio == null) {
         // The listener asked for audio and the track could not provide it;
         // the screen reports it instead of encoding a video that would lose
         // the segment.
+        final image = await _render(
+          track: track,
+          config: effective,
+          labels: labels,
+          lines: lines,
+          activeLine: activeLine,
+          width: width,
+        );
         return Ok(ShareArtifacts(imageBytes: image, imageName: '$name.png'));
       }
       if (videoRenderer.supported) {
         try {
+          final data = await _data(
+            track: track,
+            config: effective,
+            labels: labels,
+            lines: lines,
+          );
           final video = await videoRenderer.renderMp4(
-            imageBytes: image,
-            audioBytes: audio,
-            width: config.format.exportWidth,
-            height: config.format.exportHeight,
+            frame: _frameBuilder(data: data, width: width, height: height),
+            width: width,
+            height: height,
             duration: config.length,
+            audioBytes: audio,
           );
           return Ok(
             ShareArtifacts(
@@ -142,6 +152,14 @@ final class ShareServiceImpl implements ShareService {
           Logger.warning('Could not encode the share video: $error');
         }
       }
+      final image = await _render(
+        track: track,
+        config: effective,
+        labels: labels,
+        lines: lines,
+        activeLine: activeLine,
+        width: width,
+      );
       return Ok(
         ShareArtifacts(
           imageBytes: image,
@@ -232,6 +250,65 @@ final class ShareServiceImpl implements ShareService {
     );
     final height = (width / config.format.aspectRatio).round();
     return await renderer.renderPng(data, width: width, height: height);
+  }
+
+  /// Builds the RGBA frames of the video, one per time the encoder asks for.
+  ///
+  /// Only the lyrics card moves. Each frame paints the line that is sounding
+  /// at that moment, but the card is rasterized again only when that line
+  /// changes: a 30 s clip pays one rasterization per line, not one per frame.
+  /// `dart:ui` works only on the root isolate, so the work stays here and
+  /// yields between renders to keep the spinner of the screen alive.
+  Future<Uint8List> Function(Duration time) _frameBuilder({
+    required ShareCardData data,
+    required int width,
+    required int height,
+  }) {
+    final animate =
+        data.config.card == ShareCard.lyrics && data.lines.isNotEmpty;
+    Uint8List? frame;
+    int? line;
+    return (time) async {
+      if (!animate) {
+        frame ??= await renderer.renderRgba(data, width: width, height: height);
+        return frame!;
+      }
+      final active = _activeLineAt(data.lines, data.config.start + time);
+      if (active != line || frame == null) {
+        frame = await renderer.renderRgba(
+          _withActiveLine(data, active),
+          width: width,
+          height: height,
+        );
+        line = active;
+        await Future<void>.delayed(Duration.zero);
+      }
+      return frame!;
+    };
+  }
+
+  /// Index in [lines] of the line sounding at [time], or null before the
+  /// first one starts.
+  int? _activeLineAt(List<LyricLine> lines, Duration time) {
+    int? active;
+    for (var index = 0; index < lines.length; index++) {
+      if (lines[index].start > time) break;
+      active = index;
+    }
+    return active;
+  }
+
+  ShareCardData _withActiveLine(ShareCardData data, int? activeLine) {
+    return ShareCardData(
+      track: data.track,
+      config: data.config,
+      labels: data.labels,
+      lines: data.lines,
+      activeLine: activeLine,
+      coverBytes: data.coverBytes,
+      backdropBytes: data.backdropBytes,
+      backdropColorArgb: data.backdropColorArgb,
+    );
   }
 
   Future<Uint8List?> _cutAudio(Track track, ShareConfig config) async {

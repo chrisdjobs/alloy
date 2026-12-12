@@ -10,8 +10,13 @@ import 'package:alloy/features/share/domain/share_card_renderer.dart';
 /// [ShareCardRenderer] backed by `dart:ui` and Flutter's text layout.
 ///
 /// Text uses the fonts bundled with the app, so the exported card looks like
-/// the rest of the UI. Decoding, rasterizing and PNG encoding run in the
-/// engine; the UI isolate only records the drawing commands.
+/// the rest of the UI. Decoding, rasterizing and encoding run in the engine;
+/// the UI isolate only records the drawing commands.
+///
+/// `dart:ui` only accepts UI work on the root isolate ("UI actions are only
+/// available on root isolate"), so this cannot move to an isolate like the
+/// cover pipeline. Callers rasterize once per distinct frame and reuse the
+/// bytes; see `ShareServiceImpl` and the video renderer.
 final class DartUiShareCardRenderer implements ShareCardRenderer {
   /// Creates the renderer.
   const new();
@@ -29,6 +34,30 @@ final class DartUiShareCardRenderer implements ShareCardRenderer {
       return await _encode(
         width: width,
         height: height,
+        format: ui.ImageByteFormat.png,
+        paint: (canvas) =>
+            _painter(canvas, data, width, height, cover, backdrop).paint(),
+      );
+    } finally {
+      cover?.dispose();
+      backdrop?.dispose();
+    }
+  }
+
+  @override
+  Future<Uint8List> renderRgba(
+    ShareCardData data, {
+    required int width,
+    required int height,
+  }) async {
+    _checkSize(width, height);
+    final cover = await _decode(data.coverBytes);
+    final backdrop = await _decode(data.backdropBytes);
+    try {
+      return await _encode(
+        width: width,
+        height: height,
+        format: ui.ImageByteFormat.rawRgba,
         paint: (canvas) =>
             _painter(canvas, data, width, height, cover, backdrop).paint(),
       );
@@ -59,6 +88,7 @@ final class DartUiShareCardRenderer implements ShareCardRenderer {
       final background = await _encode(
         width: width,
         height: height,
+        format: ui.ImageByteFormat.png,
         paint: (canvas) => _painter(
           canvas,
           data,
@@ -98,6 +128,7 @@ final class DartUiShareCardRenderer implements ShareCardRenderer {
   Future<Uint8List> _encode({
     required int width,
     required int height,
+    required ui.ImageByteFormat format,
     required void Function(ui.Canvas canvas) paint,
   }) async {
     final recorder = ui.PictureRecorder();
@@ -106,7 +137,7 @@ final class DartUiShareCardRenderer implements ShareCardRenderer {
     try {
       final image = await picture.toImage(width, height);
       try {
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        final bytes = await image.toByteData(format: format);
         if (bytes == null) {
           throw StateError('The share card could not be encoded');
         }

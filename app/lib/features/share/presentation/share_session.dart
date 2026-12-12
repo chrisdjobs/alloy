@@ -382,7 +382,8 @@ class ShareSession extends _$ShareSession {
           config: config,
           labels: state.labels,
           lines: state.lines,
-          // The still keeps the window that is on screen when sharing.
+          // The image fallback keeps the window that is on screen when
+          // sharing; on Android the active line follows the segment.
           activeLine: state.activeLine,
         );
     if (!_alive) return null;

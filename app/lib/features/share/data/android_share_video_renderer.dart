@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/temp_file_writer.dart';
@@ -9,10 +8,9 @@ import 'package:flutter_quick_video_encoder/flutter_quick_video_encoder.dart';
 
 /// [ShareVideoRenderer] backed by the Android hardware encoder.
 ///
-/// `MediaCodec` muxes the static card and the audio segment into one MP4; no
-/// FFmpeg binary travels with the app. The card does not move, so a low frame
-/// rate keeps the encode short while leaving a normal video for stories and
-/// feeds.
+/// `MediaCodec` muxes the frames and the audio segment into one MP4; no
+/// FFmpeg binary travels with the app. The card asks for a low frame rate, so
+/// the encode stays short while leaving a normal video for stories and feeds.
 final class AndroidShareVideoRenderer implements ShareVideoRenderer {
   /// Creates the renderer.
   ///
@@ -46,7 +44,7 @@ final class AndroidShareVideoRenderer implements ShareVideoRenderer {
 
   @override
   Future<Uint8List> renderMp4({
-    required Uint8List imageBytes,
+    required Future<Uint8List> Function(Duration time) frame,
     required int width,
     required int height,
     required Duration duration,
@@ -64,7 +62,7 @@ final class AndroidShareVideoRenderer implements ShareVideoRenderer {
 
     final frames = (duration.inMilliseconds * fps / 1000).ceil();
     final frameCount = frames < 1 ? 1 : frames;
-    final rgba = await _rgba(imageBytes, width: width, height: height);
+    final frameBytes = width * height * 4;
     final pcm = await _pcm(audioBytes, length: frameCount * _bytesPerFrame);
     final path = await tempFiles.reserve(name: _name());
     try {
@@ -80,6 +78,11 @@ final class AndroidShareVideoRenderer implements ShareVideoRenderer {
         filepath: path,
       );
       for (var index = 0; index < frameCount; index++) {
+        final time = Duration(microseconds: index * 1000000 ~/ fps);
+        final rgba = await frame(time);
+        if (rgba.length != frameBytes) {
+          throw StateError('Unexpected share frame size: ${rgba.length}');
+        }
         await FlutterQuickVideoEncoder.appendVideoFrame(rgba);
         final from = index * _bytesPerFrame;
         await FlutterQuickVideoEncoder.appendAudioFrame(
@@ -94,40 +97,6 @@ final class AndroidShareVideoRenderer implements ShareVideoRenderer {
       return bytes;
     } finally {
       await tempFiles.delete(path);
-    }
-  }
-
-  /// Decodes the card PNG to the RGBA buffer the encoder expects.
-  Future<Uint8List> _rgba(
-    Uint8List png, {
-    required int width,
-    required int height,
-  }) async {
-    final codec = await ui.instantiateImageCodec(
-      png,
-      targetWidth: width,
-      targetHeight: height,
-    );
-    try {
-      final frame = await codec.getNextFrame();
-      try {
-        final data = await frame.image.toByteData();
-        if (data == null) {
-          throw StateError('The share card could not be rasterized');
-        }
-        final bytes = data.buffer.asUint8List(
-          data.offsetInBytes,
-          data.lengthInBytes,
-        );
-        if (bytes.length != width * height * 4) {
-          throw StateError('Unexpected share card size: ${bytes.length}');
-        }
-        return bytes;
-      } finally {
-        frame.image.dispose();
-      }
-    } finally {
-      codec.dispose();
     }
   }
 

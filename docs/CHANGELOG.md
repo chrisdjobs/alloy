@@ -6,12 +6,13 @@ file.
 
 ## Unreleased
 
-- Share cards now travel as a video on Android. The card image and the audio
-  segment are muxed into one MP4 with the platform encoder (no FFmpeg binary),
-  so WhatsApp, Instagram and the like open it as a story or a status instead of
-  receiving a loose image and an MP3. A card shared with the audio switch off
-  is a silent video. Saving writes the MP4 into `Downloads/Alloy`; Linux, which
-  has no encoder yet, keeps saving the image and the audio segment.
+- Share cards now travel as a video on Android. The card and the audio segment
+  are muxed into one MP4 with the platform encoder (no FFmpeg binary), so
+  WhatsApp, Instagram and the like open it as a story or a status instead of
+  receiving a loose image and an MP3. The lyrics card moves its active line
+  with the segment; a card shared with the audio switch off is a silent video.
+  Saving writes the MP4 into `Downloads/Alloy`; Linux, which has no encoder
+  yet, keeps saving the image and the audio segment.
 
 ## 0.3.0 - 2026-12-11
 

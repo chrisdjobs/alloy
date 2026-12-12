@@ -40,10 +40,11 @@ abstract interface class ShareService {
   /// Builds the card and cuts the audio segment of [track] for [config].
   ///
   /// [labels] are the localized strings drawn on the card and [lines] the
-  /// lyric lines it shows. [activeLine] keeps the lyrics window on the line
-  /// that is sounding when the listener shares. On Android the result is one
-  /// MP4 with the static card and the audio; elsewhere it keeps the PNG and
-  /// the audio apart. A missing audio segment does not fail the preparation:
+  /// lyric lines it shows. On Android the result is one MP4: the lyrics card
+  /// moves its active line with the segment and the other templates repeat a
+  /// still frame. Elsewhere it keeps the PNG and the audio apart, and
+  /// [activeLine] marks the line that is sounding when the listener shares.
+  /// A missing audio segment does not fail the preparation:
   /// [ShareArtifacts.hasAudio] stays false and the listener is told when the
   /// audio was expected.
   Future<Result<ShareArtifacts>> prepare({

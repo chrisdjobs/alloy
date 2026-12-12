@@ -5,11 +5,22 @@ import 'package:alloy/features/share/domain/share_card_preview.dart';
 
 /// Draws a [ShareCardData] as an image.
 ///
-/// The preview and the exported file use the same implementation, so what the
-/// listener sees on screen is exactly what leaves the app.
+/// The preview, the exported file and the video frames use the same
+/// implementation, so what the listener sees on screen is exactly what leaves
+/// the app.
 abstract interface class ShareCardRenderer {
   /// Renders [data] as an encoded PNG of [width] by [height] pixels.
   Future<Uint8List> renderPng(
+    ShareCardData data, {
+    required int width,
+    required int height,
+  });
+
+  /// Renders [data] as raw RGBA bytes of [width] by [height] pixels.
+  ///
+  /// The video encoder takes whole frames in this format, so a share does not
+  /// pay a PNG encode and decode per frame.
+  Future<Uint8List> renderRgba(
     ShareCardData data, {
     required int width,
     required int height,

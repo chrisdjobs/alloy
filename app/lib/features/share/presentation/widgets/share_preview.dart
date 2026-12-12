@@ -13,7 +13,8 @@ import 'package:material_ui/material_ui.dart';
 /// The background is the exported card without lyrics. The lines are drawn as
 /// live text over it, so the active line and the scroll change with the clip
 /// exactly like Now Playing, without rasterizing the card again. The exported
-/// still is drawn from the same layout and keeps the line that is sounding.
+/// file is drawn from the same layout: the video repaints the card when the
+/// active line changes and the image keeps the line that is sounding.
 class SharePreview extends StatefulWidget {
   /// Creates the preview of [format] with the latest [preview] frame.
   const new({

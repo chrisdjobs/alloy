@@ -15,7 +15,7 @@ final class UnavailableShareVideoRenderer implements ShareVideoRenderer {
 
   @override
   Future<Uint8List> renderMp4({
-    required Uint8List imageBytes,
+    required Future<Uint8List> Function(Duration time) frame,
     required int width,
     required int height,
     required Duration duration,
