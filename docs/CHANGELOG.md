@@ -4,6 +4,18 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## 0.3.4 - 2026-12-13
+
+- The waveform of a track now appears right away on device. The platform
+  decoder reads one compressed frame at a time with a round trip to the codec
+  process per frame, so a whole track went through that trip a few thousand
+  times and took far longer than the audio itself. The track is now cut into
+  ranges that decode at the same time, each with its own extractor and decoder,
+  and their energy windows are merged by presentation time. On a mid-range
+  phone a five minute track went from about 17 seconds to about 5, and a four
+  minute one to under 4 seconds; a cached waveform still appears instantly.
+  Playback does not stutter while a waveform decodes.
+
 ## 0.3.3 - 2026-12-12
 
 - The waveform of a track now appears much faster on device. The seek bar used
