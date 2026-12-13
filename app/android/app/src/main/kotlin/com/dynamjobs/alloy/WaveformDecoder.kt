@@ -4,6 +4,7 @@ import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.util.Log
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
@@ -19,8 +20,8 @@ import kotlin.math.sqrt
  * reduced that file to peaks in Dart: the per-sample resample loop and the file
  * round trip made a five minute track take several seconds. This keeps the PCM
  * in memory only for the current codec buffer and accumulates the RMS energy
- * of short windows as the buffers arrive, so a track costs one streaming
- * decode and nothing else.
+ * of short windows as the buffers arrive, so nothing but the peaks survives a
+ * decode.
  */
 internal object WaveformDecoder {
     /** Audio the analysis consumes before it emits one energy window. */
@@ -30,6 +31,12 @@ internal object WaveformDecoder {
     private const val ENVELOPE_RATE = 8000.0
 
     private const val TIMEOUT_US = 10_000L
+
+    /** Decoders one request may run at the same time. */
+    private const val MAX_WORKERS = 16
+
+    /** Shortest stretch of audio worth its own decoder. */
+    private const val MIN_CHUNK_US = 5_000_000L
 
     /** Audio track of [extractor], or null when the file has none. */
     private class AudioTrack(
@@ -55,46 +62,156 @@ internal object WaveformDecoder {
      *
      * [isCancelled] is polled between codec buffers so a track the listener
      * skipped stops the decode within a few milliseconds.
+     *
+     * The synchronous codec charges one round trip to the codec process per
+     * compressed frame: measured on a mid-range phone that is ~2.5 ms per
+     * frame, ~24 s for a four minute MP3, while the codec process sits at 10 %
+     * CPU. No loop change removes the round trip, so the track is cut into
+     * ranges that decode at the same time and the wall clock divides by the
+     * worker count.
      */
     fun peaks(path: String, sampleCount: Int, isCancelled: () -> Boolean): List<Double>? {
         require(sampleCount > 0) { "sampleCount must be positive" }
+        val startedAt = System.nanoTime()
+        val durationUs = trackDurationUs(path) ?: return null
+        val workers = workerCount(durationUs)
+        var windows = analyze(path, durationUs, workers, isCancelled)
+        if (windows == null && workers > 1 && !isCancelled()) {
+            // A device that refuses the extra codec instances still gets a
+            // waveform, one range at a time, instead of none.
+            windows = analyze(path, durationUs, 1, isCancelled)
+        }
+        val lastWindow = windows?.keys?.maxOrNull() ?: return null
+
+        val envelope = DoubleArray(lastWindow.toInt() + 1)
+        for ((index, accumulator) in windows) {
+            envelope[index.toInt()] =
+                if (accumulator[1] <= 0.0) 0.0 else sqrt(accumulator[0] / accumulator[1])
+        }
+        Log.i(
+            "AlloyWaveform",
+            "peaks in ${(System.nanoTime() - startedAt) / 1_000_000} ms, " +
+                "workers=$workers windows=${envelope.size}",
+        )
+        return resample(normalize(envelope.toList()), sampleCount)
+    }
+
+    /**
+     * Energy of the whole track as `window index -> [sum of squares, sample
+     * count]`, decoded by [workers] ranges at the same time, or null when the
+     * listener skipped the track or a decoder failed.
+     */
+    private fun analyze(
+        path: String,
+        durationUs: Long,
+        workers: Int,
+        isCancelled: () -> Boolean,
+    ): Map<Long, DoubleArray>? {
+        val chunkUs = durationUs / workers
+        val results = arrayOfNulls<Map<Long, DoubleArray>>(workers)
+        val threads = List(workers) { index ->
+            val chunk = Chunk(
+                startUs = index * chunkUs,
+                endUs = if (index == workers - 1) Long.MAX_VALUE else (index + 1) * chunkUs,
+            )
+            Thread({
+                results[index] = try {
+                    decodeChunk(path, chunk, isCancelled)
+                } catch (_: Exception) {
+                    null
+                }
+            }, "AlloyWaveform-$index")
+        }
+        threads.forEach(Thread::start)
+        threads.forEach(Thread::join)
+
+        val windows = HashMap<Long, DoubleArray>()
+        for (result in results) {
+            if (result == null) return null
+            for ((index, accumulator) in result) {
+                val merged = windows.getOrPut(index) { DoubleArray(2) }
+                merged[0] += accumulator[0]
+                merged[1] += accumulator[1]
+            }
+        }
+        return windows
+    }
+
+    /** Stretch of the track one decoder is responsible for. */
+    private class Chunk(val startUs: Long, val endUs: Long)
+
+    /** Duration of the audio track of [path], or null when it has none. */
+    private fun trackDurationUs(path: String): Long? {
+        val extractor = MediaExtractor()
+        try {
+            extractor.setDataSource(path)
+            val track = findAudioTrack(extractor) ?: return null
+            val format = track.format
+            return if (format.containsKey(MediaFormat.KEY_DURATION)) {
+                format.getLong(MediaFormat.KEY_DURATION)
+            } else {
+                0L
+            }
+        } finally {
+            extractor.release()
+        }
+    }
+
+    /**
+     * Decoders worth starting for a track of [durationUs].
+     *
+     * The codec process is latency bound, not CPU bound: each decoder blocks on
+     * the codec most of the time, so the count is not capped by the core count.
+     * Measured on a mid-range phone, throughput stops improving past
+     * [MAX_WORKERS] decoders and drops with twice as many. The track length
+     * keeps short tracks and streams without a known duration on one decoder.
+     */
+    private fun workerCount(durationUs: Long): Int {
+        if (durationUs <= 0L) return 1
+        val byLength = (durationUs / MIN_CHUNK_US).toInt().coerceAtLeast(1)
+        return minOf(MAX_WORKERS, byLength)
+    }
+
+    /**
+     * Energy of [chunk] as `window index -> [sum of squares, sample count]`,
+     * or null when the listener skipped the track or the codec failed.
+     *
+     * The window index comes from the sample's own presentation time, so the
+     * decoded ranges merge without either decoder knowing where the other cut.
+     */
+    private fun decodeChunk(
+        path: String,
+        chunk: Chunk,
+        isCancelled: () -> Boolean,
+    ): Map<Long, DoubleArray>? {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
             extractor.setDataSource(path)
             val track = findAudioTrack(extractor) ?: return null
+            val format = track.format
             extractor.selectTrack(track.index)
-            val sampleRate = track.format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-            val channels = track.format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-            codec = MediaCodec.createDecoderByType(track.mime)
-            codec.configure(track.format, null, null, 0)
-            codec.start()
-
-            val samplesPerWindow = max(
-                1,
-                (sampleRate * channels * WINDOW_MS / 1000.0).toInt(),
-            )
+            if (chunk.startUs > 0L) {
+                extractor.seekTo(chunk.startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            }
+            val sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            val channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             // Skipping samples barely changes a 1.25 s bar of the seek bar and
             // keeps the analysis loop at a fraction of the decode cost.
             val stride = max(1, (sampleRate * channels / ENVELOPE_RATE).toInt())
+            val microsPerSample = 1_000_000.0 / (sampleRate.toDouble() * channels)
+            val windowUs = WINDOW_MS * 1000.0
 
-            val windows = ArrayList<Double>()
-            var windowSquares = 0.0
-            var windowSamples = 0
+            codec = MediaCodec.createDecoderByType(track.mime)
+            codec.configure(format, null, null, 0)
+            codec.start()
 
-            fun flushWindow() {
-                if (windowSamples == 0) return
-                windows.add(sqrt(windowSquares / windowSamples))
-                windowSquares = 0.0
-                windowSamples = 0
-            }
-
+            val windows = HashMap<Long, DoubleArray>()
             val bufferInfo = MediaCodec.BufferInfo()
             var inputDone = false
-            var outputDone = false
             var pcmFloat = false
 
-            while (!outputDone) {
+            while (true) {
                 if (isCancelled()) return null
                 if (!inputDone) {
                     val inIndex = codec.dequeueInputBuffer(TIMEOUT_US)
@@ -122,47 +239,50 @@ internal object WaveformDecoder {
                         }
                     }
                 }
-                when (val outIndex = codec.dequeueOutputBuffer(bufferInfo, TIMEOUT_US)) {
-                    MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                        val out = codec.outputFormat
-                        pcmFloat = out.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
-                            out.getInteger(MediaFormat.KEY_PCM_ENCODING) ==
-                            AudioFormat.ENCODING_PCM_FLOAT
+                val outIndex = codec.dequeueOutputBuffer(bufferInfo, TIMEOUT_US)
+                if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    val outputFormat = codec.outputFormat
+                    pcmFloat = outputFormat.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
+                        outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) ==
+                        AudioFormat.ENCODING_PCM_FLOAT
+                    continue
+                }
+                if (outIndex < 0) continue
+                if (bufferInfo.size > 0) {
+                    val output = codec.getOutputBuffer(outIndex)!!
+                    output.position(bufferInfo.offset)
+                    output.limit(bufferInfo.offset + bufferInfo.size)
+                    output.order(ByteOrder.LITTLE_ENDIAN)
+                    val count = if (pcmFloat) {
+                        output.asFloatBuffer().remaining()
+                    } else {
+                        output.asShortBuffer().remaining()
                     }
-                    else -> if (outIndex >= 0) {
-                        if (bufferInfo.size > 0) {
-                            val output = codec.getOutputBuffer(outIndex)!!
-                            output.position(bufferInfo.offset)
-                            output.limit(bufferInfo.offset + bufferInfo.size)
-                            output.order(ByteOrder.LITTLE_ENDIAN)
-                            val count = if (pcmFloat) {
-                                output.asFloatBuffer().remaining()
+                    var index = 0
+                    while (index < count) {
+                        val positionUs =
+                            bufferInfo.presentationTimeUs + index * microsPerSample
+                        if (positionUs >= chunk.endUs) break
+                        if (positionUs >= chunk.startUs) {
+                            val value = if (pcmFloat) {
+                                output.getFloat(bufferInfo.offset + index * 4).toDouble()
                             } else {
-                                output.asShortBuffer().remaining()
+                                output.getShort(bufferInfo.offset + index * 2) / 32768.0
                             }
-                            var index = 0
-                            while (index < count) {
-                                val value = if (pcmFloat) {
-                                    output.getFloat(bufferInfo.offset + index * 4).toDouble()
-                                } else {
-                                    output.getShort(bufferInfo.offset + index * 2) / 32768.0
-                                }
-                                windowSquares += value * value
-                                windowSamples++
-                                if (windowSamples >= samplesPerWindow) flushWindow()
-                                index += stride
-                            }
+                            val accumulator = windows.getOrPut(
+                                (positionUs / windowUs).toLong(),
+                            ) { DoubleArray(2) }
+                            accumulator[0] += value * value
+                            accumulator[1] += 1.0
                         }
-                        if (bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
-                            outputDone = true
-                        }
-                        codec.releaseOutputBuffer(outIndex, false)
+                        index += stride
                     }
                 }
+                val endOfStream = bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
+                val chunkDone = bufferInfo.presentationTimeUs >= chunk.endUs
+                codec.releaseOutputBuffer(outIndex, false)
+                if (endOfStream || chunkDone) return windows
             }
-            flushWindow()
-            if (windows.isEmpty()) return null
-            return resample(normalize(windows), sampleCount)
         } finally {
             try {
                 codec?.stop()
