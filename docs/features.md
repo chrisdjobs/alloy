@@ -21,7 +21,7 @@ characters. Update this table whenever a feature is added or changed.
 | media-controls | Controles del sistema | OS media controls | Notificación en Android con favorito; MPRIS y teclas multimedia en Linux. | Android notification with a favorite toggle; MPRIS and media keys on Linux. | released | true |
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
 | offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
-| theming | Personalización | Personalization | Color de acento, pack de iconos, degradados y tema oscuro. | Accent color, icon pack, gradients and a dark theme. | released | true |
+| theming | Personalización | Personalization | Color de acento, icono de la app, pack de iconos, degradados y tema oscuro. | Accent color, app icon, icon pack, gradients and a dark theme. | released | true |
 | local-library | Biblioteca local | Local library | Escanea el dispositivo (o tus carpetas en escritorio) y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans the device (or your folders on desktop) and stores the catalog in SQLite, with covers and live progress. | released | false |
 | playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | false |
 | now-playing | Pantalla de reproducción | Now playing | Carátula, forma de onda real del audio, letras, cola y degradado y color de acento que salen de la portada. | Cover, real audio waveform, lyrics, queue, and gradient and accent derived from the artwork. | released | false |
@@ -127,8 +127,10 @@ characters. Update this table whenever a feature is added or changed.
 
 ## Personalization and settings
 
-- Appearance: accent color (or derived from the app icon), icon pack and
-  gradient presets.
+- Appearance: hub with five sections. General is wired: app icon, accent color
+  (or derived from the app icon) and icon pack. Player, Mini player, Widget and
+  Home are designed after the references, with their controls marked coming
+  soon.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.
@@ -153,4 +155,7 @@ characters. Update this table whenever a feature is added or changed.
 
 - Jellyfin or other remote sources, downloads, Android home-screen widget,
   animated/multi-color gradients, remote catalogs, profiles and gamification.
+- The Player, Mini player, Widget and Home appearance pages: reachable from
+  Appearance and designed after the references, but their controls are not
+  wired yet.
 - Accounts, cloud sync and any kind of sync are out of scope.
