@@ -750,7 +750,10 @@ class _BottomTab extends StatefulWidget {
   final IconData icon;
   final bool selected;
 
-  /// Color of the icon and label while the tab is the active one.
+  /// Color of the icon while the tab is the active one.
+  ///
+  /// The label sits below the pill, over the bar background, so it keeps the
+  /// primary text color even when the pill is the bright accent.
   final Color selectedForeground;
   final VoidCallback onTap;
 
@@ -819,7 +822,7 @@ class _BottomTabState extends State<_BottomTab> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.label.copyWith(
-                  color: widget.selectedForeground,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
