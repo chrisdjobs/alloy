@@ -28,6 +28,15 @@ enum AppIconPack {
   material,
 }
 
+/// Colors of the active tab pill in the bottom bar.
+enum AppTabPillStyle {
+  /// Gradient of the active app icon preset.
+  iconColors,
+
+  /// Accent color of the theme.
+  accent,
+}
+
 /// Visual and behavioural preferences owned by the user.
 ///
 /// Pure Dart on purpose: the settings feature stores and exposes them, while
@@ -49,6 +58,18 @@ abstract class AppSettings with _$AppSettings {
 
     /// Icon pack drawn by [AppIconPack].
     @Default(AppIconPack.lucide) AppIconPack iconPack,
+
+    /// Whether the accent follows the phone's Material You colors.
+    @Default(false) bool systemColorsEnabled,
+
+    /// Whether the bottom bar shows a search button.
+    @Default(false) bool searchInBarEnabled,
+
+    /// Whether Home and the bar take seasonal colors on special days.
+    @Default(false) bool specialDaysEnabled,
+
+    /// Colors of the active tab pill in the bottom bar.
+    @Default(AppTabPillStyle.iconColors) AppTabPillStyle activeTabPillStyle,
 
     /// Visual order of the bottom bar.
     @Default([AppTab.home, AppTab.discover, AppTab.library, AppTab.me])

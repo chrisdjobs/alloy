@@ -196,6 +196,10 @@ abstract final class ProfileCodec {
       'accentFromIcon': settings.accentFromIcon,
       'appIconId': settings.appIconId,
       'iconPack': settings.iconPack.name,
+      'systemColorsEnabled': settings.systemColorsEnabled,
+      'searchInBarEnabled': settings.searchInBarEnabled,
+      'specialDaysEnabled': settings.specialDaysEnabled,
+      'activeTabPillStyle': settings.activeTabPillStyle.name,
       'navOrder': [for (final tab in settings.navOrder) tab.name],
       'startTab': settings.startTab.name,
       'localeCode': ?settings.localeCode,
@@ -222,6 +226,15 @@ abstract final class ProfileCodec {
       appIconId: _asText(map['appIconId']) ?? defaults.appIconId,
       iconPack:
           _enumByName(map['iconPack'], AppIconPack.values) ?? defaults.iconPack,
+      systemColorsEnabled:
+          _asBool(map['systemColorsEnabled']) ?? defaults.systemColorsEnabled,
+      searchInBarEnabled:
+          _asBool(map['searchInBarEnabled']) ?? defaults.searchInBarEnabled,
+      specialDaysEnabled:
+          _asBool(map['specialDaysEnabled']) ?? defaults.specialDaysEnabled,
+      activeTabPillStyle:
+          _enumByName(map['activeTabPillStyle'], AppTabPillStyle.values) ??
+          defaults.activeTabPillStyle,
       navOrder: _navOrder(map['navOrder']) ?? defaults.navOrder,
       startTab:
           _enumByName(map['startTab'], AppTab.values) ?? defaults.startTab,

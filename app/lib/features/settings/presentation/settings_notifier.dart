@@ -67,6 +67,26 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(iconPack: pack));
   }
 
+  /// Whether the accent follows the phone's Material You colors.
+  Future<void> setSystemColorsEnabled(bool enabled) {
+    return replace(state.copyWith(systemColorsEnabled: enabled));
+  }
+
+  /// Whether the bottom bar shows a search button.
+  Future<void> setSearchInBarEnabled(bool enabled) {
+    return replace(state.copyWith(searchInBarEnabled: enabled));
+  }
+
+  /// Whether Home and the bar take seasonal colors on special days.
+  Future<void> setSpecialDaysEnabled(bool enabled) {
+    return replace(state.copyWith(specialDaysEnabled: enabled));
+  }
+
+  /// Picks the colors of the active tab pill.
+  Future<void> setActiveTabPillStyle(AppTabPillStyle style) {
+    return replace(state.copyWith(activeTabPillStyle: style));
+  }
+
   /// Sets the accent color; null restores the design default.
   ///
   /// Picking a color also turns off [AppSettings.accentFromIcon].

@@ -22,6 +22,18 @@ abstract final class SettingsCodec {
   /// Row holding the [AppIconPack] name.
   static const iconPackKey = 'icon_pack';
 
+  /// Row holding whether the accent follows the system colors.
+  static const systemColorsEnabledKey = 'system_colors_enabled';
+
+  /// Row holding whether the bottom bar shows a search button.
+  static const searchInBarEnabledKey = 'search_in_bar_enabled';
+
+  /// Row holding whether special days change Home and the bar colors.
+  static const specialDaysEnabledKey = 'special_days_enabled';
+
+  /// Row holding the [AppTabPillStyle] name.
+  static const activeTabPillStyleKey = 'active_tab_pill_style';
+
   /// Row holding the comma-separated [AppTab] names of the bottom bar.
   static const navOrderKey = 'nav_order';
 
@@ -80,6 +92,18 @@ abstract final class SettingsCodec {
       iconPack:
           _decodeEnum(entries[iconPackKey], AppIconPack.values) ??
           defaults.iconPack,
+      systemColorsEnabled:
+          _decodeBool(entries[systemColorsEnabledKey]) ??
+          defaults.systemColorsEnabled,
+      searchInBarEnabled:
+          _decodeBool(entries[searchInBarEnabledKey]) ??
+          defaults.searchInBarEnabled,
+      specialDaysEnabled:
+          _decodeBool(entries[specialDaysEnabledKey]) ??
+          defaults.specialDaysEnabled,
+      activeTabPillStyle:
+          _decodeEnum(entries[activeTabPillStyleKey], AppTabPillStyle.values) ??
+          defaults.activeTabPillStyle,
       navOrder: _decodeNavOrder(entries[navOrderKey]) ?? defaults.navOrder,
       startTab:
           _decodeEnum(entries[startTabKey], AppTab.values) ?? defaults.startTab,
@@ -128,6 +152,10 @@ abstract final class SettingsCodec {
       accentFromIconKey: settings.accentFromIcon ? 'true' : 'false',
       appIconIdKey: settings.appIconId,
       iconPackKey: settings.iconPack.name,
+      systemColorsEnabledKey: settings.systemColorsEnabled ? 'true' : 'false',
+      searchInBarEnabledKey: settings.searchInBarEnabled ? 'true' : 'false',
+      specialDaysEnabledKey: settings.specialDaysEnabled ? 'true' : 'false',
+      activeTabPillStyleKey: settings.activeTabPillStyle.name,
       navOrderKey: settings.navOrder.map((tab) => tab.name).join(','),
       startTabKey: settings.startTab.name,
       if (locale != null && locale.isNotEmpty) localeKey: locale,
