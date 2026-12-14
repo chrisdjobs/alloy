@@ -109,6 +109,62 @@ class AppLocalizationsEs extends AppLocalizations {
       'El acento toma el color del icono de la app y cambia con él.';
 
   @override
+  String get systemColors => 'Colores del sistema';
+
+  @override
+  String get systemColorsSubtitle =>
+      'El acento sigue los colores del teléfono (los del fondo de pantalla, Android 12+).';
+
+  @override
+  String get nowPlayingIndicator => 'Indicador de reproducción';
+
+  @override
+  String get nowPlayingIndicatorDescription =>
+      'Las barras en movimiento marcan la canción que suena en Pistas, álbumes, listas y búsqueda. Elige dónde van.';
+
+  @override
+  String get nowPlayingOnCover => 'Sobre la portada';
+
+  @override
+  String get nowPlayingInsteadOfLength => 'En lugar de la duración';
+
+  @override
+  String get bottomBarSection => 'Barra inferior';
+
+  @override
+  String get bottomBarHint =>
+      'Arrastra para cambiar el orden de las pestañas (arriba = izquierda).';
+
+  @override
+  String get searchInBar => 'Búsqueda en la barra';
+
+  @override
+  String get searchInBarSubtitle =>
+      'Una lupa en la barra inferior, en la posición que elijas: la búsqueda se abre con el teclado listo.';
+
+  @override
+  String get openAppOn => 'Abrir Alloy en';
+
+  @override
+  String get libraryStartTab => 'En Biblioteca, la pestaña';
+
+  @override
+  String get specialDays => 'Días especiales';
+
+  @override
+  String get specialDaysSubtitle =>
+      'En Halloween, Navidad y otras fechas, Inicio y la barra toman los colores de ese día.';
+
+  @override
+  String get activeTabPill => 'Píldora de la pestaña activa';
+
+  @override
+  String get activeTabPillIconColors => 'Los colores de tu icono';
+
+  @override
+  String get activeTabPillAccent => 'Acento';
+
+  @override
   String appearanceSummary(String iconPack) {
     return 'Color de acento · $iconPack';
   }

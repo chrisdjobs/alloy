@@ -462,14 +462,15 @@ Future<void> bootstrap() async {
               AppGradientPresets.active;
         }),
         // A first launch walks through the onboarding; once it is done the app
-        // opens on Home. Restoring the last visited tab would land the user in
-        // an arbitrary screen and make the back button leave the app from
-        // there instead of returning to Home first. On a first install the
-        // onboarding already scans the device, so Home skips its rescan.
+        // opens on the destination picked in the settings (Home by default).
+        // Restoring the last visited tab would land the user in an arbitrary
+        // screen and make the back button leave the app from there instead of
+        // returning to Home first. On a first install the onboarding already
+        // scans the device, so Home skips its rescan.
         routerProvider.overrideWithValue(
           createAppRouter(
             initialLocation: onboardingRepository.isCompleted
-                ? '/home'
+                ? _startPath(settingsRepository.current.startTab)
                 : '/onboarding',
             skipInitialScanOnHome: !onboardingRepository.isCompleted,
           ),
@@ -612,6 +613,16 @@ class AlloyApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
     );
   }
+}
+
+/// Route of the destination the app opens on.
+String _startPath(AppTab tab) {
+  return switch (tab) {
+    AppTab.home => '/home',
+    AppTab.discover => '/discover',
+    AppTab.library => '/library',
+    AppTab.me => '/settings',
+  };
 }
 
 /// Glyph set of [pack].

@@ -109,6 +109,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'The accent takes your app icon\'s colour and changes with it.';
 
   @override
+  String get systemColors => 'System colors';
+
+  @override
+  String get systemColorsSubtitle =>
+      'The accent follows your phone\'s colors (your wallpaper\'s, Android 12+).';
+
+  @override
+  String get nowPlayingIndicator => 'Now-playing indicator';
+
+  @override
+  String get nowPlayingIndicatorDescription =>
+      'Moving bars mark the song that\'s playing in Tracks, albums, playlists and search. Choose where they go.';
+
+  @override
+  String get nowPlayingOnCover => 'On the cover';
+
+  @override
+  String get nowPlayingInsteadOfLength => 'Instead of the length';
+
+  @override
+  String get bottomBarSection => 'Bottom bar';
+
+  @override
+  String get bottomBarHint =>
+      'Drag to change the order of the tabs (top = left).';
+
+  @override
+  String get searchInBar => 'Search in the bar';
+
+  @override
+  String get searchInBarSubtitle =>
+      'A magnifier in the bottom bar, placed where you want it below: the search opens with the keyboard ready.';
+
+  @override
+  String get openAppOn => 'Open Alloy on';
+
+  @override
+  String get libraryStartTab => 'In Library, the tab';
+
+  @override
+  String get specialDays => 'Special days';
+
+  @override
+  String get specialDaysSubtitle =>
+      'On Halloween, Christmas and other dates, Home and the bar take that day\'s colors.';
+
+  @override
+  String get activeTabPill => 'Active tab pill';
+
+  @override
+  String get activeTabPillIconColors => 'Your icon\'s colors';
+
+  @override
+  String get activeTabPillAccent => 'Accent';
+
+  @override
   String appearanceSummary(String iconPack) {
     return 'Accent color · $iconPack';
   }

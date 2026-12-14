@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
+import 'package:alloy/features/settings/presentation/widgets/general_appearance_sections.dart';
+import 'package:alloy/features/settings/presentation/widgets/pending_appearance.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/accent_palette.dart';
@@ -13,7 +15,8 @@ import 'package:alloy/shared/widgets/app_choice_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// General appearance: app icon, accent color and icon pack.
+/// General appearance: app icon, accent, now-playing indicator, bottom bar,
+/// startup destination, active tab pill and icon pack.
 class GeneralScreen extends ConsumerWidget {
   /// Creates the general appearance screen.
   const new({super.key});
@@ -59,6 +62,12 @@ class GeneralScreen extends ConsumerWidget {
           ),
         ),
         SettingsSection(title: l10n.accentColor),
+        PendingToggleRow(
+          title: l10n.systemColors,
+          subtitle: l10n.systemColorsSubtitle,
+          value: false,
+        ),
+        const SizedBox(height: AppSpacing.md),
         _AccentFromIconRow(
           title: l10n.accentFromIcon,
           subtitle: l10n.accentFromIconSubtitle,
@@ -80,6 +89,51 @@ class GeneralScreen extends ConsumerWidget {
                 ),
             ],
           ),
+        ),
+        PendingChoiceSection(
+          title: l10n.nowPlayingIndicator,
+          description: l10n.nowPlayingIndicatorDescription,
+          labels: [l10n.nowPlayingOnCover, l10n.nowPlayingInsteadOfLength],
+          selected: const {0},
+        ),
+        SettingsSection(title: l10n.bottomBarSection),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Text(
+            l10n.bottomBarHint,
+            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        PendingToggleRow(
+          title: l10n.searchInBar,
+          subtitle: l10n.searchInBarSubtitle,
+          value: false,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const NavOrderList(),
+        SettingsSection(title: l10n.openAppOn),
+        const StartTabChoices(),
+        const SizedBox(height: AppSpacing.lg),
+        PendingChoiceSection(
+          description: l10n.libraryStartTab,
+          labels: [
+            l10n.libraryTracks,
+            l10n.libraryPlaylists,
+            l10n.libraryArtists,
+            l10n.libraryAlbums,
+          ],
+          selected: const {0},
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        PendingToggleRow(
+          title: l10n.specialDays,
+          subtitle: l10n.specialDaysSubtitle,
+        ),
+        PendingChoiceSection(
+          title: l10n.activeTabPill,
+          labels: [l10n.activeTabPillIconColors, l10n.activeTabPillAccent],
+          selected: const {0},
         ),
         SettingsSection(title: l10n.iconsSection),
         Padding(

@@ -128,9 +128,11 @@ characters. Update this table whenever a feature is added or changed.
 ## Personalization and settings
 
 - Appearance: hub with five sections. General is wired: app icon, accent color
-  (or derived from the app icon) and icon pack. Player, Mini player, Widget and
-  Home are designed after the references, with their controls marked coming
-  soon.
+  (or derived from the app icon), icon pack, bottom bar order and the
+  destination the app opens on. Its system colors, now-playing indicator,
+  search in the bar, library start tab, special days and active tab pill are
+  designed but coming soon. Player, Mini player, Widget and Home are designed
+  after the references, with their controls marked coming soon.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.

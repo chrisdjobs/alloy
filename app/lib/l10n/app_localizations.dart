@@ -291,6 +291,108 @@ abstract class AppLocalizations {
   /// **'The accent takes your app icon\'s colour and changes with it.'**
   String get accentFromIconSubtitle;
 
+  /// Toggle that makes the accent follow the phone's Material You colors
+  ///
+  /// In en, this message translates to:
+  /// **'System colors'**
+  String get systemColors;
+
+  /// Explanation under the system colors toggle
+  ///
+  /// In en, this message translates to:
+  /// **'The accent follows your phone\'s colors (your wallpaper\'s, Android 12+).'**
+  String get systemColorsSubtitle;
+
+  /// Section of the general settings that places the moving bars
+  ///
+  /// In en, this message translates to:
+  /// **'Now-playing indicator'**
+  String get nowPlayingIndicator;
+
+  /// Explanation of the now-playing indicator choices
+  ///
+  /// In en, this message translates to:
+  /// **'Moving bars mark the song that\'s playing in Tracks, albums, playlists and search. Choose where they go.'**
+  String get nowPlayingIndicatorDescription;
+
+  /// Option that draws the moving bars over the cover
+  ///
+  /// In en, this message translates to:
+  /// **'On the cover'**
+  String get nowPlayingOnCover;
+
+  /// Option that draws the moving bars in place of the track length
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of the length'**
+  String get nowPlayingInsteadOfLength;
+
+  /// Section of the general settings with the navigation bar order
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom bar'**
+  String get bottomBarSection;
+
+  /// Explanation above the reorderable tab list
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order of the tabs (top = left).'**
+  String get bottomBarHint;
+
+  /// Toggle that adds a search button to the bottom bar
+  ///
+  /// In en, this message translates to:
+  /// **'Search in the bar'**
+  String get searchInBar;
+
+  /// Explanation under the search-in-the-bar toggle
+  ///
+  /// In en, this message translates to:
+  /// **'A magnifier in the bottom bar, placed where you want it below: the search opens with the keyboard ready.'**
+  String get searchInBarSubtitle;
+
+  /// Section of the general settings that picks the startup destination
+  ///
+  /// In en, this message translates to:
+  /// **'Open Alloy on'**
+  String get openAppOn;
+
+  /// Choices of the library section shown when the app opens on Library
+  ///
+  /// In en, this message translates to:
+  /// **'In Library, the tab'**
+  String get libraryStartTab;
+
+  /// Toggle that themes Home and the bar on holidays
+  ///
+  /// In en, this message translates to:
+  /// **'Special days'**
+  String get specialDays;
+
+  /// Explanation under the special days toggle
+  ///
+  /// In en, this message translates to:
+  /// **'On Halloween, Christmas and other dates, Home and the bar take that day\'s colors.'**
+  String get specialDaysSubtitle;
+
+  /// Section of the general settings that picks the active tab colors
+  ///
+  /// In en, this message translates to:
+  /// **'Active tab pill'**
+  String get activeTabPill;
+
+  /// Option that paints the active tab with the app icon gradient
+  ///
+  /// In en, this message translates to:
+  /// **'Your icon\'s colors'**
+  String get activeTabPillIconColors;
+
+  /// Option that paints the active tab with the accent color
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get activeTabPillAccent;
+
   /// Subtitle of the appearance row; names the active icon pack
   ///
   /// In en, this message translates to:

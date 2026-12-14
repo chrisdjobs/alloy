@@ -7,9 +7,11 @@ file.
 ## Unreleased
 
 - Appearance now opens a hub with five sections: General, Player, Mini player,
-  Widget and Home. General keeps the wired app icon, accent color and icon
-  pack; the other four open pages designed after the references, with their
-  controls marked coming soon.
+  Widget and Home. General carries the wired app icon, accent color, icon
+  pack, bottom bar tab order and startup destination (the stored order and
+  start tab are now applied at launch); the rest of its reference controls are
+  marked coming soon. The other four open pages designed after the references,
+  with their controls marked coming soon.
 - The audio output can now be chosen from the now-playing header and from
   Settings → Audio. On Linux the dialog lists the outputs mpv knows about and
   moves the sound to the one tapped. On Android the list is read-only, because

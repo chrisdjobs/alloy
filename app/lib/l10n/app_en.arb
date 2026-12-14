@@ -128,6 +128,74 @@
   "@accentFromIconSubtitle": {
     "description": "Explanation under the colour-of-your-icon toggle"
   },
+  "systemColors": "System colors",
+  "@systemColors": {
+    "description": "Toggle that makes the accent follow the phone's Material You colors"
+  },
+  "systemColorsSubtitle": "The accent follows your phone's colors (your wallpaper's, Android 12+).",
+  "@systemColorsSubtitle": {
+    "description": "Explanation under the system colors toggle"
+  },
+  "nowPlayingIndicator": "Now-playing indicator",
+  "@nowPlayingIndicator": {
+    "description": "Section of the general settings that places the moving bars"
+  },
+  "nowPlayingIndicatorDescription": "Moving bars mark the song that's playing in Tracks, albums, playlists and search. Choose where they go.",
+  "@nowPlayingIndicatorDescription": {
+    "description": "Explanation of the now-playing indicator choices"
+  },
+  "nowPlayingOnCover": "On the cover",
+  "@nowPlayingOnCover": {
+    "description": "Option that draws the moving bars over the cover"
+  },
+  "nowPlayingInsteadOfLength": "Instead of the length",
+  "@nowPlayingInsteadOfLength": {
+    "description": "Option that draws the moving bars in place of the track length"
+  },
+  "bottomBarSection": "Bottom bar",
+  "@bottomBarSection": {
+    "description": "Section of the general settings with the navigation bar order"
+  },
+  "bottomBarHint": "Drag to change the order of the tabs (top = left).",
+  "@bottomBarHint": {
+    "description": "Explanation above the reorderable tab list"
+  },
+  "searchInBar": "Search in the bar",
+  "@searchInBar": {
+    "description": "Toggle that adds a search button to the bottom bar"
+  },
+  "searchInBarSubtitle": "A magnifier in the bottom bar, placed where you want it below: the search opens with the keyboard ready.",
+  "@searchInBarSubtitle": {
+    "description": "Explanation under the search-in-the-bar toggle"
+  },
+  "openAppOn": "Open Alloy on",
+  "@openAppOn": {
+    "description": "Section of the general settings that picks the startup destination"
+  },
+  "libraryStartTab": "In Library, the tab",
+  "@libraryStartTab": {
+    "description": "Choices of the library section shown when the app opens on Library"
+  },
+  "specialDays": "Special days",
+  "@specialDays": {
+    "description": "Toggle that themes Home and the bar on holidays"
+  },
+  "specialDaysSubtitle": "On Halloween, Christmas and other dates, Home and the bar take that day's colors.",
+  "@specialDaysSubtitle": {
+    "description": "Explanation under the special days toggle"
+  },
+  "activeTabPill": "Active tab pill",
+  "@activeTabPill": {
+    "description": "Section of the general settings that picks the active tab colors"
+  },
+  "activeTabPillIconColors": "Your icon's colors",
+  "@activeTabPillIconColors": {
+    "description": "Option that paints the active tab with the app icon gradient"
+  },
+  "activeTabPillAccent": "Accent",
+  "@activeTabPillAccent": {
+    "description": "Option that paints the active tab with the accent color"
+  },
   "appearanceSummary": "Accent color · {iconPack}",
   "@appearanceSummary": {
     "description": "Subtitle of the appearance row; names the active icon pack",
