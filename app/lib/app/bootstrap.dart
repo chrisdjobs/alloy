@@ -454,12 +454,14 @@ Future<void> bootstrap() async {
         // A first launch walks through the onboarding; once it is done the app
         // opens on Home. Restoring the last visited tab would land the user in
         // an arbitrary screen and make the back button leave the app from
-        // there instead of returning to Home first.
+        // there instead of returning to Home first. On a first install the
+        // onboarding already scans the device, so Home skips its rescan.
         routerProvider.overrideWithValue(
           createAppRouter(
             initialLocation: onboardingRepository.isCompleted
                 ? '/home'
                 : '/onboarding',
+            skipInitialScanOnHome: !onboardingRepository.isCompleted,
           ),
         ),
       ],
