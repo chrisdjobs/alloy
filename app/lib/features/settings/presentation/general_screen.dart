@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/general_appearance_sections.dart';
-import 'package:alloy/features/settings/presentation/widgets/pending_appearance.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/accent_palette.dart';
@@ -62,10 +61,12 @@ class GeneralScreen extends ConsumerWidget {
           ),
         ),
         SettingsSection(title: l10n.accentColor),
-        PendingToggleRow(
+        SettingsToggleRow(
           title: l10n.systemColors,
           subtitle: l10n.systemColorsSubtitle,
-          value: false,
+          value: settings.systemColorsEnabled,
+          onChanged: (enabled) =>
+              unawaited(notifier.setSystemColorsEnabled(enabled)),
         ),
         const SizedBox(height: AppSpacing.md),
         _AccentFromIconRow(
@@ -99,24 +100,49 @@ class GeneralScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        PendingToggleRow(
+        SettingsToggleRow(
           title: l10n.searchInBar,
           subtitle: l10n.searchInBarSubtitle,
-          value: false,
+          value: settings.searchInBarEnabled,
+          onChanged: (enabled) =>
+              unawaited(notifier.setSearchInBarEnabled(enabled)),
         ),
         const SizedBox(height: AppSpacing.sm),
         const NavOrderList(),
         SettingsSection(title: l10n.openAppOn),
         const StartTabChoices(),
         const SizedBox(height: AppSpacing.lg),
-        PendingToggleRow(
+        SettingsToggleRow(
           title: l10n.specialDays,
           subtitle: l10n.specialDaysSubtitle,
+          value: settings.specialDaysEnabled,
+          onChanged: (enabled) =>
+              unawaited(notifier.setSpecialDaysEnabled(enabled)),
         ),
-        PendingChoiceSection(
-          title: l10n.activeTabPill,
-          labels: [l10n.activeTabPillIconColors, l10n.activeTabPillAccent],
-          selected: const {0},
+        SettingsSection(title: l10n.activeTabPill),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              AppChoiceChip(
+                label: l10n.activeTabPillIconColors,
+                selected:
+                    settings.activeTabPillStyle == AppTabPillStyle.iconColors,
+                onTap: () => unawaited(
+                  notifier.setActiveTabPillStyle(AppTabPillStyle.iconColors),
+                ),
+              ),
+              AppChoiceChip(
+                label: l10n.activeTabPillAccent,
+                selected: settings.activeTabPillStyle == AppTabPillStyle.accent,
+                onTap: () => unawaited(
+                  notifier.setActiveTabPillStyle(AppTabPillStyle.accent),
+                ),
+              ),
+            ],
+          ),
         ),
         SettingsSection(title: l10n.iconsSection),
         Padding(
