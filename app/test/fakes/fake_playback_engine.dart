@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/player/domain/audio_output.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
@@ -324,6 +325,18 @@ final class FakePlaybackEngine implements PlaybackEngine {
 
   /// Curve received by the last [applyEqualizer] call.
   List<EqualizerGain> equalizerGains = const [];
+
+  @override
+  AudioOutputMode get audioOutputMode => AudioOutputMode.unsupported;
+
+  @override
+  Future<Result<List<AudioOutput>>> audioOutputs() async =>
+      const Ok<List<AudioOutput>>([]);
+
+  @override
+  Future<Result<void>> setAudioOutput(String outputId) async => const Err(
+    Failure.unknown(message: 'The fake engine does not choose outputs'),
+  );
 
   /// Emits [position] on [positionStream] without going through [seek].
   void emitPosition(Duration position) {

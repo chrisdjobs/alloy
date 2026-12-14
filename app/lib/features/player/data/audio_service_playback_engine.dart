@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:alloy/core/failure.dart';
+import 'package:alloy/core/platform/audio_route_channel.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
+import 'package:alloy/features/player/domain/audio_output.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
@@ -19,7 +21,13 @@ import 'package:rxdart/rxdart.dart';
 /// platform engines extend this class.
 base class AudioServicePlaybackEngine implements PlaybackEngine {
   /// Creates an engine around [handler].
-  new({required this.handler}) {
+  ///
+  /// [audioRoute] reads the outputs the host reports; hosts without that API
+  /// keep the unsupported default.
+  new({
+    required this.handler,
+    this.audioRoute = const UnsupportedAudioRouteChannel(),
+  }) {
     // The Android plugin rebuilds its effects from a snapshot of the moment the
     // platform player was activated, so a session that is rebuilt mid-queue
     // would quietly drop the curve. Pushing it again on every track change
@@ -32,6 +40,10 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
 
   /// Handler that owns the player and the media session.
   final AlloyAudioHandler handler;
+
+  /// Reads the audio outputs the host reports.
+  final AudioRouteChannel audioRoute;
+
   List<Track> _queue = const [];
 
   /// Whether the backend plays the shuffle order just_audio generates.
@@ -396,6 +408,47 @@ base class AudioServicePlaybackEngine implements PlaybackEngine {
   /// Android and Linux override it; a backend without equalizer support keeps
   /// this no-op, so the settings still save and load there.
   Future<void> applyStoredEqualizer() async {}
+
+  /// The host lists the connected outputs; the system still routes the sound.
+  @override
+  AudioOutputMode get audioOutputMode => audioRoute.available
+      ? AudioOutputMode.systemManaged
+      : AudioOutputMode.unsupported;
+
+  @override
+  Future<Result<List<AudioOutput>>> audioOutputs() async {
+    if (!audioRoute.available) return const Ok<List<AudioOutput>>([]);
+    final outputs = await audioRoute.outputs();
+    if (outputs == null) {
+      return const Err(
+        Failure.unknown(message: 'The host could not list the audio outputs'),
+      );
+    }
+    return Ok([
+      for (final output in outputs)
+        AudioOutput(
+          id: output.id,
+          name: output.name,
+          kind: _outputKind(output.type),
+          current: output.active,
+        ),
+    ]);
+  }
+
+  @override
+  Future<Result<void>> setAudioOutput(String outputId) async => const Err(
+    Failure.unknown(message: 'The system chooses the audio output here'),
+  );
+
+  static AudioOutputKind _outputKind(HostAudioOutputType type) {
+    return switch (type) {
+      HostAudioOutputType.speaker => AudioOutputKind.speaker,
+      HostAudioOutputType.headphones => AudioOutputKind.headphones,
+      HostAudioOutputType.bluetooth => AudioOutputKind.bluetooth,
+      HostAudioOutputType.usb => AudioOutputKind.usb,
+      HostAudioOutputType.other => AudioOutputKind.other,
+    };
+  }
 
   @override
   Future<void> dispose() async {

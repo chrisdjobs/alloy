@@ -1,5 +1,6 @@
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/player/domain/audio_output.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
@@ -91,6 +92,20 @@ abstract interface class PlaybackEngine {
     required bool enabled,
     required List<EqualizerGain> gains,
   });
+
+  /// How the backend exposes where the sound comes out.
+  AudioOutputMode get audioOutputMode;
+
+  /// Outputs available right now, with the current one flagged.
+  ///
+  /// Empty when the backend cannot list them.
+  Future<Result<List<AudioOutput>>> audioOutputs();
+
+  /// Sends the sound to the output with [outputId].
+  ///
+  /// Backends in [AudioOutputMode.systemManaged] or
+  /// [AudioOutputMode.unsupported] do not control the route and refuse.
+  Future<Result<void>> setAudioOutput(String outputId);
 
   /// Releases the platform player.
   Future<void> dispose();
