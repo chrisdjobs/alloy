@@ -375,6 +375,12 @@ abstract class AppLocalizations {
   /// **'Pill'**
   String get optionPill;
 
+  /// Option chip for a bar shape
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get optionBar;
+
   /// Background option that blurs the cover
   ///
   /// In en, this message translates to:
@@ -524,6 +530,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Progress bar'**
   String get playerProgressBar;
+
+  /// Progress bar option with the default Material style
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get playerProgressMaterial;
 
   /// Progress bar option with a thin line
   ///

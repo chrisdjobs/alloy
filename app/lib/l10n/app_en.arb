@@ -189,6 +189,10 @@
   "@optionPill": {
     "description": "Option chip for a pill shape"
   },
+  "optionBar": "Bar",
+  "@optionBar": {
+    "description": "Option chip for a bar shape"
+  },
   "optionBlurredCover": "Blurred cover",
   "@optionBlurredCover": {
     "description": "Background option that blurs the cover"
@@ -288,6 +292,10 @@
   "playerProgressBar": "Progress bar",
   "@playerProgressBar": {
     "description": "Label of the player progress bar options"
+  },
+  "playerProgressMaterial": "Material",
+  "@playerProgressMaterial": {
+    "description": "Progress bar option with the default Material style"
   },
   "playerProgressThin": "Thin",
   "@playerProgressThin": {

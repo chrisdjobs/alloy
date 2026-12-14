@@ -154,6 +154,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get optionPill => 'Píldora';
 
   @override
+  String get optionBar => 'Barra';
+
+  @override
   String get optionBlurredCover => 'Portada difuminada';
 
   @override
@@ -228,6 +231,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get playerProgressBar => 'Barra de progreso';
+
+  @override
+  String get playerProgressMaterial => 'Material';
 
   @override
   String get playerProgressThin => 'Fina';
