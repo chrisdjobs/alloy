@@ -11,6 +11,8 @@ const defaultExcludedFolderNames = <String>[
   'Audiobooks',
   'Download',
   'Downloads',
+  'Voice Recordings',
+  'Recordings',
 ];
 
 /// Lowercase names checked against every segment of a file path.
