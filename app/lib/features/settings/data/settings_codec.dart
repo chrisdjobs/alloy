@@ -28,9 +28,6 @@ abstract final class SettingsCodec {
   /// Row holding whether the bottom bar shows a search button.
   static const searchInBarEnabledKey = 'search_in_bar_enabled';
 
-  /// Row holding whether special days change Home and the bar colors.
-  static const specialDaysEnabledKey = 'special_days_enabled';
-
   /// Row holding the [AppTabPillStyle] name.
   static const activeTabPillStyleKey = 'active_tab_pill_style';
 
@@ -101,9 +98,6 @@ abstract final class SettingsCodec {
       searchInBarEnabled:
           _decodeBool(entries[searchInBarEnabledKey]) ??
           defaults.searchInBarEnabled,
-      specialDaysEnabled:
-          _decodeBool(entries[specialDaysEnabledKey]) ??
-          defaults.specialDaysEnabled,
       activeTabPillStyle:
           _decodeEnum(entries[activeTabPillStyleKey], AppTabPillStyle.values) ??
           defaults.activeTabPillStyle,
@@ -160,7 +154,6 @@ abstract final class SettingsCodec {
       iconPackKey: settings.iconPack.name,
       systemColorsEnabledKey: settings.systemColorsEnabled ? 'true' : 'false',
       searchInBarEnabledKey: settings.searchInBarEnabled ? 'true' : 'false',
-      specialDaysEnabledKey: settings.specialDaysEnabled ? 'true' : 'false',
       activeTabPillStyleKey: settings.activeTabPillStyle.name,
       navOrderKey: settings.navOrder.map((tab) => tab.name).join(','),
       startTabKey: settings.startTab.name,

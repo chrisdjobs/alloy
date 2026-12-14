@@ -136,13 +136,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get libraryStartTab => 'En Biblioteca, la pestaña';
 
   @override
-  String get specialDays => 'Días especiales';
-
-  @override
-  String get specialDaysSubtitle =>
-      'En Halloween, Navidad y otras fechas, Inicio y la barra toman los colores de ese día.';
-
-  @override
   String get activeTabPill => 'Píldora de la pestaña activa';
 
   @override

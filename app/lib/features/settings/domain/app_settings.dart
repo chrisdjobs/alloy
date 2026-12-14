@@ -80,9 +80,6 @@ abstract class AppSettings with _$AppSettings {
     /// Whether the bottom bar shows a search button.
     @Default(false) bool searchInBarEnabled,
 
-    /// Whether Home and the bar take seasonal colors on special days.
-    @Default(false) bool specialDaysEnabled,
-
     /// Colors of the active tab pill in the bottom bar.
     @Default(AppTabPillStyle.iconColors) AppTabPillStyle activeTabPillStyle,
 

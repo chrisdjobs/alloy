@@ -160,14 +160,6 @@
   "@libraryStartTab": {
     "description": "Choices of the library section shown when the app opens on Library"
   },
-  "specialDays": "Special days",
-  "@specialDays": {
-    "description": "Toggle that themes Home and the bar on holidays"
-  },
-  "specialDaysSubtitle": "On Halloween, Christmas and other dates, Home and the bar take that day's colors.",
-  "@specialDaysSubtitle": {
-    "description": "Explanation under the special days toggle"
-  },
   "activeTabPill": "Active tab pill",
   "@activeTabPill": {
     "description": "Section of the general settings that picks the active tab colors"

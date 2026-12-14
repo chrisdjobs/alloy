@@ -126,13 +126,6 @@ class GeneralScreen extends ConsumerWidget {
               : CrossFadeState.showFirst,
         ),
         const SizedBox(height: AppSpacing.lg),
-        SettingsToggleRow(
-          title: l10n.specialDays,
-          subtitle: l10n.specialDaysSubtitle,
-          value: settings.specialDaysEnabled,
-          onChanged: (enabled) =>
-              unawaited(notifier.setSpecialDaysEnabled(enabled)),
-        ),
         SettingsSection(title: l10n.activeTabPill),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),

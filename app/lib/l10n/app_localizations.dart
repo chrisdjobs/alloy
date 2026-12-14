@@ -339,18 +339,6 @@ abstract class AppLocalizations {
   /// **'In Library, the tab'**
   String get libraryStartTab;
 
-  /// Toggle that themes Home and the bar on holidays
-  ///
-  /// In en, this message translates to:
-  /// **'Special days'**
-  String get specialDays;
-
-  /// Explanation under the special days toggle
-  ///
-  /// In en, this message translates to:
-  /// **'On Halloween, Christmas and other dates, Home and the bar take that day\'s colors.'**
-  String get specialDaysSubtitle;
-
   /// Section of the general settings that picks the active tab colors
   ///
   /// In en, this message translates to:

@@ -82,11 +82,6 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(searchInBarEnabled: enabled));
   }
 
-  /// Whether Home and the bar take seasonal colors on special days.
-  Future<void> setSpecialDaysEnabled(bool enabled) {
-    return replace(state.copyWith(specialDaysEnabled: enabled));
-  }
-
   /// Picks the colors of the active tab pill.
   Future<void> setActiveTabPillStyle(AppTabPillStyle style) {
     return replace(state.copyWith(activeTabPillStyle: style));

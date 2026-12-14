@@ -136,13 +136,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryStartTab => 'In Library, the tab';
 
   @override
-  String get specialDays => 'Special days';
-
-  @override
-  String get specialDaysSubtitle =>
-      'On Halloween, Christmas and other dates, Home and the bar take that day\'s colors.';
-
-  @override
   String get activeTabPill => 'Active tab pill';
 
   @override
