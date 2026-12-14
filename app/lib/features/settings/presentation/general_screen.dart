@@ -90,12 +90,6 @@ class GeneralScreen extends ConsumerWidget {
             ],
           ),
         ),
-        PendingChoiceSection(
-          title: l10n.nowPlayingIndicator,
-          description: l10n.nowPlayingIndicatorDescription,
-          labels: [l10n.nowPlayingOnCover, l10n.nowPlayingInsteadOfLength],
-          selected: const {0},
-        ),
         SettingsSection(title: l10n.bottomBarSection),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
@@ -115,17 +109,6 @@ class GeneralScreen extends ConsumerWidget {
         SettingsSection(title: l10n.openAppOn),
         const StartTabChoices(),
         const SizedBox(height: AppSpacing.lg),
-        PendingChoiceSection(
-          description: l10n.libraryStartTab,
-          labels: [
-            l10n.libraryTracks,
-            l10n.libraryPlaylists,
-            l10n.libraryArtists,
-            l10n.libraryAlbums,
-          ],
-          selected: const {0},
-        ),
-        const SizedBox(height: AppSpacing.sm),
         PendingToggleRow(
           title: l10n.specialDays,
           subtitle: l10n.specialDaysSubtitle,

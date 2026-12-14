@@ -116,19 +116,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El acento sigue los colores del teléfono (los del fondo de pantalla, Android 12+).';
 
   @override
-  String get nowPlayingIndicator => 'Indicador de reproducción';
-
-  @override
-  String get nowPlayingIndicatorDescription =>
-      'Las barras en movimiento marcan la canción que suena en Pistas, álbumes, listas y búsqueda. Elige dónde van.';
-
-  @override
-  String get nowPlayingOnCover => 'Sobre la portada';
-
-  @override
-  String get nowPlayingInsteadOfLength => 'En lugar de la duración';
-
-  @override
   String get bottomBarSection => 'Barra inferior';
 
   @override
@@ -144,9 +131,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get openAppOn => 'Abrir Alloy en';
-
-  @override
-  String get libraryStartTab => 'En Biblioteca, la pestaña';
 
   @override
   String get specialDays => 'Días especiales';

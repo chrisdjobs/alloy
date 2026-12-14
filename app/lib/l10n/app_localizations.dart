@@ -303,30 +303,6 @@ abstract class AppLocalizations {
   /// **'The accent follows your phone\'s colors (your wallpaper\'s, Android 12+).'**
   String get systemColorsSubtitle;
 
-  /// Section of the general settings that places the moving bars
-  ///
-  /// In en, this message translates to:
-  /// **'Now-playing indicator'**
-  String get nowPlayingIndicator;
-
-  /// Explanation of the now-playing indicator choices
-  ///
-  /// In en, this message translates to:
-  /// **'Moving bars mark the song that\'s playing in Tracks, albums, playlists and search. Choose where they go.'**
-  String get nowPlayingIndicatorDescription;
-
-  /// Option that draws the moving bars over the cover
-  ///
-  /// In en, this message translates to:
-  /// **'On the cover'**
-  String get nowPlayingOnCover;
-
-  /// Option that draws the moving bars in place of the track length
-  ///
-  /// In en, this message translates to:
-  /// **'Instead of the length'**
-  String get nowPlayingInsteadOfLength;
-
   /// Section of the general settings with the navigation bar order
   ///
   /// In en, this message translates to:
@@ -356,12 +332,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Alloy on'**
   String get openAppOn;
-
-  /// Choices of the library section shown when the app opens on Library
-  ///
-  /// In en, this message translates to:
-  /// **'In Library, the tab'**
-  String get libraryStartTab;
 
   /// Toggle that themes Home and the bar on holidays
   ///

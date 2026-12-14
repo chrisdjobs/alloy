@@ -116,19 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The accent follows your phone\'s colors (your wallpaper\'s, Android 12+).';
 
   @override
-  String get nowPlayingIndicator => 'Now-playing indicator';
-
-  @override
-  String get nowPlayingIndicatorDescription =>
-      'Moving bars mark the song that\'s playing in Tracks, albums, playlists and search. Choose where they go.';
-
-  @override
-  String get nowPlayingOnCover => 'On the cover';
-
-  @override
-  String get nowPlayingInsteadOfLength => 'Instead of the length';
-
-  @override
   String get bottomBarSection => 'Bottom bar';
 
   @override
@@ -144,9 +131,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openAppOn => 'Open Alloy on';
-
-  @override
-  String get libraryStartTab => 'In Library, the tab';
 
   @override
   String get specialDays => 'Special days';

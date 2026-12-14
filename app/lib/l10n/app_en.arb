@@ -136,22 +136,6 @@
   "@systemColorsSubtitle": {
     "description": "Explanation under the system colors toggle"
   },
-  "nowPlayingIndicator": "Now-playing indicator",
-  "@nowPlayingIndicator": {
-    "description": "Section of the general settings that places the moving bars"
-  },
-  "nowPlayingIndicatorDescription": "Moving bars mark the song that's playing in Tracks, albums, playlists and search. Choose where they go.",
-  "@nowPlayingIndicatorDescription": {
-    "description": "Explanation of the now-playing indicator choices"
-  },
-  "nowPlayingOnCover": "On the cover",
-  "@nowPlayingOnCover": {
-    "description": "Option that draws the moving bars over the cover"
-  },
-  "nowPlayingInsteadOfLength": "Instead of the length",
-  "@nowPlayingInsteadOfLength": {
-    "description": "Option that draws the moving bars in place of the track length"
-  },
   "bottomBarSection": "Bottom bar",
   "@bottomBarSection": {
     "description": "Section of the general settings with the navigation bar order"
@@ -171,10 +155,6 @@
   "openAppOn": "Open Alloy on",
   "@openAppOn": {
     "description": "Section of the general settings that picks the startup destination"
-  },
-  "libraryStartTab": "In Library, the tab",
-  "@libraryStartTab": {
-    "description": "Choices of the library section shown when the app opens on Library"
   },
   "specialDays": "Special days",
   "@specialDays": {
