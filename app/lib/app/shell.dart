@@ -333,6 +333,12 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     final order = ref.watch(
       settingsProvider.select((settings) => settings.navOrder),
     );
+    final searchInBar = ref.watch(
+      settingsProvider.select((settings) => settings.searchInBarEnabled),
+    );
+    final pillStyle = ref.watch(
+      settingsProvider.select((settings) => settings.activeTabPillStyle),
+    );
     final current = AppTab.values[widget.navigationShell.currentIndex];
     final glow = ref.watch(activeGradientPresetProvider).glow;
     // Rebuild when the mini-player appears or disappears so the reserved space
@@ -376,6 +382,8 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
               order: order,
               current: current,
               glow: glow,
+              pillStyle: pillStyle,
+              searchInBar: searchInBar,
               trackId: trackId,
               isFavorite: trackId != null && favoriteIds.contains(trackId),
             ),
@@ -457,12 +465,14 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                             selected: false,
                             width: 180,
                             glow: glow,
+                            pillStyle: pillStyle,
                           ),
                           selectedIcon: _NavPill(
                             tab: tab,
                             selected: true,
                             width: 180,
                             glow: glow,
+                            pillStyle: pillStyle,
                           ),
                           label: Text(_labelOf(tab, context).toUpperCase()),
                         ),
@@ -489,6 +499,8 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     required List<AppTab> order,
     required AppTab current,
     required List<RadialGradient> glow,
+    required AppTabPillStyle pillStyle,
+    required bool searchInBar,
     required String? trackId,
     required bool isFavorite,
   }) {
@@ -528,11 +540,17 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
             tabs: order,
             current: current,
             onSelected: _select,
+            onSearch: _openSearch,
             glow: glow,
+            pillStyle: pillStyle,
+            searchEnabled: searchInBar,
           ),
       ],
     );
   }
+
+  /// Opens the library search, switching to its branch when another shows.
+  void _openSearch() => context.go('/library/search');
 
   /// Opens the add-to-playlist sheet for the loaded track.
   void _openAddToPlaylist() {
@@ -598,18 +616,33 @@ class _AlloyBottomBar extends StatelessWidget {
     required this.tabs,
     required this.current,
     required this.onSelected,
+    required this.onSearch,
     required this.glow,
+    required this.pillStyle,
+    required this.searchEnabled,
   });
 
   final List<AppTab> tabs;
   final AppTab current;
   final ValueChanged<AppTab> onSelected;
+
+  /// Opens the library search from the magnifier.
+  final VoidCallback onSearch;
   final List<RadialGradient> glow;
+  final AppTabPillStyle pillStyle;
+
+  /// Whether the magnifier takes a slot at the end of the bar.
+  final bool searchEnabled;
 
   @override
   Widget build(BuildContext context) {
     final icons = context.icons;
+    final l10n = AppLocalizations.of(context);
     final selectedIndex = tabs.indexOf(current);
+    final slots = tabs.length + (searchEnabled ? 1 : 0);
+    final selectedForeground = pillStyle == AppTabPillStyle.accent
+        ? AppColors.onAccent
+        : AppColors.textPrimary;
 
     return SafeArea(
       top: false,
@@ -617,7 +650,7 @@ class _AlloyBottomBar extends StatelessWidget {
         height: AppSizing.navBarHeight,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final slot = constraints.maxWidth / tabs.length;
+            final slot = constraints.maxWidth / slots;
             // Same height the label line takes, so the pill lines up with the
             // icons no matter how the slot is laid out.
             final labelHeight =
@@ -645,7 +678,14 @@ class _AlloyBottomBar extends StatelessWidget {
                   height: AppSizing.navPillHeight,
                   child: ClipRRect(
                     borderRadius: AppRadii.navPill,
-                    child: PresetGlow(layers: glow, fadeOut: false),
+                    child: AnimatedSwitcher(
+                      duration: AppDurations.navPill,
+                      child: _TabPillFill(
+                        key: ValueKey(pillStyle),
+                        glow: glow,
+                        style: pillStyle,
+                      ),
+                    ),
                   ),
                 ),
                 Row(
@@ -656,7 +696,18 @@ class _AlloyBottomBar extends StatelessWidget {
                           label: _labelOf(tab, context),
                           icon: _iconOf(tab, icons),
                           selected: tab == current,
+                          selectedForeground: selectedForeground,
                           onTap: () => onSelected(tab),
+                        ),
+                      ),
+                    if (searchEnabled)
+                      Expanded(
+                        child: _BottomTab(
+                          label: l10n.search,
+                          icon: icons.search,
+                          selected: false,
+                          selectedForeground: selectedForeground,
+                          onTap: onSearch,
                         ),
                       ),
                   ],
@@ -670,17 +721,37 @@ class _AlloyBottomBar extends StatelessWidget {
   }
 }
 
+/// Fill of the active tab pill in the bar and the sidebar.
+class _TabPillFill extends StatelessWidget {
+  const new({required this.glow, required this.style, super.key});
+
+  final List<RadialGradient> glow;
+  final AppTabPillStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    if (style == AppTabPillStyle.iconColors) {
+      return PresetGlow(layers: glow, fadeOut: false);
+    }
+    return ColoredBox(color: Theme.of(context).colorScheme.primary);
+  }
+}
+
 class _BottomTab extends StatefulWidget {
   const new({
     required this.label,
     required this.icon,
     required this.selected,
+    required this.selectedForeground,
     required this.onTap,
   });
 
   final String label;
   final IconData icon;
   final bool selected;
+
+  /// Color of the icon and label while the tab is the active one.
+  final Color selectedForeground;
   final VoidCallback onTap;
 
   @override
@@ -731,7 +802,7 @@ class _BottomTabState extends State<_BottomTab> {
                       size: AppSizing.navIcon,
                       color: Color.lerp(
                         AppColors.textSecondary,
-                        AppColors.textPrimary,
+                        widget.selectedForeground,
                         tint,
                       ),
                     ),
@@ -748,7 +819,7 @@ class _BottomTabState extends State<_BottomTab> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.label.copyWith(
-                  color: AppColors.textPrimary,
+                  color: widget.selectedForeground,
                 ),
               ),
             ),
@@ -764,19 +835,23 @@ class _NavPill extends StatelessWidget {
     required this.tab,
     required this.selected,
     required this.glow,
+    required this.pillStyle,
     this.width,
   });
 
   final AppTab tab;
   final bool selected;
   final List<RadialGradient> glow;
+  final AppTabPillStyle pillStyle;
   final double? width;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected
-        ? AppColors.textPrimary
-        : AppColors.textSecondary;
+    final foreground = switch ((selected, pillStyle)) {
+      (true, AppTabPillStyle.accent) => AppColors.onAccent,
+      (true, AppTabPillStyle.iconColors) => AppColors.textPrimary,
+      (false, _) => AppColors.textSecondary,
+    };
 
     return AnimatedContainer(
       duration: AppDurations.navPill,
@@ -788,7 +863,9 @@ class _NavPill extends StatelessWidget {
         fit: StackFit.passthrough,
         children: [
           if (selected)
-            Positioned.fill(child: PresetGlow(layers: glow, fadeOut: false)),
+            Positioned.fill(
+              child: _TabPillFill(glow: glow, style: pillStyle),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,

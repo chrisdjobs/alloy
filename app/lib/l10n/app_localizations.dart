@@ -324,7 +324,7 @@ abstract class AppLocalizations {
   /// Explanation under the search-in-the-bar toggle
   ///
   /// In en, this message translates to:
-  /// **'A magnifier in the bottom bar, placed where you want it below: the search opens with the keyboard ready.'**
+  /// **'A magnifier at the end of the bottom bar: the search opens with the keyboard ready.'**
   String get searchInBarSubtitle;
 
   /// Section of the general settings that picks the startup destination

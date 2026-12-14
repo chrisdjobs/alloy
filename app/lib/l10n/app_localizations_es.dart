@@ -127,7 +127,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchInBarSubtitle =>
-      'Una lupa en la barra inferior, en la posición que elijas: la búsqueda se abre con el teclado listo.';
+      'Una lupa al final de la barra inferior: la búsqueda se abre con el teclado listo.';
 
   @override
   String get openAppOn => 'Abrir Alloy en';

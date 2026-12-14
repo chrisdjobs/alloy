@@ -37,7 +37,7 @@
   "bottomBarSection": "Barra inferior",
   "bottomBarHint": "Arrastra para cambiar el orden de las pestañas (arriba = izquierda).",
   "searchInBar": "Búsqueda en la barra",
-  "searchInBarSubtitle": "Una lupa en la barra inferior, en la posición que elijas: la búsqueda se abre con el teclado listo.",
+  "searchInBarSubtitle": "Una lupa al final de la barra inferior: la búsqueda se abre con el teclado listo.",
   "openAppOn": "Abrir Alloy en",
   "libraryStartTab": "En Biblioteca, la pestaña",
   "specialDays": "Días especiales",

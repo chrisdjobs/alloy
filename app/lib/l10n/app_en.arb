@@ -148,7 +148,7 @@
   "@searchInBar": {
     "description": "Toggle that adds a search button to the bottom bar"
   },
-  "searchInBarSubtitle": "A magnifier in the bottom bar, placed where you want it below: the search opens with the keyboard ready.",
+  "searchInBarSubtitle": "A magnifier at the end of the bottom bar: the search opens with the keyboard ready.",
   "@searchInBarSubtitle": {
     "description": "Explanation under the search-in-the-bar toggle"
   },

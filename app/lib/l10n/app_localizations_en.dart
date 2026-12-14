@@ -127,7 +127,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchInBarSubtitle =>
-      'A magnifier in the bottom bar, placed where you want it below: the search opens with the keyboard ready.';
+      'A magnifier at the end of the bottom bar: the search opens with the keyboard ready.';
 
   @override
   String get openAppOn => 'Open Alloy on';
