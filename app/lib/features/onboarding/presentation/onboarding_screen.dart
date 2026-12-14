@@ -23,6 +23,8 @@ class OnboardingScreen extends ConsumerWidget {
     required this.tracks,
     required this.scanProgress,
     required this.settings,
+    required this.canScanDevice,
+    required this.onScanDevice,
     required this.onScanFolder,
     required this.onAccent,
     required this.onAccentFromIcon,
@@ -38,6 +40,12 @@ class OnboardingScreen extends ConsumerWidget {
 
   /// Current settings; feed the accent screen.
   final AppSettings settings;
+
+  /// Whether the platform indexes the whole device for audio.
+  final bool canScanDevice;
+
+  /// Scans every audio file of the device.
+  final Future<void> Function() onScanDevice;
 
   /// Opens the folder picker and scans the chosen folder.
   final VoidCallback onScanFolder;
@@ -82,6 +90,8 @@ class OnboardingScreen extends ConsumerWidget {
       OnboardingStep.music => MusicFolderScreen(
         tracks: tracks,
         scanProgress: scanProgress,
+        canScanDevice: canScanDevice,
+        onScanDevice: onScanDevice,
         onScanFolder: onScanFolder,
         onNext: notifier.next,
         onSkip: skip,
