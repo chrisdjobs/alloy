@@ -565,6 +565,54 @@
   "@audioTitle": {
     "description": "Settings screen with the playback and equalizer options"
   },
+  "audioOutputTitle": "Audio output",
+  "@audioOutputTitle": {
+    "description": "Title of the dialog and tooltip of the button that picks where the sound comes out"
+  },
+  "audioOutputSystemHint": "Android decides the route. This shows the output in use.",
+  "@audioOutputSystemHint": {
+    "description": "Note at the top of the audio output dialog when only the system can change the route"
+  },
+  "audioOutputSystemSettings": "Open sound settings",
+  "@audioOutputSystemSettings": {
+    "description": "Button of the audio output dialog that opens the system sound settings"
+  },
+  "audioOutputEmpty": "No outputs found. Connect a device and try again.",
+  "@audioOutputEmpty": {
+    "description": "Message of the audio output dialog when no output can be listed"
+  },
+  "audioOutputAutomatic": "System default",
+  "@audioOutputAutomatic": {
+    "description": "Audio output that follows whatever the system picks"
+  },
+  "audioOutputThisDevice": "This device",
+  "@audioOutputThisDevice": {
+    "description": "Audio output that is the device's own speaker"
+  },
+  "audioOutputHeadphones": "Headphones",
+  "@audioOutputHeadphones": {
+    "description": "Audio output that is wired headphones without a product name"
+  },
+  "audioOutputBluetooth": "Bluetooth",
+  "@audioOutputBluetooth": {
+    "description": "Audio output that is a Bluetooth device without a product name"
+  },
+  "audioOutputUsb": "USB",
+  "@audioOutputUsb": {
+    "description": "Audio output that is a USB device without a product name"
+  },
+  "audioOutputOther": "Other output",
+  "@audioOutputOther": {
+    "description": "Audio output of an unknown kind without a name"
+  },
+  "audioOutputFailed": "Could not change the audio output",
+  "@audioOutputFailed": {
+    "description": "Toast shown when switching the audio output fails"
+  },
+  "audioOutputSettingsFailed": "Could not open the sound settings",
+  "@audioOutputSettingsFailed": {
+    "description": "Toast shown when the system sound settings cannot open"
+  },
   "equalizerSection": "Equalizer",
   "@equalizerSection": {
     "description": "Audio settings section that leads to the equalizer"

@@ -759,6 +759,78 @@ abstract class AppLocalizations {
   /// **'Audio'**
   String get audioTitle;
 
+  /// Title of the dialog and tooltip of the button that picks where the sound comes out
+  ///
+  /// In en, this message translates to:
+  /// **'Audio output'**
+  String get audioOutputTitle;
+
+  /// Note at the top of the audio output dialog when only the system can change the route
+  ///
+  /// In en, this message translates to:
+  /// **'Android decides the route. This shows the output in use.'**
+  String get audioOutputSystemHint;
+
+  /// Button of the audio output dialog that opens the system sound settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open sound settings'**
+  String get audioOutputSystemSettings;
+
+  /// Message of the audio output dialog when no output can be listed
+  ///
+  /// In en, this message translates to:
+  /// **'No outputs found. Connect a device and try again.'**
+  String get audioOutputEmpty;
+
+  /// Audio output that follows whatever the system picks
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get audioOutputAutomatic;
+
+  /// Audio output that is the device's own speaker
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get audioOutputThisDevice;
+
+  /// Audio output that is wired headphones without a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get audioOutputHeadphones;
+
+  /// Audio output that is a Bluetooth device without a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get audioOutputBluetooth;
+
+  /// Audio output that is a USB device without a product name
+  ///
+  /// In en, this message translates to:
+  /// **'USB'**
+  String get audioOutputUsb;
+
+  /// Audio output of an unknown kind without a name
+  ///
+  /// In en, this message translates to:
+  /// **'Other output'**
+  String get audioOutputOther;
+
+  /// Toast shown when switching the audio output fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the audio output'**
+  String get audioOutputFailed;
+
+  /// Toast shown when the system sound settings cannot open
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the sound settings'**
+  String get audioOutputSettingsFailed;
+
   /// Audio settings section that leads to the equalizer
   ///
   /// In en, this message translates to:

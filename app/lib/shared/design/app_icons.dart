@@ -49,6 +49,7 @@ final class AppIconSet {
     required this.language,
     required this.privacy,
     required this.audio,
+    required this.speaker,
     required this.about,
     required this.licenses,
     required this.logs,
@@ -194,6 +195,9 @@ final class AppIconSet {
 
   /// Audio settings.
   final IconData audio;
+
+  /// Where the sound comes out.
+  final IconData speaker;
 
   /// About the app.
   final IconData about;
@@ -388,6 +392,9 @@ abstract final class AppIcons {
   /// Audio settings (Lucide).
   static const IconData audio = LucideIcons.headphones;
 
+  /// Audio output (Lucide).
+  static const IconData speaker = LucideIcons.speaker;
+
   /// About the app (Lucide).
   static const IconData about = LucideIcons.info;
 
@@ -494,6 +501,7 @@ abstract final class AppIcons {
     language: AppIcons.language,
     privacy: AppIcons.privacy,
     audio: AppIcons.audio,
+    speaker: AppIcons.speaker,
     about: AppIcons.about,
     licenses: AppIcons.licenses,
     logs: AppIcons.logs,
@@ -560,6 +568,7 @@ abstract final class AppIcons {
     language: Icons.translate_rounded,
     privacy: Icons.shield_outlined,
     audio: Icons.headset_rounded,
+    speaker: Icons.speaker_rounded,
     about: Icons.info_outline_rounded,
     licenses: Icons.description_outlined,
     logs: Icons.article_outlined,

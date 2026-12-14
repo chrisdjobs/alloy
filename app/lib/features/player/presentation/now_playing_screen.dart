@@ -5,10 +5,13 @@ import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/player/domain/audio_output.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
+import 'package:alloy/features/player/presentation/audio_output_providers.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/player/presentation/track_waveform_provider.dart';
+import 'package:alloy/features/player/presentation/widgets/audio_output_dialog.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_body.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_options_sheet.dart';
 import 'package:alloy/features/player/presentation/widgets/now_playing_actions.dart';
@@ -375,6 +378,9 @@ class _PanelContentState extends ConsumerState<_PanelContent>
 
     void close() => ref.read(playerPanelProvider).collapse();
     void openLyricsOptions() => unawaited(showLyricsOptionsSheet(context));
+    void openAudioOutput() => unawaited(showAudioOutputDialog(context));
+    final showsAudioOutput =
+        ref.watch(audioOutputModeProvider) != AudioOutputMode.unsupported;
 
     return Center(
       child: ConstrainedBox(
@@ -397,6 +403,7 @@ class _PanelContentState extends ConsumerState<_PanelContent>
                 child: _Header(
                   title: loadedTrack?.album ?? l10n.nowPlaying,
                   onClose: close,
+                  onAudioOutput: showsAudioOutput ? openAudioOutput : null,
                   onLyricsOptions: widget.showLyrics ? openLyricsOptions : null,
                 ),
               ),
@@ -699,10 +706,18 @@ class _Controls extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const new({required this.title, required this.onClose, this.onLyricsOptions});
+  const new({
+    required this.title,
+    required this.onClose,
+    this.onAudioOutput,
+    this.onLyricsOptions,
+  });
 
   final String title;
   final VoidCallback onClose;
+
+  /// Opens the audio output dialog; hidden while null.
+  final VoidCallback? onAudioOutput;
 
   /// Opens the lyrics options; hidden while null.
   final VoidCallback? onLyricsOptions;
@@ -710,7 +725,10 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final onAudioOutput = this.onAudioOutput;
     final onLyricsOptions = this.onLyricsOptions;
+    final balanced = onAudioOutput != null && onLyricsOptions != null;
+    final empty = onAudioOutput == null && onLyricsOptions == null;
 
     return Row(
       children: [
@@ -720,6 +738,9 @@ class _Header extends StatelessWidget {
           color: AppColors.textPrimary,
           icon: Icon(context.icons.collapse),
         ),
+        // The title stays centred when the right side carries two actions by
+        // giving the left side the same width.
+        if (balanced) const SizedBox(width: AppSizing.iconButton),
         Expanded(
           child: Text(
             title,
@@ -731,15 +752,21 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
-        if (onLyricsOptions == null)
-          const SizedBox(width: AppSizing.iconButton)
-        else
+        if (onAudioOutput != null)
+          IconButton(
+            onPressed: onAudioOutput,
+            tooltip: l10n.audioOutputTitle,
+            color: AppColors.textPrimary,
+            icon: Icon(context.icons.speaker),
+          ),
+        if (onLyricsOptions != null)
           IconButton(
             onPressed: onLyricsOptions,
             tooltip: l10n.lyricsOptions,
             color: AppColors.textPrimary,
             icon: Icon(context.icons.more),
           ),
+        if (empty) const SizedBox(width: AppSizing.iconButton),
       ],
     );
   }

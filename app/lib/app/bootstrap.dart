@@ -70,6 +70,7 @@ import 'package:alloy/features/player/data/linux_playback_engine.dart';
 import 'package:alloy/features/player/domain/media_session.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_restore.dart';
+import 'package:alloy/features/player/presentation/audio_output_providers.dart';
 import 'package:alloy/features/player/presentation/media_session_provider.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/player/presentation/track_waveform_provider.dart';
@@ -450,6 +451,7 @@ Future<void> bootstrap() async {
         ringtoneSetterProvider.overrideWithValue(ringtoneSetter),
         toastPresenterProvider.overrideWithValue(toastPresenter),
         nativeAudioChannelProvider.overrideWithValue(nativeAudioChannel),
+        audioRouteChannelProvider.overrideWithValue(audioRouteChannel),
         notificationPermissionProvider.overrideWithValue(
           notificationPermission,
         ),

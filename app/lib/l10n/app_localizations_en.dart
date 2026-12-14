@@ -444,6 +444,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioTitle => 'Audio';
 
   @override
+  String get audioOutputTitle => 'Audio output';
+
+  @override
+  String get audioOutputSystemHint =>
+      'Android decides the route. This shows the output in use.';
+
+  @override
+  String get audioOutputSystemSettings => 'Open sound settings';
+
+  @override
+  String get audioOutputEmpty =>
+      'No outputs found. Connect a device and try again.';
+
+  @override
+  String get audioOutputAutomatic => 'System default';
+
+  @override
+  String get audioOutputThisDevice => 'This device';
+
+  @override
+  String get audioOutputHeadphones => 'Headphones';
+
+  @override
+  String get audioOutputBluetooth => 'Bluetooth';
+
+  @override
+  String get audioOutputUsb => 'USB';
+
+  @override
+  String get audioOutputOther => 'Other output';
+
+  @override
+  String get audioOutputFailed => 'Could not change the audio output';
+
+  @override
+  String get audioOutputSettingsFailed => 'Could not open the sound settings';
+
+  @override
   String get equalizerSection => 'Equalizer';
 
   @override
