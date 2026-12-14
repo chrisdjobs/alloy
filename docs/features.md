@@ -17,6 +17,7 @@ characters. Update this table whenever a feature is added or changed.
 | playlists | Listas y favoritos | Playlists and favorites | Crea listas, añade pistas y guarda favoritos, con carátulas de collage. | Create playlists, add tracks and save favorites, with collage covers. | released | true |
 | share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y comparte o guarda la tarjeta como vídeo con el audio. | Pick a segment and its lyrics, then share or save the card as a video with the audio. | released | true |
 | equalizer | Ecualizador | Equalizer | Presets y control por banda. | Presets and per-band control. | released | true |
+| audio-output | Salida de audio | Audio output | Elige dónde suena la música: cambia de dispositivo en Linux y muestra la salida activa con acceso a los ajustes de sonido en Android. | Choose where music plays: switch the device on Linux and see the active output with a shortcut to the sound settings on Android. | released | false |
 | media-controls | Controles del sistema | OS media controls | Notificación en Android con favorito; MPRIS y teclas multimedia en Linux. | Android notification with a favorite toggle; MPRIS and media keys on Linux. | released | true |
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
 | offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
@@ -87,6 +88,10 @@ characters. Update this table whenever a feature is added or changed.
 - Playback speed and a sleep timer (end of track or custom time).
 - Playback session restore on startup.
 - Equalizer with presets and per-band control.
+- Audio output selector in the now-playing header and in Settings → Audio. On
+  Linux it lists the outputs mpv knows about and moves the sound between them;
+  on Android it shows the connected outputs, marks the one media is expected to
+  use and opens the system sound settings, since the system keeps the route.
 - Cover-derived gradient and accent on the now-playing screen.
 - OS media controls: Android notification/media session and Linux MPRIS/media
   keys. The notification's favorite button saves or removes the current track
@@ -132,7 +137,7 @@ characters. Update this table whenever a feature is added or changed.
   JSON file; import them on another device choosing the categories, with tracks
   matched in the new library and missing ones reported. Audio files are never
   included.
-- Audio: equalizer.
+- Audio: equalizer and audio output selector.
 - Privacy: no accounts, telemetry or tracking. The library and playback work
   offline; online lyrics (LRCLIB) and lyrics translation (Google Translate)
   are the only optional network features.

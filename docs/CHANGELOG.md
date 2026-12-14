@@ -6,6 +6,12 @@ file.
 
 ## Unreleased
 
+- The audio output can now be chosen from the now-playing header and from
+  Settings → Audio. On Linux the dialog lists the outputs mpv knows about and
+  moves the sound to the one tapped. On Android the list is read-only, because
+  the system keeps the media route: it shows the connected outputs, marks the
+  one media is expected to use and offers a shortcut to the system sound
+  settings. Elsewhere the row and the button stay hidden.
 - The device scan now runs on its own. On a first launch the onboarding scans
   the whole device instead of asking for a folder (desktop keeps the folder
   picker), and every later start rescans it from Home, with the progress shown
