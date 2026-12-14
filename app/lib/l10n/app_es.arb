@@ -346,7 +346,7 @@
   "onboardingNotificationsDenied": "Las notificaciones están apagadas. Puedes activarlas más tarde en los ajustes del sistema; la reproducción sigue funcionando sin ellas.",
   "onboardingNotificationsOpenSettings": "Abrir ajustes del sistema",
   "onboardingMusicTitle": "Tu biblioteca empieza aquí",
-  "onboardingMusicBody": "Alloy lee la carpeta que elijas. En Android también pedirá permiso para leer tus archivos de audio.",
+  "onboardingMusicBody": "Alloy construye tu biblioteca a partir de tus archivos de audio. En Android escanea todo el dispositivo y salta las carpetas que no son música, como WhatsApp y las grabaciones de voz; en otras plataformas, elige la carpeta con tu música.",
   "onboardingMusicChoose": "Elegir carpeta",
   "onboardingMusicScanning": "Buscando música…",
   "onboardingMusicReady": "{count, plural, =0{Sin pistas todavía} =1{1 pista lista} other{{count} pistas listas}}",

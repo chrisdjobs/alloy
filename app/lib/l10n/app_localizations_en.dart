@@ -1275,7 +1275,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingMusicBody =>
-      'Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.';
+      'Alloy builds your library from your audio files. On Android it scans the whole device, skipping folders that are not music, like WhatsApp and voice recordings; on other platforms, choose the folder with your music.';
 
   @override
   String get onboardingMusicChoose => 'Choose folder';

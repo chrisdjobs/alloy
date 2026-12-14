@@ -1276,7 +1276,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingMusicBody =>
-      'Alloy lee la carpeta que elijas. En Android también pedirá permiso para leer tus archivos de audio.';
+      'Alloy construye tu biblioteca a partir de tus archivos de audio. En Android escanea todo el dispositivo y salta las carpetas que no son música, como WhatsApp y las grabaciones de voz; en otras plataformas, elige la carpeta con tu música.';
 
   @override
   String get onboardingMusicChoose => 'Elegir carpeta';

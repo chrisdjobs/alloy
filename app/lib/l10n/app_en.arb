@@ -1653,7 +1653,7 @@
   "@onboardingMusicTitle": {
     "description": "Title of the music folder screen"
   },
-  "onboardingMusicBody": "Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.",
+  "onboardingMusicBody": "Alloy builds your library from your audio files. On Android it scans the whole device, skipping folders that are not music, like WhatsApp and voice recordings; on other platforms, choose the folder with your music.",
   "@onboardingMusicBody": {
     "description": "Explains how the library is built"
   },
@@ -1663,7 +1663,7 @@
   },
   "onboardingMusicScanning": "Looking for music…",
   "@onboardingMusicScanning": {
-    "description": "Shown while the chosen folder is scanned"
+    "description": "Shown while the music is scanned"
   },
   "onboardingMusicReady": "{count, plural, =0{No tracks yet} =1{1 track ready} other{{count} tracks ready}}",
   "@onboardingMusicReady": {

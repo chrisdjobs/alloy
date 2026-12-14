@@ -2178,7 +2178,7 @@ abstract class AppLocalizations {
   /// Explains how the library is built
   ///
   /// In en, this message translates to:
-  /// **'Alloy reads the folder you choose. On Android it will also ask for permission to read your audio files.'**
+  /// **'Alloy builds your library from your audio files. On Android it scans the whole device, skipping folders that are not music, like WhatsApp and voice recordings; on other platforms, choose the folder with your music.'**
   String get onboardingMusicBody;
 
   /// Opens the folder picker
@@ -2187,7 +2187,7 @@ abstract class AppLocalizations {
   /// **'Choose folder'**
   String get onboardingMusicChoose;
 
-  /// Shown while the chosen folder is scanned
+  /// Shown while the music is scanned
   ///
   /// In en, this message translates to:
   /// **'Looking for music…'**
