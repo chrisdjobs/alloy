@@ -733,7 +733,11 @@ class _TabPillFill extends StatelessWidget {
     if (style == AppTabPillStyle.iconColors) {
       return PresetGlow(layers: glow, fadeOut: false);
     }
-    return ColoredBox(color: Theme.of(context).colorScheme.primary);
+    // The switcher gives its children loose constraints, so the fill has to
+    // take the whole pill on its own instead of collapsing to zero.
+    return SizedBox.expand(
+      child: ColoredBox(color: Theme.of(context).colorScheme.primary),
+    );
   }
 }
 
