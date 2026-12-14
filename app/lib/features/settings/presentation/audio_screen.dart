@@ -18,13 +18,18 @@ import 'package:material_ui/material_ui.dart';
 /// them are kept in place so the page matches the design while they are built.
 class AudioScreen extends ConsumerWidget {
   /// Creates the audio settings screen.
-  const new({super.key});
+  const new({this.audioOutput, super.key});
+
+  /// Output row built by the app layer, or null where the host has no route
+  /// to show.
+  final AudioOutputOption? audioOutput;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final audioOutput = this.audioOutput;
 
     return SettingsSubScreen(
       title: l10n.audioTitle,
@@ -42,6 +47,13 @@ class AudioScreen extends ConsumerWidget {
           ),
           onTap: () => context.push('/settings/audio/equalizer'),
         ),
+        if (audioOutput != null)
+          SettingsRow(
+            icon: context.icons.speaker,
+            title: l10n.audioOutputTitle,
+            subtitle: audioOutput.subtitle,
+            onTap: audioOutput.onTap,
+          ),
         _RateSection(
           title: l10n.audioSpeedSection,
           description: l10n.audioSpeedHint,
@@ -75,6 +87,21 @@ class AudioScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Audio output row handed in by the app layer.
+///
+/// Settings imports only the player domain, never its presentation, so the
+/// app layer opens the output dialog and passes the row ready to render.
+final class AudioOutputOption {
+  /// Creates the row with its current [subtitle] and tap [onTap].
+  const new({required this.subtitle, required this.onTap});
+
+  /// Output in use, or the fallback while it is read.
+  final String subtitle;
+
+  /// Opens the output selector.
+  final VoidCallback onTap;
 }
 
 /// Speed or pitch: a section header with the value, a caption and a slider.

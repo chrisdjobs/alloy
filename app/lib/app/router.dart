@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/app/audio_output_settings.dart';
 import 'package:alloy/app/branch_fade.dart';
 import 'package:alloy/app/player_segment_preview.dart';
 import 'package:alloy/app/shell.dart';
@@ -464,8 +465,13 @@ GoRouter createAppRouter({
                   ),
                   GoRoute(
                     path: 'audio',
-                    builder: (context, state) =>
-                        panelScope(child: const AudioScreen()),
+                    builder: (context, state) => panelScope(
+                      child: Consumer(
+                        builder: (context, ref, _) => AudioScreen(
+                          audioOutput: audioOutputOptionFor(context, ref),
+                        ),
+                      ),
+                    ),
                     routes: [
                       GoRoute(
                         path: 'equalizer',

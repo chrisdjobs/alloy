@@ -34,6 +34,14 @@ class _AudioOutputDialogState extends ConsumerState<AudioOutputDialog> {
   /// Output being switched to while the engine answers.
   String? _pending;
 
+  @override
+  void initState() {
+    super.initState();
+    // A device may have been connected since the row was built, so every open
+    // asks the engine for the route it has now.
+    ref.invalidate(audioOutputsProvider);
+  }
+
   Future<void> _select(AudioOutput output) async {
     if (_pending != null || output.current) return;
     setState(() => _pending = output.id);
