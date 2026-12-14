@@ -6,8 +6,11 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -118,6 +121,20 @@ class MainActivity : AudioServiceActivity() {
                             result.success(null)
                         }
                     }
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_ROUTE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "listOutputs" -> {
+                        try {
+                            result.success(audioOutputs())
+                        } catch (error: Exception) {
+                            result.error("audio_route", error.message, null)
+                        }
+                    }
+                    "openSoundSettings" -> result.success(openSoundSettings())
                     else -> result.notImplemented()
                 }
             }
@@ -238,6 +255,92 @@ class MainActivity : AudioServiceActivity() {
             Intent(Settings.ACTION_SECURITY_SETTINGS)
         }
         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /**
+     * Outputs Android reports as connected, with the one media should use.
+     *
+     * There is no public API for the active media route, so the output with the
+     * highest routing priority is marked as active: Bluetooth and USB push the
+     * builtin speaker aside, and the speaker is the fallback.
+     */
+    private fun audioOutputs(): List<Map<String, Any>> {
+        val manager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val devices = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .filter { it.type != AudioDeviceInfo.TYPE_REMOTE_SUBMIX }
+        val active = devices.maxByOrNull { outputPriority(it.type) }
+        return devices.map { device ->
+            mapOf(
+                "id" to "${device.type}:${device.productName}",
+                "name" to outputName(device),
+                "type" to outputType(device.type),
+                "active" to (device === active),
+            )
+        }
+    }
+
+    /** Name of an output; empty when its kind is enough for the UI. */
+    private fun outputName(device: AudioDeviceInfo): String {
+        if (device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return ""
+        return device.productName.toString()
+    }
+
+    /** Routing priority of an output; the highest one carries the media. */
+    private fun outputPriority(type: Int): Int = when (type) {
+        AudioDeviceInfo.TYPE_BLE_HEADSET,
+        AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        AudioDeviceInfo.TYPE_BLE_BROADCAST -> 90
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> 80
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_DEVICE -> 70
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> 60
+        AudioDeviceInfo.TYPE_HDMI,
+        AudioDeviceInfo.TYPE_HDMI_ARC,
+        AudioDeviceInfo.TYPE_HDMI_EARC -> 50
+        AudioDeviceInfo.TYPE_DOCK -> 40
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> 10
+        else -> 0
+    }
+
+    /** Kind of device understood by the Dart side. */
+    private fun outputType(type: Int): String = when (type) {
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "headphones"
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        AudioDeviceInfo.TYPE_BLE_HEADSET,
+        AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        AudioDeviceInfo.TYPE_BLE_BROADCAST -> "bluetooth"
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_ACCESSORY -> "usb"
+        else -> "other"
+    }
+
+    /**
+     * Opens the system screen where the sound output is chosen.
+     *
+     * Android keeps the media route to itself, so the app hands the user to
+     * the screen that owns it. The Bluetooth list is the fallback when a device
+     * has no sound settings screen.
+     */
+    private fun openSoundSettings(): Boolean {
+        val actions = listOf(
+            Settings.ACTION_SOUND_SETTINGS,
+            Settings.ACTION_BLUETOOTH_SETTINGS,
+            Settings.ACTION_SETTINGS,
+        )
+        for (action in actions) {
+            try {
+                startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return true
+            } catch (error: ActivityNotFoundException) {
+                // Try the next system screen.
+            }
+        }
+        return false
     }
 
     /**
@@ -643,6 +746,7 @@ class MainActivity : AudioServiceActivity() {
         const val MEDIA_STORE_CHANNEL = "com.dynamjobs.alloy/media_store"
         const val RINGTONE_CHANNEL = "com.dynamjobs.alloy/ringtone"
         const val TOAST_CHANNEL = "com.dynamjobs.alloy/toast"
+        const val AUDIO_ROUTE_CHANNEL = "com.dynamjobs.alloy/audio_route"
         const val UPDATER_CHANNEL = "com.dynamjobs.alloy/updater"
         const val WAVEFORM_CHANNEL = "com.dynamjobs.alloy/waveform"
 
