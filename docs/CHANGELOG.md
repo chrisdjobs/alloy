@@ -4,6 +4,15 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- The device scan now runs on its own. On a first launch the onboarding scans
+  the whole device instead of asking for a folder (desktop keeps the folder
+  picker), and every later start rescans it from Home, with the progress shown
+  under the header, so new files appear without a manual scan. Folders that are
+  not music (WhatsApp, notifications, alarms, ringtones, podcasts, audiobooks,
+  downloads and voice recordings) are skipped by default.
+
 ## 0.3.4 - 2026-12-13
 
 - The waveform of a track now appears right away on device. The platform

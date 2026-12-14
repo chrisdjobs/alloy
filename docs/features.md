@@ -21,7 +21,7 @@ characters. Update this table whenever a feature is added or changed.
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
 | offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
 | theming | Personalización | Personalization | Color de acento, pack de iconos, degradados y tema oscuro. | Accent color, icon pack, gradients and a dark theme. | released | true |
-| local-library | Biblioteca local | Local library | Escanea tus carpetas y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans your folders and stores the catalog in SQLite, with covers and live progress. | released | false |
+| local-library | Biblioteca local | Local library | Escanea el dispositivo (o tus carpetas en escritorio) y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans the device (or your folders on desktop) and stores the catalog in SQLite, with covers and live progress. | released | false |
 | playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | false |
 | now-playing | Pantalla de reproducción | Now playing | Carátula, forma de onda real del audio, letras, cola y degradado y color de acento que salen de la portada. | Cover, real audio waveform, lyrics, queue, and gradient and accent derived from the artwork. | released | false |
 | mini-player | Mini-reproductor | Mini-player | Controla la música desde cualquier pantalla sin abrir el reproductor. | Control playback from any screen without opening the player. | released | false |
@@ -29,7 +29,7 @@ characters. Update this table whenever a feature is added or changed.
 | home | Inicio | Home | Recién añadido, mezclas generadas y estadísticas de escucha. | Recently added, generated mixes and listening statistics. | released | false |
 | discover | Descubrir | Discover | Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca y guardar favoritos. | A card deck with 30-second previews to rediscover your library and save favorites. | released | false |
 | sort-orders | Siete órdenes | Seven sort orders | Ordena por título, fecha, álbum, artista o duración. | Sort by title, date added, album, artist or duration. | released | false |
-| device-scan | Escaneo del dispositivo | Device scan | Escanea el almacenamiento del dispositivo y permite excluir carpetas. | Scans device storage and lets you exclude folders. | released | false |
+| device-scan | Escaneo automático | Automatic device scan | Escanea el dispositivo al abrir la app y salta carpetas que no son música, como WhatsApp o grabaciones de voz. | Scans the device when the app opens and skips non-music folders like WhatsApp or voice recordings. | released | false |
 | sleep-timer | Temporizador | Sleep timer | Pausa al final de la pista o tras un tiempo que elijas. | Stops at the end of the track or after a time you choose. | released | false |
 | track-editor | Editor de metadatos | Metadata editor | Edita una pista y su carátula, el nombre de un artista o los campos de un álbum. | Edits a track and its cover, an artist name or an album's fields. | released | false |
 | library-menus | Menús de biblioteca | Library menus | Opciones por pista, artista y álbum: reproducir, encolar, ocultar, fijar, editar o borrar. | Per-track, artist and album options: play, queue, hide, pin, edit or delete. | released | false |
@@ -43,12 +43,14 @@ characters. Update this table whenever a feature is added or changed.
 
 ## Library
 
-- Onboarding with folder selection, notification permission, accent color and
-  usage tips.
-- Local folder scanning on Android and Linux: reads tags, stores the catalog in
-  Drift (SQLite), extracts embedded covers into a disk cache and reports scan
-  progress.
-- Android device scan with excluded folders.
+- Onboarding with automatic device scan on Android (folder picker on
+  desktop), notification permission, accent color and usage tips.
+- Device scanning on Android at every app start and folder scanning on
+  desktop: reads tags, stores the catalog in Drift (SQLite), extracts embedded
+  covers into a disk cache and reports scan progress.
+- Device scan exclusions: WhatsApp, notifications, alarms, ringtones, podcasts,
+  audiobooks, downloads and voice recordings are skipped by default, and custom
+  folders can be added.
 - Tracks, albums and artists views; search across all three; seven track sort
   orders (title A/Z, newest/oldest, album, artist, duration).
 - Options menu on every track, artist and album: play, play next, queue, add to
