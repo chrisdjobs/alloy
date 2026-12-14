@@ -12,6 +12,7 @@ import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
+import 'package:alloy/core/platform/audio_route_channel.dart';
 import 'package:alloy/core/platform/dart_io_artwork_file_exporter.dart';
 import 'package:alloy/core/platform/dart_io_artwork_store.dart';
 import 'package:alloy/core/platform/dart_io_file_downloader.dart';
@@ -157,6 +158,11 @@ Future<void> bootstrap() async {
   final ringtoneSetter = platform.isAndroid
       ? const MethodChannelRingtoneSetter()
       : const UnsupportedRingtoneSetter();
+  // Android reports the connected outputs but keeps the routing to itself, so
+  // the selector there reads the route and opens the system sound settings.
+  final audioRouteChannel = platform.isAndroid
+      ? const MethodChannelAudioRouteChannel()
+      : const UnsupportedAudioRouteChannel();
   final toastPresenter = platform.isAndroid
       ? const MethodChannelToastPresenter()
       : const UnsupportedToastPresenter();
@@ -244,6 +250,7 @@ Future<void> bootstrap() async {
           resolveUri: source.resolveUri,
           artworkRepository: artworkRepository,
           artworkExporter: artworkExporter,
+          audioRoute: audioRouteChannel,
           favoriteControls: FavoriteControls(
             favoriteTrackIds: playlistRepository.favoriteTrackIdsStream(),
             toggleFavorite: playlistRepository.toggleFavorite,
@@ -258,6 +265,7 @@ Future<void> bootstrap() async {
     artworkRepository: artworkRepository,
     artworkExporter: artworkExporter,
     mediaSession: mediaSession,
+    audioRoute: audioRouteChannel,
     notificationGranted: notificationGranted,
   );
 
@@ -494,6 +502,7 @@ Future<PlaybackEngine> _createEngine(
   required ArtworkRepository artworkRepository,
   required ArtworkFileExporter artworkExporter,
   required MediaSession mediaSession,
+  required AudioRouteChannel audioRoute,
   required bool notificationGranted,
 }) async {
   try {
@@ -508,11 +517,13 @@ Future<PlaybackEngine> _createEngine(
                     resolveUri,
                     artworkRepository,
                     artworkExporter,
+                    audioRoute,
                   )
             : _sessionLessEngine(
                 resolveUri,
                 artworkRepository,
                 artworkExporter,
+                audioRoute,
               ),
       AppPlatform.linux => await LinuxPlaybackEngine.connect(
         resolveUri: resolveUri,
@@ -525,6 +536,7 @@ Future<PlaybackEngine> _createEngine(
         resolveUri,
         artworkRepository,
         artworkExporter,
+        audioRoute,
       ),
     };
   } on Exception catch (error, stackTrace) {
@@ -533,7 +545,12 @@ Future<PlaybackEngine> _createEngine(
       error: error,
       stackTrace: stackTrace,
     );
-    return _sessionLessEngine(resolveUri, artworkRepository, artworkExporter);
+    return _sessionLessEngine(
+      resolveUri,
+      artworkRepository,
+      artworkExporter,
+      audioRoute,
+    );
   }
 }
 
@@ -541,6 +558,7 @@ PlaybackEngine _sessionLessEngine(
   TrackUriResolver resolveUri,
   ArtworkRepository artworkRepository,
   ArtworkFileExporter artworkExporter,
+  AudioRouteChannel audioRoute,
 ) {
   return AudioServicePlaybackEngine(
     handler: AlloyAudioHandler(
@@ -548,6 +566,7 @@ PlaybackEngine _sessionLessEngine(
       artworkRepository: artworkRepository,
       artworkExporter: artworkExporter,
     ),
+    audioRoute: audioRoute,
   );
 }
 

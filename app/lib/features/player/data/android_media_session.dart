@@ -1,5 +1,6 @@
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
+import 'package:alloy/core/platform/audio_route_channel.dart';
 import 'package:alloy/features/player/data/android_playback_engine.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/domain/media_session.dart';
@@ -15,6 +16,7 @@ final class AndroidMediaSession implements MediaSession {
     required this.resolveUri,
     required this.artworkRepository,
     required this.artworkExporter,
+    required this.audioRoute,
     this.favoriteControls,
   });
 
@@ -26,6 +28,9 @@ final class AndroidMediaSession implements MediaSession {
 
   /// Writes covers to a file the system media session can read.
   final ArtworkFileExporter artworkExporter;
+
+  /// Reads the audio outputs the system reports.
+  final AudioRouteChannel audioRoute;
 
   /// Favorite wiring of the notification, when the library supports it.
   final FavoriteControls? favoriteControls;
@@ -43,6 +48,7 @@ final class AndroidMediaSession implements MediaSession {
       resolveUri: resolveUri,
       artworkRepository: artworkRepository,
       artworkExporter: artworkExporter,
+      audioRoute: audioRoute,
       favoriteControls: favoriteControls,
     );
     _started = true;

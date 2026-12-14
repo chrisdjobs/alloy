@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
+import 'package:alloy/core/platform/audio_route_channel.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
@@ -12,7 +13,7 @@ import 'package:just_audio/just_audio.dart';
 /// Android playback: just_audio behind audio_service's media session.
 final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
   /// Creates an engine around [handler] and the [equalizer] it owns.
-  new({required super.handler, required this.equalizer});
+  new({required super.handler, required this.equalizer, super.audioRoute});
 
   /// Equalizer attached to the player pipeline.
   final AndroidEqualizer equalizer;
@@ -22,6 +23,7 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
     required TrackUriResolver resolveUri,
     required ArtworkRepository artworkRepository,
     required ArtworkFileExporter artworkExporter,
+    required AudioRouteChannel audioRoute,
     FavoriteControls? favoriteControls,
   }) async {
     // One effect instance per player: just_audio refuses to share one.
@@ -44,7 +46,11 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
         androidNotificationOngoing: true,
       ),
     );
-    return AndroidPlaybackEngine(handler: handler, equalizer: equalizer);
+    return AndroidPlaybackEngine(
+      handler: handler,
+      equalizer: equalizer,
+      audioRoute: audioRoute,
+    );
   }
 
   /// Pushes the stored curve onto the device bands.

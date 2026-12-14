@@ -1,7 +1,10 @@
 import 'package:alloy/core/artwork/artwork_visual.dart';
+import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
+import 'package:alloy/core/result.dart';
 import 'package:alloy/features/player/data/audio_handler.dart';
 import 'package:alloy/features/player/data/audio_service_playback_engine.dart';
+import 'package:alloy/features/player/domain/audio_output.dart';
 import 'package:alloy/features/player/domain/equalizer_gain.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
@@ -21,6 +24,79 @@ final class LinuxPlaybackEngine extends AudioServicePlaybackEngine {
   /// sends, so the queue sheet cannot follow the order that plays on Linux.
   @override
   bool get supportsShuffleOrder => false;
+
+  /// mpv lists its outputs and moves the sound between them.
+  @override
+  AudioOutputMode get audioOutputMode => AudioOutputMode.selectable;
+
+  /// Lists the outputs mpv knows about and marks the one in use.
+  @override
+  Future<Result<List<AudioOutput>>> audioOutputs() async {
+    final platform = _nativePlayer;
+    if (platform == null) return const Ok<List<AudioOutput>>([]);
+    try {
+      await platform.waitForPlayerInitialization;
+      final current = platform.state.audioDevice.name;
+      return Ok([
+        for (final device in platform.state.audioDevices)
+          AudioOutput(
+            id: device.name,
+            name: device.description,
+            kind: device.name == _automaticDevice
+                ? AudioOutputKind.automatic
+                : AudioOutputKind.other,
+            current: device.name == current,
+          ),
+      ]);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.unknown(
+          message: 'Could not list the audio outputs',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  /// Moves the sound to the mpv output with [outputId].
+  @override
+  Future<Result<void>> setAudioOutput(String outputId) async {
+    final platform = _nativePlayer;
+    if (platform == null) {
+      return const Err(
+        Failure.unknown(message: 'The audio player is not ready'),
+      );
+    }
+    try {
+      // A device listed since the dialog opened comes back as a plain name;
+      // mpv resolves it the same way.
+      final device = platform.state.audioDevices.firstWhere(
+        (device) => device.name == outputId,
+        orElse: () => AudioDevice(outputId, ''),
+      );
+      await platform.setAudioDevice(device);
+      return const Ok<void>(null);
+    } on Exception catch (error, stackTrace) {
+      return Err(
+        Failure.unknown(
+          message: 'Could not switch the audio output',
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+  }
+
+  /// mpv's own entry that follows the system default.
+  static const _automaticDevice = 'auto';
+
+  /// mpv instance behind the just_audio player, when it exists.
+  NativePlayer? get _nativePlayer {
+    final player = JustAudioMediaKit.activePlayer?.player;
+    final platform = player?.platform;
+    return platform is NativePlayer ? platform : null;
+  }
 
   /// Starts the audio service and returns an engine driving it.
   ///
