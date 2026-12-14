@@ -47,8 +47,12 @@ import 'package:material_ui/material_ui.dart';
 /// Builds the app router with one branch per top-level destination.
 ///
 /// Branches follow `AppTab.values` order, so the shell can map a tab to its
-/// branch index.
-GoRouter createAppRouter({String initialLocation = '/library'}) {
+/// branch index. [skipInitialScanOnHome] is set on a first install, where the
+/// onboarding already scanned the device, so Home does not run the rescan.
+GoRouter createAppRouter({
+  String initialLocation = '/library',
+  bool skipInitialScanOnHome = false,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
@@ -62,6 +66,15 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
               tracks: ref.watch(libraryProvider),
               scanProgress: ref.watch(scanProgressProvider),
               settings: settings,
+              canScanDevice: ref
+                  .read(libraryRepositoryProvider)
+                  .supportsDeviceScan,
+              onScanDevice: () {
+                final excluded = ref.read(settingsProvider).excludedFolders;
+                return ref
+                    .read(libraryProvider.notifier)
+                    .scanDevice(excludedFolders: excluded);
+              },
               onScanFolder: () {
                 unawaited(ref.read(libraryProvider.notifier).scanFolder());
               },
@@ -125,6 +138,10 @@ GoRouter createAppRouter({String initialLocation = '/library'}) {
                     builder: (context, ref, _) => HomeScreen(
                       tracks: ref.watch(libraryProvider),
                       repository: ref.watch(libraryRepositoryProvider),
+                      skipInitialScan: skipInitialScanOnHome,
+                      excludedFolders: ref
+                          .read(settingsProvider)
+                          .excludedFolders,
                       onPlay: (tracks, index) {
                         unawaited(
                           ref
