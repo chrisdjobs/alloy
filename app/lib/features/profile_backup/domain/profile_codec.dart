@@ -202,6 +202,7 @@ abstract final class ProfileCodec {
       'activeTabPillStyle': settings.activeTabPillStyle.name,
       'navOrder': [for (final tab in settings.navOrder) tab.name],
       'startTab': settings.startTab.name,
+      'libraryStartTab': settings.libraryStartTab.name,
       'localeCode': ?settings.localeCode,
       'discoverPlayOnOpening': settings.discoverPlayOnOpening,
       'discoverBackToMusicOnLeaving': settings.discoverBackToMusicOnLeaving,
@@ -238,6 +239,9 @@ abstract final class ProfileCodec {
       navOrder: _navOrder(map['navOrder']) ?? defaults.navOrder,
       startTab:
           _enumByName(map['startTab'], AppTab.values) ?? defaults.startTab,
+      libraryStartTab:
+          _enumByName(map['libraryStartTab'], LibraryStartTab.values) ??
+          defaults.libraryStartTab,
       localeCode: _asText(map['localeCode']) ?? defaults.localeCode,
       discoverPlayOnOpening:
           _asBool(map['discoverPlayOnOpening']) ??

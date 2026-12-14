@@ -333,6 +333,12 @@ abstract class AppLocalizations {
   /// **'Open Alloy on'**
   String get openAppOn;
 
+  /// Choices of the library section shown when the app opens on Library
+  ///
+  /// In en, this message translates to:
+  /// **'In Library, the tab'**
+  String get libraryStartTab;
+
   /// Toggle that themes Home and the bar on holidays
   ///
   /// In en, this message translates to:

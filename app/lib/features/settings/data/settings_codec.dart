@@ -40,6 +40,9 @@ abstract final class SettingsCodec {
   /// Row holding the [AppTab] name the app opens on.
   static const startTabKey = 'start_tab';
 
+  /// Row holding the [LibraryStartTab] name Library opens on.
+  static const libraryStartTabKey = 'library_start_tab';
+
   /// Row holding the language override.
   static const localeKey = 'locale';
 
@@ -107,6 +110,9 @@ abstract final class SettingsCodec {
       navOrder: _decodeNavOrder(entries[navOrderKey]) ?? defaults.navOrder,
       startTab:
           _decodeEnum(entries[startTabKey], AppTab.values) ?? defaults.startTab,
+      libraryStartTab:
+          _decodeEnum(entries[libraryStartTabKey], LibraryStartTab.values) ??
+          defaults.libraryStartTab,
       localeCode: _decodeText(entries[localeKey]) ?? defaults.localeCode,
       discoverPlayOnOpening:
           _decodeBool(entries[discoverPlayOnOpeningKey]) ??
@@ -158,6 +164,7 @@ abstract final class SettingsCodec {
       activeTabPillStyleKey: settings.activeTabPillStyle.name,
       navOrderKey: settings.navOrder.map((tab) => tab.name).join(','),
       startTabKey: settings.startTab.name,
+      libraryStartTabKey: settings.libraryStartTab.name,
       if (locale != null && locale.isNotEmpty) localeKey: locale,
       discoverPlayOnOpeningKey: settings.discoverPlayOnOpening
           ? 'true'

@@ -133,6 +133,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openAppOn => 'Abrir Alloy en';
 
   @override
+  String get libraryStartTab => 'En Biblioteca, la pestaña';
+
+  @override
   String get specialDays => 'Días especiales';
 
   @override

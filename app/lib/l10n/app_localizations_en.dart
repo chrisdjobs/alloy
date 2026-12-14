@@ -133,6 +133,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openAppOn => 'Open Alloy on';
 
   @override
+  String get libraryStartTab => 'In Library, the tab';
+
+  @override
   String get specialDays => 'Special days';
 
   @override

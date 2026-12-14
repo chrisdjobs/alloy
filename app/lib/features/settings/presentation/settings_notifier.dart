@@ -62,6 +62,11 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(navOrder: order));
   }
 
+  /// Selects the library section the app opens on.
+  Future<void> setLibraryStartTab(LibraryStartTab tab) {
+    return replace(state.copyWith(libraryStartTab: tab));
+  }
+
   /// Switches between the icon packs.
   Future<void> setIconPack(AppIconPack pack) {
     return replace(state.copyWith(iconPack: pack));

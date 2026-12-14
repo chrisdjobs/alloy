@@ -156,6 +156,10 @@
   "@openAppOn": {
     "description": "Section of the general settings that picks the startup destination"
   },
+  "libraryStartTab": "In Library, the tab",
+  "@libraryStartTab": {
+    "description": "Choices of the library section shown when the app opens on Library"
+  },
   "specialDays": "Special days",
   "@specialDays": {
     "description": "Toggle that themes Home and the bar on holidays"

@@ -37,6 +37,21 @@ enum AppTabPillStyle {
   accent,
 }
 
+/// Section of the library the app shows by default.
+enum LibraryStartTab {
+  /// Every track.
+  tracks,
+
+  /// Playlists: favorites and the lists created by the listener.
+  playlists,
+
+  /// Artists.
+  artists,
+
+  /// Albums.
+  albums,
+}
+
 /// Visual and behavioural preferences owned by the user.
 ///
 /// Pure Dart on purpose: the settings feature stores and exposes them, while
@@ -77,6 +92,9 @@ abstract class AppSettings with _$AppSettings {
 
     /// Destination the app opens on.
     @Default(AppTab.home) AppTab startTab,
+
+    /// Section of the library shown when Library opens.
+    @Default(LibraryStartTab.tracks) LibraryStartTab libraryStartTab,
 
     /// Language override; null follows the system locale.
     String? localeCode,
