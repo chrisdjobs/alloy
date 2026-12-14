@@ -33,12 +33,16 @@ import 'package:alloy/features/settings/presentation/audio_screen.dart';
 import 'package:alloy/features/settings/presentation/equalizer_screen.dart';
 import 'package:alloy/features/settings/presentation/excluded_folders_screen.dart';
 import 'package:alloy/features/settings/presentation/general_screen.dart';
+import 'package:alloy/features/settings/presentation/home_appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
+import 'package:alloy/features/settings/presentation/mini_player_appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
 import 'package:alloy/features/settings/presentation/not_listened_screen.dart';
+import 'package:alloy/features/settings/presentation/player_appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
+import 'package:alloy/features/settings/presentation/widget_appearance_screen.dart';
 import 'package:alloy/features/share/presentation/share_screen.dart';
 import 'package:alloy/features/updater/presentation/update_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -396,6 +400,27 @@ GoRouter createAppRouter({
                         path: 'general',
                         builder: (context, state) =>
                             panelScope(child: const GeneralScreen()),
+                      ),
+                      GoRoute(
+                        path: 'player',
+                        builder: (context, state) =>
+                            panelScope(child: const PlayerAppearanceScreen()),
+                      ),
+                      GoRoute(
+                        path: 'mini-player',
+                        builder: (context, state) => panelScope(
+                          child: const MiniPlayerAppearanceScreen(),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'widget',
+                        builder: (context, state) =>
+                            panelScope(child: const WidgetAppearanceScreen()),
+                      ),
+                      GoRoute(
+                        path: 'home',
+                        builder: (context, state) =>
+                            panelScope(child: const HomeAppearanceScreen()),
                       ),
                     ],
                   ),
