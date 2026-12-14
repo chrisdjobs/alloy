@@ -46,6 +46,7 @@ final class AppIconSet {
     required this.forward,
     required this.check,
     required this.appearance,
+    required this.widget,
     required this.language,
     required this.privacy,
     required this.audio,
@@ -186,6 +187,9 @@ final class AppIconSet {
 
   /// Appearance settings.
   final IconData appearance;
+
+  /// Home-screen widget.
+  final IconData widget;
 
   /// Language settings.
   final IconData language;
@@ -383,6 +387,9 @@ abstract final class AppIcons {
   /// Appearance settings (Lucide).
   static const IconData appearance = LucideIcons.palette;
 
+  /// Home-screen widget (Lucide).
+  static const IconData widget = LucideIcons.grid2X2;
+
   /// Language settings (Lucide).
   static const IconData language = LucideIcons.languages;
 
@@ -498,6 +505,7 @@ abstract final class AppIcons {
     forward: AppIcons.forward,
     check: AppIcons.check,
     appearance: AppIcons.appearance,
+    widget: AppIcons.widget,
     language: AppIcons.language,
     privacy: AppIcons.privacy,
     audio: AppIcons.audio,
@@ -565,6 +573,7 @@ abstract final class AppIcons {
     forward: Icons.chevron_right_rounded,
     check: Icons.check_rounded,
     appearance: Icons.palette_outlined,
+    widget: Icons.widgets_outlined,
     language: Icons.translate_rounded,
     privacy: Icons.shield_outlined,
     audio: Icons.headset_rounded,
