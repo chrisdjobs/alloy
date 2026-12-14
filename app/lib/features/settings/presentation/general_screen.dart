@@ -111,34 +111,20 @@ class GeneralScreen extends ConsumerWidget {
         const NavOrderList(),
         SettingsSection(title: l10n.openAppOn),
         const StartTabChoices(),
-        if (settings.startTab == AppTab.library) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: Text(
-              l10n.libraryStartTab,
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
+        AnimatedCrossFade(
+          duration: AppDurations.rankingSwitch,
+          sizeCurve: Curves.easeOutCubic,
+          firstCurve: Curves.easeIn,
+          secondCurve: Curves.easeOut,
+          firstChild: const SizedBox(width: double.infinity),
+          secondChild: const Padding(
+            padding: EdgeInsets.only(top: AppSpacing.lg),
+            child: LibraryStartTabChoices(),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final tab in LibraryStartTab.values)
-                  AppChoiceChip(
-                    label: _libraryTabName(l10n, tab),
-                    selected: settings.libraryStartTab == tab,
-                    onTap: () => unawaited(notifier.setLibraryStartTab(tab)),
-                  ),
-              ],
-            ),
-          ),
-        ],
+          crossFadeState: settings.startTab == AppTab.library
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+        ),
         const SizedBox(height: AppSpacing.lg),
         SettingsToggleRow(
           title: l10n.specialDays,
@@ -197,16 +183,6 @@ class GeneralScreen extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// Localized name of [tab] in the library start tab choices.
-String _libraryTabName(AppLocalizations l10n, LibraryStartTab tab) {
-  return switch (tab) {
-    LibraryStartTab.tracks => l10n.libraryTracks,
-    LibraryStartTab.playlists => l10n.libraryPlaylists,
-    LibraryStartTab.artists => l10n.libraryArtists,
-    LibraryStartTab.albums => l10n.libraryAlbums,
-  };
 }
 
 /// Localized name of [preset] in the app icon picker.

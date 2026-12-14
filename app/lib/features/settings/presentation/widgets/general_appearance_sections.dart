@@ -147,6 +147,60 @@ class StartTabChoices extends ConsumerWidget {
   }
 }
 
+/// Chips that pick the library section shown when Alloy opens on Library.
+class LibraryStartTabChoices extends ConsumerWidget {
+  /// Creates the library start tab choices.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final libraryTab = ref.watch(
+      settingsProvider.select((settings) => settings.libraryStartTab),
+    );
+    final notifier = ref.read(settingsProvider.notifier);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Text(
+            l10n.libraryStartTab,
+            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final tab in LibraryStartTab.values)
+                AppChoiceChip(
+                  label: _libraryTabName(l10n, tab),
+                  selected: libraryTab == tab,
+                  onTap: () => unawaited(notifier.setLibraryStartTab(tab)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Localized name of [tab] in the library start tab choices.
+String _libraryTabName(AppLocalizations l10n, LibraryStartTab tab) {
+  return switch (tab) {
+    LibraryStartTab.tracks => l10n.libraryTracks,
+    LibraryStartTab.playlists => l10n.libraryPlaylists,
+    LibraryStartTab.artists => l10n.libraryArtists,
+    LibraryStartTab.albums => l10n.libraryAlbums,
+  };
+}
+
 /// Localized name of [tab] in the bottom bar.
 String _tabName(AppLocalizations l10n, AppTab tab) {
   return switch (tab) {
