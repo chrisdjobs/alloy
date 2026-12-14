@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alloy/features/home/domain/home_sections.dart';
 import 'package:alloy/features/home/presentation/home_callbacks.dart';
 import 'package:alloy/features/home/presentation/home_play_history.dart';
@@ -8,8 +10,10 @@ import 'package:alloy/features/home/presentation/widgets/mix_carousel.dart';
 import 'package:alloy/features/home/presentation/widgets/most_played_list.dart';
 import 'package:alloy/features/home/presentation/widgets/statistics_card.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
+import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/no_tracks_state.dart';
@@ -26,6 +30,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   const new({
     required this.tracks,
     required this.repository,
+    required this.skipInitialScan,
+    required this.excludedFolders,
     required this.onPlay,
     required this.onShuffleAll,
     required this.onOpenFavorites,
@@ -41,6 +47,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 
   /// Source of the play history behind the mixes and statistics.
   final LibraryRepository repository;
+
+  /// Whether the device rescan at app start must be skipped.
+  ///
+  /// It is set on a first install, where the onboarding already ran the scan.
+  final bool skipInitialScan;
+
+  /// Folders the device rescan skips, on top of the built-in ones.
+  final List<String> excludedFolders;
 
   /// Opens a track from a carousel.
   final PlayTracksCallback onPlay;
@@ -75,6 +89,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// screen stops the ranking and the chart from collapsing while they load.
   HomePeriod _shownPeriod = HomePeriod.week;
   HomePlayHistory _history = HomePlayHistory.empty;
+
+  @override
+  void initState() {
+    super.initState();
+    // Rescan the device once per app start, so new files show up without a
+    // manual scan; the banner below reports its progress.
+    if (!widget.skipInitialScan && widget.repository.supportsDeviceScan) {
+      unawaited(
+        widget.repository.scanDevice(excludedFolders: widget.excludedFolders),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +157,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onTap: widget.onOpenTopPlayed,
                   ),
                 ],
+        ),
+        StreamBuilder<ScanProgress>(
+          stream: widget.repository.scanProgress,
+          builder: (context, snapshot) {
+            final progress = snapshot.data;
+            if (progress == null || progress.isComplete) {
+              return const SizedBox.shrink();
+            }
+            return _DeviceScanBanner(progress: progress);
+          },
         ),
         ...switch (widget.tracks) {
           AsyncValue(hasError: true) => [
@@ -190,6 +226,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         },
       ],
+    );
+  }
+}
+
+/// Progress of the device rescan that runs when the app starts.
+///
+/// It sits under the header while the scan runs and disappears once the last
+/// event reports completion.
+class _DeviceScanBanner extends StatelessWidget {
+  const new({required this.progress});
+
+  final ScanProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.sm,
+        AppSpacing.page,
+        0,
+      ),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: AppSizing.inlineProgress,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              l10n.scanDeviceProgress(progress.filesRead, progress.filesFound),
+              style: AppTextStyles.body.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
