@@ -113,7 +113,7 @@
   "audioOutputTitle": "Salida de audio",
   "audioOutputSystemHint": "Android decide la ruta. Esto muestra la salida en uso.",
   "audioOutputSystemSettings": "Abrir ajustes de sonido",
-  "audioOutputEmpty": "No se encontraron salidas. Conecta un dispositivo e inténtalo de nuevo.",
+  "audioOutputEmpty": "No hay salidas de audio disponibles.",
   "audioOutputAutomatic": "Predeterminada del sistema",
   "audioOutputThisDevice": "Este dispositivo",
   "audioOutputHeadphones": "Auriculares",

@@ -454,8 +454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioOutputSystemSettings => 'Open sound settings';
 
   @override
-  String get audioOutputEmpty =>
-      'No outputs found. Connect a device and try again.';
+  String get audioOutputEmpty => 'No audio outputs available.';
 
   @override
   String get audioOutputAutomatic => 'System default';

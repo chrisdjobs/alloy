@@ -36,16 +36,22 @@ final class LinuxPlaybackEngine extends AudioServicePlaybackEngine {
     if (platform == null) return const Ok<List<AudioOutput>>([]);
     try {
       await platform.waitForPlayerInitialization;
+      final devices = platform.state.audioDevices;
+      // mpv reports the resolved device; when it is not in the list (or the
+      // list is not there yet) the automatic entry is the one in use.
       final current = platform.state.audioDevice.name;
+      final listed = devices.any((device) => device.name == current);
       return Ok([
-        for (final device in platform.state.audioDevices)
+        for (final device in devices)
           AudioOutput(
             id: device.name,
             name: device.description,
             kind: device.name == _automaticDevice
                 ? AudioOutputKind.automatic
                 : AudioOutputKind.other,
-            current: device.name == current,
+            current: listed
+                ? device.name == current
+                : device.name == _automaticDevice,
           ),
       ]);
     } on Exception catch (error, stackTrace) {

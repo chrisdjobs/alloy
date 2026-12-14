@@ -780,7 +780,7 @@ abstract class AppLocalizations {
   /// Message of the audio output dialog when no output can be listed
   ///
   /// In en, this message translates to:
-  /// **'No outputs found. Connect a device and try again.'**
+  /// **'No audio outputs available.'**
   String get audioOutputEmpty;
 
   /// Audio output that follows whatever the system picks

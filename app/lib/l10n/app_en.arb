@@ -577,7 +577,7 @@
   "@audioOutputSystemSettings": {
     "description": "Button of the audio output dialog that opens the system sound settings"
   },
-  "audioOutputEmpty": "No outputs found. Connect a device and try again.",
+  "audioOutputEmpty": "No audio outputs available.",
   "@audioOutputEmpty": {
     "description": "Message of the audio output dialog when no output can be listed"
   },
