@@ -120,6 +120,296 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iconPackMaterial => 'Material';
 
   @override
+  String get playerTitle => 'Player';
+
+  @override
+  String get miniPlayerTitle => 'Mini player';
+
+  @override
+  String get widgetTitle => 'Widget';
+
+  @override
+  String get appearancePendingHint =>
+      'These options are designed, but they are not wired to the app yet.';
+
+  @override
+  String get optionNone => 'None';
+
+  @override
+  String get optionSmall => 'Small';
+
+  @override
+  String get optionMedium => 'Medium';
+
+  @override
+  String get optionLarge => 'Large';
+
+  @override
+  String get optionCircle => 'Circle';
+
+  @override
+  String get optionRounded => 'Rounded';
+
+  @override
+  String get optionPill => 'Pill';
+
+  @override
+  String get optionBlurredCover => 'Blurred cover';
+
+  @override
+  String get optionCoverColor => 'Cover color';
+
+  @override
+  String get optionSolid => 'Solid';
+
+  @override
+  String get optionDark => 'Dark';
+
+  @override
+  String get optionOff => 'Off';
+
+  @override
+  String get shapeSection => 'Shape';
+
+  @override
+  String get backgroundSection => 'Background';
+
+  @override
+  String get playButtonSection => 'Play button';
+
+  @override
+  String get coverSection => 'Cover';
+
+  @override
+  String get playPause => 'Play/pause';
+
+  @override
+  String get previousNext => 'Previous and next';
+
+  @override
+  String get playerBackgroundSection => 'Player background';
+
+  @override
+  String get playerTintWithCover => 'Tint with the cover';
+
+  @override
+  String get playerTintWithCoverSubtitle =>
+      'Player accent and colors taken from the album art';
+
+  @override
+  String get playerBackgroundGradient => 'Cover gradient';
+
+  @override
+  String get playerBackgroundBlack => 'Black';
+
+  @override
+  String get playerMotion => 'Motion';
+
+  @override
+  String get playerMotionStill => 'Still';
+
+  @override
+  String get playerMotionSlow => 'Slow';
+
+  @override
+  String get playerMotionNormal => 'Normal';
+
+  @override
+  String get playerMotionFast => 'Fast';
+
+  @override
+  String get playerBlur => 'Blur';
+
+  @override
+  String get playerDarken => 'Darken';
+
+  @override
+  String get playerControlsSection => 'Controls';
+
+  @override
+  String get playerProgressBar => 'Progress bar';
+
+  @override
+  String get playerProgressThin => 'Thin';
+
+  @override
+  String get playerProgressWave => 'Wave';
+
+  @override
+  String get playerProgressSongWaveform => 'Song waveform';
+
+  @override
+  String get playerHandle => 'Handle';
+
+  @override
+  String get playerPlayOutline => 'Outline';
+
+  @override
+  String get playerPlayIconOnly => 'Icon only';
+
+  @override
+  String get playerSize => 'Size';
+
+  @override
+  String get playerHold => 'Hold previous / next';
+
+  @override
+  String get playerHoldDescription =>
+      'Holding them in the player rewinds or forwards by this much.';
+
+  @override
+  String get playerInfoSection => 'Info';
+
+  @override
+  String get playerTechnicalLine => 'Technical line';
+
+  @override
+  String get playerTechnicalLineDescription =>
+      'What shows under the player seek bar. The speed shows whenever it is not 1x.';
+
+  @override
+  String get playerTechnicalKhz => 'kHz';
+
+  @override
+  String get playerTechnicalKbps => 'kbps';
+
+  @override
+  String get playerTechnicalFormat => 'Format';
+
+  @override
+  String get playerTechnicalPosition => 'Position (n/N)';
+
+  @override
+  String get playerVolumeBar => 'Volume bar';
+
+  @override
+  String get playerVolumeBarDescription =>
+      'Moves the phone\'s volume, the same as the side buttons.';
+
+  @override
+  String get playerVolumeBelow => 'Below';
+
+  @override
+  String get playerVolumeBesideCover => 'Beside the cover';
+
+  @override
+  String get playerVolumeButton => 'Button';
+
+  @override
+  String get playerMeterOverCover => 'Meter over the cover';
+
+  @override
+  String get playerMeterDescription =>
+      'Live spectrum, peak meters or loudness drawn on the cover in the player. The button on the cover switches between them.';
+
+  @override
+  String get playerMeterSpectrum => 'Spectrum';
+
+  @override
+  String get playerMeterPeaks => 'Peaks';
+
+  @override
+  String get playerMeterLoudness => 'Loudness';
+
+  @override
+  String get playerLyricsButtonOpens => 'The Lyrics button opens';
+
+  @override
+  String get playerLyricsInPlayer => 'In the player';
+
+  @override
+  String get playerLyricsFullScreen => 'Full screen';
+
+  @override
+  String get playerLyricsTextSize => 'Text size';
+
+  @override
+  String get miniPlayerSecondLine => 'Mini player second line';
+
+  @override
+  String get miniPlayerShapeFloatingCard => 'Floating card';
+
+  @override
+  String get miniPlayerProgress => 'Progress';
+
+  @override
+  String get miniPlayerProgressLine => 'Line';
+
+  @override
+  String get miniPlayerProgressRing => 'Ring on the cover';
+
+  @override
+  String get miniPlayerButtons => 'Buttons';
+
+  @override
+  String get miniPlayerButtonsDescription => 'Up to two, on the right.';
+
+  @override
+  String get miniPlayerCoverSpinning => 'Spinning circle';
+
+  @override
+  String get miniPlayerQuickActions => 'Quick actions';
+
+  @override
+  String get miniPlayerQuickActionsDescription =>
+      'Long press the mini player. Tap a slot, then choose its action; the right one is nearest your thumb.';
+
+  @override
+  String get widgetShapeSquare => 'Square';
+
+  @override
+  String get widgetShapeCoverEdge => 'Cover at the edge';
+
+  @override
+  String get widgetBackgroundTranslucent => 'Translucent';
+
+  @override
+  String get widgetPlayWhite => 'White';
+
+  @override
+  String get widgetPlayAccent => 'Accent';
+
+  @override
+  String get widgetCoverDescription => 'The song\'s cover in the widget';
+
+  @override
+  String get widgetPreviousNextDescription =>
+      'The previous and next buttons next to play';
+
+  @override
+  String get widgetTime => 'Time';
+
+  @override
+  String get widgetTimeDescription =>
+      'Elapsed and total time, ticking while it plays';
+
+  @override
+  String get widgetPendingHint =>
+      'The Android home-screen widget is not built yet.';
+
+  @override
+  String get homeHeaderSection => 'Header';
+
+  @override
+  String get homeHeaderTitle => 'Title';
+
+  @override
+  String get homeHeaderLogo => 'Logo';
+
+  @override
+  String get homeHeaderIconGlow => 'Your icon\'s glow';
+
+  @override
+  String get homeSectionsHint =>
+      'Drag to change the order; switch off what you don\'t want to see.';
+
+  @override
+  String get homeSectionQuickAccess => 'Quick access';
+
+  @override
+  String get homeSectionRecentlyPlayed => 'Recently played';
+
+  @override
   String get languageTitle => 'Language';
 
   @override

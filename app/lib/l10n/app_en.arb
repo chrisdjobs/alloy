@@ -145,6 +145,378 @@
   "@iconPackMaterial": {
     "description": "Name of the Material icon pack"
   },
+  "playerTitle": "Player",
+  "@playerTitle": {
+    "description": "Appearance section with the look of the full player"
+  },
+  "miniPlayerTitle": "Mini player",
+  "@miniPlayerTitle": {
+    "description": "Appearance section with the look of the mini-player"
+  },
+  "widgetTitle": "Widget",
+  "@widgetTitle": {
+    "description": "Appearance section with the Android home-screen widget options"
+  },
+  "appearancePendingHint": "These options are designed, but they are not wired to the app yet.",
+  "@appearancePendingHint": {
+    "description": "Note at the top of an appearance page whose controls are not connected yet"
+  },
+  "optionNone": "None",
+  "@optionNone": {
+    "description": "Option chip that turns a feature off"
+  },
+  "optionSmall": "Small",
+  "@optionSmall": {
+    "description": "Option chip for the smallest size"
+  },
+  "optionMedium": "Medium",
+  "@optionMedium": {
+    "description": "Option chip for the middle size"
+  },
+  "optionLarge": "Large",
+  "@optionLarge": {
+    "description": "Option chip for the largest size"
+  },
+  "optionCircle": "Circle",
+  "@optionCircle": {
+    "description": "Option chip for a round shape"
+  },
+  "optionRounded": "Rounded",
+  "@optionRounded": {
+    "description": "Option chip for a rounded-square shape"
+  },
+  "optionPill": "Pill",
+  "@optionPill": {
+    "description": "Option chip for a pill shape"
+  },
+  "optionBlurredCover": "Blurred cover",
+  "@optionBlurredCover": {
+    "description": "Background option that blurs the cover"
+  },
+  "optionCoverColor": "Cover color",
+  "@optionCoverColor": {
+    "description": "Background option that takes the cover's color"
+  },
+  "optionSolid": "Solid",
+  "@optionSolid": {
+    "description": "Background option that paints a solid color"
+  },
+  "optionDark": "Dark",
+  "@optionDark": {
+    "description": "Background option that paints a dark shade"
+  },
+  "optionOff": "Off",
+  "@optionOff": {
+    "description": "Option chip that disables a feature"
+  },
+  "shapeSection": "Shape",
+  "@shapeSection": {
+    "description": "Section header with the shape options of a widget or mini-player"
+  },
+  "backgroundSection": "Background",
+  "@backgroundSection": {
+    "description": "Section header with the background options"
+  },
+  "playButtonSection": "Play button",
+  "@playButtonSection": {
+    "description": "Section header with the style of the play button"
+  },
+  "coverSection": "Cover",
+  "@coverSection": {
+    "description": "Section header with the cover options"
+  },
+  "playPause": "Play/pause",
+  "@playPause": {
+    "description": "Mini-player button that toggles playback"
+  },
+  "previousNext": "Previous and next",
+  "@previousNext": {
+    "description": "Section header with the size of the previous and next buttons"
+  },
+  "playerBackgroundSection": "Player background",
+  "@playerBackgroundSection": {
+    "description": "Section of the player appearance with the background options"
+  },
+  "playerTintWithCover": "Tint with the cover",
+  "@playerTintWithCover": {
+    "description": "Toggle that takes the player colors from the album art"
+  },
+  "playerTintWithCoverSubtitle": "Player accent and colors taken from the album art",
+  "@playerTintWithCoverSubtitle": {
+    "description": "Explanation under the tint-with-the-cover toggle"
+  },
+  "playerBackgroundGradient": "Cover gradient",
+  "@playerBackgroundGradient": {
+    "description": "Player background option that fades the cover's color"
+  },
+  "playerBackgroundBlack": "Black",
+  "@playerBackgroundBlack": {
+    "description": "Player background option that paints black"
+  },
+  "playerMotion": "Motion",
+  "@playerMotion": {
+    "description": "Label of the player background motion options"
+  },
+  "playerMotionStill": "Still",
+  "@playerMotionStill": {
+    "description": "Motion option that keeps the background still"
+  },
+  "playerMotionSlow": "Slow",
+  "@playerMotionSlow": {
+    "description": "Motion option with a slow background animation"
+  },
+  "playerMotionNormal": "Normal",
+  "@playerMotionNormal": {
+    "description": "Motion option with the default background animation"
+  },
+  "playerMotionFast": "Fast",
+  "@playerMotionFast": {
+    "description": "Motion option with a fast background animation"
+  },
+  "playerBlur": "Blur",
+  "@playerBlur": {
+    "description": "Slider label for the blur amount of the player background"
+  },
+  "playerDarken": "Darken",
+  "@playerDarken": {
+    "description": "Slider label for how much the player background is darkened"
+  },
+  "playerControlsSection": "Controls",
+  "@playerControlsSection": {
+    "description": "Section of the player appearance with the controls options"
+  },
+  "playerProgressBar": "Progress bar",
+  "@playerProgressBar": {
+    "description": "Label of the player progress bar options"
+  },
+  "playerProgressThin": "Thin",
+  "@playerProgressThin": {
+    "description": "Progress bar option with a thin line"
+  },
+  "playerProgressWave": "Wave",
+  "@playerProgressWave": {
+    "description": "Progress bar option drawn as a wave"
+  },
+  "playerProgressSongWaveform": "Song waveform",
+  "@playerProgressSongWaveform": {
+    "description": "Progress bar option drawn from the song's waveform"
+  },
+  "playerHandle": "Handle",
+  "@playerHandle": {
+    "description": "Label of the seek bar handle options"
+  },
+  "playerPlayOutline": "Outline",
+  "@playerPlayOutline": {
+    "description": "Play button option drawn as an outline"
+  },
+  "playerPlayIconOnly": "Icon only",
+  "@playerPlayIconOnly": {
+    "description": "Play button option with just the icon"
+  },
+  "playerSize": "Size",
+  "@playerSize": {
+    "description": "Label of the button size options"
+  },
+  "playerHold": "Hold previous / next",
+  "@playerHold": {
+    "description": "Label of how far holding previous or next skips"
+  },
+  "playerHoldDescription": "Holding them in the player rewinds or forwards by this much.",
+  "@playerHoldDescription": {
+    "description": "Explanation under the hold previous and next options"
+  },
+  "playerInfoSection": "Info",
+  "@playerInfoSection": {
+    "description": "Section of the player appearance with the info options"
+  },
+  "playerTechnicalLine": "Technical line",
+  "@playerTechnicalLine": {
+    "description": "Label of what the technical line under the seek bar shows"
+  },
+  "playerTechnicalLineDescription": "What shows under the player seek bar. The speed shows whenever it is not 1x.",
+  "@playerTechnicalLineDescription": {
+    "description": "Explanation under the technical line options"
+  },
+  "playerTechnicalKhz": "kHz",
+  "@playerTechnicalKhz": {
+    "description": "Technical line option that shows the sample rate"
+  },
+  "playerTechnicalKbps": "kbps",
+  "@playerTechnicalKbps": {
+    "description": "Technical line option that shows the bitrate"
+  },
+  "playerTechnicalFormat": "Format",
+  "@playerTechnicalFormat": {
+    "description": "Technical line option that shows the audio format"
+  },
+  "playerTechnicalPosition": "Position (n/N)",
+  "@playerTechnicalPosition": {
+    "description": "Technical line option that shows the track position in the queue"
+  },
+  "playerVolumeBar": "Volume bar",
+  "@playerVolumeBar": {
+    "description": "Label of the player volume bar options"
+  },
+  "playerVolumeBarDescription": "Moves the phone's volume, the same as the side buttons.",
+  "@playerVolumeBarDescription": {
+    "description": "Explanation under the volume bar options"
+  },
+  "playerVolumeBelow": "Below",
+  "@playerVolumeBelow": {
+    "description": "Volume bar option shown below the player controls"
+  },
+  "playerVolumeBesideCover": "Beside the cover",
+  "@playerVolumeBesideCover": {
+    "description": "Volume bar option shown beside the cover"
+  },
+  "playerVolumeButton": "Button",
+  "@playerVolumeButton": {
+    "description": "Volume bar option shown as a button"
+  },
+  "playerMeterOverCover": "Meter over the cover",
+  "@playerMeterOverCover": {
+    "description": "Label of the meter drawn over the player cover"
+  },
+  "playerMeterDescription": "Live spectrum, peak meters or loudness drawn on the cover in the player. The button on the cover switches between them.",
+  "@playerMeterDescription": {
+    "description": "Explanation under the meter over the cover options"
+  },
+  "playerMeterSpectrum": "Spectrum",
+  "@playerMeterSpectrum": {
+    "description": "Meter option that draws a live spectrum"
+  },
+  "playerMeterPeaks": "Peaks",
+  "@playerMeterPeaks": {
+    "description": "Meter option that draws peak meters"
+  },
+  "playerMeterLoudness": "Loudness",
+  "@playerMeterLoudness": {
+    "description": "Meter option that draws loudness"
+  },
+  "playerLyricsButtonOpens": "The Lyrics button opens",
+  "@playerLyricsButtonOpens": {
+    "description": "Label of where the lyrics button opens the lyrics"
+  },
+  "playerLyricsInPlayer": "In the player",
+  "@playerLyricsInPlayer": {
+    "description": "Lyrics option that opens them inside the player"
+  },
+  "playerLyricsFullScreen": "Full screen",
+  "@playerLyricsFullScreen": {
+    "description": "Lyrics option that opens them on a full screen"
+  },
+  "playerLyricsTextSize": "Text size",
+  "@playerLyricsTextSize": {
+    "description": "Label of the lyrics text size options"
+  },
+  "miniPlayerSecondLine": "Mini player second line",
+  "@miniPlayerSecondLine": {
+    "description": "Section with what the mini-player shows under the title"
+  },
+  "miniPlayerShapeFloatingCard": "Floating card",
+  "@miniPlayerShapeFloatingCard": {
+    "description": "Mini-player shape option drawn as a floating card"
+  },
+  "miniPlayerProgress": "Progress",
+  "@miniPlayerProgress": {
+    "description": "Section of the mini-player appearance with the progress options"
+  },
+  "miniPlayerProgressLine": "Line",
+  "@miniPlayerProgressLine": {
+    "description": "Mini-player progress option drawn as a line"
+  },
+  "miniPlayerProgressRing": "Ring on the cover",
+  "@miniPlayerProgressRing": {
+    "description": "Mini-player progress option drawn as a ring on the cover"
+  },
+  "miniPlayerButtons": "Buttons",
+  "@miniPlayerButtons": {
+    "description": "Section of the mini-player appearance with the button options"
+  },
+  "miniPlayerButtonsDescription": "Up to two, on the right.",
+  "@miniPlayerButtonsDescription": {
+    "description": "Explanation under the mini-player button options"
+  },
+  "miniPlayerCoverSpinning": "Spinning circle",
+  "@miniPlayerCoverSpinning": {
+    "description": "Mini-player cover option drawn as a spinning circle"
+  },
+  "miniPlayerQuickActions": "Quick actions",
+  "@miniPlayerQuickActions": {
+    "description": "Section of the mini-player appearance with the quick action options"
+  },
+  "miniPlayerQuickActionsDescription": "Long press the mini player. Tap a slot, then choose its action; the right one is nearest your thumb.",
+  "@miniPlayerQuickActionsDescription": {
+    "description": "Explanation under the mini-player quick action options"
+  },
+  "widgetShapeSquare": "Square",
+  "@widgetShapeSquare": {
+    "description": "Widget shape option drawn as a square"
+  },
+  "widgetShapeCoverEdge": "Cover at the edge",
+  "@widgetShapeCoverEdge": {
+    "description": "Widget shape option with the cover on one edge"
+  },
+  "widgetBackgroundTranslucent": "Translucent",
+  "@widgetBackgroundTranslucent": {
+    "description": "Widget background option that is translucent"
+  },
+  "widgetPlayWhite": "White",
+  "@widgetPlayWhite": {
+    "description": "Widget play button option painted white"
+  },
+  "widgetPlayAccent": "Accent",
+  "@widgetPlayAccent": {
+    "description": "Widget play button option painted with the accent"
+  },
+  "widgetCoverDescription": "The song's cover in the widget",
+  "@widgetCoverDescription": {
+    "description": "Explanation under the widget cover toggle"
+  },
+  "widgetPreviousNextDescription": "The previous and next buttons next to play",
+  "@widgetPreviousNextDescription": {
+    "description": "Explanation under the widget previous and next toggle"
+  },
+  "widgetTime": "Time",
+  "@widgetTime": {
+    "description": "Toggle that shows elapsed and total time in the widget"
+  },
+  "widgetTimeDescription": "Elapsed and total time, ticking while it plays",
+  "@widgetTimeDescription": {
+    "description": "Explanation under the widget time toggle"
+  },
+  "widgetPendingHint": "The Android home-screen widget is not built yet.",
+  "@widgetPendingHint": {
+    "description": "Note at the top of the widget appearance page"
+  },
+  "homeHeaderSection": "Header",
+  "@homeHeaderSection": {
+    "description": "Section of the home appearance with the header options"
+  },
+  "homeHeaderTitle": "Title",
+  "@homeHeaderTitle": {
+    "description": "Home header option that shows the title"
+  },
+  "homeHeaderLogo": "Logo",
+  "@homeHeaderLogo": {
+    "description": "Home header option that shows the logo"
+  },
+  "homeHeaderIconGlow": "Your icon's glow",
+  "@homeHeaderIconGlow": {
+    "description": "Home header option tinted by the app icon"
+  },
+  "homeSectionsHint": "Drag to change the order; switch off what you don't want to see.",
+  "@homeSectionsHint": {
+    "description": "Explanation above the home section list"
+  },
+  "homeSectionQuickAccess": "Quick access",
+  "@homeSectionQuickAccess": {
+    "description": "Home section with the quick access tiles"
+  },
+  "homeSectionRecentlyPlayed": "Recently played",
+  "@homeSectionRecentlyPlayed": {
+    "description": "Home section with the recently played tracks"
+  },
   "languageTitle": "Language",
   "@languageTitle": {
     "description": "Settings screen with the language override"

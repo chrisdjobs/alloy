@@ -309,6 +309,564 @@ abstract class AppLocalizations {
   /// **'Material'**
   String get iconPackMaterial;
 
+  /// Appearance section with the look of the full player
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get playerTitle;
+
+  /// Appearance section with the look of the mini-player
+  ///
+  /// In en, this message translates to:
+  /// **'Mini player'**
+  String get miniPlayerTitle;
+
+  /// Appearance section with the Android home-screen widget options
+  ///
+  /// In en, this message translates to:
+  /// **'Widget'**
+  String get widgetTitle;
+
+  /// Note at the top of an appearance page whose controls are not connected yet
+  ///
+  /// In en, this message translates to:
+  /// **'These options are designed, but they are not wired to the app yet.'**
+  String get appearancePendingHint;
+
+  /// Option chip that turns a feature off
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get optionNone;
+
+  /// Option chip for the smallest size
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get optionSmall;
+
+  /// Option chip for the middle size
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get optionMedium;
+
+  /// Option chip for the largest size
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get optionLarge;
+
+  /// Option chip for a round shape
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get optionCircle;
+
+  /// Option chip for a rounded-square shape
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get optionRounded;
+
+  /// Option chip for a pill shape
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get optionPill;
+
+  /// Background option that blurs the cover
+  ///
+  /// In en, this message translates to:
+  /// **'Blurred cover'**
+  String get optionBlurredCover;
+
+  /// Background option that takes the cover's color
+  ///
+  /// In en, this message translates to:
+  /// **'Cover color'**
+  String get optionCoverColor;
+
+  /// Background option that paints a solid color
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get optionSolid;
+
+  /// Background option that paints a dark shade
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get optionDark;
+
+  /// Option chip that disables a feature
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get optionOff;
+
+  /// Section header with the shape options of a widget or mini-player
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get shapeSection;
+
+  /// Section header with the background options
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get backgroundSection;
+
+  /// Section header with the style of the play button
+  ///
+  /// In en, this message translates to:
+  /// **'Play button'**
+  String get playButtonSection;
+
+  /// Section header with the cover options
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get coverSection;
+
+  /// Mini-player button that toggles playback
+  ///
+  /// In en, this message translates to:
+  /// **'Play/pause'**
+  String get playPause;
+
+  /// Section header with the size of the previous and next buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Previous and next'**
+  String get previousNext;
+
+  /// Section of the player appearance with the background options
+  ///
+  /// In en, this message translates to:
+  /// **'Player background'**
+  String get playerBackgroundSection;
+
+  /// Toggle that takes the player colors from the album art
+  ///
+  /// In en, this message translates to:
+  /// **'Tint with the cover'**
+  String get playerTintWithCover;
+
+  /// Explanation under the tint-with-the-cover toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Player accent and colors taken from the album art'**
+  String get playerTintWithCoverSubtitle;
+
+  /// Player background option that fades the cover's color
+  ///
+  /// In en, this message translates to:
+  /// **'Cover gradient'**
+  String get playerBackgroundGradient;
+
+  /// Player background option that paints black
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get playerBackgroundBlack;
+
+  /// Label of the player background motion options
+  ///
+  /// In en, this message translates to:
+  /// **'Motion'**
+  String get playerMotion;
+
+  /// Motion option that keeps the background still
+  ///
+  /// In en, this message translates to:
+  /// **'Still'**
+  String get playerMotionStill;
+
+  /// Motion option with a slow background animation
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get playerMotionSlow;
+
+  /// Motion option with the default background animation
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get playerMotionNormal;
+
+  /// Motion option with a fast background animation
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get playerMotionFast;
+
+  /// Slider label for the blur amount of the player background
+  ///
+  /// In en, this message translates to:
+  /// **'Blur'**
+  String get playerBlur;
+
+  /// Slider label for how much the player background is darkened
+  ///
+  /// In en, this message translates to:
+  /// **'Darken'**
+  String get playerDarken;
+
+  /// Section of the player appearance with the controls options
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get playerControlsSection;
+
+  /// Label of the player progress bar options
+  ///
+  /// In en, this message translates to:
+  /// **'Progress bar'**
+  String get playerProgressBar;
+
+  /// Progress bar option with a thin line
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get playerProgressThin;
+
+  /// Progress bar option drawn as a wave
+  ///
+  /// In en, this message translates to:
+  /// **'Wave'**
+  String get playerProgressWave;
+
+  /// Progress bar option drawn from the song's waveform
+  ///
+  /// In en, this message translates to:
+  /// **'Song waveform'**
+  String get playerProgressSongWaveform;
+
+  /// Label of the seek bar handle options
+  ///
+  /// In en, this message translates to:
+  /// **'Handle'**
+  String get playerHandle;
+
+  /// Play button option drawn as an outline
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get playerPlayOutline;
+
+  /// Play button option with just the icon
+  ///
+  /// In en, this message translates to:
+  /// **'Icon only'**
+  String get playerPlayIconOnly;
+
+  /// Label of the button size options
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get playerSize;
+
+  /// Label of how far holding previous or next skips
+  ///
+  /// In en, this message translates to:
+  /// **'Hold previous / next'**
+  String get playerHold;
+
+  /// Explanation under the hold previous and next options
+  ///
+  /// In en, this message translates to:
+  /// **'Holding them in the player rewinds or forwards by this much.'**
+  String get playerHoldDescription;
+
+  /// Section of the player appearance with the info options
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get playerInfoSection;
+
+  /// Label of what the technical line under the seek bar shows
+  ///
+  /// In en, this message translates to:
+  /// **'Technical line'**
+  String get playerTechnicalLine;
+
+  /// Explanation under the technical line options
+  ///
+  /// In en, this message translates to:
+  /// **'What shows under the player seek bar. The speed shows whenever it is not 1x.'**
+  String get playerTechnicalLineDescription;
+
+  /// Technical line option that shows the sample rate
+  ///
+  /// In en, this message translates to:
+  /// **'kHz'**
+  String get playerTechnicalKhz;
+
+  /// Technical line option that shows the bitrate
+  ///
+  /// In en, this message translates to:
+  /// **'kbps'**
+  String get playerTechnicalKbps;
+
+  /// Technical line option that shows the audio format
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get playerTechnicalFormat;
+
+  /// Technical line option that shows the track position in the queue
+  ///
+  /// In en, this message translates to:
+  /// **'Position (n/N)'**
+  String get playerTechnicalPosition;
+
+  /// Label of the player volume bar options
+  ///
+  /// In en, this message translates to:
+  /// **'Volume bar'**
+  String get playerVolumeBar;
+
+  /// Explanation under the volume bar options
+  ///
+  /// In en, this message translates to:
+  /// **'Moves the phone\'s volume, the same as the side buttons.'**
+  String get playerVolumeBarDescription;
+
+  /// Volume bar option shown below the player controls
+  ///
+  /// In en, this message translates to:
+  /// **'Below'**
+  String get playerVolumeBelow;
+
+  /// Volume bar option shown beside the cover
+  ///
+  /// In en, this message translates to:
+  /// **'Beside the cover'**
+  String get playerVolumeBesideCover;
+
+  /// Volume bar option shown as a button
+  ///
+  /// In en, this message translates to:
+  /// **'Button'**
+  String get playerVolumeButton;
+
+  /// Label of the meter drawn over the player cover
+  ///
+  /// In en, this message translates to:
+  /// **'Meter over the cover'**
+  String get playerMeterOverCover;
+
+  /// Explanation under the meter over the cover options
+  ///
+  /// In en, this message translates to:
+  /// **'Live spectrum, peak meters or loudness drawn on the cover in the player. The button on the cover switches between them.'**
+  String get playerMeterDescription;
+
+  /// Meter option that draws a live spectrum
+  ///
+  /// In en, this message translates to:
+  /// **'Spectrum'**
+  String get playerMeterSpectrum;
+
+  /// Meter option that draws peak meters
+  ///
+  /// In en, this message translates to:
+  /// **'Peaks'**
+  String get playerMeterPeaks;
+
+  /// Meter option that draws loudness
+  ///
+  /// In en, this message translates to:
+  /// **'Loudness'**
+  String get playerMeterLoudness;
+
+  /// Label of where the lyrics button opens the lyrics
+  ///
+  /// In en, this message translates to:
+  /// **'The Lyrics button opens'**
+  String get playerLyricsButtonOpens;
+
+  /// Lyrics option that opens them inside the player
+  ///
+  /// In en, this message translates to:
+  /// **'In the player'**
+  String get playerLyricsInPlayer;
+
+  /// Lyrics option that opens them on a full screen
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get playerLyricsFullScreen;
+
+  /// Label of the lyrics text size options
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get playerLyricsTextSize;
+
+  /// Section with what the mini-player shows under the title
+  ///
+  /// In en, this message translates to:
+  /// **'Mini player second line'**
+  String get miniPlayerSecondLine;
+
+  /// Mini-player shape option drawn as a floating card
+  ///
+  /// In en, this message translates to:
+  /// **'Floating card'**
+  String get miniPlayerShapeFloatingCard;
+
+  /// Section of the mini-player appearance with the progress options
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get miniPlayerProgress;
+
+  /// Mini-player progress option drawn as a line
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get miniPlayerProgressLine;
+
+  /// Mini-player progress option drawn as a ring on the cover
+  ///
+  /// In en, this message translates to:
+  /// **'Ring on the cover'**
+  String get miniPlayerProgressRing;
+
+  /// Section of the mini-player appearance with the button options
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons'**
+  String get miniPlayerButtons;
+
+  /// Explanation under the mini-player button options
+  ///
+  /// In en, this message translates to:
+  /// **'Up to two, on the right.'**
+  String get miniPlayerButtonsDescription;
+
+  /// Mini-player cover option drawn as a spinning circle
+  ///
+  /// In en, this message translates to:
+  /// **'Spinning circle'**
+  String get miniPlayerCoverSpinning;
+
+  /// Section of the mini-player appearance with the quick action options
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get miniPlayerQuickActions;
+
+  /// Explanation under the mini-player quick action options
+  ///
+  /// In en, this message translates to:
+  /// **'Long press the mini player. Tap a slot, then choose its action; the right one is nearest your thumb.'**
+  String get miniPlayerQuickActionsDescription;
+
+  /// Widget shape option drawn as a square
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get widgetShapeSquare;
+
+  /// Widget shape option with the cover on one edge
+  ///
+  /// In en, this message translates to:
+  /// **'Cover at the edge'**
+  String get widgetShapeCoverEdge;
+
+  /// Widget background option that is translucent
+  ///
+  /// In en, this message translates to:
+  /// **'Translucent'**
+  String get widgetBackgroundTranslucent;
+
+  /// Widget play button option painted white
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get widgetPlayWhite;
+
+  /// Widget play button option painted with the accent
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get widgetPlayAccent;
+
+  /// Explanation under the widget cover toggle
+  ///
+  /// In en, this message translates to:
+  /// **'The song\'s cover in the widget'**
+  String get widgetCoverDescription;
+
+  /// Explanation under the widget previous and next toggle
+  ///
+  /// In en, this message translates to:
+  /// **'The previous and next buttons next to play'**
+  String get widgetPreviousNextDescription;
+
+  /// Toggle that shows elapsed and total time in the widget
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get widgetTime;
+
+  /// Explanation under the widget time toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed and total time, ticking while it plays'**
+  String get widgetTimeDescription;
+
+  /// Note at the top of the widget appearance page
+  ///
+  /// In en, this message translates to:
+  /// **'The Android home-screen widget is not built yet.'**
+  String get widgetPendingHint;
+
+  /// Section of the home appearance with the header options
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get homeHeaderSection;
+
+  /// Home header option that shows the title
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get homeHeaderTitle;
+
+  /// Home header option that shows the logo
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get homeHeaderLogo;
+
+  /// Home header option tinted by the app icon
+  ///
+  /// In en, this message translates to:
+  /// **'Your icon\'s glow'**
+  String get homeHeaderIconGlow;
+
+  /// Explanation above the home section list
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order; switch off what you don\'t want to see.'**
+  String get homeSectionsHint;
+
+  /// Home section with the quick access tiles
+  ///
+  /// In en, this message translates to:
+  /// **'Quick access'**
+  String get homeSectionQuickAccess;
+
+  /// Home section with the recently played tracks
+  ///
+  /// In en, this message translates to:
+  /// **'Recently played'**
+  String get homeSectionRecentlyPlayed;
+
   /// Settings screen with the language override
   ///
   /// In en, this message translates to:
