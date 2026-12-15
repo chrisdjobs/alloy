@@ -466,6 +466,7 @@ class _PanelContentState extends ConsumerState<_PanelContent>
                   onQueue: () => unawaited(
                     showQueueSheet(
                       context,
+                      favoriteTrackIds: widget.favoriteTrackIds,
                       onToggleFavorite: widget.onToggleFavorite,
                       onAddToPlaylist: widget.onAddToPlaylist,
                     ),
