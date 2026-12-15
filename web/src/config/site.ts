@@ -21,8 +21,8 @@ export const downloads: Record<DownloadChannel, DownloadChannelConfig> = {
 
 export const site = {
   name: 'Alloy',
-  // TBD: replace with the production domain before deploying.
-  url: 'https://alloy.example.com',
+  // Production domain: canonical URLs, Open Graph and sitemap.
+  url: 'https://alloy.dynamjobs.com',
   repoUrl,
   repoName: 'chrisdjobs/alloy',
   // The APK button upgrades this link to the exact asset; it stays the

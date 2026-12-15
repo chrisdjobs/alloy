@@ -45,8 +45,8 @@
       "en": "Share cards"
     },
     "description": {
-      "es": "Elige un fragmento y sus letras, y guarda o comparte la imagen con el audio.",
-      "en": "Pick a segment and its lyrics, then save or share the image with the audio."
+      "es": "Elige un fragmento y sus letras, y comparte o guarda la tarjeta como vídeo con el audio.",
+      "en": "Pick a segment and its lyrics, then share or save the card as a video with the audio."
     },
     "status": "released",
     "featured": true
@@ -63,6 +63,19 @@
     },
     "status": "released",
     "featured": true
+  },
+  {
+    "id": "audio-output",
+    "name": {
+      "es": "Salida de audio",
+      "en": "Audio output"
+    },
+    "description": {
+      "es": "Elige dónde suena la música: cambia de dispositivo en Linux y muestra la salida activa con acceso a los ajustes de sonido en Android.",
+      "en": "Choose where music plays: switch the device on Linux and see the active output with a shortcut to the sound settings on Android."
+    },
+    "status": "released",
+    "featured": false
   },
   {
     "id": "media-controls",
@@ -110,8 +123,8 @@
       "en": "Personalization"
     },
     "description": {
-      "es": "Color de acento, pack de iconos, degradados y tema oscuro.",
-      "en": "Accent color, icon pack, gradients and a dark theme."
+      "es": "Color de acento, icono de la app, pack de iconos, degradados y tema oscuro.",
+      "en": "Accent color, app icon, icon pack, gradients and a dark theme."
     },
     "status": "released",
     "featured": true
@@ -123,8 +136,8 @@
       "en": "Local library"
     },
     "description": {
-      "es": "Escanea tus carpetas y guarda el catálogo en SQLite, con carátulas y progreso en vivo.",
-      "en": "Scans your folders and stores the catalog in SQLite, with covers and live progress."
+      "es": "Escanea el dispositivo (o tus carpetas en escritorio) y guarda el catálogo en SQLite, con carátulas y progreso en vivo.",
+      "en": "Scans the device (or your folders on desktop) and stores the catalog in SQLite, with covers and live progress."
     },
     "status": "released",
     "featured": false
@@ -149,8 +162,8 @@
       "en": "Now playing"
     },
     "description": {
-      "es": "Carátula, barra de progreso, letras, cola y degradado y color de acento que salen de la portada.",
-      "en": "Cover, seek bar, lyrics, queue, and gradient and accent derived from the artwork."
+      "es": "Carátula, forma de onda real del audio, letras, cola y degradado y color de acento que salen de la portada.",
+      "en": "Cover, real audio waveform, lyrics, queue, and gradient and accent derived from the artwork."
     },
     "status": "released",
     "featured": false
@@ -223,12 +236,12 @@
   {
     "id": "device-scan",
     "name": {
-      "es": "Escaneo del dispositivo",
-      "en": "Device scan"
+      "es": "Escaneo automático",
+      "en": "Automatic device scan"
     },
     "description": {
-      "es": "Escanea el almacenamiento del dispositivo y permite excluir carpetas.",
-      "en": "Scans device storage and lets you exclude folders."
+      "es": "Escanea el dispositivo al abrir la app y salta carpetas que no son música, como WhatsApp o grabaciones de voz.",
+      "en": "Scans the device when the app opens and skips non-music folders like WhatsApp or voice recordings."
     },
     "status": "released",
     "featured": false
