@@ -14,7 +14,6 @@ export const en = {
     language: 'Language',
   },
   hero: {
-    eyebrow: 'Local music player',
     title: 'Local music. Lyrics included. Zero accounts.',
     subtitle:
       'Play your library from your device, with lyrics, an equalizer and share cards. No accounts or ads; internet only for lyrics: LRCLIB when they are missing and translation if you enable it.',

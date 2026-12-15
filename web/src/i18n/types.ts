@@ -39,7 +39,6 @@ export interface Dictionary {
     language: string;
   };
   hero: {
-    eyebrow: string;
     title: string;
     subtitle: string;
     download: string;

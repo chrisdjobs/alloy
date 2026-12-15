@@ -14,7 +14,6 @@ export const es = {
     language: 'Idioma',
   },
   hero: {
-    eyebrow: 'Reproductor de música local',
     title: 'Música local. Letras incluidas. Cero cuentas.',
     subtitle:
       'Reproduce tu biblioteca desde el dispositivo, con letras, ecualizador y tarjetas para compartir. Sin cuentas ni anuncios; internet solo para las letras: LRCLIB cuando faltan y traducción si la activas.',
