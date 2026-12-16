@@ -1,3 +1,4 @@
+import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/settings_labels.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
@@ -9,8 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Appearance settings hub: general look, player, mini-player, widget and home.
 ///
-/// The general look is wired; the other pages are designed but not connected
-/// to the app yet.
+/// The general look and the player are wired; the other pages are designed but
+/// not connected to the app yet.
 class AppearanceScreen extends ConsumerWidget {
   /// Creates the appearance hub.
   const new({super.key});
@@ -34,7 +35,7 @@ class AppearanceScreen extends ConsumerWidget {
         SettingsRow(
           icon: context.icons.play,
           title: l10n.playerTitle,
-          subtitle: l10n.comingSoon,
+          subtitle: _playerBackgroundName(l10n, settings.playerBackground),
           onTap: () => context.push('/settings/appearance/player'),
         ),
         SettingsRow(
@@ -58,4 +59,16 @@ class AppearanceScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Localized name of the player [background].
+String _playerBackgroundName(
+  AppLocalizations l10n,
+  PlayerBackground background,
+) {
+  return switch (background) {
+    PlayerBackground.blurredCover => l10n.optionBlurredCover,
+    PlayerBackground.coverGradient => l10n.playerBackgroundGradient,
+    PlayerBackground.black => l10n.playerBackgroundBlack,
+  };
 }
