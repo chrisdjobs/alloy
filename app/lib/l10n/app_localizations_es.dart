@@ -156,38 +156,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get iconPackMaterial => 'Material';
 
   @override
-  String get playerTitle => 'Reproductor';
-
-  @override
-  String get miniPlayerTitle => 'Mini-reproductor';
-
-  @override
   String get widgetTitle => 'Widget';
 
   @override
   String get appearancePendingHint =>
       'Estas opciones están diseñadas, pero aún no están conectadas a la app.';
-
-  @override
-  String get optionNone => 'Ninguno';
-
-  @override
-  String get optionSmall => 'Pequeño';
-
-  @override
-  String get optionMedium => 'Mediano';
-
-  @override
-  String get optionLarge => 'Grande';
-
-  @override
-  String get optionCircle => 'Círculo';
-
-  @override
-  String get optionRounded => 'Redondeado';
-
-  @override
-  String get optionPill => 'Píldora';
 
   @override
   String get optionBar => 'Barra';
@@ -199,13 +172,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get optionCoverColor => 'Color de la portada';
 
   @override
-  String get optionSolid => 'Sólido';
-
-  @override
   String get optionDark => 'Oscuro';
-
-  @override
-  String get optionOff => 'Apagado';
 
   @override
   String get shapeSection => 'Forma';
@@ -220,181 +187,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get coverSection => 'Portada';
 
   @override
-  String get playPause => 'Reproducir/pausar';
-
-  @override
   String get previousNext => 'Anterior y siguiente';
-
-  @override
-  String get playerBackgroundSection => 'Fondo del reproductor';
-
-  @override
-  String get playerTintWithCover => 'Tiñe con la portada';
-
-  @override
-  String get playerTintWithCoverSubtitle =>
-      'El acento y los colores del reproductor salen de la portada';
-
-  @override
-  String get playerBackgroundGradient => 'Degradado de la portada';
-
-  @override
-  String get playerBackgroundBlack => 'Negro';
-
-  @override
-  String get playerMotion => 'Movimiento';
-
-  @override
-  String get playerMotionStill => 'Quieto';
-
-  @override
-  String get playerMotionSlow => 'Lento';
-
-  @override
-  String get playerMotionNormal => 'Normal';
-
-  @override
-  String get playerMotionFast => 'Rápido';
-
-  @override
-  String get playerBlur => 'Desenfoque';
-
-  @override
-  String get playerDarken => 'Oscurecer';
-
-  @override
-  String get playerControlsSection => 'Controles';
-
-  @override
-  String get playerProgressBar => 'Barra de progreso';
-
-  @override
-  String get playerProgressMaterial => 'Material';
-
-  @override
-  String get playerProgressThin => 'Fina';
-
-  @override
-  String get playerProgressWave => 'Onda';
-
-  @override
-  String get playerProgressSongWaveform => 'Forma de onda de la canción';
-
-  @override
-  String get playerHandle => 'Tirador';
-
-  @override
-  String get playerPlayOutline => 'Contorno';
-
-  @override
-  String get playerPlayIconOnly => 'Solo icono';
-
-  @override
-  String get playerSize => 'Tamaño';
-
-  @override
-  String get playerHold => 'Mantener anterior / siguiente';
-
-  @override
-  String get playerHoldDescription =>
-      'Mantenerlos en el reproductor rebobina o avanza esta cantidad.';
-
-  @override
-  String get playerInfoSection => 'Información';
-
-  @override
-  String get playerTechnicalLine => 'Línea técnica';
-
-  @override
-  String get playerTechnicalLineDescription =>
-      'Lo que se muestra bajo la barra del reproductor. La velocidad aparece cuando no es 1x.';
-
-  @override
-  String get playerTechnicalKhz => 'kHz';
-
-  @override
-  String get playerTechnicalKbps => 'kbps';
-
-  @override
-  String get playerTechnicalFormat => 'Formato';
-
-  @override
-  String get playerTechnicalPosition => 'Posición (n/N)';
-
-  @override
-  String get playerVolumeBar => 'Barra de volumen';
-
-  @override
-  String get playerVolumeBarDescription =>
-      'Mueve el volumen del teléfono, igual que los botones laterales.';
-
-  @override
-  String get playerVolumeBelow => 'Debajo';
-
-  @override
-  String get playerVolumeBesideCover => 'Junto a la portada';
-
-  @override
-  String get playerVolumeButton => 'Botón';
-
-  @override
-  String get playerMeterOverCover => 'Medidor sobre la portada';
-
-  @override
-  String get playerMeterDescription =>
-      'Espectro en vivo, medidores de picos o sonoridad dibujados sobre la portada del reproductor. El botón de la portada cambia entre ellos.';
-
-  @override
-  String get playerMeterSpectrum => 'Espectro';
-
-  @override
-  String get playerMeterPeaks => 'Picos';
-
-  @override
-  String get playerMeterLoudness => 'Sonoridad';
-
-  @override
-  String get playerLyricsButtonOpens => 'El botón de letras abre';
-
-  @override
-  String get playerLyricsInPlayer => 'En el reproductor';
-
-  @override
-  String get playerLyricsFullScreen => 'Pantalla completa';
-
-  @override
-  String get playerLyricsTextSize => 'Tamaño del texto';
-
-  @override
-  String get miniPlayerSecondLine => 'Segunda línea del mini-reproductor';
-
-  @override
-  String get miniPlayerShapeFloatingCard => 'Tarjeta flotante';
-
-  @override
-  String get miniPlayerProgress => 'Progreso';
-
-  @override
-  String get miniPlayerProgressLine => 'Línea';
-
-  @override
-  String get miniPlayerProgressRing => 'Anillo en la portada';
-
-  @override
-  String get miniPlayerButtons => 'Botones';
-
-  @override
-  String get miniPlayerButtonsDescription => 'Hasta dos, a la derecha.';
-
-  @override
-  String get miniPlayerCoverSpinning => 'Círculo giratorio';
-
-  @override
-  String get miniPlayerQuickActions => 'Acciones rápidas';
-
-  @override
-  String get miniPlayerQuickActionsDescription =>
-      'Mantén pulsado el mini-reproductor. Toca un hueco y elige su acción; el de la derecha queda más cerca del pulgar.';
 
   @override
   String get widgetShapeSquare => 'Cuadrado';
