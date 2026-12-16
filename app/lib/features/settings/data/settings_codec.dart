@@ -77,6 +77,54 @@ abstract final class SettingsCodec {
   /// Row holding the newline-separated folders the device scan skips.
   static const excludedFoldersKey = 'excluded_folders';
 
+  /// Row holding whether the player takes its colors from the album art.
+  static const playerTintWithCoverKey = 'player_tint_with_cover';
+
+  /// Row holding the [PlayerBackground] name.
+  static const playerBackgroundKey = 'player_background';
+
+  /// Row holding the [PlayerMotion] name.
+  static const playerMotionKey = 'player_motion';
+
+  /// Row holding the blur of the player background.
+  static const playerBlurKey = 'player_blur';
+
+  /// Row holding how much the player background is darkened.
+  static const playerDarkenKey = 'player_darken';
+
+  /// Row holding the [PlayerProgressBar] name.
+  static const playerProgressBarKey = 'player_progress_bar';
+
+  /// Row holding the [PlayerHandle] name.
+  static const playerHandleKey = 'player_handle';
+
+  /// Row holding the [PlayerPlayButton] name.
+  static const playerPlayButtonKey = 'player_play_button';
+
+  /// Row holding the [PlayerSize] name of the player buttons.
+  static const playerSizeKey = 'player_size';
+
+  /// Row holding the [PlayerSize] name of the previous and next buttons.
+  static const playerPreviousNextSizeKey = 'player_previous_next_size';
+
+  /// Row holding the seconds that holding previous or next skips.
+  static const playerHoldSecondsKey = 'player_hold_seconds';
+
+  /// Row holding the comma-separated [PlayerTechnicalLineItem] names.
+  static const playerTechnicalLineKey = 'player_technical_line';
+
+  /// Row holding the [PlayerVolumeBar] name.
+  static const playerVolumeBarKey = 'player_volume_bar';
+
+  /// Row holding the [PlayerMeter] name.
+  static const playerMeterKey = 'player_meter';
+
+  /// Row holding the [PlayerLyricsButtonOpens] name.
+  static const playerLyricsButtonOpensKey = 'player_lyrics_button_opens';
+
+  /// Row holding the [PlayerSize] name of the lyrics text.
+  static const playerLyricsTextSizeKey = 'player_lyrics_text_size';
+
   /// Rebuilds the settings stored in [entries].
   ///
   /// Missing or unknown rows fall back to the values of a default
@@ -138,6 +186,57 @@ abstract final class SettingsCodec {
       excludedFolders:
           _decodeFolders(entries[excludedFoldersKey]) ??
           defaults.excludedFolders,
+      playerTintWithCover:
+          _decodeBool(entries[playerTintWithCoverKey]) ??
+          defaults.playerTintWithCover,
+      playerBackground:
+          _decodeEnum(entries[playerBackgroundKey], PlayerBackground.values) ??
+          defaults.playerBackground,
+      playerMotion:
+          _decodeEnum(entries[playerMotionKey], PlayerMotion.values) ??
+          defaults.playerMotion,
+      playerBlur: _decodeBlur(entries[playerBlurKey]) ?? defaults.playerBlur,
+      playerDarken:
+          _decodeDarken(entries[playerDarkenKey]) ?? defaults.playerDarken,
+      playerProgressBar:
+          _decodeEnum(
+            entries[playerProgressBarKey],
+            PlayerProgressBar.values,
+          ) ??
+          defaults.playerProgressBar,
+      playerHandle:
+          _decodeEnum(entries[playerHandleKey], PlayerHandle.values) ??
+          defaults.playerHandle,
+      playerPlayButton:
+          _decodeEnum(entries[playerPlayButtonKey], PlayerPlayButton.values) ??
+          defaults.playerPlayButton,
+      playerSize:
+          _decodeEnum(entries[playerSizeKey], PlayerSize.values) ??
+          defaults.playerSize,
+      playerPreviousNextSize:
+          _decodeEnum(entries[playerPreviousNextSizeKey], PlayerSize.values) ??
+          defaults.playerPreviousNextSize,
+      playerHoldSeconds:
+          int.tryParse(entries[playerHoldSecondsKey] ?? '') ??
+          defaults.playerHoldSeconds,
+      playerTechnicalLine:
+          _decodeTechnicalLine(entries[playerTechnicalLineKey]) ??
+          defaults.playerTechnicalLine,
+      playerVolumeBar:
+          _decodeEnum(entries[playerVolumeBarKey], PlayerVolumeBar.values) ??
+          defaults.playerVolumeBar,
+      playerMeter:
+          _decodeEnum(entries[playerMeterKey], PlayerMeter.values) ??
+          defaults.playerMeter,
+      playerLyricsButtonOpens:
+          _decodeEnum(
+            entries[playerLyricsButtonOpensKey],
+            PlayerLyricsButtonOpens.values,
+          ) ??
+          defaults.playerLyricsButtonOpens,
+      playerLyricsTextSize:
+          _decodeEnum(entries[playerLyricsTextSizeKey], PlayerSize.values) ??
+          defaults.playerLyricsTextSize,
     );
   }
 
@@ -178,6 +277,24 @@ abstract final class SettingsCodec {
       onboardingCompletedKey: settings.onboardingCompleted ? 'true' : 'false',
       if (settings.excludedFolders.isNotEmpty)
         excludedFoldersKey: settings.excludedFolders.join('\n'),
+      playerTintWithCoverKey: settings.playerTintWithCover ? 'true' : 'false',
+      playerBackgroundKey: settings.playerBackground.name,
+      playerMotionKey: settings.playerMotion.name,
+      playerBlurKey: settings.playerBlur.toStringAsFixed(2),
+      playerDarkenKey: settings.playerDarken.toStringAsFixed(2),
+      playerProgressBarKey: settings.playerProgressBar.name,
+      playerHandleKey: settings.playerHandle.name,
+      playerPlayButtonKey: settings.playerPlayButton.name,
+      playerSizeKey: settings.playerSize.name,
+      playerPreviousNextSizeKey: settings.playerPreviousNextSize.name,
+      playerHoldSecondsKey: '${settings.playerHoldSeconds}',
+      playerTechnicalLineKey: settings.playerTechnicalLine
+          .map((item) => item.name)
+          .join(','),
+      playerVolumeBarKey: settings.playerVolumeBar.name,
+      playerMeterKey: settings.playerMeter.name,
+      playerLyricsButtonOpensKey: settings.playerLyricsButtonOpens.name,
+      playerLyricsTextSizeKey: settings.playerLyricsTextSize.name,
     };
   }
 
@@ -209,6 +326,33 @@ abstract final class SettingsCodec {
       if (folder.isNotEmpty && !folders.contains(folder)) folders.add(folder);
     }
     return folders;
+  }
+
+  /// Decodes the player background blur, clamped into its range.
+  static double? _decodeBlur(String? value) {
+    final blur = value == null ? null : double.tryParse(value);
+    return blur?.clamp(0, 50).toDouble();
+  }
+
+  /// Decodes how much the player background is darkened, clamped into 0 to 1.
+  static double? _decodeDarken(String? value) {
+    final darken = value == null ? null : double.tryParse(value);
+    return darken?.clamp(0, 1).toDouble();
+  }
+
+  /// Decodes the technical line items, in their declaration order.
+  static List<PlayerTechnicalLineItem>? _decodeTechnicalLine(String? value) {
+    if (value == null) return null;
+    final shown = <PlayerTechnicalLineItem>{};
+    for (final name in value.split(',')) {
+      final item = _decodeEnum(name.trim(), PlayerTechnicalLineItem.values);
+      if (item == null) return null;
+      shown.add(item);
+    }
+    return [
+      for (final item in PlayerTechnicalLineItem.values)
+        if (shown.contains(item)) item,
+    ];
   }
 
   static List<AppTab>? _decodeNavOrder(String? value) {
