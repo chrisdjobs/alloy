@@ -913,6 +913,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error => 'Error';
 
   @override
+  String get errorTitle => 'Something went wrong';
+
+  @override
+  String get errorMessage =>
+      'Alloy hit an unexpected problem. Restart the app to keep listening.';
+
+  @override
+  String get errorRestart => 'Restart';
+
+  @override
+  String get errorDetails => 'Details';
+
+  @override
   String get next => 'Next';
 
   @override

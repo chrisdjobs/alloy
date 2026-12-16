@@ -915,6 +915,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get error => 'Error';
 
   @override
+  String get errorTitle => 'Algo salió mal';
+
+  @override
+  String get errorMessage =>
+      'Alloy encontró un problema inesperado. Reinicia la app para seguir escuchando.';
+
+  @override
+  String get errorRestart => 'Reiniciar';
+
+  @override
+  String get errorDetails => 'Detalles';
+
+  @override
   String get next => 'Siguiente';
 
   @override

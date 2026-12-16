@@ -1165,6 +1165,22 @@
   "@error": {
     "description": "Generic error title"
   },
+  "errorTitle": "Something went wrong",
+  "@errorTitle": {
+    "description": "Title of the friendly screen that replaces Flutter's red error screen"
+  },
+  "errorMessage": "Alloy hit an unexpected problem. Restart the app to keep listening.",
+  "@errorMessage": {
+    "description": "Body of the friendly error screen; explains that a restart is safe"
+  },
+  "errorRestart": "Restart",
+  "@errorRestart": {
+    "description": "Button that relaunches the app from the friendly error screen"
+  },
+  "errorDetails": "Details",
+  "@errorDetails": {
+    "description": "Toggles the technical error details; debug builds only"
+  },
   "next": "Next",
   "@next": {
     "description": "Playback action that skips to the next track"

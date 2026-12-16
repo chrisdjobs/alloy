@@ -1659,6 +1659,30 @@ abstract class AppLocalizations {
   /// **'Error'**
   String get error;
 
+  /// Title of the friendly screen that replaces Flutter's red error screen
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorTitle;
+
+  /// Body of the friendly error screen; explains that a restart is safe
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy hit an unexpected problem. Restart the app to keep listening.'**
+  String get errorMessage;
+
+  /// Button that relaunches the app from the friendly error screen
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get errorRestart;
+
+  /// Toggles the technical error details; debug builds only
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get errorDetails;
+
   /// Playback action that skips to the next track
   ///
   /// In en, this message translates to:
