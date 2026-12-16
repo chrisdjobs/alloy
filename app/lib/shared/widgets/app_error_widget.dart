@@ -48,7 +48,9 @@ class _AppErrorWidgetState extends State<AppErrorWidget> {
 
     return Directionality(
       textDirection: direction,
-      child: ColoredBox(
+      // Material supplies the default text style: without an ancestor the app
+      // paints debug text with a yellow double underline.
+      child: Material(
         color: AppColors.background,
         child: Center(
           child: SingleChildScrollView(
