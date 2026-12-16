@@ -6,6 +6,13 @@ file.
 
 ## Unreleased
 
+- The queue sheet now opens instantly even when the playing track sits near
+  the end of a long queue. It opens at the top and only centres the playing
+  track when its row is already built, instead of first building and loading
+  the covers of every row above it just to scroll there.
+- A fatal widget error now shows a calm, dark screen in Alloy's style with a
+  Restart button (plus collapsible technical details in debug builds) instead
+  of Flutter's red error screen.
 - Appearance now opens a hub with five sections: General, Player, Mini player,
   Widget and Home. General carries the wired app icon, accent color, icon
   pack, bottom bar tab order, search button in the bar, startup destination

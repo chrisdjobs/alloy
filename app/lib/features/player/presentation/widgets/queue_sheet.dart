@@ -6,7 +6,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
-import 'package:flutter/foundation.dart' show clampDouble, listEquals;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -229,14 +229,6 @@ class _QueueList extends ConsumerStatefulWidget {
 }
 
 class _QueueListState extends ConsumerState<_QueueList> {
-  /// Height assumed for a row the list has not built yet.
-  ///
-  /// A row is the 48 px artwork plus its vertical padding, so this is the exact
-  /// height at the default text size; the row is centred right after, which
-  /// corrects any drift from another text scale.
-  static const double _fallbackRowHeight =
-      AppSizing.coverRow + 2 * AppSpacing.sm;
-
   /// Anchors the row of the playing track so it can be scrolled into view.
   ///
   /// The row keeps its own value key for the reorder animation, so this one
@@ -246,7 +238,9 @@ class _QueueListState extends ConsumerState<_QueueList> {
   @override
   void initState() {
     super.initState();
-    // Open the queue already showing the playing track instead of its top.
+    // Centre the playing track when its row is already built. A long queue
+    // opens at its top instead of jumping to the estimated offset, which would
+    // first have to build (and load covers for) every row before it.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _scrollToCurrent(animate: false),
     );
@@ -264,36 +258,16 @@ class _QueueListState extends ConsumerState<_QueueList> {
     );
   }
 
-  /// Brings the row of the playing track to the middle of the list.
+  /// Brings the row of the playing track to the middle of the list when that
+  /// row is built; a row far down a long queue is left to the user's scroll.
   ///
   /// Instant on open (the sheet is already animating) and animated while the
   /// sheet is on screen and playback moves to another track.
   void _scrollToCurrent({required bool animate}) {
     if (!mounted) return;
-    final index = widget.index;
-    if (index == null || index < 0 || index >= widget.queue.length) return;
-
     final row = _currentRowKey.currentContext;
-    if (row != null) {
-      _reveal(row, animate: animate);
-      return;
-    }
-    // A long queue has not built the row yet: jump to its estimated offset so
-    // the delegate builds it, then centre it exactly on the next frame.
-    final controller = widget.scrollController;
-    if (!controller.hasClients) return;
-    final position = controller.position;
-    final target =
-        index * _fallbackRowHeight -
-        (position.viewportDimension - _fallbackRowHeight) / 2;
-    controller.jumpTo(
-      clampDouble(target, position.minScrollExtent, position.maxScrollExtent),
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final row = _currentRowKey.currentContext;
-      if (row != null) _reveal(row, animate: animate);
-    });
+    if (row == null) return;
+    _reveal(row, animate: animate);
   }
 
   void _reveal(BuildContext row, {required bool animate}) {
