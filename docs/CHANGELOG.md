@@ -6,6 +6,12 @@ file.
 
 ## Unreleased
 
+- Appearance → Player is now wired to the settings: the background (tint with
+  the cover, blurred cover, cover gradient or black, motion, blur and
+  darkening), seek bar and handle, play button style and sizes, hold-to-skip,
+  technical line items, volume bar, meter over the cover and lyrics options
+  store their choices and load them back instead of showing coming soon. The
+  Appearance hub shows the current player background under the Player row.
 - The queue sheet now opens instantly at the playing track even when it sits
   near the end of a long queue. A fixed row height lets the list jump straight
   to that row without first building and loading the covers of every row above
