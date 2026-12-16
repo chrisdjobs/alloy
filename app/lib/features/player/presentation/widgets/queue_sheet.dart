@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -6,7 +8,7 @@ import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/widgets/artwork_image.dart';
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show clampDouble, listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -235,12 +237,16 @@ class _QueueListState extends ConsumerState<_QueueList> {
   /// sits on the content of the row.
   final GlobalKey _currentRowKey = GlobalKey();
 
+  /// Height of every row in the list, measured for the current text scale.
+  ///
+  /// A fixed extent lets the sliver jump straight to the playing row without
+  /// building (and loading the covers of) every row before it.
+  double? _rowExtent;
+
   @override
   void initState() {
     super.initState();
-    // Centre the playing track when its row is already built. A long queue
-    // opens at its top instead of jumping to the estimated offset, which would
-    // first have to build (and load covers for) every row before it.
+    // Open the queue already showing the playing track instead of its top.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _scrollToCurrent(animate: false),
     );
@@ -258,16 +264,50 @@ class _QueueListState extends ConsumerState<_QueueList> {
     );
   }
 
-  /// Brings the row of the playing track to the middle of the list when that
-  /// row is built; a row far down a long queue is left to the user's scroll.
+  /// Brings the row of the playing track to the middle of the list.
   ///
   /// Instant on open (the sheet is already animating) and animated while the
   /// sheet is on screen and playback moves to another track.
   void _scrollToCurrent({required bool animate}) {
     if (!mounted) return;
+    final index = widget.index;
+    if (index == null || index < 0 || index >= widget.queue.length) return;
+
     final row = _currentRowKey.currentContext;
-    if (row == null) return;
-    _reveal(row, animate: animate);
+    if (row != null) {
+      _reveal(row, animate: animate);
+      return;
+    }
+    // A long queue has not built the row yet: with a fixed row extent the
+    // sliver lands on the estimated offset without building the rows above
+    // it, then the built row is centred exactly on the next frame.
+    final controller = widget.scrollController;
+    final extent = _rowExtent;
+    if (extent == null || !controller.hasClients) return;
+    final position = controller.position;
+    final target = index * extent - (position.viewportDimension - extent) / 2;
+    controller.jumpTo(
+      clampDouble(target, position.minScrollExtent, position.maxScrollExtent),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final row = _currentRowKey.currentContext;
+      if (row != null) _reveal(row, animate: animate);
+    });
+  }
+
+  /// Height of a queue row at the current text scale.
+  ///
+  /// The artwork sets the minimum; larger text grows the row so the title and
+  /// artist never overflow the tight extent the sliver gives each row.
+  double _measureRowExtent(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    const title = AppTextStyles.trackTitle;
+    const artist = AppTextStyles.trackArtist;
+    final textHeight =
+        scaler.scale(title.fontSize!) * (title.height ?? 1) +
+        scaler.scale(artist.fontSize!) * (artist.height ?? 1);
+    return math.max(AppSizing.coverRow, textHeight) + 2 * AppSpacing.sm;
   }
 
   void _reveal(BuildContext row, {required bool animate}) {
@@ -294,10 +334,13 @@ class _QueueListState extends ConsumerState<_QueueList> {
       );
       rowKeys.add(ValueKey(count == 0 ? track.id : '${track.id}#$count'));
     }
+    final rowExtent = _measureRowExtent(context);
+    _rowExtent = rowExtent;
     return ReorderableListView.builder(
       scrollController: widget.scrollController,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       itemCount: widget.queue.length,
+      itemExtent: rowExtent,
       buildDefaultDragHandles: false,
       proxyDecorator: _rowProxy,
       onReorderItem: (oldIndex, newIndex) =>

@@ -81,7 +81,7 @@ characters. Update this table whenever a feature is added or changed.
 
 - Queue with play, pause, seek, next and previous; drag to reorder the rows,
   also while shuffled; shuffle; repeat off, all and one. The queue opens
-  instantly, centring the playing track when its row fits the first screen.
+  instantly at the playing track, however long the queue is.
 - Mini-player over the shell and a full now-playing screen with cover, a seek
   bar drawn from the real audio waveform (a plain progress line while it loads
   or cannot be analysed; skipping tracks cancels the previous decode), queue
