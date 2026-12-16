@@ -6,12 +6,6 @@ file.
 
 ## Unreleased
 
-- Appearance → Player is now wired to the settings: the background (tint with
-  the cover, blurred cover, cover gradient or black, motion, blur and
-  darkening), seek bar and handle, play button style and sizes, hold-to-skip,
-  technical line items, volume bar, meter over the cover and lyrics options
-  store their choices and load them back instead of showing coming soon. The
-  Appearance hub shows the current player background under the Player row.
 - The queue sheet now opens instantly at the playing track even when it sits
   near the end of a long queue. A fixed row height lets the list jump straight
   to that row without first building and loading the covers of every row above
@@ -19,13 +13,13 @@ file.
 - A fatal widget error now shows a calm, dark screen in Alloy's style with a
   Restart button (plus collapsible technical details in debug builds) instead
   of Flutter's red error screen.
-- Appearance now opens a hub with five sections: General, Player, Mini player,
-  Widget and Home. General carries the wired app icon, accent color, icon
-  pack, bottom bar tab order, search button in the bar, startup destination
-  and active tab pill colors; when Library is the start tab, the section it
-  opens on is picked right there. The system colors switch is stored for a
-  later Material You integration. The other four open pages designed after the
-  references, with their controls marked coming soon.
+- Appearance now opens a hub with three sections: General, Widget and Home.
+  General carries the wired app icon, accent color, icon pack, bottom bar tab
+  order, search button in the bar, startup destination and active tab pill
+  colors; when Library is the start tab, the section it opens on is picked
+  right there. The system colors switch is stored for a later Material You
+  integration. Widget and Home open pages designed after the references, with
+  their controls marked coming soon.
 - The now-playing header no longer shows its output button or its menu while
   the lyrics are open, so the lyrics fill the screen.
 - The audio output can now be chosen from the now-playing header and from
