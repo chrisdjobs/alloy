@@ -35,10 +35,8 @@ import 'package:alloy/features/settings/presentation/excluded_folders_screen.dar
 import 'package:alloy/features/settings/presentation/general_screen.dart';
 import 'package:alloy/features/settings/presentation/home_appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/language_screen.dart';
-import 'package:alloy/features/settings/presentation/mini_player_appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/music_storage_screen.dart';
 import 'package:alloy/features/settings/presentation/not_listened_screen.dart';
-import 'package:alloy/features/settings/presentation/player_appearance_screen.dart';
 import 'package:alloy/features/settings/presentation/privacy_screen.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_screen.dart';
@@ -400,17 +398,6 @@ GoRouter createAppRouter({
                         path: 'general',
                         builder: (context, state) =>
                             panelScope(child: const GeneralScreen()),
-                      ),
-                      GoRoute(
-                        path: 'player',
-                        builder: (context, state) =>
-                            panelScope(child: const PlayerAppearanceScreen()),
-                      ),
-                      GoRoute(
-                        path: 'mini-player',
-                        builder: (context, state) => panelScope(
-                          child: const MiniPlayerAppearanceScreen(),
-                        ),
                       ),
                       GoRoute(
                         path: 'widget',
