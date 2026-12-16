@@ -216,4 +216,94 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<void> setTranslationLanguage(String code) {
     return replace(state.copyWith(translationLanguage: code));
   }
+
+  /// Whether the player takes its colors from the album art.
+  Future<void> setPlayerTintWithCover(bool enabled) {
+    return replace(state.copyWith(playerTintWithCover: enabled));
+  }
+
+  /// Selects the background of the full player.
+  Future<void> setPlayerBackground(PlayerBackground background) {
+    return replace(state.copyWith(playerBackground: background));
+  }
+
+  /// Selects the motion of the player background.
+  Future<void> setPlayerMotion(PlayerMotion motion) {
+    return replace(state.copyWith(playerMotion: motion));
+  }
+
+  /// Moves the player background blur in memory so a drag follows the finger.
+  ///
+  /// [persistPlayerBlur] stores it once the slider is released.
+  void previewPlayerBlur(double blur) {
+    state = state.copyWith(playerBlur: blur.clamp(0, 50).toDouble());
+  }
+
+  /// Stores the player background blur as it stands.
+  Future<void> persistPlayerBlur() => replace(state);
+
+  /// Moves the darkening of the player background in memory.
+  ///
+  /// [persistPlayerDarken] stores it once the slider is released.
+  void previewPlayerDarken(double darken) {
+    state = state.copyWith(playerDarken: darken.clamp(0, 1).toDouble());
+  }
+
+  /// Stores the darkening of the player background as it stands.
+  Future<void> persistPlayerDarken() => replace(state);
+
+  /// Selects the shape of the player seek bar.
+  Future<void> setPlayerProgressBar(PlayerProgressBar bar) {
+    return replace(state.copyWith(playerProgressBar: bar));
+  }
+
+  /// Selects the handle of the player seek bar.
+  Future<void> setPlayerHandle(PlayerHandle handle) {
+    return replace(state.copyWith(playerHandle: handle));
+  }
+
+  /// Selects the style of the player play button.
+  Future<void> setPlayerPlayButton(PlayerPlayButton button) {
+    return replace(state.copyWith(playerPlayButton: button));
+  }
+
+  /// Selects the size of the player buttons.
+  Future<void> setPlayerSize(PlayerSize size) {
+    return replace(state.copyWith(playerSize: size));
+  }
+
+  /// Selects the size of the player previous and next buttons.
+  Future<void> setPlayerPreviousNextSize(PlayerSize size) {
+    return replace(state.copyWith(playerPreviousNextSize: size));
+  }
+
+  /// Sets how far holding previous or next skips.
+  Future<void> setPlayerHoldSeconds(int seconds) {
+    return replace(state.copyWith(playerHoldSeconds: seconds));
+  }
+
+  /// Stores which items the player technical line shows.
+  Future<void> setPlayerTechnicalLine(List<PlayerTechnicalLineItem> items) {
+    return replace(state.copyWith(playerTechnicalLine: items));
+  }
+
+  /// Selects the placement of the player volume bar.
+  Future<void> setPlayerVolumeBar(PlayerVolumeBar bar) {
+    return replace(state.copyWith(playerVolumeBar: bar));
+  }
+
+  /// Selects the meter drawn over the player cover.
+  Future<void> setPlayerMeter(PlayerMeter meter) {
+    return replace(state.copyWith(playerMeter: meter));
+  }
+
+  /// Selects where the player lyrics button opens the lyrics.
+  Future<void> setPlayerLyricsButtonOpens(PlayerLyricsButtonOpens target) {
+    return replace(state.copyWith(playerLyricsButtonOpens: target));
+  }
+
+  /// Selects the size of the player lyrics text.
+  Future<void> setPlayerLyricsTextSize(PlayerSize size) {
+    return replace(state.copyWith(playerLyricsTextSize: size));
+  }
 }
