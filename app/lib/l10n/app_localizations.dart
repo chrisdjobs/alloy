@@ -381,12 +381,6 @@ abstract class AppLocalizations {
   /// **'Widget'**
   String get widgetTitle;
 
-  /// Note at the top of an appearance page whose controls are not connected yet
-  ///
-  /// In en, this message translates to:
-  /// **'These options are designed, but they are not wired to the app yet.'**
-  String get appearancePendingHint;
-
   /// Option chip for a bar shape
   ///
   /// In en, this message translates to:
@@ -494,12 +488,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Elapsed and total time, ticking while it plays'**
   String get widgetTimeDescription;
-
-  /// Note at the top of the widget appearance page
-  ///
-  /// In en, this message translates to:
-  /// **'The Android home-screen widget is not built yet.'**
-  String get widgetPendingHint;
 
   /// Section of the home appearance with the header options
   ///

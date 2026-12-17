@@ -159,10 +159,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetTitle => 'Widget';
 
   @override
-  String get appearancePendingHint =>
-      'These options are designed, but they are not wired to the app yet.';
-
-  @override
   String get optionBar => 'Bar';
 
   @override
@@ -217,10 +213,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get widgetTimeDescription =>
       'Elapsed and total time, ticking while it plays';
-
-  @override
-  String get widgetPendingHint =>
-      'The Android home-screen widget is not built yet.';
 
   @override
   String get homeHeaderSection => 'Header';

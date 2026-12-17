@@ -193,10 +193,6 @@
   "@widgetTitle": {
     "description": "Appearance section with the Android home-screen widget options"
   },
-  "appearancePendingHint": "These options are designed, but they are not wired to the app yet.",
-  "@appearancePendingHint": {
-    "description": "Note at the top of an appearance page whose controls are not connected yet"
-  },
   "optionBar": "Bar",
   "@optionBar": {
     "description": "Option chip for a bar shape"
@@ -268,10 +264,6 @@
   "widgetTimeDescription": "Elapsed and total time, ticking while it plays",
   "@widgetTimeDescription": {
     "description": "Explanation under the widget time toggle"
-  },
-  "widgetPendingHint": "The Android home-screen widget is not built yet.",
-  "@widgetPendingHint": {
-    "description": "Note at the top of the widget appearance page"
   },
   "homeHeaderSection": "Header",
   "@homeHeaderSection": {

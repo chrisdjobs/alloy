@@ -1,59 +1,134 @@
-import 'package:alloy/features/settings/presentation/widgets/pending_appearance.dart';
+import 'dart:async';
+
+import 'package:alloy/features/settings/domain/app_settings.dart';
+import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/shared/design/tokens.dart';
+import 'package:alloy/shared/widgets/app_choice_chip.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Android home-screen widget appearance, designed but not built yet.
-class WidgetAppearanceScreen extends StatelessWidget {
+/// Android home-screen widget appearance: shape, background, play button,
+/// cover, previous and next, and time.
+class WidgetAppearanceScreen extends ConsumerWidget {
   /// Creates the widget appearance screen.
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
 
     return SettingsSubScreen(
       title: l10n.widgetTitle,
       children: [
-        AppearancePendingHint(text: l10n.widgetPendingHint),
         SettingsSection(title: l10n.shapeSection),
-        PendingChoiceSection(
-          labels: [
-            l10n.optionBar,
-            l10n.widgetShapeSquare,
-            l10n.widgetShapeCoverEdge,
+        _ChoiceWrap(
+          children: [
+            for (final shape in WidgetShape.values)
+              AppChoiceChip(
+                label: _shapeName(l10n, shape),
+                selected: settings.widgetShape == shape,
+                onTap: () => unawaited(notifier.setWidgetShape(shape)),
+              ),
           ],
-          selected: const {1},
         ),
         SettingsSection(title: l10n.backgroundSection),
-        PendingChoiceSection(
-          labels: [
-            l10n.optionCoverColor,
-            l10n.optionBlurredCover,
-            l10n.optionDark,
-            l10n.widgetBackgroundTranslucent,
+        _ChoiceWrap(
+          children: [
+            for (final background in WidgetBackground.values)
+              AppChoiceChip(
+                label: _backgroundName(l10n, background),
+                selected: settings.widgetBackground == background,
+                onTap: () =>
+                    unawaited(notifier.setWidgetBackground(background)),
+              ),
           ],
-          selected: const {0},
         ),
         SettingsSection(title: l10n.playButtonSection),
-        PendingChoiceSection(
-          labels: [l10n.widgetPlayWhite, l10n.widgetPlayAccent],
-          selected: const {1},
+        _ChoiceWrap(
+          children: [
+            for (final button in WidgetPlayButton.values)
+              AppChoiceChip(
+                label: _playButtonName(l10n, button),
+                selected: settings.widgetPlayButton == button,
+                onTap: () => unawaited(notifier.setWidgetPlayButton(button)),
+              ),
+          ],
         ),
-        PendingToggleRow(
+        const SizedBox(height: AppSpacing.lg),
+        SettingsToggleRow(
           title: l10n.coverSection,
           subtitle: l10n.widgetCoverDescription,
+          value: settings.widgetCoverEnabled,
+          onChanged: (enabled) =>
+              unawaited(notifier.setWidgetCoverEnabled(enabled)),
         ),
-        PendingToggleRow(
+        const SizedBox(height: AppSpacing.md),
+        SettingsToggleRow(
           title: l10n.previousNext,
           subtitle: l10n.widgetPreviousNextDescription,
+          value: settings.widgetPreviousNextEnabled,
+          onChanged: (enabled) =>
+              unawaited(notifier.setWidgetPreviousNextEnabled(enabled)),
         ),
-        PendingToggleRow(
+        const SizedBox(height: AppSpacing.md),
+        SettingsToggleRow(
           title: l10n.widgetTime,
           subtitle: l10n.widgetTimeDescription,
-          value: false,
+          value: settings.widgetTimeEnabled,
+          onChanged: (enabled) =>
+              unawaited(notifier.setWidgetTimeEnabled(enabled)),
         ),
       ],
     );
   }
+}
+
+/// Choice chips of one section, wrapped on narrow screens.
+class _ChoiceWrap extends StatelessWidget {
+  const new({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: children,
+      ),
+    );
+  }
+}
+
+/// Localized name of a widget [shape].
+String _shapeName(AppLocalizations l10n, WidgetShape shape) {
+  return switch (shape) {
+    WidgetShape.bar => l10n.optionBar,
+    WidgetShape.square => l10n.widgetShapeSquare,
+    WidgetShape.coverEdge => l10n.widgetShapeCoverEdge,
+  };
+}
+
+/// Localized name of a widget [background].
+String _backgroundName(AppLocalizations l10n, WidgetBackground background) {
+  return switch (background) {
+    WidgetBackground.coverColor => l10n.optionCoverColor,
+    WidgetBackground.blurredCover => l10n.optionBlurredCover,
+    WidgetBackground.dark => l10n.optionDark,
+    WidgetBackground.translucent => l10n.widgetBackgroundTranslucent,
+  };
+}
+
+/// Localized name of a widget [button].
+String _playButtonName(AppLocalizations l10n, WidgetPlayButton button) {
+  return switch (button) {
+    WidgetPlayButton.white => l10n.widgetPlayWhite,
+    WidgetPlayButton.accent => l10n.widgetPlayAccent,
+  };
 }

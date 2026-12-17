@@ -9,8 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Appearance settings hub: general look, widget and home.
 ///
-/// The general look is wired; the other pages are designed but not connected
-/// to the app yet.
+/// Every page stores its options in the settings.
 class AppearanceScreen extends ConsumerWidget {
   /// Creates the appearance hub.
   const new({super.key});

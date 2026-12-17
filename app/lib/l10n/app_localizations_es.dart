@@ -159,10 +159,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get widgetTitle => 'Widget';
 
   @override
-  String get appearancePendingHint =>
-      'Estas opciones están diseñadas, pero aún no están conectadas a la app.';
-
-  @override
   String get optionBar => 'Barra';
 
   @override
@@ -217,10 +213,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get widgetTimeDescription =>
       'Tiempo transcurrido y total, avanzando mientras suena';
-
-  @override
-  String get widgetPendingHint =>
-      'El widget de pantalla de inicio de Android aún no está construido.';
 
   @override
   String get homeHeaderSection => 'Cabecera';
