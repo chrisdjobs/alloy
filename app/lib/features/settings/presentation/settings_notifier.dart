@@ -77,6 +77,36 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(hiddenHomeSections: sections));
   }
 
+  /// Selects the shape of the Android home-screen widget.
+  Future<void> setWidgetShape(WidgetShape shape) {
+    return replace(state.copyWith(widgetShape: shape));
+  }
+
+  /// Selects the background of the Android home-screen widget.
+  Future<void> setWidgetBackground(WidgetBackground background) {
+    return replace(state.copyWith(widgetBackground: background));
+  }
+
+  /// Selects the color of the widget's play button.
+  Future<void> setWidgetPlayButton(WidgetPlayButton button) {
+    return replace(state.copyWith(widgetPlayButton: button));
+  }
+
+  /// Whether the widget shows the song's cover.
+  Future<void> setWidgetCoverEnabled(bool enabled) {
+    return replace(state.copyWith(widgetCoverEnabled: enabled));
+  }
+
+  /// Whether the widget shows previous and next next to play.
+  Future<void> setWidgetPreviousNextEnabled(bool enabled) {
+    return replace(state.copyWith(widgetPreviousNextEnabled: enabled));
+  }
+
+  /// Whether the widget shows elapsed and total time.
+  Future<void> setWidgetTimeEnabled(bool enabled) {
+    return replace(state.copyWith(widgetTimeEnabled: enabled));
+  }
+
   /// Switches between the icon packs.
   Future<void> setIconPack(AppIconPack pack) {
     return replace(state.copyWith(iconPack: pack));
