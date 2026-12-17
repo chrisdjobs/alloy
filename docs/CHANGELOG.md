@@ -6,6 +6,10 @@ file.
 
 ## Unreleased
 
+- Settings → Appearance → Home is now wired: the Home sections (quick access,
+  mixes, recently played, most played, activity and statistics) can be switched
+  off and dragged into the order Home follows. The header options placeholder
+  is gone.
 - The queue sheet now opens instantly at the playing track even when it sits
   near the end of a long queue. A fixed row height lets the list jump straight
   to that row without first building and loading the covers of every row above

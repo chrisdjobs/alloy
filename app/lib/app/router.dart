@@ -145,6 +145,16 @@ GoRouter createAppRouter({
                       excludedFolders: ref
                           .read(settingsProvider)
                           .excludedFolders,
+                      homeSections: ref.watch(
+                        settingsProvider.select(
+                          (settings) => settings.homeSections,
+                        ),
+                      ),
+                      hiddenHomeSections: ref.watch(
+                        settingsProvider.select(
+                          (settings) => settings.hiddenHomeSections,
+                        ),
+                      ),
                       onPlay: (tracks, index) {
                         unawaited(
                           ref

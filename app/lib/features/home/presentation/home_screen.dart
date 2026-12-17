@@ -12,6 +12,7 @@ import 'package:alloy/features/home/presentation/widgets/statistics_card.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -32,6 +33,8 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.repository,
     required this.skipInitialScan,
     required this.excludedFolders,
+    required this.homeSections,
+    required this.hiddenHomeSections,
     required this.onPlay,
     required this.onShuffleAll,
     required this.onOpenFavorites,
@@ -55,6 +58,12 @@ class HomeScreen extends ConsumerStatefulWidget {
 
   /// Folders the device rescan skips, on top of the built-in ones.
   final List<String> excludedFolders;
+
+  /// Home sections shown, in display order.
+  final List<HomeSection> homeSections;
+
+  /// Home sections the listener switched off.
+  final List<HomeSection> hiddenHomeSections;
 
   /// Opens a track from a carousel.
   final PlayTracksCallback onPlay;
@@ -132,13 +141,63 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     final statistics = tracks == null ? null : homeStatistics(tracks);
     final lyrics = tracks == null ? null : lyricsBreakdown(tracks);
+    final visibleSections = [
+      for (final section in widget.homeSections)
+        if (!widget.hiddenHomeSections.contains(section)) section,
+    ];
+    final showsQuickAccess = visibleSections.contains(HomeSection.quickAccess);
+    final sectionWidgets = <HomeSection, List<Widget>>{
+      HomeSection.mixesForYou: [
+        if (mixes.isNotEmpty) ...[
+          SectionHeader(title: l10n.mixesForYou),
+          MixCarousel(
+            mixes: mixes,
+            onPlay: (mix) => widget.onPlay(mix.tracks, 0),
+          ),
+        ],
+      ],
+      HomeSection.recentlyPlayed: [
+        SectionHeader(title: l10n.recentlyAdded),
+        TrackCarousel(tracks: recent, onPlay: widget.onPlay),
+        if (albums.isNotEmpty) ...[
+          SectionHeader(title: l10n.libraryAlbums),
+          AlbumCarousel(
+            albums: albums,
+            onPlay: (album) => widget.onPlay(album.tracks, 0),
+          ),
+        ],
+      ],
+      HomeSection.mostPlayed: [
+        MostPlayedList(
+          entries: played,
+          period: _period,
+          shownPeriod: _shownPeriod,
+          onPeriodChanged: (period) => setState(() => _period = period),
+          onPlay: widget.onPlay,
+        ),
+      ],
+      HomeSection.activity: [
+        SectionHeader(title: l10n.activity),
+        ActivityChart(points: activity, summary: summary, period: _shownPeriod),
+      ],
+      HomeSection.statistics: [
+        if (statistics != null && lyrics != null) ...[
+          SectionHeader(title: l10n.statistics),
+          StatisticsCard(
+            statistics: statistics,
+            lyrics: lyrics,
+            onOpenLyrics: widget.onOpenLyrics,
+          ),
+        ],
+      ],
+    };
 
     return ListView(
       padding: EdgeInsets.zero,
       children: [
         HomeHeader(
           title: l10n.homeTitle,
-          quickActions: tracks == null
+          quickActions: tracks == null || !showsQuickAccess
               ? const []
               : [
                   QuickAccessCard(
@@ -180,42 +239,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             NoTracksState(onChooseFolder: widget.onChooseFolder),
           ],
           AsyncValue(hasValue: true) => [
-            if (mixes.isNotEmpty) ...[
-              SectionHeader(title: l10n.mixesForYou),
-              MixCarousel(
-                mixes: mixes,
-                onPlay: (mix) => widget.onPlay(mix.tracks, 0),
-              ),
-            ],
-            SectionHeader(title: l10n.recentlyAdded),
-            TrackCarousel(tracks: recent, onPlay: widget.onPlay),
-            if (albums.isNotEmpty) ...[
-              SectionHeader(title: l10n.libraryAlbums),
-              AlbumCarousel(
-                albums: albums,
-                onPlay: (album) => widget.onPlay(album.tracks, 0),
-              ),
-            ],
-            MostPlayedList(
-              entries: played,
-              period: _period,
-              shownPeriod: _shownPeriod,
-              onPeriodChanged: (period) => setState(() => _period = period),
-              onPlay: widget.onPlay,
-            ),
-            SectionHeader(title: l10n.activity),
-            ActivityChart(
-              points: activity,
-              summary: summary,
-              period: _shownPeriod,
-            ),
-            SectionHeader(title: l10n.statistics),
-            if (statistics != null && lyrics != null)
-              StatisticsCard(
-                statistics: statistics,
-                lyrics: lyrics,
-                onOpenLyrics: widget.onOpenLyrics,
-              ),
+            for (final section in visibleSections) ...?sectionWidgets[section],
             const SizedBox(height: AppSpacing.xl),
           ],
           _ => const [

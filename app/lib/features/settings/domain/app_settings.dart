@@ -52,6 +52,27 @@ enum LibraryStartTab {
   albums,
 }
 
+/// Section of the Home screen the listener can show, hide and reorder.
+enum HomeSection {
+  /// Quick access tiles of the header.
+  quickAccess,
+
+  /// Generated mixes carousel.
+  mixesForYou,
+
+  /// Tracks added to the library recently.
+  recentlyPlayed,
+
+  /// Ranking of the most played tracks.
+  mostPlayed,
+
+  /// Listening activity chart.
+  activity,
+
+  /// Library statistics card.
+  statistics,
+}
+
 /// Visual and behavioural preferences owned by the user.
 ///
 /// Pure Dart on purpose: the settings feature stores and exposes them, while
@@ -130,5 +151,19 @@ abstract class AppSettings with _$AppSettings {
 
     /// Folder names or path fragments the device scan skips.
     @Default(<String>[]) List<String> excludedFolders,
+
+    /// Display order of the Home sections; every section is listed.
+    @Default([
+      HomeSection.quickAccess,
+      HomeSection.mixesForYou,
+      HomeSection.recentlyPlayed,
+      HomeSection.mostPlayed,
+      HomeSection.activity,
+      HomeSection.statistics,
+    ])
+    List<HomeSection> homeSections,
+
+    /// Home sections the listener switched off.
+    @Default(<HomeSection>[]) List<HomeSection> hiddenHomeSections,
   }) = _AppSettings;
 }

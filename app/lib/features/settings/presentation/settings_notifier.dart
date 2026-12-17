@@ -67,6 +67,16 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(libraryStartTab: tab));
   }
 
+  /// Stores the display order of the Home sections.
+  Future<void> setHomeSections(List<HomeSection> sections) {
+    return replace(state.copyWith(homeSections: sections));
+  }
+
+  /// Stores the Home sections the listener switched off.
+  Future<void> setHiddenHomeSections(List<HomeSection> sections) {
+    return replace(state.copyWith(hiddenHomeSections: sections));
+  }
+
   /// Switches between the icon packs.
   Future<void> setIconPack(AppIconPack pack) {
     return replace(state.copyWith(iconPack: pack));

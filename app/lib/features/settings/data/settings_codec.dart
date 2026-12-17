@@ -77,6 +77,12 @@ abstract final class SettingsCodec {
   /// Row holding the newline-separated folders the device scan skips.
   static const excludedFoldersKey = 'excluded_folders';
 
+  /// Row holding the comma-separated [HomeSection] names of Home, in order.
+  static const homeSectionsKey = 'home_sections';
+
+  /// Row holding the comma-separated [HomeSection] names Home hides.
+  static const hiddenHomeSectionsKey = 'hidden_home_sections';
+
   /// Rebuilds the settings stored in [entries].
   ///
   /// Missing or unknown rows fall back to the values of a default
@@ -138,6 +144,11 @@ abstract final class SettingsCodec {
       excludedFolders:
           _decodeFolders(entries[excludedFoldersKey]) ??
           defaults.excludedFolders,
+      homeSections:
+          _decodeHomeOrder(entries[homeSectionsKey]) ?? defaults.homeSections,
+      hiddenHomeSections:
+          _decodeHiddenHomeSections(entries[hiddenHomeSectionsKey]) ??
+          defaults.hiddenHomeSections,
     );
   }
 
@@ -178,6 +189,13 @@ abstract final class SettingsCodec {
       onboardingCompletedKey: settings.onboardingCompleted ? 'true' : 'false',
       if (settings.excludedFolders.isNotEmpty)
         excludedFoldersKey: settings.excludedFolders.join('\n'),
+      homeSectionsKey: settings.homeSections
+          .map((section) => section.name)
+          .join(','),
+      if (settings.hiddenHomeSections.isNotEmpty)
+        hiddenHomeSectionsKey: settings.hiddenHomeSections
+            .map((section) => section.name)
+            .join(','),
     };
   }
 
@@ -209,6 +227,35 @@ abstract final class SettingsCodec {
       if (folder.isNotEmpty && !folders.contains(folder)) folders.add(folder);
     }
     return folders;
+  }
+
+  /// Decodes the stored Home order; unknown names are dropped and sections
+  /// missing from it (or added after the order was stored) keep their place
+  /// at the end, so no section is ever lost.
+  static List<HomeSection>? _decodeHomeOrder(String? value) {
+    if (value == null) return null;
+    final ordered = <HomeSection>[];
+    for (final name in value.split(',')) {
+      final section = _decodeEnum(name.trim(), HomeSection.values);
+      if (section != null && !ordered.contains(section)) ordered.add(section);
+    }
+    for (final section in HomeSection.values) {
+      if (!ordered.contains(section)) ordered.add(section);
+    }
+    return ordered;
+  }
+
+  /// Decodes the stored Home sections the listener hid; a present but blank
+  /// value is an empty list, while a missing key returns null so the caller
+  /// falls back to the model defaults.
+  static List<HomeSection>? _decodeHiddenHomeSections(String? value) {
+    if (value == null) return null;
+    final hidden = <HomeSection>[];
+    for (final name in value.split(',')) {
+      final section = _decodeEnum(name.trim(), HomeSection.values);
+      if (section != null && !hidden.contains(section)) hidden.add(section);
+    }
+    return hidden;
   }
 
   static List<AppTab>? _decodeNavOrder(String? value) {

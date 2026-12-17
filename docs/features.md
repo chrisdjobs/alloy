@@ -132,8 +132,11 @@ characters. Update this table whenever a feature is added or changed.
   (or derived from the app icon), icon pack, bottom bar order, search button
   in the bar, the destination the app opens on (and, for Library, the section
   it shows) and the colors of the active tab pill; the system colors switch is
-  stored for a later Material You integration. Widget and Home are designed
-  after the references, with their controls marked coming soon.
+  stored for a later Material You integration. Home is wired too: the sections
+  it shows (quick access, mixes, recently played, most played, activity,
+  statistics) are switched on or off and dragged into the order the Home screen
+  follows. Widget is designed after the references, with its controls marked
+  coming soon.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.
@@ -158,6 +161,6 @@ characters. Update this table whenever a feature is added or changed.
 
 - Jellyfin or other remote sources, downloads, Android home-screen widget,
   animated/multi-color gradients, remote catalogs, profiles and gamification.
-- The Widget and Home appearance pages: reachable from Appearance and designed
-  after the references, but their controls are not wired yet.
+- The Widget appearance page: reachable from Appearance and designed after the
+  references, but its controls are not wired yet.
 - Accounts, cloud sync and any kind of sync are out of scope.
