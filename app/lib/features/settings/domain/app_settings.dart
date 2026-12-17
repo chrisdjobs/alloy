@@ -52,6 +52,42 @@ enum LibraryStartTab {
   albums,
 }
 
+/// Shapes of the Android home-screen widget.
+enum WidgetShape {
+  /// A wide bar with the content over the cover.
+  bar,
+
+  /// A square card with the cover filling the background.
+  square,
+
+  /// The cover on one edge of the widget.
+  coverEdge,
+}
+
+/// Backgrounds of the Android home-screen widget.
+enum WidgetBackground {
+  /// Tint taken from the cover's dominant color.
+  coverColor,
+
+  /// The cover blurred behind the content.
+  blurredCover,
+
+  /// A dark shade.
+  dark,
+
+  /// A translucent shade that lets the wallpaper through.
+  translucent,
+}
+
+/// Play button colors of the Android home-screen widget.
+enum WidgetPlayButton {
+  /// Plain white.
+  white,
+
+  /// The accent color of the theme.
+  accent,
+}
+
 /// Section of the Home screen the listener can show, hide and reorder.
 enum HomeSection {
   /// Quick access tiles of the header.
@@ -165,5 +201,23 @@ abstract class AppSettings with _$AppSettings {
 
     /// Home sections the listener switched off.
     @Default(<HomeSection>[]) List<HomeSection> hiddenHomeSections,
+
+    /// Shape of the Android home-screen widget.
+    @Default(WidgetShape.square) WidgetShape widgetShape,
+
+    /// Background of the Android home-screen widget.
+    @Default(WidgetBackground.coverColor) WidgetBackground widgetBackground,
+
+    /// Color of the widget's play button.
+    @Default(WidgetPlayButton.accent) WidgetPlayButton widgetPlayButton,
+
+    /// Whether the widget shows the song's cover.
+    @Default(true) bool widgetCoverEnabled,
+
+    /// Whether the widget shows previous and next next to play.
+    @Default(true) bool widgetPreviousNextEnabled,
+
+    /// Whether the widget shows elapsed and total time.
+    @Default(false) bool widgetTimeEnabled,
   }) = _AppSettings;
 }
