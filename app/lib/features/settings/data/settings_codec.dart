@@ -83,6 +83,24 @@ abstract final class SettingsCodec {
   /// Row holding the comma-separated [HomeSection] names Home hides.
   static const hiddenHomeSectionsKey = 'hidden_home_sections';
 
+  /// Row holding the [WidgetShape] name.
+  static const widgetShapeKey = 'widget_shape';
+
+  /// Row holding the [WidgetBackground] name.
+  static const widgetBackgroundKey = 'widget_background';
+
+  /// Row holding the [WidgetPlayButton] name.
+  static const widgetPlayButtonKey = 'widget_play_button';
+
+  /// Row holding whether the widget shows the cover.
+  static const widgetCoverEnabledKey = 'widget_cover_enabled';
+
+  /// Row holding whether the widget shows previous and next.
+  static const widgetPreviousNextEnabledKey = 'widget_previous_next_enabled';
+
+  /// Row holding whether the widget shows the elapsed and total time.
+  static const widgetTimeEnabledKey = 'widget_time_enabled';
+
   /// Rebuilds the settings stored in [entries].
   ///
   /// Missing or unknown rows fall back to the values of a default
@@ -149,6 +167,24 @@ abstract final class SettingsCodec {
       hiddenHomeSections:
           _decodeHiddenHomeSections(entries[hiddenHomeSectionsKey]) ??
           defaults.hiddenHomeSections,
+      widgetShape:
+          _decodeEnum(entries[widgetShapeKey], WidgetShape.values) ??
+          defaults.widgetShape,
+      widgetBackground:
+          _decodeEnum(entries[widgetBackgroundKey], WidgetBackground.values) ??
+          defaults.widgetBackground,
+      widgetPlayButton:
+          _decodeEnum(entries[widgetPlayButtonKey], WidgetPlayButton.values) ??
+          defaults.widgetPlayButton,
+      widgetCoverEnabled:
+          _decodeBool(entries[widgetCoverEnabledKey]) ??
+          defaults.widgetCoverEnabled,
+      widgetPreviousNextEnabled:
+          _decodeBool(entries[widgetPreviousNextEnabledKey]) ??
+          defaults.widgetPreviousNextEnabled,
+      widgetTimeEnabled:
+          _decodeBool(entries[widgetTimeEnabledKey]) ??
+          defaults.widgetTimeEnabled,
     );
   }
 
@@ -196,6 +232,14 @@ abstract final class SettingsCodec {
         hiddenHomeSectionsKey: settings.hiddenHomeSections
             .map((section) => section.name)
             .join(','),
+      widgetShapeKey: settings.widgetShape.name,
+      widgetBackgroundKey: settings.widgetBackground.name,
+      widgetPlayButtonKey: settings.widgetPlayButton.name,
+      widgetCoverEnabledKey: settings.widgetCoverEnabled ? 'true' : 'false',
+      widgetPreviousNextEnabledKey: settings.widgetPreviousNextEnabled
+          ? 'true'
+          : 'false',
+      widgetTimeEnabledKey: settings.widgetTimeEnabled ? 'true' : 'false',
     };
   }
 
