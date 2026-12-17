@@ -6,6 +6,10 @@ file.
 
 ## Unreleased
 
+- Settings → Appearance → Widget is now wired: its shape (bar, square, cover at
+  the edge), background (cover color, blurred cover, dark, translucent), play
+  button color (white, accent) and the cover, previous/next and time switches
+  are stored for the Android home-screen widget. The pending hint is gone.
 - Settings → Appearance → Home is now wired: the Home sections (quick access,
   mixes, recently played, most played, activity and statistics) can be switched
   off and dragged into the order Home follows. The header options placeholder

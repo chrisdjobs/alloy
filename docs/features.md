@@ -135,8 +135,10 @@ characters. Update this table whenever a feature is added or changed.
   stored for a later Material You integration. Home is wired too: the sections
   it shows (quick access, mixes, recently played, most played, activity,
   statistics) are switched on or off and dragged into the order the Home screen
-  follows. Widget is designed after the references, with its controls marked
-  coming soon.
+  follows. Widget is wired as well: its shape (bar, square or cover at the
+  edge), background (cover color, blurred cover, dark or translucent), play
+  button color (white or accent) and the cover, previous/next and time
+  switches are stored for the Android home-screen widget.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.
@@ -161,6 +163,4 @@ characters. Update this table whenever a feature is added or changed.
 
 - Jellyfin or other remote sources, downloads, Android home-screen widget,
   animated/multi-color gradients, remote catalogs, profiles and gamification.
-- The Widget appearance page: reachable from Appearance and designed after the
-  references, but its controls are not wired yet.
 - Accounts, cloud sync and any kind of sync are out of scope.
