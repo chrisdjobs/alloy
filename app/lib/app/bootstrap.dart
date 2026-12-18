@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alloy/app/audio_bridge.dart';
 import 'package:alloy/app/equalizer_bridge.dart';
+import 'package:alloy/app/home_widget_bridge.dart';
 import 'package:alloy/app/library_tab_bridge.dart';
 import 'package:alloy/app/router.dart';
 import 'package:alloy/app/theme.dart';
@@ -28,6 +29,7 @@ import 'package:alloy/core/platform/dart_io_user_file_saver.dart';
 import 'package:alloy/core/platform/disk_space.dart';
 import 'package:alloy/core/platform/file_picker_cover_picker.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
+import 'package:alloy/core/platform/home_widget_bridge.dart';
 import 'package:alloy/core/platform/media_store_audio_files.dart';
 import 'package:alloy/core/platform/media_store_file_deleter.dart';
 import 'package:alloy/core/platform/method_channel_disk_space.dart';
@@ -168,6 +170,11 @@ Future<void> bootstrap() async {
   final toastPresenter = platform.isAndroid
       ? const MethodChannelToastPresenter()
       : const UnsupportedToastPresenter();
+  // Android draws the home-screen widget with Glance; the bridge mirrors
+  // playback into its preferences and receives its transport buttons.
+  final homeWidgetBridge = platform.isAndroid
+      ? const MethodChannelHomeWidgetBridge()
+      : const UnsupportedHomeWidgetBridge();
   // Android decodes with MediaCodec through the app's own channel; Linux uses
   // the system ffmpeg when it exists and otherwise keeps the plain seek bar.
   final nativeAudioChannel = platform.isAndroid
@@ -451,6 +458,7 @@ Future<void> bootstrap() async {
         diskSpaceProvider.overrideWithValue(diskSpace),
         ringtoneSetterProvider.overrideWithValue(ringtoneSetter),
         toastPresenterProvider.overrideWithValue(toastPresenter),
+        homeWidgetBridgeProvider.overrideWithValue(homeWidgetBridge),
         nativeAudioChannelProvider.overrideWithValue(nativeAudioChannel),
         audioRouteChannelProvider.overrideWithValue(audioRouteChannel),
         notificationPermissionProvider.overrideWithValue(
@@ -589,7 +597,8 @@ class AlloyApp extends ConsumerWidget {
       ..watch(equalizerBridgeProvider)
       ..watch(audioBridgeProvider)
       ..watch(translationBridgeProvider)
-      ..watch(libraryTabBridgeProvider);
+      ..watch(libraryTabBridgeProvider)
+      ..watch(homeWidgetBridgeSyncProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final accentArgb = settings.accentArgb;
     final localeCode = settings.localeCode;
