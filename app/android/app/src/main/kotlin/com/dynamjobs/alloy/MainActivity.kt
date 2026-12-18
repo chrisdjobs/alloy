@@ -149,6 +149,14 @@ class MainActivity : AudioServiceActivity() {
                             result.success(null)
                         }
                     }
+                    HomeWidgetContract.METHOD_SET_COVER -> {
+                        if (payload == null) {
+                            result.error("invalid", "Missing cover payload", null)
+                        } else {
+                            AlloyWidgetUpdates.updateCover(appContext, payload)
+                            result.success(null)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

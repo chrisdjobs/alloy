@@ -16,6 +16,7 @@ internal object HomeWidgetContract {
     const val CHANNEL = "com.dynamjobs.alloy/home_widget"
     const val METHOD_SET_PLAYBACK = "setPlayback"
     const val METHOD_SET_APPEARANCE = "setAppearance"
+    const val METHOD_SET_COVER = "setCover"
     const val METHOD_PLAYBACK_ACTION = "playbackAction"
     const val ACTION_TOGGLE_PLAY_PAUSE = "togglePlayPause"
     const val ACTION_NEXT = "next"
