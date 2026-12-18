@@ -3,6 +3,8 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -51,6 +53,10 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
     }
 
     // F-Droid's `check apk` step rejects APKs that carry extra APK Signing Block
@@ -172,4 +178,8 @@ dependencies {
     // FileProvider for the web-only updater: the downloaded APK reaches the
     // system installer as a content URI, which needs androidx.core.
     implementation("androidx.core:core-ktx:1.16.0")
+    // Android home-screen widget: Glance's declarative Compose API for
+    // AppWidgets. 1.2.0 is the latest stable line compatible with AGP 9.1.
+    implementation("androidx.glance:glance:1.2.0")
+    implementation("androidx.glance:glance-appwidget:1.2.0")
 }
