@@ -41,7 +41,7 @@ characters. Update this table whenever a feature is added or changed.
 | adaptive-shell | Diseño adaptativo | Adaptive layout | Navegación inferior en móvil y barra lateral en pantallas anchas. | Bottom navigation on phones and a sidebar on wide screens. | released | false |
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app. | Restores the queue and track when the app opens. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
-| home-widget | Widget de inicio | Home-screen widget | Pista actual y controles de reproducción en el inicio de Android, con forma y color configurables. | Current track and playback controls on the Android home screen, with configurable shape and color. | released | false |
+| home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color. | released | false |
 
 ## Library
 
@@ -137,12 +137,12 @@ characters. Update this table whenever a feature is added or changed.
   it shows (quick access, mixes, recently played, most played, activity,
   statistics) are switched on or off and dragged into the order the Home screen
   follows. Widget is wired as well: the Android home-screen widget shows the
-  current track's title and artist with previous, play/pause and next controls
-  (plus elapsed and total time when its switch is on), following its shape
-  (bar, square or cover at the edge), play button color (white or accent) and
-  the previous/next and time switches. Widget controls work while Alloy's
-  playback engine is running. The cover and background styles (cover color,
-  blurred cover, dark or translucent) are stored for the next widget phase.
+  current track's cover, title and artist with previous, play/pause and next
+  controls (plus elapsed and total time when its switch is on), following its
+  shape (bar, square or cover at the edge), background (cover color, blurred
+  cover, dark or translucent), play button color (white or accent) and the
+  cover, previous/next and time switches. Widget controls work while Alloy's
+  playback engine is running.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.
