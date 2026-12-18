@@ -46,6 +46,18 @@ abstract interface class HomeWidgetBridge {
     required bool timeEnabled,
   });
 
+  /// Mirrors the current track's cover for the widget.
+  ///
+  /// [cover] is the encoded cover image and [backdrop] the tiny pre-blurred
+  /// version used by the blurred background; both are null when the track has
+  /// no cover, which clears the artwork. [backdropColorArgb] is the darkened
+  /// dominant color used by the cover-color background.
+  Future<void> updateCover({
+    required Uint8List? cover,
+    required Uint8List? backdrop,
+    required int? backdropColorArgb,
+  });
+
   /// Registers the [handler] for controls pressed on the widget; null stops
   /// forwarding them.
   void setActionHandler(
@@ -76,6 +88,13 @@ final class UnsupportedHomeWidgetBridge implements HomeWidgetBridge {
     required bool coverEnabled,
     required bool previousNextEnabled,
     required bool timeEnabled,
+  }) async {}
+
+  @override
+  Future<void> updateCover({
+    required Uint8List? cover,
+    required Uint8List? backdrop,
+    required int? backdropColorArgb,
   }) async {}
 
   @override
@@ -134,6 +153,25 @@ final class MethodChannelHomeWidgetBridge implements HomeWidgetBridge {
         'coverEnabled': coverEnabled,
         'previousNextEnabled': previousNextEnabled,
         'timeEnabled': timeEnabled,
+      });
+    } on PlatformException {
+      // The widget is a mirror: a failing host must not disturb the UI.
+    } on MissingPluginException {
+      // Same as above: hosts without the channel simply have no widget.
+    }
+  }
+
+  @override
+  Future<void> updateCover({
+    required Uint8List? cover,
+    required Uint8List? backdrop,
+    required int? backdropColorArgb,
+  }) async {
+    try {
+      await _channel.invokeMethod<void>('setCover', {
+        'cover': cover,
+        'backdrop': backdrop,
+        'backdropColorArgb': backdropColorArgb,
       });
     } on PlatformException {
       // The widget is a mirror: a failing host must not disturb the UI.

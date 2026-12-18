@@ -54,13 +54,13 @@ enum LibraryStartTab {
 
 /// Shapes of the Android home-screen widget.
 enum WidgetShape {
-  /// A wide bar with the content over the cover.
+  /// A wide bar with the cover, text and controls in a row.
   bar,
 
-  /// A square card with the cover filling the background.
+  /// A square card with the cover and text above the controls.
   square,
 
-  /// The cover on one edge of the widget.
+  /// The cover flush against one edge, with the content beside it.
   coverEdge,
 }
 

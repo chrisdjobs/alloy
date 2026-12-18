@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_providers.dart';
+import 'package:alloy/core/artwork/artwork_ref.dart';
+import 'package:alloy/core/artwork/artwork_visual.dart';
+import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/home_widget_bridge.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
@@ -18,14 +22,17 @@ final homeWidgetBridgeProvider = Provider<HomeWidgetBridge>(
 
 /// Keeps the Android home-screen widget in step with playback and appearance.
 ///
-/// The widget is a native surface: this provider mirrors the playback snapshot
-/// and the resolved appearance out, and forwards the widget's transport buttons
-/// to the player. Position changes only reach the widget once per elapsed
-/// second, and only while the time readout is on.
+/// The widget is a native surface: this provider mirrors the playback snapshot,
+/// the resolved appearance and the current track's cover out, and forwards the
+/// widget's transport buttons to the player. Position changes only reach the
+/// widget once per elapsed second, and only while the time readout is on.
 final homeWidgetBridgeSyncProvider = Provider<void>((ref) {
   final bridge = ref.watch(homeWidgetBridgeProvider);
   _registerActionHandler(bridge, ref);
   ref.onDispose(() => _clearActionHandler(bridge));
+
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
 
   ({
     String title,
@@ -108,9 +115,51 @@ final homeWidgetBridgeSyncProvider = Provider<void>((ref) {
     );
   }
 
+  var coverPushed = false;
+  ArtworkRef? lastArtwork;
+
+  Future<void> pushCover(
+    HomeWidgetBridge target,
+    ArtworkRef? artworkRef,
+  ) async {
+    if (coverPushed && artworkRef == lastArtwork) return;
+    coverPushed = true;
+    lastArtwork = artworkRef;
+    if (artworkRef == null) {
+      await target.updateCover(
+        cover: null,
+        backdrop: null,
+        backdropColorArgb: null,
+      );
+      return;
+    }
+    final ArtworkVisual? visual;
+    try {
+      visual = await ref
+          .read(artworkRepositoryProvider)
+          .visualFor(artworkRef, ArtworkSize.large);
+    } on Object catch (error) {
+      Logger.warning('Could not mirror artwork to the widget: $error');
+      return;
+    }
+    if (disposed) return;
+    // Drop the result if the track changed while the cover was loading.
+    if (ref.read(playerProvider).value?.track?.artworkRef != artworkRef) {
+      return;
+    }
+    await target.updateCover(
+      cover: visual?.cover,
+      backdrop: visual?.backdrop,
+      backdropColorArgb: visual?.backdropColorArgb,
+    );
+  }
+
   ref
     ..listen(playerProvider, (_, next) {
-      if (next.value != null) pushPlayback(bridge);
+      final state = next.value;
+      if (state == null) return;
+      pushPlayback(bridge);
+      unawaited(pushCover(bridge, state.track?.artworkRef));
     }, fireImmediately: true)
     ..listen(settingsProvider, (_, _) {
       pushAppearance(bridge);
