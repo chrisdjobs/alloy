@@ -6,6 +6,13 @@ file.
 
 ## Unreleased
 
+- The Android home-screen widget is here: it shows the current track's title
+  and artist with previous, play/pause and next buttons, shaped as a bar or
+  square (the cover at the edge arrives with covers), with a white or accent
+  play button and an optional elapsed and total time readout. The widget
+  follows playback while Alloy's playback engine is running, and appearance
+  changes reach it right away; the cover and background styles are stored for
+  the next step.
 - Settings → Appearance → Widget is now wired: its shape (bar, square, cover at
   the edge), background (cover color, blurred cover, dark, translucent), play
   button color (white, accent) and the cover, previous/next and time switches
