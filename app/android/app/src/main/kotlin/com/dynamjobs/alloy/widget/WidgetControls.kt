@@ -96,6 +96,8 @@ internal fun WidgetControls(
         if (snapshot.playing) R.string.widget_pause else R.string.widget_play,
     )
 
+    // 4dp gaps keep the three controls at 132dp, so the cover-edge layout
+    // still fits a 3-cell-wide widget (218 - 64 cover - 22 pad).
     Row(
         modifier = modifier,
         horizontalAlignment = if (center) {
@@ -112,7 +114,7 @@ internal fun WidgetControls(
                 tint = colors.title,
                 action = previousAction,
             )
-            Spacer(GlanceModifier.width(6.dp))
+            Spacer(GlanceModifier.width(4.dp))
         }
         Box(
             modifier = GlanceModifier
@@ -140,7 +142,7 @@ internal fun WidgetControls(
             )
         }
         if (snapshot.previousNextEnabled) {
-            Spacer(GlanceModifier.width(6.dp))
+            Spacer(GlanceModifier.width(4.dp))
             WidgetIconButton(
                 icon = R.drawable.ic_widget_next,
                 contentDescription = context.getString(R.string.widget_next),
