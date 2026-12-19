@@ -18,7 +18,7 @@ characters. Update this table whenever a feature is added or changed.
 | share-card | Tarjetas para compartir | Share cards | Elige un fragmento y sus letras, y comparte o guarda la tarjeta como vídeo con el audio. | Pick a segment and its lyrics, then share or save the card as a video with the audio. | released | true |
 | equalizer | Ecualizador | Equalizer | Presets y control por banda. | Presets and per-band control. | released | true |
 | audio-output | Salida de audio | Audio output | Elige dónde suena la música: cambia de dispositivo en Linux y muestra la salida activa con acceso a los ajustes de sonido en Android. | Choose where music plays: switch the device on Linux and see the active output with a shortcut to the sound settings on Android. | released | false |
-| media-controls | Controles del sistema | OS media controls | Notificación en Android con favorito; MPRIS y teclas multimedia en Linux. | Android notification with a favorite toggle; MPRIS and media keys on Linux. | released | true |
+| media-controls | Controles del sistema | OS media controls | Notificación en Android con favorito que sigue respondiendo tras cerrar la app; MPRIS y teclas multimedia en Linux. | Android notification with a favorite toggle that keeps responding after the app closes; MPRIS and media keys on Linux. | released | true |
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
 | offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
 | theming | Personalización | Personalization | Color de acento, icono de la app, pack de iconos, degradados y tema oscuro. | Accent color, app icon, icon pack, gradients and a dark theme. | released | true |
@@ -39,7 +39,7 @@ characters. Update this table whenever a feature is added or changed.
 | ringtone | Tono del sistema | System ringtone | Pon una pista como tono en Android 10 o superior. | Sets a track as the ringtone on Android 10+. | released | false |
 | languages | Inglés y español | English and Spanish | Toda la interfaz en los dos idiomas. | The whole interface in both languages. | released | false |
 | adaptive-shell | Diseño adaptativo | Adaptive layout | Navegación inferior en móvil y barra lateral en pantallas anchas. | Bottom navigation on phones and a sidebar on wide screens. | released | false |
-| session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app. | Restores the queue and track when the app opens. | released | false |
+| session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
 | home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color. | released | false |
 
@@ -88,7 +88,10 @@ characters. Update this table whenever a feature is added or changed.
   or cannot be analysed; skipping tracks cancels the previous decode), queue
   controls and track details.
 - Playback speed and a sleep timer (end of track or custom time).
-- Playback session restore on startup.
+- Playback session restore on startup and when Android wakes the app from a
+  media button after closing it in the background: the notification's play,
+  next and previous controls restore the saved queue, track and position
+  before acting.
 - Equalizer with presets and per-band control.
 - Audio output selector in the now-playing header and in Settings → Audio. On
   Linux it lists the outputs mpv knows about and moves the sound between them;
@@ -97,7 +100,8 @@ characters. Update this table whenever a feature is added or changed.
 - Cover-derived gradient and accent on the now-playing screen.
 - OS media controls: Android notification/media session and Linux MPRIS/media
   keys. The notification's favorite button saves or removes the current track
-  without opening the app.
+  without opening the app, and its play and skip buttons restore the saved
+  queue when Android restarts the app from a media button.
 
 ## Lyrics
 

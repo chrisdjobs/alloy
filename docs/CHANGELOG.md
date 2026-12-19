@@ -6,6 +6,12 @@ file.
 
 ## Unreleased
 
+- Android's media controls now work after Android closes Alloy in the
+  background. Play from the notification or a media button restores the saved
+  queue, track and position before resuming, and next/previous restore the
+  queue before skipping instead of acting on an empty player. The startup scan
+  also no longer fails with a permission error when the app wakes from a media
+  button without an open screen.
 - The Android home-screen widget is here: it shows the current track's cover,
   title and artist with previous, play/pause and next buttons (plus elapsed
   and total time when its switch is on). Its shape (bar, square or cover at
