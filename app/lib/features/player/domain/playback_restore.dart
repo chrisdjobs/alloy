@@ -17,7 +17,7 @@ Future<Result<void>> restorePlaybackSession({
   if (session.trackIds.isEmpty) return const Ok<void>(null);
   final tracks = await library.tracksByIds(session.trackIds);
   if (tracks.isEmpty) return const Ok<void>(null);
-  final index = _restoredIndex(
+  final index = restoredIndex(
     session.trackIds,
     tracks,
     session.queueIndex ?? 0,
@@ -34,7 +34,7 @@ Future<Result<void>> restorePlaybackSession({
 }
 
 /// Index of the saved track in [tracks], skipping ids that no longer exist.
-int _restoredIndex(List<String> ids, List<Track> tracks, int savedIndex) {
+int restoredIndex(List<String> ids, List<Track> tracks, int savedIndex) {
   final surviving = {for (final track in tracks) track.id};
   var index = 0;
   for (var i = 0; i < savedIndex && i < ids.length; i++) {
