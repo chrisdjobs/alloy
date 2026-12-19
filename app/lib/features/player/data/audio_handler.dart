@@ -30,6 +30,16 @@ final class FavoriteControls {
   final String Function(bool favorite) label;
 }
 
+/// Loads the saved session back into a handler rebuilt after process death.
+///
+/// The system can kill the app process while the notification stays alive, so
+/// the media buttons reach a fresh handler with an empty queue. Returns the
+/// tracks to load, the index to start at and the position to resume from, or
+/// null when there is nothing to restore.
+typedef RestoreQueue =
+    Future<({List<Track> tracks, int initialIndex, Duration position})?>
+    Function();
+
 /// Connects just_audio to the system media session.
 ///
 /// Android renders it as the media notification, Linux exposes it over MPRIS.
@@ -40,13 +50,15 @@ final class AlloyAudioHandler extends BaseAudioHandler
   /// [audioPipeline] carries the platform audio effects, such as the equalizer;
   /// platforms without effects leave it null. [favoriteControls] replaces the
   /// stop button of the notification with a favorite toggle; platforms without
-  /// a notification keep the stop button.
+  /// a notification keep the stop button. [restoreQueue] loads the saved
+  /// session when a media button reaches a handler whose queue is still empty.
   new({
     required this.resolveUri,
     required this.artworkRepository,
     required this.artworkExporter,
     AudioPipeline? audioPipeline,
     FavoriteControls? favoriteControls,
+    this.restoreQueue,
   }) : player = AudioPlayer(audioPipeline: audioPipeline),
        _favoriteControls = favoriteControls {
     player
@@ -98,6 +110,19 @@ final class AlloyAudioHandler extends BaseAudioHandler
 
   /// Player that does the actual decoding.
   final AudioPlayer player;
+
+  /// Loads the saved queue when a media button reaches an empty handler.
+  ///
+  /// Android may kill the app process while the notification stays alive. The
+  /// notification then reaches a fresh handler whose queue is empty, so play
+  /// and skip have nothing to act on until the saved session is restored.
+  final RestoreQueue? restoreQueue;
+
+  /// Whether a media button triggered a session restore that is still running.
+  ///
+  /// Guards against a second tap restoring the same session twice while the
+  /// first restore is reading the database.
+  var _restoring = false;
 
   /// Sequence of playlist loads; a newer one supersedes the one in flight.
   ///
@@ -271,8 +296,39 @@ final class AlloyAudioHandler extends BaseAudioHandler
     return true;
   }
 
+  /// Loads the saved session before a media command runs on an empty queue.
+  ///
+  /// A handler rebuilt after the process died has no source loaded, so the
+  /// notification's play or skip would be a no-op. The saved queue is loaded
+  /// first and the position is resumed before the command reaches the player.
+  Future<void> _restoreIfNeeded() async {
+    if (_restoring || queue.value.isNotEmpty) return;
+    final restore = restoreQueue;
+    if (restore == null) return;
+    _restoring = true;
+    try {
+      final session = await restore();
+      if (session == null) return;
+      await setPlaylist(session.tracks, initialIndex: session.initialIndex);
+      if (session.position > Duration.zero) {
+        await player.seek(session.position);
+      }
+    } on Object catch (error, stackTrace) {
+      Logger.error(
+        'Could not restore the playback session from the notification',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _restoring = false;
+    }
+  }
+
   @override
-  Future<void> play() => player.play();
+  Future<void> play() async {
+    await _restoreIfNeeded();
+    await player.play();
+  }
 
   @override
   Future<void> pause() => player.pause();
@@ -308,10 +364,16 @@ final class AlloyAudioHandler extends BaseAudioHandler
   Future<void> seek(Duration position) => player.seek(position);
 
   @override
-  Future<void> skipToNext() => player.seekToNext();
+  Future<void> skipToNext() async {
+    await _restoreIfNeeded();
+    await player.seekToNext();
+  }
 
   @override
-  Future<void> skipToPrevious() => player.seekToPrevious();
+  Future<void> skipToPrevious() async {
+    await _restoreIfNeeded();
+    await player.seekToPrevious();
+  }
 
   @override
   Future<void> skipToQueueItem(int index) =>
