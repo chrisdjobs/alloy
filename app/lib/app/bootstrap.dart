@@ -257,6 +257,10 @@ Future<void> bootstrap() async {
   final notificationGranted =
       await notificationPermission.status() ==
       NotificationPermissionStatus.granted;
+  // The saved session is restored before `runApp`; a media button delivered
+  // while that restore runs must wait for it instead of loading the same queue
+  // into the player concurrently.
+  final startupRestore = Completer<void>();
   final playbackDatabase = PlaybackDatabase();
   final playbackRepository = DriftPlaybackRepository(
     database: playbackDatabase,
@@ -282,8 +286,10 @@ Future<void> bootstrap() async {
             toggleFavorite: playlistRepository.toggleFavorite,
             label: favoriteLabel,
           ),
-          restoreQueue: () =>
-              _savedQueue(playbackRepository, libraryRepository),
+          restoreQueue: () async {
+            await startupRestore.future;
+            return await _savedQueue(playbackRepository, libraryRepository);
+          },
         )
       : const NoMediaSession();
 
@@ -319,6 +325,8 @@ Future<void> bootstrap() async {
       error: error,
       stackTrace: stackTrace,
     );
+  } finally {
+    startupRestore.complete();
   }
 
   if (updateNotificationStore case final store?) {

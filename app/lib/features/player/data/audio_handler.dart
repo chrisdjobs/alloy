@@ -308,7 +308,9 @@ final class AlloyAudioHandler extends BaseAudioHandler
     _restoring = true;
     try {
       final session = await restore();
-      if (session == null) return;
+      // A startup restore may have populated the queue while this command
+      // waited for its turn; loading it again would interrupt the player.
+      if (session == null || queue.value.isNotEmpty) return;
       await setPlaylist(session.tracks, initialIndex: session.initialIndex);
       if (session.position > Duration.zero) {
         await player.seek(session.position);
