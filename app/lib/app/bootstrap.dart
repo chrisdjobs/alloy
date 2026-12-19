@@ -55,7 +55,9 @@ import 'package:alloy/features/library/data/local_music_source.dart';
 import 'package:alloy/features/library/data/lrclib_lyrics_source.dart';
 import 'package:alloy/features/library/data/lyrics_repository.dart';
 import 'package:alloy/features/library/data/playlist_repository_impl.dart';
+import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/domain/translation_service_ref.dart';
 import 'package:alloy/features/library/presentation/cover_picker_provider.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
@@ -72,6 +74,7 @@ import 'package:alloy/features/player/data/drift_playback_repository.dart';
 import 'package:alloy/features/player/data/linux_playback_engine.dart';
 import 'package:alloy/features/player/domain/media_session.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
+import 'package:alloy/features/player/domain/playback_repository.dart';
 import 'package:alloy/features/player/domain/playback_restore.dart';
 import 'package:alloy/features/player/presentation/audio_output_providers.dart';
 import 'package:alloy/features/player/presentation/media_session_provider.dart';
@@ -254,30 +257,6 @@ Future<void> bootstrap() async {
   final notificationGranted =
       await notificationPermission.status() ==
       NotificationPermissionStatus.granted;
-  final mediaSession = platform.isAndroid
-      ? AndroidMediaSession(
-          resolveUri: source.resolveUri,
-          artworkRepository: artworkRepository,
-          artworkExporter: artworkExporter,
-          audioRoute: audioRouteChannel,
-          favoriteControls: FavoriteControls(
-            favoriteTrackIds: playlistRepository.favoriteTrackIdsStream(),
-            toggleFavorite: playlistRepository.toggleFavorite,
-            label: favoriteLabel,
-          ),
-        )
-      : const NoMediaSession();
-
-  final engine = await _createEngine(
-    platform,
-    resolveUri: source.resolveUri,
-    artworkRepository: artworkRepository,
-    artworkExporter: artworkExporter,
-    mediaSession: mediaSession,
-    audioRoute: audioRouteChannel,
-    notificationGranted: notificationGranted,
-  );
-
   final playbackDatabase = PlaybackDatabase();
   final playbackRepository = DriftPlaybackRepository(
     database: playbackDatabase,
@@ -291,6 +270,32 @@ Future<void> bootstrap() async {
       stackTrace: stackTrace,
     );
   }
+
+  final mediaSession = platform.isAndroid
+      ? AndroidMediaSession(
+          resolveUri: source.resolveUri,
+          artworkRepository: artworkRepository,
+          artworkExporter: artworkExporter,
+          audioRoute: audioRouteChannel,
+          favoriteControls: FavoriteControls(
+            favoriteTrackIds: playlistRepository.favoriteTrackIdsStream(),
+            toggleFavorite: playlistRepository.toggleFavorite,
+            label: favoriteLabel,
+          ),
+          restoreQueue: () =>
+              _savedQueue(playbackRepository, libraryRepository),
+        )
+      : const NoMediaSession();
+
+  final engine = await _createEngine(
+    platform,
+    resolveUri: source.resolveUri,
+    artworkRepository: artworkRepository,
+    artworkExporter: artworkExporter,
+    mediaSession: mediaSession,
+    audioRoute: audioRouteChannel,
+    notificationGranted: notificationGranted,
+  );
 
   // Restore before `runApp` so the player already holds the saved queue when
   // the first frame renders: the mini-player shows the last track right after
@@ -579,6 +584,24 @@ PlaybackEngine _sessionLessEngine(
       artworkExporter: artworkExporter,
     ),
     audioRoute: audioRoute,
+  );
+}
+
+/// Saved session the audio handler loads after the process is rebuilt.
+Future<({List<Track> tracks, int initialIndex, Duration position})?>
+_savedQueue(PlaybackRepository sessions, TrackLookup library) async {
+  final session = sessions.current;
+  if (session.trackIds.isEmpty) return null;
+  final tracks = await library.tracksByIds(session.trackIds);
+  if (tracks.isEmpty) return null;
+  return (
+    tracks: tracks,
+    initialIndex: restoredIndex(
+      session.trackIds,
+      tracks,
+      session.queueIndex ?? 0,
+    ),
+    position: Duration(milliseconds: session.positionMs),
   );
 }
 

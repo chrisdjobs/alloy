@@ -25,6 +25,7 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
     required ArtworkFileExporter artworkExporter,
     required AudioRouteChannel audioRoute,
     FavoriteControls? favoriteControls,
+    RestoreQueue? restoreQueue,
   }) async {
     // One effect instance per player: just_audio refuses to share one.
     final equalizer = AndroidEqualizer();
@@ -35,6 +36,7 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
         artworkExporter: artworkExporter,
         favoriteControls: favoriteControls,
         audioPipeline: AudioPipeline(androidAudioEffects: [equalizer]),
+        restoreQueue: restoreQueue,
       ),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.dynamjobs.alloy.channel.audio',

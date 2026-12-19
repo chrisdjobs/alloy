@@ -11,13 +11,15 @@ final class AndroidMediaSession implements MediaSession {
   /// Creates the starter around the library and artwork dependencies.
   ///
   /// [favoriteControls] replaces the notification's stop button with a
-  /// favorite toggle.
+  /// favorite toggle. [restoreQueue] loads the saved session when a media
+  /// button reaches a handler rebuilt after process death.
   new({
     required this.resolveUri,
     required this.artworkRepository,
     required this.artworkExporter,
     required this.audioRoute,
     this.favoriteControls,
+    this.restoreQueue,
   });
 
   /// Turns a track into the URI the player opens.
@@ -35,6 +37,9 @@ final class AndroidMediaSession implements MediaSession {
   /// Favorite wiring of the notification, when the library supports it.
   final FavoriteControls? favoriteControls;
 
+  /// Loads the saved queue when a media button reaches an empty handler.
+  final RestoreQueue? restoreQueue;
+
   /// Whether the session was started in this app run.
   ///
   /// `AudioService.init` must run once: a second call would fight the running
@@ -50,6 +55,7 @@ final class AndroidMediaSession implements MediaSession {
       artworkExporter: artworkExporter,
       audioRoute: audioRoute,
       favoriteControls: favoriteControls,
+      restoreQueue: restoreQueue,
     );
     _started = true;
     return engine;
