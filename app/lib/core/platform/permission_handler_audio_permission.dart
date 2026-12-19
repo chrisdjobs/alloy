@@ -24,24 +24,32 @@ final class PermissionHandlerAudioPermission implements AudioPermission {
 
   @override
   Future<AudioPermissionStatus> request() async {
-    final audio = await Permission.audio.request();
-    if (audio.isGranted || audio.isLimited) {
-      return AudioPermissionStatus.granted;
-    }
-    if (audio.isPermanentlyDenied) {
-      return AudioPermissionStatus.permanentlyDenied;
-    }
+    try {
+      final current = await status();
+      if (current == AudioPermissionStatus.granted) return current;
+      final audio = await Permission.audio.request();
+      if (audio.isGranted || audio.isLimited) {
+        return AudioPermissionStatus.granted;
+      }
+      if (audio.isPermanentlyDenied) {
+        return AudioPermissionStatus.permanentlyDenied;
+      }
 
-    // Below Android 13 there is no media audio permission; ask for the legacy
-    // storage permission instead. On newer releases it reports denied.
-    final storage = await Permission.storage.request();
-    if (storage.isGranted || storage.isLimited) {
-      return AudioPermissionStatus.granted;
+      // Below Android 13 there is no media audio permission; ask for the legacy
+      // storage permission instead. On newer releases it reports denied.
+      final storage = await Permission.storage.request();
+      if (storage.isGranted || storage.isLimited) {
+        return AudioPermissionStatus.granted;
+      }
+      if (storage.isPermanentlyDenied) {
+        return AudioPermissionStatus.permanentlyDenied;
+      }
+      return AudioPermissionStatus.denied;
+    } on Exception {
+      // A media button can wake the app without an Activity, where Android
+      // cannot show a permission dialog. Keep the scan from failing there.
+      return AudioPermissionStatus.denied;
     }
-    if (storage.isPermanentlyDenied) {
-      return AudioPermissionStatus.permanentlyDenied;
-    }
-    return AudioPermissionStatus.denied;
   }
 
   @override
