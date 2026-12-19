@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.3.5 - 2026-12-19
 
 - Android's media controls now work after Android closes Alloy in the
   background. Play from the notification or a media button restores the saved
