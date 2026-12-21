@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.5.0 - 2026-12-21
 
 - Appearance → General now picks one accent source at a time: a fixed swatch,
   the app icon's colors, the system colors or the playing track's cover color
