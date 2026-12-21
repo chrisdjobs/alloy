@@ -1831,4 +1831,109 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updatesFailed => 'La actualización falló. Inténtalo de nuevo.';
+
+  @override
+  String get downloaderTitle => 'Descargas';
+
+  @override
+  String get downloaderIntro =>
+      'Pega una URL de audio FLAC resuelta, su carátula y su letra sincronizada. El archivo se guarda con sus etiquetas.';
+
+  @override
+  String get downloaderSourceSection => 'Audio y carátula';
+
+  @override
+  String get downloaderAudioUrl => 'URL del audio FLAC';
+
+  @override
+  String get downloaderAudioUrlHint => 'https://…/track.flac';
+
+  @override
+  String get downloaderCoverUrl => 'URL de la carátula (opcional)';
+
+  @override
+  String get downloaderCoverUrlHint => 'https://…/cover.jpg';
+
+  @override
+  String get downloaderLyrics => 'Letra sincronizada (LRC)';
+
+  @override
+  String get downloaderLyricsHint => '[00:12.34] Primera línea';
+
+  @override
+  String get downloaderTagsSection => 'Etiquetas';
+
+  @override
+  String get downloaderTagTitle => 'Título';
+
+  @override
+  String get downloaderTagArtist => 'Artista';
+
+  @override
+  String get downloaderTagAlbum => 'Álbum';
+
+  @override
+  String get downloaderTagTrackNumber => 'Número de pista';
+
+  @override
+  String get downloaderTagDate => 'Fecha';
+
+  @override
+  String get downloaderTagGenre => 'Género';
+
+  @override
+  String get downloaderAction => 'Descargar FLAC';
+
+  @override
+  String get downloaderAudioUrlRequired =>
+      'Introduce primero la URL del audio FLAC';
+
+  @override
+  String get downloaderSuccess => 'Descarga completada';
+
+  @override
+  String get downloaderFailed => 'La descarga falló';
+
+  @override
+  String downloaderSavedTo(String path) {
+    return 'Guardado en $path';
+  }
+
+  @override
+  String downloaderFileSize(String size) {
+    return 'Tamaño: $size';
+  }
+
+  @override
+  String downloaderProgress(String received, String total) {
+    return 'Descargando $received de $total';
+  }
+
+  @override
+  String get downloaderWarningCover =>
+      'No se pudo descargar la carátula; el FLAC no tiene carátula.';
+
+  @override
+  String get downloaderWarningLyrics =>
+      'La letra estaba vacía o no era LRC válido; no se incrustó.';
+
+  @override
+  String get downloaderWarningMetadata =>
+      'El FLAC se guardó, pero no se pudieron escribir sus etiquetas.';
+
+  @override
+  String get downloaderErrorNetwork => 'No se pudo descargar el audio.';
+
+  @override
+  String get downloaderErrorNotFlac =>
+      'El servidor no devolvió un archivo FLAC.';
+
+  @override
+  String get downloaderErrorFileSystem => 'No se pudo guardar el archivo.';
+
+  @override
+  String get downloaderErrorInvalidInput => 'Revisa la URL del audio.';
+
+  @override
+  String get downloaderErrorUnknown => 'Algo salió mal.';
 }
