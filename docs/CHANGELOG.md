@@ -9,6 +9,11 @@ file.
 - Fixed Alloy closing right after pressing play on Android 11 and older: the
   playback notification asked the system for a compact button past the end of
   its actions, so the system rejected the notification and killed the app.
+- New Downloads tab in the web flavor build: a lossless FLAC downloader that
+  takes a resolved audio URL, a cover URL, synced LRC lyrics and the usual tags,
+  retries network timeouts, rejects non-FLAC responses, embeds the cover,
+  lyrics and tags, and saves the finished `.flac` in `Downloads/Alloy` with
+  progress and warnings. The store build does not show it.
 
 ## 0.5.0 - 2026-12-21
 

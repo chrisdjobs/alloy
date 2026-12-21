@@ -42,6 +42,7 @@ characters. Update this table whenever a feature is added or changed.
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
 | home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos, título con desplazamiento y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes, a scrolling title and a live preview. | released | false |
+| downloader | Descargador sin pérdida | Lossless downloader | Descarga un FLAC con su carátula, letra sincronizada y etiquetas; solo en la versión web. | Downloads a FLAC with its cover, synced lyrics and tags; web version only. | released | false |
 
 ## Library
 
@@ -134,6 +135,23 @@ characters. Update this table whenever a feature is added or changed.
   sharing sends it from a temporary folder the system can clean. Linux has no
   video encoder yet, so saving there writes the image and the audio segment.
 
+## Downloads
+
+- Lossless downloader tab, only in the `web` flavor build (the store build
+  hides the tab, its route, its settings entries and its start-tab chip): paste
+  a resolved FLAC audio URL, a cover URL, synced LRC lyrics and the title,
+  artist, album, track number, date and genre tags.
+- Downloads the audio to a temporary `.part` file with a progress bar, retries
+  network timeouts twice with exponential backoff and checks the `fLaC` header,
+  so an HTML error page fails clearly instead of saving a broken file. Then it
+  embeds the tags, the front cover and the original LRC with its timestamps and
+  renames the result to `.flac`. A failed cover or empty or invalid lyrics only
+  add a warning; a failed metadata write keeps the FLAC and reports the partial
+  success.
+- Saves into `Alloy` inside the app-specific Downloads folder on Android and
+  into the user's Downloads folder on Linux and macOS, falling back to the
+  documents folder. No transcoding, no external tools.
+
 ## Personalization and settings
 
 - Appearance: hub with three sections. General is wired: app icon, accent color
@@ -173,8 +191,8 @@ characters. Update this table whenever a feature is added or changed.
   included.
 - Audio: equalizer and audio output selector.
 - Privacy: no accounts, telemetry or tracking. The library and playback work
-  offline; online lyrics (LRCLIB) and lyrics translation (Google Translate)
-  are the only optional network features.
+  offline; online lyrics (LRCLIB), lyrics translation (Google Translate) and
+  the lossless downloader are the only optional network features.
 - About: version, licenses and project links.
 
 ## Platforms
@@ -185,6 +203,6 @@ characters. Update this table whenever a feature is added or changed.
 
 ## Not built yet
 
-- Jellyfin or other remote sources, downloads, animated/multi-color gradients,
-  remote catalogs, profiles and gamification.
+- Jellyfin or other remote sources, animated/multi-color gradients, remote
+  catalogs, profiles and gamification.
 - Accounts, cloud sync and any kind of sync are out of scope.
