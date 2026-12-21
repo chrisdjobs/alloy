@@ -12,6 +12,10 @@ file.
   offers the same choices.
 - The active tab pill and the Home header glow can follow the playing track's
   cover color, in addition to the app icon colors and the accent.
+- The home-screen widget's title now scrolls sideways in a seamless loop when
+  it does not fit and a track is playing, matching the app's marquee with a
+  two-second hold between passes. It stays still when paused or when the title
+  fits. Tapping the widget body opens the app again instead of an error page.
 
 ## 0.4.0 - 2026-12-21
 

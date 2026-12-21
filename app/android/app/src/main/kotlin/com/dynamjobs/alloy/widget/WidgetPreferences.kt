@@ -44,6 +44,7 @@ internal data class WidgetSnapshot(
     val coverPath: String?,
     val backdropPath: String?,
     val coverRevision: Long,
+    val trackRevision: Long,
 )
 
 /**
@@ -71,6 +72,7 @@ internal object AlloyWidgetPreferences {
     private const val COVER_PATH = "coverPath"
     private const val BACKDROP_PATH = "backdropPath"
     private const val COVER_REVISION = "coverRevision"
+    private const val TRACK_REVISION = "trackRevision"
 
     /** File holding the current track's encoded cover. */
     const val COVER_FILE = "alloy_widget_cover.jpg"
@@ -82,13 +84,20 @@ internal object AlloyWidgetPreferences {
 
     /** Mirrors one playback snapshot; unknown durations keep the placeholder. */
     fun writePlayback(context: Context, payload: Map<*, *>) {
-        preferences(context).edit()
-            .putString(TITLE, payload["title"] as? String ?: "")
+        val prefs = preferences(context)
+        val title = payload["title"] as? String ?: ""
+        val editor = prefs.edit()
+            .putString(TITLE, title)
             .putString(ARTIST, payload["artist"] as? String ?: "")
             .putBoolean(PLAYING, payload["playing"] as? Boolean ?: false)
             .putLong(POSITION_MS, (payload["positionMs"] as? Number)?.toLong() ?: 0L)
             .putLong(DURATION_MS, (payload["durationMs"] as? Number)?.toLong() ?: -1L)
-            .apply()
+        // The widget alternates between two identical marquee layouts when
+        // the title changes so the scrolling title restarts from the start.
+        if (title != (prefs.getString(TITLE, "") ?: "")) {
+            editor.putLong(TRACK_REVISION, prefs.getLong(TRACK_REVISION, 0L) + 1)
+        }
+        editor.apply()
     }
 
     /** Mirrors the appearance options. */
@@ -197,6 +206,7 @@ internal object AlloyWidgetPreferences {
             coverPath = prefs.getString(COVER_PATH, null),
             backdropPath = prefs.getString(BACKDROP_PATH, null),
             coverRevision = prefs.getLong(COVER_REVISION, 0L),
+            trackRevision = prefs.getLong(TRACK_REVISION, 0L),
         )
     }
 

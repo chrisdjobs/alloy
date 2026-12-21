@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_marquee_flipper"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:animateFirstView="false"
+    android:autoStart="true"
+    android:clipChildren="true"
+    android:clipToPadding="true"
+    android:flipInterval="40000"
+    android:inAnimation="@anim/widget_marquee_in_38000"
+    android:outAnimation="@anim/widget_marquee_out_38000">
+
+    <TextView
+        android:id="@+id/widget_marquee_page_a"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="#FFF4F1EA"
+        android:textDirection="locale"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_marquee_page_b"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="#FFF4F1EA"
+        android:textDirection="locale"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+</ViewFlipper>

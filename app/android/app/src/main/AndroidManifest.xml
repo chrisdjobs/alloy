@@ -41,6 +41,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Glance puts glance-action data on widget tap intents; without
+                 this opt-out Flutter routes the app to that URI instead of
+                 opening the app. The app declares no deep links. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
         </activity>
         <!-- One launcher alias per app icon. The app enables exactly one with
              PackageManager; the disabled ones stay hidden from the drawer.

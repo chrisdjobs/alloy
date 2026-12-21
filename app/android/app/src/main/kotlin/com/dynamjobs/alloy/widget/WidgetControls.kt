@@ -2,6 +2,7 @@ package com.dynamjobs.alloy.widget
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -34,18 +35,15 @@ internal fun TrackText(
     title: String,
     snapshot: WidgetSnapshot,
     colors: WidgetColors,
+    titleWidth: Dp,
     modifier: GlanceModifier = GlanceModifier,
 ) {
     Column(modifier = modifier) {
-        Text(
-            text = title,
-            modifier = GlanceModifier.fillMaxWidth(),
-            style = TextStyle(
-                color = ColorProvider(Color(colors.title)),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-            maxLines = 1,
+        WidgetMarquee.MarqueeTitle(
+            title = title,
+            snapshot = snapshot,
+            colors = colors,
+            titleWidth = titleWidth,
         )
         if (snapshot.artist.isNotBlank()) {
             Text(

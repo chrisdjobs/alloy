@@ -60,6 +60,19 @@ private val SQUARE_COVER_LARGE = 64.dp
 /** Side of the rounded cover of the square shape in a one-row card. */
 private val SQUARE_COVER_SMALL = 48.dp
 
+/** Width of the controls row when only the play button is shown. */
+private val CONTROLS_PLAY_ONLY_WIDTH = 44.dp
+
+/** Width of the controls row with previous, play and next (40 + 4 + 44 + 4 + 40). */
+private val CONTROLS_WITH_PREVIOUS_NEXT_WIDTH = 132.dp
+
+private fun controlsWidth(showPreviousNext: Boolean): Dp =
+    if (showPreviousNext) CONTROLS_WITH_PREVIOUS_NEXT_WIDTH else CONTROLS_PLAY_ONLY_WIDTH
+
+/** Title width inside a row whose content width is left beside the controls. */
+private fun wideTitleWidth(contentWidth: Dp, showPreviousNext: Boolean): Dp =
+    contentWidth - 8.dp - controlsWidth(showPreviousNext)
+
 @Composable
 internal fun WidgetContent(
     snapshot: WidgetSnapshot,
@@ -118,7 +131,13 @@ internal fun WidgetContent(
         }
         when (snapshot.shape) {
             WidgetShape.BAR ->
-                WideContent(snapshot, title, colors, showPreviousNext)
+                WideContent(
+                    snapshot,
+                    title,
+                    colors,
+                    showPreviousNext,
+                    titleWidth = wideTitleWidth(size.width - 24.dp, showPreviousNext),
+                )
             WidgetShape.SQUARE -> SquareContent(
                 snapshot,
                 title,
@@ -146,6 +165,7 @@ private fun WideContent(
     title: String,
     colors: WidgetColors,
     showPreviousNext: Boolean,
+    titleWidth: Dp,
     modifier: GlanceModifier = GlanceModifier.fillMaxSize().padding(12.dp),
 ) {
     Row(
@@ -156,6 +176,7 @@ private fun WideContent(
             title = title,
             snapshot = snapshot,
             colors = colors,
+            titleWidth = titleWidth,
             modifier = GlanceModifier.defaultWeight(),
         )
         Spacer(GlanceModifier.width(8.dp))
@@ -170,6 +191,7 @@ private fun TallContent(
     title: String,
     colors: WidgetColors,
     showPreviousNext: Boolean,
+    titleWidth: Dp,
     modifier: GlanceModifier = GlanceModifier.fillMaxSize().padding(12.dp),
 ) {
     Column(modifier = modifier) {
@@ -177,6 +199,7 @@ private fun TallContent(
             title = title,
             snapshot = snapshot,
             colors = colors,
+            titleWidth = titleWidth,
             modifier = GlanceModifier.fillMaxWidth(),
         )
         Spacer(GlanceModifier.defaultWeight())
@@ -200,15 +223,29 @@ private fun SquareContent(
     showPreviousNext: Boolean,
     stacked: Boolean,
 ) {
+    val width = LocalSize.current.width
     if (cover == null) {
         if (stacked) {
-            TallContent(snapshot, title, colors, showPreviousNext)
+            TallContent(
+                snapshot,
+                title,
+                colors,
+                showPreviousNext,
+                titleWidth = width - 24.dp,
+            )
         } else {
-            WideContent(snapshot, title, colors, showPreviousNext)
+            WideContent(
+                snapshot,
+                title,
+                colors,
+                showPreviousNext,
+                titleWidth = wideTitleWidth(width - 24.dp, showPreviousNext),
+            )
         }
         return
     }
     if (stacked) {
+        val titleWidth = width - 24.dp - SQUARE_COVER_LARGE - 12.dp
         Column(modifier = GlanceModifier.fillMaxSize().padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CoverThumb(cover, SQUARE_COVER_LARGE)
@@ -217,6 +254,7 @@ private fun SquareContent(
                     title = title,
                     snapshot = snapshot,
                     colors = colors,
+                    titleWidth = titleWidth,
                     modifier = GlanceModifier.defaultWeight(),
                 )
             }
@@ -230,6 +268,10 @@ private fun SquareContent(
             )
         }
     } else {
+        val titleWidth = wideTitleWidth(
+            width - 24.dp - SQUARE_COVER_SMALL - 10.dp,
+            showPreviousNext,
+        )
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -240,6 +282,7 @@ private fun SquareContent(
                 title = title,
                 snapshot = snapshot,
                 colors = colors,
+                titleWidth = titleWidth,
                 modifier = GlanceModifier.defaultWeight(),
             )
             Spacer(GlanceModifier.width(8.dp))
@@ -269,14 +312,28 @@ private fun CoverEdgeContent(
     showPreviousNext: Boolean,
     stacked: Boolean,
 ) {
+    val width = LocalSize.current.width
     if (cover == null) {
         if (stacked) {
-            TallContent(snapshot, title, colors, showPreviousNext)
+            TallContent(
+                snapshot,
+                title,
+                colors,
+                showPreviousNext,
+                titleWidth = width - 24.dp,
+            )
         } else {
-            WideContent(snapshot, title, colors, showPreviousNext)
+            WideContent(
+                snapshot,
+                title,
+                colors,
+                showPreviousNext,
+                titleWidth = wideTitleWidth(width - 24.dp, showPreviousNext),
+            )
         }
         return
     }
+    val innerWidth = width - EDGE_COVER_WIDTH - 10.dp - 12.dp
     Row(modifier = GlanceModifier.fillMaxSize()) {
         Image(
             provider = ImageProvider(cover),
@@ -291,9 +348,23 @@ private fun CoverEdgeContent(
                 .fillMaxSize()
                 .padding(start = 10.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)
             if (stacked) {
-                TallContent(snapshot, title, colors, showPreviousNext, inner)
+                TallContent(
+                    snapshot,
+                    title,
+                    colors,
+                    showPreviousNext,
+                    titleWidth = innerWidth,
+                    modifier = inner,
+                )
             } else {
-                WideContent(snapshot, title, colors, showPreviousNext, inner)
+                WideContent(
+                    snapshot,
+                    title,
+                    colors,
+                    showPreviousNext,
+                    titleWidth = wideTitleWidth(innerWidth, showPreviousNext),
+                    modifier = inner,
+                )
             }
         }
     }

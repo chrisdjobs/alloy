@@ -41,7 +41,7 @@ characters. Update this table whenever a feature is added or changed.
 | adaptive-shell | Diseño adaptativo | Adaptive layout | Navegación inferior en móvil y barra lateral en pantallas anchas. | Bottom navigation on phones and a sidebar on wide screens. | released | false |
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
-| home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes and a live preview. | released | false |
+| home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos, título con desplazamiento y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes, a scrolling title and a live preview. | released | false |
 
 ## Library
 
@@ -154,7 +154,10 @@ characters. Update this table whenever a feature is added or changed.
   bar paints the cover across the whole widget, the square shows it as a
   rounded square on the left and cover at the edge keeps it flush against the
   edge. Play button color (white or accent) and the cover, previous/next and
-  time switches are configurable too. The screen previews it live in a wide
+  time switches are configurable too. A title that does not fit scrolls
+  sideways in a seamless loop while a track is playing (with the app's
+  two-second hold and constant speed), and stays still when paused or when it
+  fits. The screen previews it live in a wide
   bar and a square (a sample track and demo cover while nothing plays), the
   widget adapts to its size on Android 12+: narrow sizes drop previous/next,
   low shapes keep the controls in a row so the time fits and tall squares
