@@ -108,7 +108,7 @@ final class LosslessDownloader {
       final tag = _buildTag(tags: tags, cover: cover, lyrics: lyrics);
       try {
         await _writeTags(flacPath, tag);
-      } on Exception catch (error, stackTrace) {
+      } on Object catch (error, stackTrace) {
         // The audio is already saved; keep it and report the partial result.
         Logger.error(
           'Could not write the FLAC tags',
@@ -149,6 +149,18 @@ final class LosslessDownloader {
         errorMessage: error.toString(),
         failureKind: DownloadFailureKind.fileSystem,
       );
+    } on Object catch (error, stackTrace) {
+      await _files.delete(partPath);
+      Logger.error(
+        'Could not finish the FLAC download',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return DownloadResult(
+        success: false,
+        errorMessage: error.toString(),
+        failureKind: DownloadFailureKind.unknown,
+      );
     }
   }
 
@@ -187,7 +199,7 @@ final class LosslessDownloader {
         return null;
       }
       return Uint8List.fromList(bytes);
-    } on Exception catch (error) {
+    } on Object catch (error) {
       Logger.warning('Could not download the cover: $error');
       warnings.add(DownloadWarning.coverSkipped);
       return null;
@@ -233,7 +245,7 @@ final class LosslessDownloader {
     var hasTimedLines = false;
     try {
       hasTimedLines = LrcParser.parseString(trimmed).lines.isNotEmpty;
-    } on Exception catch (error) {
+    } on Object catch (error) {
       Logger.warning('Could not parse the LRC lyrics: $error');
     }
     if (!hasTimedLines) {

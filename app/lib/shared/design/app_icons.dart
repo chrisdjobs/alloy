@@ -289,7 +289,7 @@ abstract final class AppIcons {
   static const IconData discover = LucideIcons.compass;
 
   /// Lossless downloader destination (Lucide).
-  static const IconData downloader = LucideIcons.download;
+  static const IconData downloader = LucideIcons.hardDriveDownload;
 
   /// "Me" destination (Lucide).
   static const IconData me = LucideIcons.user;
