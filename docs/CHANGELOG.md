@@ -4,6 +4,25 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## 0.4.0 - 2026-12-21
+
+- The playback notification now stays in the shade while paused, and swiping
+  it away pauses playback instead of leaving music playing with no controls.
+- Widget and notification play/pause and skip buttons work after Android
+  closes Alloy in the background: the widget falls back to a media-button
+  broadcast when no playback engine is cached, and widget appearance changes
+  redraw it reliably.
+- Settings → Appearance → Widget now opens with a live preview of the widget
+  (a wide bar and a square, with the current track or a sample track and demo
+  cover while nothing plays), and the Home row comes before Widget.
+- The home-screen widget's shape decides where the cover goes: Bar paints it
+  across the whole widget, Square shows it as a rounded square on the left
+  of the track text, and Cover at the edge keeps it flush against the edge.
+  It adapts to its size on Android 12+: a one-row widget keeps the controls
+  in a row so elapsed and total time fit without crowding, a taller square
+  stacks them, and a narrow widget hides previous and next. The live preview
+  in Settings mirrors the cover placement and both layouts.
+
 ## 0.3.5 - 2026-12-19
 
 - Android's media controls now work after Android closes Alloy in the
