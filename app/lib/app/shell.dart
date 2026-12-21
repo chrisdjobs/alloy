@@ -351,9 +351,13 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
 
   @override
   Widget build(BuildContext context) {
-    final order = ref.watch(
+    final storedOrder = ref.watch(
       settingsProvider.select((settings) => settings.navOrder),
     );
+    final order = [
+      for (final tab in storedOrder)
+        if (isAppTabEnabled(tab)) tab,
+    ];
     final searchInBar = ref.watch(
       settingsProvider.select((settings) => settings.searchInBarEnabled),
     );
@@ -479,9 +483,8 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
                       child: TbdPlaceholder(width: 48, height: 48),
                     ),
-                    selectedIndex: AppTab.values.indexOf(current),
-                    onDestinationSelected: (index) =>
-                        _select(AppTab.values[index]),
+                    selectedIndex: order.indexOf(current),
+                    onDestinationSelected: (index) => _select(order[index]),
                     destinations: [
                       for (final tab in order)
                         NavigationRailDestination(
@@ -625,6 +628,7 @@ String _labelOf(AppTab tab, BuildContext context) {
     AppTab.home => l10n.homeTitle,
     AppTab.discover => l10n.discoverTitle,
     AppTab.library => l10n.libraryTitle,
+    AppTab.downloader => l10n.downloaderTitle,
     AppTab.me => l10n.meTitle,
   };
 }
@@ -634,6 +638,7 @@ IconData _iconOf(AppTab tab, AppIconSet icons) {
     AppTab.home => icons.home,
     AppTab.discover => icons.discover,
     AppTab.library => icons.library,
+    AppTab.downloader => icons.downloader,
     AppTab.me => icons.me,
   };
 }

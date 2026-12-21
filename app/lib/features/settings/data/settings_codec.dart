@@ -123,9 +123,10 @@ abstract final class SettingsCodec {
       activeTabPillStyle:
           _decodeEnum(entries[activeTabPillStyleKey], AppTabPillStyle.values) ??
           defaults.activeTabPillStyle,
-      navOrder: _decodeNavOrder(entries[navOrderKey]) ?? defaults.navOrder,
-      startTab:
-          _decodeEnum(entries[startTabKey], AppTab.values) ?? defaults.startTab,
+      navOrder:
+          _decodeNavOrder(entries[navOrderKey]) ??
+          defaults.navOrder.where(isAppTabEnabled).toList(),
+      startTab: _decodeAppTab(entries[startTabKey]) ?? defaults.startTab,
       libraryStartTab:
           _decodeEnum(entries[libraryStartTabKey], LibraryStartTab.values) ??
           defaults.libraryStartTab,
@@ -202,7 +203,10 @@ abstract final class SettingsCodec {
       iconPackKey: settings.iconPack.name,
       searchInBarEnabledKey: settings.searchInBarEnabled ? 'true' : 'false',
       activeTabPillStyleKey: settings.activeTabPillStyle.name,
-      navOrderKey: settings.navOrder.map((tab) => tab.name).join(','),
+      navOrderKey: settings.navOrder
+          .where(isAppTabEnabled)
+          .map((tab) => tab.name)
+          .join(','),
       startTabKey: settings.startTab.name,
       libraryStartTabKey: settings.libraryStartTab.name,
       if (locale != null && locale.isNotEmpty) localeKey: locale,
@@ -310,13 +314,22 @@ abstract final class SettingsCodec {
     final ordered = <AppTab>[];
     for (final name in value.split(',')) {
       final tab = _decodeEnum(name, AppTab.values);
-      if (tab != null && !ordered.contains(tab)) ordered.add(tab);
+      if (tab != null && isAppTabEnabled(tab) && !ordered.contains(tab)) {
+        ordered.add(tab);
+      }
     }
-    // A stored order that lost tabs (or predates one) keeps every destination.
-    for (final tab in AppTab.values) {
+    // A stored order that lost tabs (or predates one) keeps every destination
+    // this build can show.
+    for (final tab in enabledAppTabs) {
       if (!ordered.contains(tab)) ordered.add(tab);
     }
     return ordered;
+  }
+
+  /// Decodes a destination, dropping tabs this build does not show.
+  static AppTab? _decodeAppTab(String? value) {
+    final tab = _decodeEnum(value, AppTab.values);
+    return tab != null && isAppTabEnabled(tab) ? tab : null;
   }
 
   static bool? _decodeBool(String? value) {

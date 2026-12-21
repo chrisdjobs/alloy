@@ -22,6 +22,7 @@ import 'package:alloy/core/platform/dart_io_folder_store.dart';
 import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
 import 'package:alloy/core/platform/dart_io_local_cover_reader.dart';
 import 'package:alloy/core/platform/dart_io_local_file_reader.dart';
+import 'package:alloy/core/platform/dart_io_lossless_file_store.dart';
 import 'package:alloy/core/platform/dart_io_platform_info.dart';
 import 'package:alloy/core/platform/dart_io_temp_file_writer.dart';
 import 'package:alloy/core/platform/dart_io_text_file_store.dart';
@@ -43,6 +44,7 @@ import 'package:alloy/core/platform/process_disk_space.dart';
 import 'package:alloy/core/platform/public_file_user_file_saver.dart';
 import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/core/platform/toast_presenter.dart';
+import 'package:alloy/features/downloader/presentation/downloader_notifier.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
 import 'package:alloy/features/library/data/cached_translation_service.dart';
@@ -392,6 +394,9 @@ Future<void> bootstrap() async {
         ),
         trackCoverStoreProvider.overrideWithValue(trackCoverStore),
         coverPickerProvider.overrideWithValue(const FilePickerCoverPicker()),
+        losslessFileStoreProvider.overrideWithValue(
+          const DartIoLosslessFileStore(),
+        ),
         libraryRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {
             unawaited(libraryRepository.dispose());
@@ -685,6 +690,7 @@ String _startPath(AppTab tab) {
     AppTab.home => '/home',
     AppTab.discover => '/discover',
     AppTab.library => '/library',
+    AppTab.downloader => '/downloader',
     AppTab.me => '/settings',
   };
 }

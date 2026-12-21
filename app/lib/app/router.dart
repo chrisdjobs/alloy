@@ -6,6 +6,8 @@ import 'package:alloy/app/player_segment_preview.dart';
 import 'package:alloy/app/shell.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/features/discover/presentation/discover_screen.dart';
+import 'package:alloy/features/downloader/domain/downloader_config.dart';
+import 'package:alloy/features/downloader/presentation/downloader_screen.dart';
 import 'package:alloy/features/home/presentation/home_screen.dart';
 import 'package:alloy/features/home/presentation/top_played_screen.dart';
 import 'package:alloy/features/library/domain/album.dart';
@@ -395,6 +397,19 @@ GoRouter createAppRouter({
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/downloader',
+                // The branch always exists so branch indexes follow
+                // `AppTab.values`; builds without the flag fall back to Home.
+                redirect: (context, state) =>
+                    losslessDownloaderEnabled ? null : '/home',
+                builder: (context, state) =>
+                    panelScope(child: const DownloaderScreen()),
               ),
             ],
           ),

@@ -34,7 +34,11 @@ class _NavOrderListState extends ConsumerState<NavOrderList> {
       _,
       next,
     ) {
-      if (_preview != null && listEquals(_preview, next)) {
+      final enabled = [
+        for (final tab in next)
+          if (isAppTabEnabled(tab)) tab,
+      ];
+      if (_preview != null && listEquals(_preview, enabled)) {
         setState(() => _preview = null);
       }
     });
@@ -45,7 +49,10 @@ class _NavOrderListState extends ConsumerState<NavOrderList> {
     final stored = ref.watch(
       settingsProvider.select((settings) => settings.navOrder),
     );
-    final order = _preview ?? stored;
+    final order = [
+      for (final tab in _preview ?? stored)
+        if (isAppTabEnabled(tab)) tab,
+    ];
 
     return ReorderableListView.builder(
       shrinkWrap: true,
@@ -135,7 +142,7 @@ class StartTabChoices extends ConsumerWidget {
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.sm,
         children: [
-          for (final tab in AppTab.values)
+          for (final tab in enabledAppTabs)
             AppChoiceChip(
               label: _tabName(l10n, tab),
               selected: startTab == tab,
@@ -207,6 +214,7 @@ String _tabName(AppLocalizations l10n, AppTab tab) {
     AppTab.home => l10n.homeTitle,
     AppTab.discover => l10n.discoverTitle,
     AppTab.library => l10n.libraryTitle,
+    AppTab.downloader => l10n.downloaderTitle,
     AppTab.me => l10n.meTitle,
   };
 }
@@ -217,6 +225,7 @@ IconData _tabIcon(AppIconSet icons, AppTab tab) {
     AppTab.home => icons.home,
     AppTab.discover => icons.discover,
     AppTab.library => icons.library,
+    AppTab.downloader => icons.downloader,
     AppTab.me => icons.me,
   };
 }
