@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  haudiotagger
   media_kit_libs_linux
   public_file_saver
   url_launcher_linux
