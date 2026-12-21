@@ -4,6 +4,14 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- New Downloads tab in the web flavor build: a lossless FLAC downloader that
+  takes a resolved audio URL, a cover URL, synced LRC lyrics and the usual tags,
+  retries network timeouts, rejects non-FLAC responses, embeds the cover,
+  lyrics and tags, and saves the finished `.flac` in `Downloads/Alloy` with
+  progress and warnings. The store build does not show it.
+
 ## 0.5.0 - 2026-12-21
 
 - Appearance → General now picks one accent source at a time: a fixed swatch,
