@@ -4,6 +4,15 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- Appearance → General now picks one accent source at a time: a fixed swatch,
+  the app icon's colors, the system colors or the playing track's cover color
+  (falling back to the icon preset while nothing has a cover). Onboarding
+  offers the same choices.
+- The active tab pill and the Home header glow can follow the playing track's
+  cover color, in addition to the app icon colors and the accent.
+
 ## 0.4.0 - 2026-12-21
 
 - The playback notification now stays in the shade while paused, and swiping

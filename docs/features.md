@@ -21,7 +21,7 @@ characters. Update this table whenever a feature is added or changed.
 | media-controls | Controles del sistema | OS media controls | Notificación en Android con favorito que sigue respondiendo tras cerrar la app; MPRIS y teclas multimedia en Linux. | Android notification with a favorite toggle that keeps responding after the app closes; MPRIS and media keys on Linux. | released | true |
 | cleanup-duplicates | Duplicados y limpieza | Duplicates and cleanup | Encuentra copias para borrar y pistas no escuchadas o a medias, de mayor a menor. | Finds copies to delete and unlistened or half-finished tracks, biggest first. | released | true |
 | offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
-| theming | Personalización | Personalization | Color de acento, icono de la app, pack de iconos, degradados y tema oscuro. | Accent color, app icon, icon pack, gradients and a dark theme. | released | true |
+| theming | Personalización | Personalization | Color de acento y degradados que pueden salir del icono de la app o de la portada, pack de iconos y tema oscuro. | Accent color and gradients that can follow the app icon or the playing cover, icon pack and a dark theme. | released | true |
 | local-library | Biblioteca local | Local library | Escanea el dispositivo (o tus carpetas en escritorio) y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans the device (or your folders on desktop) and stores the catalog in SQLite, with covers and live progress. | released | false |
 | playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | false |
 | now-playing | Pantalla de reproducción | Now playing | Carátula, forma de onda real del audio, letras, cola y degradado y color de acento que salen de la portada. | Cover, real audio waveform, lyrics, queue, and gradient and accent derived from the artwork. | released | false |
@@ -116,7 +116,8 @@ characters. Update this table whenever a feature is added or changed.
 ## Home and Discover
 
 - Home: recently added tracks and albums, generated mixes, real play
-  statistics (most played, activity, streak) and a top-played screen.
+  statistics (most played, activity, streak), a top-played screen and a header
+  glow that can follow the app icon or the playing track's cover.
 - Discover: a card deck with new, forgotten and second-go filters, 30-second
   centered previews, save to favorites and dive-in actions.
 - Discover options for previews on opening and returning to the previous queue
@@ -136,14 +137,18 @@ characters. Update this table whenever a feature is added or changed.
 ## Personalization and settings
 
 - Appearance: hub with three sections. General is wired: app icon, accent color
-  (or derived from the app icon), icon pack, bottom bar order, search button
-  in the bar, the destination the app opens on (and, for Library, the section
-  it shows) and the colors of the active tab pill; the system colors switch is
-  stored for a later Material You integration. Home is wired too: the sections
-  it shows (quick access, mixes, recently played, most played, activity,
-  statistics) are switched on or off and dragged into the order the Home screen
-  follows. Widget is wired as well: the Android home-screen widget shows the
-  current track's cover, title and artist with previous, play/pause and next
+  with one source at a time (fixed swatch, app icon colors, system colors, or
+  the playing track's cover color; system colors keep the default accent until
+  Material You is wired), icon pack, bottom bar order, search button in the
+  bar, the destination the app opens on (and, for Library, the section it
+  shows) and the colors of the active tab pill (app icon, accent or the
+  playing track's cover color). Onboarding offers the same accent sources.
+  Home is wired too: the header glow follows either the app icon or the
+  playing track's cover, and the sections it shows (quick access, mixes,
+  recently played, most played, activity, statistics) are switched on or off
+  and dragged into the order the Home screen follows. Widget is wired as
+  well: the Android home-screen widget shows the current track's cover,
+  title and artist with previous, play/pause and next
   controls (plus elapsed and total time when its switch is on), following its
   shape and background (cover color, blurred cover, dark or translucent): the
   bar paints the cover across the whole widget, the square shows it as a
