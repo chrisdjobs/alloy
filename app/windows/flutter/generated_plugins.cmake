@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  haudiotagger
   permission_handler_windows
   public_file_saver
   url_launcher_windows
