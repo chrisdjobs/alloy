@@ -3,9 +3,9 @@ import 'package:alloy/features/onboarding/presentation/widgets/onboarding_page.d
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/accent_palette.dart';
-import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/widgets/app_choice_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Optional accent color selection, like the one in the appearance settings.
@@ -14,7 +14,7 @@ class AccentScreen extends StatelessWidget {
   const new({
     required this.settings,
     required this.onAccent,
-    required this.onAccentFromIcon,
+    required this.onAccentSource,
     required this.onNext,
     required this.onSkip,
     super.key,
@@ -26,8 +26,8 @@ class AccentScreen extends StatelessWidget {
   /// Picks a custom accent as ARGB.
   final ValueChanged<int> onAccent;
 
-  /// Makes the accent follow the launcher icon when enabled.
-  final ValueChanged<bool> onAccentFromIcon;
+  /// Picks where the accent color comes from; the sources exclude each other.
+  final ValueChanged<AccentSource> onAccentSource;
 
   /// Moves to the notifications screen.
   final VoidCallback onNext;
@@ -49,11 +49,26 @@ class AccentScreen extends StatelessWidget {
       primaryLabel: l10n.onboardingContinue,
       onPrimary: onNext,
       children: [
-        _AccentFromIconRow(
-          title: l10n.onboardingAccentFromIcon,
-          subtitle: l10n.onboardingAccentFromIconBody,
-          value: settings.accentFromIcon,
-          onChanged: onAccentFromIcon,
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            AppChoiceChip(
+              label: l10n.accentFromIcon,
+              selected: settings.accentSource == AccentSource.icon,
+              onTap: () => onAccentSource(AccentSource.icon),
+            ),
+            AppChoiceChip(
+              label: l10n.systemColors,
+              selected: settings.accentSource == AccentSource.system,
+              onTap: () => onAccentSource(AccentSource.system),
+            ),
+            AppChoiceChip(
+              label: l10n.accentSourceCover,
+              selected: settings.accentSource == AccentSource.cover,
+              onTap: () => onAccentSource(AccentSource.cover),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.lg),
         Wrap(
@@ -63,58 +78,12 @@ class AccentScreen extends StatelessWidget {
             for (final argb in AppAccents.palette)
               _AccentSwatch(
                 argb: argb,
-                selected: !settings.accentFromIcon && argb == accent,
+                selected:
+                    settings.accentSource == AccentSource.manual &&
+                    argb == accent,
                 onTap: () => onAccent(argb),
               ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Toggle that makes the accent follow the app icon's dominant color.
-class _AccentFromIconRow extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: AppTextStyles.title),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                subtitle,
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeThumbColor: AppColors.onAccent,
-          activeTrackColor: Theme.of(context).colorScheme.primary,
-          inactiveThumbColor: AppColors.textMuted,
-          inactiveTrackColor: AppColors.outline,
         ),
       ],
     );

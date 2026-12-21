@@ -10,8 +10,8 @@ abstract final class SettingsCodec {
   /// Row holding the accent color as ARGB.
   static const accentArgbKey = 'accent_argb';
 
-  /// Row holding whether the accent follows the icon color.
-  static const accentFromIconKey = 'accent_from_icon';
+  /// Row holding the [AccentSource] name.
+  static const accentSourceKey = 'accent_source';
 
   /// Row holding the launcher icon preset id.
   static const appIconIdKey = 'app_icon_id';
@@ -21,9 +21,6 @@ abstract final class SettingsCodec {
 
   /// Row holding the [AppIconPack] name.
   static const iconPackKey = 'icon_pack';
-
-  /// Row holding whether the accent follows the system colors.
-  static const systemColorsEnabledKey = 'system_colors_enabled';
 
   /// Row holding whether the bottom bar shows a search button.
   static const searchInBarEnabledKey = 'search_in_bar_enabled';
@@ -110,15 +107,13 @@ abstract final class SettingsCodec {
     return AppSettings(
       accentArgb:
           int.tryParse(entries[accentArgbKey] ?? '') ?? defaults.accentArgb,
-      accentFromIcon:
-          _decodeBool(entries[accentFromIconKey]) ?? defaults.accentFromIcon,
+      accentSource:
+          _decodeEnum(entries[accentSourceKey], AccentSource.values) ??
+          defaults.accentSource,
       appIconId: _decodeAppIconId(entries[appIconIdKey]) ?? defaults.appIconId,
       iconPack:
           _decodeEnum(entries[iconPackKey], AppIconPack.values) ??
           defaults.iconPack,
-      systemColorsEnabled:
-          _decodeBool(entries[systemColorsEnabledKey]) ??
-          defaults.systemColorsEnabled,
       searchInBarEnabled:
           _decodeBool(entries[searchInBarEnabledKey]) ??
           defaults.searchInBarEnabled,
@@ -196,10 +191,9 @@ abstract final class SettingsCodec {
 
     return {
       if (accent != null) accentArgbKey: '$accent',
-      accentFromIconKey: settings.accentFromIcon ? 'true' : 'false',
+      accentSourceKey: settings.accentSource.name,
       appIconIdKey: settings.appIconId,
       iconPackKey: settings.iconPack.name,
-      systemColorsEnabledKey: settings.systemColorsEnabled ? 'true' : 'false',
       searchInBarEnabledKey: settings.searchInBarEnabled ? 'true' : 'false',
       activeTabPillStyleKey: settings.activeTabPillStyle.name,
       navOrderKey: settings.navOrder.map((tab) => tab.name).join(','),

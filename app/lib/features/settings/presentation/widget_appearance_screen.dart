@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_providers.dart';
+import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/settings/domain/accent_resolution.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/settings_labels.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
@@ -43,13 +46,28 @@ class WidgetAppearanceScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final notifier = ref.read(settingsProvider.notifier);
-    // Same resolution the widget bridge mirrors: icon-derived accent when on,
-    // otherwise the chosen color or the app default.
-    final accent = settings.accentFromIcon
-        ? preset.accent
-        : (settings.accentArgb == null
-              ? AppColors.accent
-              : Color(settings.accentArgb!));
+    final artworkRef = track?.artworkRef;
+    final coverVisual = artworkRef == null
+        ? null
+        : ref
+              .watch(
+                artworkVisualProvider((
+                  artworkRef: artworkRef,
+                  size: ArtworkSize.large,
+                )),
+              )
+              .value;
+    // Same resolution the widget bridge mirrors, so the preview matches the
+    // widget the listener gets.
+    final accent = Color(
+      resolveAccentArgb(
+        source: settings.accentSource,
+        presetAccent: preset.accent.toARGB32(),
+        defaultAccent: AppColors.accent.toARGB32(),
+        accentArgb: settings.accentArgb,
+        coverAccent: coverVisual?.accentColorArgb,
+      ),
+    );
 
     return SettingsSubScreen(
       title: l10n.widgetTitle,

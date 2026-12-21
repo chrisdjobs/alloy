@@ -193,10 +193,9 @@ abstract final class ProfileCodec {
   static Map<String, Object?> _settingsToJson(AppSettings settings) {
     return {
       'accentArgb': ?settings.accentArgb,
-      'accentFromIcon': settings.accentFromIcon,
+      'accentSource': settings.accentSource.name,
       'appIconId': settings.appIconId,
       'iconPack': settings.iconPack.name,
-      'systemColorsEnabled': settings.systemColorsEnabled,
       'searchInBarEnabled': settings.searchInBarEnabled,
       'activeTabPillStyle': settings.activeTabPillStyle.name,
       'navOrder': [for (final tab in settings.navOrder) tab.name],
@@ -222,12 +221,12 @@ abstract final class ProfileCodec {
 
     return AppSettings(
       accentArgb: _asInt(map['accentArgb']) ?? defaults.accentArgb,
-      accentFromIcon: _asBool(map['accentFromIcon']) ?? defaults.accentFromIcon,
+      accentSource:
+          _enumByName(map['accentSource'], AccentSource.values) ??
+          defaults.accentSource,
       appIconId: _asText(map['appIconId']) ?? defaults.appIconId,
       iconPack:
           _enumByName(map['iconPack'], AppIconPack.values) ?? defaults.iconPack,
-      systemColorsEnabled:
-          _asBool(map['systemColorsEnabled']) ?? defaults.systemColorsEnabled,
       searchInBarEnabled:
           _asBool(map['searchInBarEnabled']) ?? defaults.searchInBarEnabled,
       activeTabPillStyle:

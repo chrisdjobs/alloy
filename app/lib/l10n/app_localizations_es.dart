@@ -105,15 +105,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accentFromIcon => 'Color del icono';
 
   @override
-  String get accentFromIconSubtitle =>
-      'El acento toma el color del icono de la app y cambia con él.';
-
-  @override
   String get systemColors => 'Colores del sistema';
 
   @override
-  String get systemColorsSubtitle =>
-      'El acento sigue los colores del teléfono (los del fondo de pantalla, Android 12+).';
+  String get accentSourceCover => 'Color del álbum';
+
+  @override
+  String get accentSourceNote => 'El acento tiene un solo origen a la vez.';
 
   @override
   String get bottomBarSection => 'Barra inferior';
@@ -1431,13 +1429,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboardingAccentBody =>
       'Elige el color de los botones y los detalles. Puedes cambiarlo cuando quieras en Apariencia.';
-
-  @override
-  String get onboardingAccentFromIcon => 'Usar el color de mi icono';
-
-  @override
-  String get onboardingAccentFromIconBody =>
-      'El acento toma el color del icono de la app.';
 
   @override
   String get onboardingNotificationsTitle => 'Controles a mano';

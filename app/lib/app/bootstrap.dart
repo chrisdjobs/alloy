@@ -85,6 +85,7 @@ import 'package:alloy/features/profile_backup/data/profile_repository_impl.dart'
 import 'package:alloy/features/profile_backup/presentation/profile_backup_notifier.dart';
 import 'package:alloy/features/settings/data/database/settings_database.dart';
 import 'package:alloy/features/settings/data/drift_settings_repository.dart';
+import 'package:alloy/features/settings/domain/accent_resolution.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/audio_permission_provider.dart';
 import 'package:alloy/features/settings/presentation/disk_space_provider.dart';
@@ -631,11 +632,32 @@ class AlloyApp extends ConsumerWidget {
       ..watch(libraryTabBridgeProvider)
       ..watch(homeWidgetBridgeSyncProvider);
     final preset = ref.watch(activeGradientPresetProvider);
-    final accentArgb = settings.accentArgb;
     final localeCode = settings.localeCode;
-    final accent = settings.accentFromIcon
-        ? preset.accent
-        : (accentArgb == null ? AppColors.accent : Color(accentArgb));
+    // The cover accent follows the playing track, so the theme is rebuilt when
+    // the track or its artwork resolves.
+    final track = ref.watch(
+      playerProvider.select((state) => state.value?.track),
+    );
+    final artworkRef = track?.artworkRef;
+    final coverVisual = artworkRef == null
+        ? null
+        : ref
+              .watch(
+                artworkVisualProvider((
+                  artworkRef: artworkRef,
+                  size: ArtworkSize.large,
+                )),
+              )
+              .value;
+    final accent = Color(
+      resolveAccentArgb(
+        source: settings.accentSource,
+        presetAccent: preset.accent.toARGB32(),
+        defaultAccent: AppColors.accent.toARGB32(),
+        accentArgb: settings.accentArgb,
+        coverAccent: coverVisual?.accentColorArgb,
+      ),
+    );
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,

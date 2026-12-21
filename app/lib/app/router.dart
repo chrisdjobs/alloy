@@ -82,8 +82,8 @@ GoRouter createAppRouter({
                 unawaited(ref.read(libraryProvider.notifier).scanFolder());
               },
               onAccent: (argb) => unawaited(notifier.setAccent(argb)),
-              onAccentFromIcon: (enabled) =>
-                  unawaited(notifier.setAccentFromIcon(enabled)),
+              onAccentSource: (source) =>
+                  unawaited(notifier.setAccentSource(source)),
               onNotificationGranted: () async {
                 try {
                   final engine = await ref.read(mediaSessionProvider).start();

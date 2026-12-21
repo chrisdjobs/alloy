@@ -61,19 +61,44 @@ class GeneralScreen extends ConsumerWidget {
           ),
         ),
         SettingsSection(title: l10n.accentColor),
-        SettingsToggleRow(
-          title: l10n.systemColors,
-          subtitle: l10n.systemColorsSubtitle,
-          value: settings.systemColorsEnabled,
-          onChanged: (enabled) =>
-              unawaited(notifier.setSystemColorsEnabled(enabled)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              AppChoiceChip(
+                label: l10n.accentFromIcon,
+                selected: settings.accentSource == AccentSource.icon,
+                onTap: () =>
+                    unawaited(notifier.setAccentSource(AccentSource.icon)),
+              ),
+              AppChoiceChip(
+                label: l10n.systemColors,
+                selected: settings.accentSource == AccentSource.system,
+                onTap: () =>
+                    unawaited(notifier.setAccentSource(AccentSource.system)),
+              ),
+              AppChoiceChip(
+                label: l10n.accentSourceCover,
+                selected: settings.accentSource == AccentSource.cover,
+                onTap: () =>
+                    unawaited(notifier.setAccentSource(AccentSource.cover)),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        _AccentFromIconRow(
-          title: l10n.accentFromIcon,
-          subtitle: l10n.accentFromIconSubtitle,
-          value: settings.accentFromIcon,
-          onChanged: (value) => unawaited(notifier.setAccentFromIcon(value)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.sm,
+            AppSpacing.page,
+            0,
+          ),
+          child: Text(
+            l10n.accentSourceNote,
+            style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         Padding(
@@ -85,7 +110,9 @@ class GeneralScreen extends ConsumerWidget {
               for (final argb in AppAccents.palette)
                 _AccentSwatch(
                   argb: argb,
-                  selected: !settings.accentFromIcon && argb == accent,
+                  selected:
+                      settings.accentSource == AccentSource.manual &&
+                      argb == accent,
                   onTap: () => unawaited(notifier.setAccent(argb)),
                 ),
             ],
@@ -247,57 +274,6 @@ class _AppIconTile extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Toggle that makes the accent follow the app icon's dominant color.
-class _AccentFromIconRow extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppTextStyles.title),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  subtitle,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: AppColors.onAccent,
-            activeTrackColor: Theme.of(context).colorScheme.primary,
-            inactiveThumbColor: AppColors.textMuted,
-            inactiveTrackColor: AppColors.outline,
-          ),
-        ],
       ),
     );
   }

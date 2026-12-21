@@ -6,11 +6,11 @@ import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/home_widget_bridge.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
+import 'package:alloy/features/settings/domain/accent_resolution.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Platform bridge to the Android home-screen widget.
 ///
@@ -83,19 +83,23 @@ final homeWidgetBridgeSyncProvider = Provider<void>((ref) {
   })?
   lastAppearance;
 
+  var coverAccentArgb = 0;
+
   void pushAppearance(HomeWidgetBridge target) {
     final settings = ref.read(settingsProvider);
     final preset = ref.read(activeGradientPresetProvider);
-    final accent = settings.accentFromIcon
-        ? preset.accent
-        : (settings.accentArgb == null
-              ? AppColors.accent
-              : Color(settings.accentArgb!));
+    final accentArgb = resolveAccentArgb(
+      source: settings.accentSource,
+      presetAccent: preset.accent.toARGB32(),
+      defaultAccent: AppColors.accent.toARGB32(),
+      accentArgb: settings.accentArgb,
+      coverAccent: coverAccentArgb == 0 ? null : coverAccentArgb,
+    );
     final snapshot = (
       shape: settings.widgetShape.name,
       background: settings.widgetBackground.name,
       playButton: settings.widgetPlayButton.name,
-      accentArgb: accent.toARGB32(),
+      accentArgb: accentArgb,
       coverEnabled: settings.widgetCoverEnabled,
       previousNextEnabled: settings.widgetPreviousNextEnabled,
       timeEnabled: settings.widgetTimeEnabled,
@@ -126,11 +130,13 @@ final homeWidgetBridgeSyncProvider = Provider<void>((ref) {
     coverPushed = true;
     lastArtwork = artworkRef;
     if (artworkRef == null) {
+      coverAccentArgb = 0;
       await target.updateCover(
         cover: null,
         backdrop: null,
         backdropColorArgb: null,
       );
+      pushAppearance(target);
       return;
     }
     final ArtworkVisual? visual;
@@ -147,11 +153,15 @@ final homeWidgetBridgeSyncProvider = Provider<void>((ref) {
     if (ref.read(playerProvider).value?.track?.artworkRef != artworkRef) {
       return;
     }
+    coverAccentArgb = visual?.accentColorArgb ?? 0;
     await target.updateCover(
       cover: visual?.cover,
       backdrop: visual?.backdrop,
       backdropColorArgb: visual?.backdropColorArgb,
     );
+    // The accent may follow the cover, so the appearance is pushed again once
+    // the cover accent is known; the snapshot check skips it when unchanged.
+    pushAppearance(target);
   }
 
   ref

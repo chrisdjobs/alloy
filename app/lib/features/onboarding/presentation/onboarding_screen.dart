@@ -27,7 +27,7 @@ class OnboardingScreen extends ConsumerWidget {
     required this.onScanDevice,
     required this.onScanFolder,
     required this.onAccent,
-    required this.onAccentFromIcon,
+    required this.onAccentSource,
     required this.onNotificationGranted,
     super.key,
   });
@@ -53,8 +53,8 @@ class OnboardingScreen extends ConsumerWidget {
   /// Picks a custom accent as ARGB.
   final ValueChanged<int> onAccent;
 
-  /// Makes the accent follow the launcher icon when enabled.
-  final ValueChanged<bool> onAccentFromIcon;
+  /// Picks where the accent color comes from; the sources exclude each other.
+  final ValueChanged<AccentSource> onAccentSource;
 
   /// Starts the media session after the notification permission is granted.
   final Future<void> Function() onNotificationGranted;
@@ -78,7 +78,7 @@ class OnboardingScreen extends ConsumerWidget {
       OnboardingStep.appearance => AccentScreen(
         settings: settings,
         onAccent: onAccent,
-        onAccentFromIcon: onAccentFromIcon,
+        onAccentSource: onAccentSource,
         onNext: notifier.next,
         onSkip: skip,
       ),

@@ -37,6 +37,21 @@ enum AppTabPillStyle {
   accent,
 }
 
+/// Where the accent color comes from; exactly one source at a time.
+enum AccentSource {
+  /// Fixed color picked from the palette.
+  manual,
+
+  /// Dominant color of the app icon.
+  icon,
+
+  /// Phone's Material You colors (wallpaper-based, Android 12+).
+  system,
+
+  /// Dominant color of the playing track's cover.
+  cover,
+}
+
 /// Section of the library the app shows by default.
 enum LibraryStartTab {
   /// Every track.
@@ -120,20 +135,18 @@ abstract class AppSettings with _$AppSettings {
   // Freezed only recognizes the class name in redirecting factories.
   // ignore: unnecessary_type_name_in_constructor
   const factory AppSettings({
-    /// Accent color as ARGB; null keeps the design default.
+    /// Accent color as ARGB; null keeps the design default. Only used while
+    /// [accentSource] is [AccentSource.manual].
     int? accentArgb,
 
-    /// Whether the accent follows the dominant color of the app icon.
-    @Default(true) bool accentFromIcon,
+    /// Source of the accent color; the sources exclude each other.
+    @Default(AccentSource.icon) AccentSource accentSource,
 
     /// Launcher icon preset id; unknown ids fall back to the build default.
     @Default('default') String appIconId,
 
     /// Icon pack drawn by [AppIconPack].
     @Default(AppIconPack.lucide) AppIconPack iconPack,
-
-    /// Whether the accent follows the phone's Material You colors.
-    @Default(false) bool systemColorsEnabled,
 
     /// Whether the bottom bar shows a search button.
     @Default(false) bool searchInBarEnabled,

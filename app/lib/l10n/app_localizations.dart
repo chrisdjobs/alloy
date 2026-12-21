@@ -279,29 +279,29 @@ abstract class AppLocalizations {
   /// **'cpunk'**
   String get iconNameCpunk;
 
-  /// Toggle that makes the accent follow the app icon's dominant color
+  /// Chip that picks the app icon as the accent source
   ///
   /// In en, this message translates to:
   /// **'Icon Color'**
   String get accentFromIcon;
 
-  /// Explanation under the colour-of-your-icon toggle
-  ///
-  /// In en, this message translates to:
-  /// **'The accent takes your app icon\'s colour and changes with it.'**
-  String get accentFromIconSubtitle;
-
-  /// Toggle that makes the accent follow the phone's Material You colors
+  /// Chip that picks the phone's Material You colors as the accent source
   ///
   /// In en, this message translates to:
   /// **'System colors'**
   String get systemColors;
 
-  /// Explanation under the system colors toggle
+  /// Chip that picks the playing track's cover as the accent source
   ///
   /// In en, this message translates to:
-  /// **'The accent follows your phone\'s colors (your wallpaper\'s, Android 12+).'**
-  String get systemColorsSubtitle;
+  /// **'Cover color'**
+  String get accentSourceCover;
+
+  /// Note under the accent source chips about their mutual exclusion
+  ///
+  /// In en, this message translates to:
+  /// **'The accent has one source at a time.'**
+  String get accentSourceNote;
 
   /// Section of the general settings with the navigation bar order
   ///
@@ -2468,18 +2468,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick the color of buttons and highlights. You can change it anytime in Appearance.'**
   String get onboardingAccentBody;
-
-  /// Option that makes the accent follow the launcher icon
-  ///
-  /// In en, this message translates to:
-  /// **'Match my app icon'**
-  String get onboardingAccentFromIcon;
-
-  /// Explains the icon color option
-  ///
-  /// In en, this message translates to:
-  /// **'The accent takes the color of your launcher icon.'**
-  String get onboardingAccentFromIconBody;
 
   /// Title of the notifications permission screen
   ///

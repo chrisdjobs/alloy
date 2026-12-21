@@ -112,11 +112,6 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(iconPack: pack));
   }
 
-  /// Whether the accent follows the phone's Material You colors.
-  Future<void> setSystemColorsEnabled(bool enabled) {
-    return replace(state.copyWith(systemColorsEnabled: enabled));
-  }
-
   /// Whether the bottom bar shows a search button.
   Future<void> setSearchInBarEnabled(bool enabled) {
     return replace(state.copyWith(searchInBarEnabled: enabled));
@@ -129,14 +124,17 @@ class SettingsNotifier extends _$SettingsNotifier {
 
   /// Sets the accent color; null restores the design default.
   ///
-  /// Picking a color also turns off [AppSettings.accentFromIcon].
+  /// Picking a color also switches the accent source to
+  /// [AccentSource.manual], so the other sources are turned off.
   Future<void> setAccent(int? argb) {
-    return replace(state.copyWith(accentArgb: argb, accentFromIcon: false));
+    return replace(
+      state.copyWith(accentArgb: argb, accentSource: AccentSource.manual),
+    );
   }
 
-  /// Whether the accent follows the dominant color of the app icon.
-  Future<void> setAccentFromIcon(bool enabled) {
-    return replace(state.copyWith(accentFromIcon: enabled));
+  /// Picks where the accent color comes from; the sources exclude each other.
+  Future<void> setAccentSource(AccentSource source) {
+    return replace(state.copyWith(accentSource: source));
   }
 
   /// Stores the folders the device scan skips.
