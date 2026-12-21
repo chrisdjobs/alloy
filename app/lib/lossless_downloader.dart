@@ -1,0 +1,321 @@
+import 'dart:typed_data';
+
+import 'package:alloy/core/logger.dart';
+import 'package:alloy/core/platform/lossless_file_store.dart';
+import 'package:alloy/models/download_result.dart';
+import 'package:alloy/utils/flac_validator.dart';
+import 'package:dio/dio.dart';
+import 'package:haudiotagger/haudiotagger.dart';
+import 'package:lrc_parser/lrc_parser.dart';
+import 'package:path/path.dart' as p;
+
+/// Writes [tag] into the FLAC file at [path].
+typedef TagWriter = Future<void> Function(String path, Tag tag);
+
+/// Downloads a FLAC stream, embeds its metadata and leaves the file ready to
+/// play in the output folder.
+///
+/// The caller resolves the audio URL, the cover URL and the lyrics; this class
+/// never talks to a catalog API. All inputs are plain values so the downloader
+/// behaves the same on Android, Linux and desktop.
+final class LosslessDownloader {
+  /// Creates a downloader.
+  ///
+  /// `files` performs the file work, `dio` carries the HTTP requests,
+  /// `writeTags` writes the metadata and `retryDelay` is the first wait
+  /// between network retries, doubled on each following attempt.
+  new({
+    required this._files,
+    Dio? dio,
+    TagWriter? writeTags,
+    this._retryDelay = const Duration(milliseconds: 500),
+    Duration timeout = const Duration(seconds: 30),
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               connectTimeout: timeout,
+               receiveTimeout: timeout,
+               sendTimeout: timeout,
+             ),
+           ),
+       _writeTags = writeTags ?? Haudiotagger.write;
+
+  final LosslessFileStore _files;
+  final Dio _dio;
+  final TagWriter _writeTags;
+  final Duration _retryDelay;
+
+  /// First try plus two retries on network failures.
+  static const _maxAttempts = 3;
+
+  /// Downloads the audio at [audioUrl], tags it and saves it in
+  /// [outputDirectory].
+  ///
+  /// The audio lands in a `.part` file first and is renamed to `.flac` once its
+  /// magic bytes prove it is a FLAC stream, so a server that answers with an
+  /// HTML error page never leaves a broken file behind. A failed cover or
+  /// empty lyrics only add a warning; a failed metadata write keeps the
+  /// downloaded FLAC and reports the partial success.
+  Future<DownloadResult> downloadAndTag({
+    required String audioUrl,
+    required String coverUrl,
+    required String lrcContent,
+    required Map<String, String> tags,
+    required String outputDirectory,
+    void Function(int received, int total)? onProgress,
+  }) async {
+    final trimmedAudio = audioUrl.trim();
+    if (trimmedAudio.isEmpty) {
+      return const DownloadResult(
+        success: false,
+        errorMessage: 'The audio URL is empty',
+        failureKind: DownloadFailureKind.invalidInput,
+      );
+    }
+
+    final warnings = <DownloadWarning>[];
+    final baseName = _baseName(tags);
+    final partPath = p.join(outputDirectory, '$baseName.part');
+    final flacPath = p.join(outputDirectory, '$baseName.flac');
+
+    try {
+      await _files.ensureDirectory(outputDirectory);
+      await _downloadAudio(
+        url: trimmedAudio,
+        savePath: partPath,
+        onProgress: onProgress,
+      );
+
+      final head = await _files.readHead(partPath);
+      if (head == null || !FlacValidator.hasFlacMagic(head)) {
+        await _files.delete(partPath);
+        final markup = head != null && FlacValidator.looksLikeMarkup(head);
+        return DownloadResult(
+          success: false,
+          errorMessage: markup
+              ? 'The server answered with an HTML page instead of FLAC audio'
+              : 'The downloaded file is not a FLAC stream',
+          failureKind: DownloadFailureKind.notFlac,
+        );
+      }
+
+      final cover = await _downloadCover(coverUrl, warnings);
+      final lyrics = _prepareLyrics(lrcContent, warnings);
+
+      await _files.replace(from: partPath, to: flacPath);
+
+      final tag = _buildTag(tags: tags, cover: cover, lyrics: lyrics);
+      try {
+        await _writeTags(flacPath, tag);
+      } on Exception catch (error, stackTrace) {
+        // The audio is already saved; keep it and report the partial result.
+        Logger.error(
+          'Could not write the FLAC tags',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        warnings.add(DownloadWarning.metadataFailed);
+      }
+
+      final size = await _files.sizeOf(flacPath);
+      return DownloadResult(
+        success: true,
+        filePath: flacPath,
+        fileSizeBytes: size,
+        warnings: List.unmodifiable(warnings),
+      );
+    } on DioException catch (error, stackTrace) {
+      await _files.delete(partPath);
+      Logger.error(
+        'Could not download the FLAC audio',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return DownloadResult(
+        success: false,
+        errorMessage: _dioMessage(error),
+        failureKind: DownloadFailureKind.network,
+      );
+    } on Exception catch (error, stackTrace) {
+      await _files.delete(partPath);
+      Logger.error(
+        'Could not save the FLAC download',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return DownloadResult(
+        success: false,
+        errorMessage: error.toString(),
+        failureKind: DownloadFailureKind.fileSystem,
+      );
+    }
+  }
+
+  Future<void> _downloadAudio({
+    required String url,
+    required String savePath,
+    void Function(int received, int total)? onProgress,
+  }) {
+    return _withRetries(() async {
+      await _dio.download(
+        url,
+        savePath,
+        onReceiveProgress: (received, total) {
+          onProgress?.call(received, total < 0 ? 0 : total);
+        },
+      );
+    });
+  }
+
+  Future<Uint8List?> _downloadCover(
+    String coverUrl,
+    List<DownloadWarning> warnings,
+  ) async {
+    final url = coverUrl.trim();
+    if (url.isEmpty) return null;
+    try {
+      final response = await _withRetries(
+        () => _dio.get<List<int>>(
+          url,
+          options: Options(responseType: ResponseType.bytes),
+        ),
+      );
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        warnings.add(DownloadWarning.coverSkipped);
+        return null;
+      }
+      return Uint8List.fromList(bytes);
+    } on Exception catch (error) {
+      Logger.warning('Could not download the cover: $error');
+      warnings.add(DownloadWarning.coverSkipped);
+      return null;
+    }
+  }
+
+  Future<T> _withRetries<T>(Future<T> Function() action) async {
+    var delay = _retryDelay;
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await action();
+      } on DioException catch (error) {
+        if (attempt >= _maxAttempts || !_isRetryable(error)) rethrow;
+        await Future<void>.delayed(delay);
+        delay *= 2;
+      }
+    }
+  }
+
+  bool _isRetryable(DioException error) {
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.connectionError => true,
+      DioExceptionType.badResponse => (error.response?.statusCode ?? 0) >= 500,
+      _ => false,
+    };
+  }
+
+  String _dioMessage(DioException error) {
+    final status = error.response?.statusCode;
+    if (status != null) return 'The audio server answered HTTP $status';
+    return error.message ?? error.type.name;
+  }
+
+  String? _prepareLyrics(String raw, List<DownloadWarning> warnings) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      warnings.add(DownloadWarning.lyricsSkipped);
+      return null;
+    }
+    var hasTimedLines = false;
+    try {
+      hasTimedLines = LrcParser.parseString(trimmed).lines.isNotEmpty;
+    } on Exception catch (error) {
+      Logger.warning('Could not parse the LRC lyrics: $error');
+    }
+    if (!hasTimedLines) {
+      warnings.add(DownloadWarning.lyricsSkipped);
+      return null;
+    }
+    // Keep the original text so the timestamps reach the tag unchanged.
+    return trimmed;
+  }
+
+  Tag _buildTag({
+    required Map<String, String> tags,
+    required Uint8List? cover,
+    required String? lyrics,
+  }) {
+    return Tag(
+      title: _text(tags['TITLE']),
+      trackArtist: _text(tags['ARTIST']),
+      album: _text(tags['ALBUM']),
+      year: _year(tags['DATE']),
+      genre: _text(tags['GENRE']),
+      trackNumber: _intPrefix(tags['TRACKNUMBER']),
+      lyrics: lyrics,
+      pictures: [
+        if (cover != null)
+          Picture(
+            pictureType: PictureType.coverFront,
+            mimeType: _coverMime(cover),
+            bytes: cover,
+          ),
+      ],
+    );
+  }
+
+  String _baseName(Map<String, String> tags) {
+    final artist = tags['ARTIST']?.trim() ?? '';
+    final title = tags['TITLE']?.trim() ?? '';
+    final raw = switch ((artist.isEmpty, title.isEmpty)) {
+      (true, true) => 'download',
+      (true, false) => title,
+      (false, true) => artist,
+      (false, false) => '$artist - $title',
+    };
+    final safe = raw
+        .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (safe.isEmpty) return 'download';
+    return safe.length > 120 ? safe.substring(0, 120).trim() : safe;
+  }
+
+  String? _text(String? value) {
+    final text = value?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  int? _year(String? value) {
+    final text = value?.trim();
+    if (text == null || text.isEmpty) return null;
+    final match = RegExp(r'\d{4}').firstMatch(text);
+    return match == null ? null : int.tryParse(match.group(0)!);
+  }
+
+  int? _intPrefix(String? value) {
+    final text = value?.trim();
+    if (text == null || text.isEmpty) return null;
+    final match = RegExp(r'\d+').firstMatch(text);
+    return match == null ? null : int.tryParse(match.group(0)!);
+  }
+
+  MimeType _coverMime(Uint8List bytes) {
+    const pngMagic = [0x89, 0x50, 0x4E, 0x47];
+    if (bytes.length >= pngMagic.length) {
+      var isPng = true;
+      for (var i = 0; i < pngMagic.length; i++) {
+        if (bytes[i] != pngMagic[i]) {
+          isPng = false;
+          break;
+        }
+      }
+      if (isPng) return MimeType.png;
+    }
+    return MimeType.jpeg;
+  }
+}
