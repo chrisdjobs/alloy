@@ -43,6 +43,7 @@ internal data class WidgetSnapshot(
     val backdropColorArgb: Int?,
     val coverPath: String?,
     val backdropPath: String?,
+    val coverRevision: Long,
 )
 
 /**
@@ -69,6 +70,7 @@ internal object AlloyWidgetPreferences {
     private const val BACKDROP_COLOR_ARGB = "backdropColorArgb"
     private const val COVER_PATH = "coverPath"
     private const val BACKDROP_PATH = "backdropPath"
+    private const val COVER_REVISION = "coverRevision"
 
     /** File holding the current track's encoded cover. */
     const val COVER_FILE = "alloy_widget_cover.jpg"
@@ -128,15 +130,17 @@ internal object AlloyWidgetPreferences {
 
         withContext(Dispatchers.IO) {
             if (hasCover) {
-                writeAtomically(coverFile, cover!!)
-                if (hasBackdrop) writeAtomically(backdropFile, backdrop!!) else backdropFile.delete()
+                writeAtomically(coverFile, cover)
+                if (hasBackdrop) writeAtomically(backdropFile, backdrop) else backdropFile.delete()
             } else {
                 coverFile.delete()
                 backdropFile.delete()
             }
         }
 
-        val editor = preferences(context).edit()
+        val prefs = preferences(context)
+        val revision = prefs.getLong(COVER_REVISION, 0L) + 1
+        val editor = prefs.edit().putLong(COVER_REVISION, revision)
         if (hasCover) {
             editor.putString(COVER_PATH, coverFile.absolutePath)
             if (hasBackdrop) {
@@ -192,6 +196,7 @@ internal object AlloyWidgetPreferences {
             },
             coverPath = prefs.getString(COVER_PATH, null),
             backdropPath = prefs.getString(BACKDROP_PATH, null),
+            coverRevision = prefs.getLong(COVER_REVISION, 0L),
         )
     }
 

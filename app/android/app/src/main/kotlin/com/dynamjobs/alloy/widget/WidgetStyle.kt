@@ -19,6 +19,9 @@ internal const val COLOR_TEXT_SECONDARY = 0xFFA8A29A.toInt()
 internal const val COLOR_ON_ACCENT = 0xFF0D0D0D.toInt()
 internal const val COLOR_WHITE = 0xFFFFFFFF.toInt()
 
+/** Alpha of the veil laid over a full-bleed cover background. */
+internal const val COVER_VEIL_ALPHA = 0x99
+
 /** Card fill behind the content for the chosen background style. */
 internal fun backgroundColor(snapshot: WidgetSnapshot): Int {
     return when (snapshot.background) {
@@ -31,6 +34,18 @@ internal fun backgroundColor(snapshot: WidgetSnapshot): Int {
         // Lets the wallpaper show through the dark card.
         WidgetBackground.TRANSLUCENT -> COLOR_TRANSLUCENT
     }
+}
+
+/**
+ * Translucent veil laid over the sharp cover background.
+ *
+ * It reuses the darkened cover color the artwork pipeline derived for text
+ * contrast, so the artwork stays visible while the white text keeps its
+ * contrast.
+ */
+internal fun coverVeilColor(snapshot: WidgetSnapshot): Int {
+    val base = snapshot.backdropColorArgb ?: COLOR_BACKGROUND
+    return (base and 0x00FFFFFF) or (COVER_VEIL_ALPHA shl 24)
 }
 
 /** Colors derived from the resolved accent and play-button choice. */

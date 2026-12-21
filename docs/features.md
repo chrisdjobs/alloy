@@ -41,7 +41,7 @@ characters. Update this table whenever a feature is added or changed.
 | adaptive-shell | Diseño adaptativo | Adaptive layout | Navegación inferior en móvil y barra lateral en pantallas anchas. | Bottom navigation on phones and a sidebar on wide screens. | released | false |
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
-| home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color. | released | false |
+| home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes and a live preview. | released | false |
 
 ## Library
 
@@ -99,9 +99,11 @@ characters. Update this table whenever a feature is added or changed.
   use and opens the system sound settings, since the system keeps the route.
 - Cover-derived gradient and accent on the now-playing screen.
 - OS media controls: Android notification/media session and Linux MPRIS/media
-  keys. The notification's favorite button saves or removes the current track
-  without opening the app, and its play and skip buttons restore the saved
-  queue when Android restarts the app from a media button.
+  keys. The notification stays in the shade while paused, and dismissing it
+  pauses playback instead of leaving music running without controls. Its
+  favorite button saves or removes the current track without opening the app,
+  and its play and skip buttons restore the saved queue when Android restarts
+  the app from a media button.
 
 ## Lyrics
 
@@ -143,10 +145,16 @@ characters. Update this table whenever a feature is added or changed.
   follows. Widget is wired as well: the Android home-screen widget shows the
   current track's cover, title and artist with previous, play/pause and next
   controls (plus elapsed and total time when its switch is on), following its
-  shape (bar, square or cover at the edge), background (cover color, blurred
-  cover, dark or translucent), play button color (white or accent) and the
-  cover, previous/next and time switches. Widget controls work while Alloy's
-  playback engine is running.
+  shape and background (cover color, blurred cover, dark or translucent): the
+  bar paints the cover across the whole widget, the square shows it as a
+  rounded square on the left and cover at the edge keeps it flush against the
+  edge. Play button color (white or accent) and the cover, previous/next and
+  time switches are configurable too. The screen previews it live in a wide
+  bar and a square (a sample track and demo cover while nothing plays), the
+  widget adapts to its size on Android 12+: narrow sizes drop previous/next,
+  low shapes keep the controls in a row so the time fits and tall squares
+  stack them, and both widget and notification controls keep working after
+  Android closes the app.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
   not-listened cleanup.

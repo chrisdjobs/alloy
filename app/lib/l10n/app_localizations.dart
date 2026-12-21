@@ -363,6 +363,18 @@ abstract class AppLocalizations {
   /// **'Accent color · {iconPack}'**
   String appearanceSummary(String iconPack);
 
+  /// Subtitle of the home appearance row; counts the sections that show
+  ///
+  /// In en, this message translates to:
+  /// **'{visible} of {total} sections visible'**
+  String homeSectionsSummary(int visible, int total);
+
+  /// Subtitle of the widget appearance row; names the shape and background
+  ///
+  /// In en, this message translates to:
+  /// **'{shape} · {background}'**
+  String widgetAppearanceSummary(String shape, String background);
+
   /// Name of the Lucide icon pack
   ///
   /// In en, this message translates to:
@@ -488,6 +500,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Elapsed and total time, ticking while it plays'**
   String get widgetTimeDescription;
+
+  /// Sample track title shown in the widget preview while nothing plays
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight Drive'**
+  String get widgetPreviewTitle;
+
+  /// Sample artist shown in the widget preview while nothing plays
+  ///
+  /// In en, this message translates to:
+  /// **'Alloy'**
+  String get widgetPreviewArtist;
+
+  /// Explanation next to the widget previews about the responsive sizes
+  ///
+  /// In en, this message translates to:
+  /// **'A low widget keeps the controls in a row; a taller square stacks them. A narrow widget hides previous and next (Android 12+).'**
+  String get widgetPreviewHint;
 
   /// Section of the home appearance with the header options
   ///

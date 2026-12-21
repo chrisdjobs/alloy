@@ -1,35 +1,81 @@
 import 'dart:async';
 
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
+import 'package:alloy/features/settings/presentation/settings_labels.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/settings/presentation/widgets/settings_sub_screen.dart';
+import 'package:alloy/features/settings/presentation/widgets/widget_preview.dart';
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/shared/design/gradient_presets_provider.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/widgets/app_choice_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Android home-screen widget appearance: shape, background, play button,
-/// cover, previous and next, and time.
+/// Android home-screen widget appearance: live preview, shape, background,
+/// play button, cover, previous and next, and time.
 class WidgetAppearanceScreen extends ConsumerWidget {
-  /// Creates the widget appearance screen.
-  const new({super.key});
+  /// Creates the widget appearance screen for the current playback.
+  const new({
+    required this.track,
+    required this.playing,
+    required this.position,
+    required this.duration,
+    super.key,
+  });
+
+  /// Track the preview mirrors; null shows the sample track.
+  final Track? track;
+
+  /// Whether playback is running.
+  final bool playing;
+
+  /// Elapsed time of [track].
+  final Duration position;
+
+  /// Length reported by the engine; null falls back to [track]'s own length.
+  final Duration? duration;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
+    final preset = ref.watch(activeGradientPresetProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    // Same resolution the widget bridge mirrors: icon-derived accent when on,
+    // otherwise the chosen color or the app default.
+    final accent = settings.accentFromIcon
+        ? preset.accent
+        : (settings.accentArgb == null
+              ? AppColors.accent
+              : Color(settings.accentArgb!));
 
     return SettingsSubScreen(
       title: l10n.widgetTitle,
       children: [
+        const SizedBox(height: AppSpacing.xl),
+        WidgetPreview(
+          options: (
+            shape: settings.widgetShape,
+            background: settings.widgetBackground,
+            playButton: settings.widgetPlayButton,
+            accent: accent,
+            coverEnabled: settings.widgetCoverEnabled,
+            previousNextEnabled: settings.widgetPreviousNextEnabled,
+            timeEnabled: settings.widgetTimeEnabled,
+          ),
+          track: track,
+          playing: playing,
+          position: position,
+          duration: duration,
+        ),
         SettingsSection(title: l10n.shapeSection),
         _ChoiceWrap(
           children: [
             for (final shape in WidgetShape.values)
               AppChoiceChip(
-                label: _shapeName(l10n, shape),
+                label: widgetShapeName(l10n, shape),
                 selected: settings.widgetShape == shape,
                 onTap: () => unawaited(notifier.setWidgetShape(shape)),
               ),
@@ -40,7 +86,7 @@ class WidgetAppearanceScreen extends ConsumerWidget {
           children: [
             for (final background in WidgetBackground.values)
               AppChoiceChip(
-                label: _backgroundName(l10n, background),
+                label: widgetBackgroundName(l10n, background),
                 selected: settings.widgetBackground == background,
                 onTap: () =>
                     unawaited(notifier.setWidgetBackground(background)),
@@ -104,25 +150,6 @@ class _ChoiceWrap extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Localized name of a widget [shape].
-String _shapeName(AppLocalizations l10n, WidgetShape shape) {
-  return switch (shape) {
-    WidgetShape.bar => l10n.optionBar,
-    WidgetShape.square => l10n.widgetShapeSquare,
-    WidgetShape.coverEdge => l10n.widgetShapeCoverEdge,
-  };
-}
-
-/// Localized name of a widget [background].
-String _backgroundName(AppLocalizations l10n, WidgetBackground background) {
-  return switch (background) {
-    WidgetBackground.coverColor => l10n.optionCoverColor,
-    WidgetBackground.blurredCover => l10n.optionBlurredCover,
-    WidgetBackground.dark => l10n.optionDark,
-    WidgetBackground.translucent => l10n.widgetBackgroundTranslucent,
-  };
 }
 
 /// Localized name of a widget [button].

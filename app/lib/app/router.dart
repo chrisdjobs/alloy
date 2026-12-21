@@ -411,8 +411,29 @@ GoRouter createAppRouter({
                       ),
                       GoRoute(
                         path: 'widget',
-                        builder: (context, state) =>
-                            panelScope(child: const WidgetAppearanceScreen()),
+                        builder: (context, state) => panelScope(
+                          child: Consumer(
+                            builder: (context, ref, _) {
+                              final playback = ref.watch(
+                                playerProvider.select(
+                                  (value) => (
+                                    track: value.value?.track,
+                                    playing: value.value?.playing ?? false,
+                                    position:
+                                        value.value?.position ?? Duration.zero,
+                                    duration: value.value?.duration,
+                                  ),
+                                ),
+                              );
+                              return WidgetAppearanceScreen(
+                                track: playback.track,
+                                playing: playback.playing,
+                                position: playback.position,
+                                duration: playback.duration,
+                              );
+                            },
+                          ),
+                        ),
                       ),
                       GoRoute(
                         path: 'home',

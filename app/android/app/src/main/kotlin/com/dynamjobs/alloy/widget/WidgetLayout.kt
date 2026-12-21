@@ -3,11 +3,13 @@ package com.dynamjobs.alloy.widget
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.appWidgetBackground
@@ -29,6 +31,35 @@ import androidx.glance.unit.ColorProvider
 import com.dynamjobs.alloy.MainActivity
 import com.dynamjobs.alloy.R
 
+/** Width from which the text and the controls fit side by side. */
+private val WIDE_MIN_WIDTH = 200.dp
+
+/**
+ * Width from which the three controls fit beside a cover on the left.
+ *
+ * The square thumbnail or the edge strip leaves the track text less room, so
+ * previous and next only appear once the widget is wide enough for both.
+ */
+private val COVER_WIDE_MIN_WIDTH = 300.dp
+
+/**
+ * Height from which the square and edge shapes stack the controls under the
+ * track text.
+ *
+ * A one-row widget is about 110 dp tall: title, artist and time plus the
+ * controls only fit side by side there, so tall cards stack them.
+ */
+private val STACKED_MIN_HEIGHT = 160.dp
+
+/** Width of the flush cover strip of the cover-at-the-edge shape. */
+private val EDGE_COVER_WIDTH = 64.dp
+
+/** Side of the rounded cover of the square shape in a tall card. */
+private val SQUARE_COVER_LARGE = 64.dp
+
+/** Side of the rounded cover of the square shape in a one-row card. */
+private val SQUARE_COVER_SMALL = 48.dp
+
 @Composable
 internal fun WidgetContent(
     snapshot: WidgetSnapshot,
@@ -40,6 +71,18 @@ internal fun WidgetContent(
     val title = snapshot.title.ifBlank {
         context.getString(R.string.widget_nothing_playing)
     }
+    val size = LocalSize.current
+    val stacked = size.height >= STACKED_MIN_HEIGHT
+    // Each shape places the cover differently: the bar paints it across the
+    // whole card, the square shows a rounded thumbnail on the left and the
+    // edge a flush strip.
+    val barCover = if (snapshot.shape == WidgetShape.BAR) cover else null
+    val hasLeadingCover =
+        cover != null && snapshot.shape != WidgetShape.BAR
+    val wideMinWidth =
+        if (hasLeadingCover) COVER_WIDE_MIN_WIDTH else WIDE_MIN_WIDTH
+    val showPreviousNext =
+        snapshot.previousNextEnabled && size.width >= wideMinWidth
     val root = GlanceModifier.fillMaxSize()
         .background(ColorProvider(Color(backgroundColor(snapshot))))
         .cornerRadius(16.dp)
@@ -60,82 +103,116 @@ internal fun WidgetContent(
                     .background(ColorProvider(Color(COLOR_BLUR_SCRIM))),
             ) {}
         }
+        if (barCover != null) {
+            Image(
+                provider = ImageProvider(barCover),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+            // Translucent veil in the cover's darkened tint keeps text legible.
+            Box(
+                modifier = GlanceModifier.fillMaxSize()
+                    .background(ColorProvider(Color(coverVeilColor(snapshot)))),
+            ) {}
+        }
         when (snapshot.shape) {
-            WidgetShape.BAR -> BarContent(snapshot, title, colors, cover)
-            WidgetShape.SQUARE -> SquareContent(snapshot, title, colors, cover)
-            WidgetShape.COVER_EDGE ->
-                CoverEdgeContent(snapshot, title, colors, cover)
+            WidgetShape.BAR ->
+                WideContent(snapshot, title, colors, showPreviousNext)
+            WidgetShape.SQUARE -> SquareContent(
+                snapshot,
+                title,
+                colors,
+                cover,
+                showPreviousNext,
+                stacked,
+            )
+            WidgetShape.COVER_EDGE -> CoverEdgeContent(
+                snapshot,
+                title,
+                colors,
+                cover,
+                showPreviousNext,
+                stacked,
+            )
         }
     }
 }
 
-/** Wide bar: the cover and text lead into the controls. */
+/** Wide row: track text on the left, controls on the right. */
 @Composable
-private fun BarContent(
+private fun WideContent(
     snapshot: WidgetSnapshot,
     title: String,
     colors: WidgetColors,
-    cover: Bitmap?,
+    showPreviousNext: Boolean,
+    modifier: GlanceModifier = GlanceModifier.fillMaxSize().padding(12.dp),
 ) {
-    val content = GlanceModifier.fillMaxSize().padding(12.dp)
-    if (cover == null) {
-        Row(
-            modifier = content,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TrackText(
-                title = title,
-                snapshot = snapshot,
-                colors = colors,
-                modifier = GlanceModifier.defaultWeight(),
-            )
-            Spacer(GlanceModifier.width(8.dp))
-            WidgetControls(snapshot, colors)
-        }
-        return
-    }
     Row(
-        modifier = content,
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CoverThumbnail(cover)
+        TrackText(
+            title = title,
+            snapshot = snapshot,
+            colors = colors,
+            modifier = GlanceModifier.defaultWeight(),
+        )
         Spacer(GlanceModifier.width(8.dp))
-        Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
-            TrackText(
-                title = title,
-                snapshot = snapshot,
-                colors = colors,
-                modifier = GlanceModifier.fillMaxWidth(),
-            )
-            Spacer(GlanceModifier.defaultWeight())
-            WidgetControls(snapshot, colors)
-        }
+        WidgetControls(snapshot, colors, showPreviousNext)
     }
 }
 
-/** Square card: the cover and text sit on top of the controls. */
+/** Tall card: track text top-left, controls along the bottom. */
+@Composable
+private fun TallContent(
+    snapshot: WidgetSnapshot,
+    title: String,
+    colors: WidgetColors,
+    showPreviousNext: Boolean,
+    modifier: GlanceModifier = GlanceModifier.fillMaxSize().padding(12.dp),
+) {
+    Column(modifier = modifier) {
+        TrackText(
+            title = title,
+            snapshot = snapshot,
+            colors = colors,
+            modifier = GlanceModifier.fillMaxWidth(),
+        )
+        Spacer(GlanceModifier.defaultWeight())
+        WidgetControls(
+            snapshot,
+            colors,
+            showPreviousNext,
+            modifier = GlanceModifier.fillMaxWidth(),
+            center = true,
+        )
+    }
+}
+
+/** Square shape: rounded cover on the left of the text, controls below or right. */
 @Composable
 private fun SquareContent(
     snapshot: WidgetSnapshot,
     title: String,
     colors: WidgetColors,
     cover: Bitmap?,
+    showPreviousNext: Boolean,
+    stacked: Boolean,
 ) {
-    Column(modifier = GlanceModifier.fillMaxSize().padding(12.dp)) {
-        if (cover == null) {
-            TrackText(
-                title = title,
-                snapshot = snapshot,
-                colors = colors,
-                modifier = GlanceModifier.fillMaxWidth(),
-            )
+    if (cover == null) {
+        if (stacked) {
+            TallContent(snapshot, title, colors, showPreviousNext)
         } else {
-            Row(
-                modifier = GlanceModifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CoverThumbnail(cover)
-                Spacer(GlanceModifier.width(8.dp))
+            WideContent(snapshot, title, colors, showPreviousNext)
+        }
+        return
+    }
+    if (stacked) {
+        Column(modifier = GlanceModifier.fillMaxSize().padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CoverThumb(cover, SQUARE_COVER_LARGE)
+                Spacer(GlanceModifier.width(12.dp))
                 TrackText(
                     title = title,
                     snapshot = snapshot,
@@ -143,40 +220,60 @@ private fun SquareContent(
                     modifier = GlanceModifier.defaultWeight(),
                 )
             }
+            Spacer(GlanceModifier.defaultWeight())
+            WidgetControls(
+                snapshot,
+                colors,
+                showPreviousNext,
+                modifier = GlanceModifier.fillMaxWidth(),
+                center = true,
+            )
         }
-        Spacer(GlanceModifier.defaultWeight())
-        WidgetControls(
-            snapshot,
-            colors,
-            modifier = GlanceModifier.fillMaxWidth(),
-            center = true,
-        )
+    } else {
+        Row(
+            modifier = GlanceModifier.fillMaxSize().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CoverThumb(cover, SQUARE_COVER_SMALL)
+            Spacer(GlanceModifier.width(10.dp))
+            TrackText(
+                title = title,
+                snapshot = snapshot,
+                colors = colors,
+                modifier = GlanceModifier.defaultWeight(),
+            )
+            Spacer(GlanceModifier.width(8.dp))
+            WidgetControls(snapshot, colors, showPreviousNext)
+        }
     }
 }
 
-/** The cover flush against the left edge, with text and controls beside it. */
+/** Rounded cover thumbnail; the bitmap already carries the corner radius. */
+@Composable
+private fun CoverThumb(cover: Bitmap, side: Dp) {
+    Image(
+        provider = ImageProvider(cover),
+        contentDescription = null,
+        modifier = GlanceModifier.size(side),
+        contentScale = ContentScale.Crop,
+    )
+}
+
+/** The cover flush against the left edge, with content beside it. */
 @Composable
 private fun CoverEdgeContent(
     snapshot: WidgetSnapshot,
     title: String,
     colors: WidgetColors,
     cover: Bitmap?,
+    showPreviousNext: Boolean,
+    stacked: Boolean,
 ) {
     if (cover == null) {
-        Column(modifier = GlanceModifier.fillMaxSize().padding(12.dp)) {
-            TrackText(
-                title = title,
-                snapshot = snapshot,
-                colors = colors,
-                modifier = GlanceModifier.fillMaxWidth(),
-            )
-            Spacer(GlanceModifier.defaultWeight())
-            WidgetControls(
-                snapshot,
-                colors,
-                modifier = GlanceModifier.fillMaxWidth(),
-                center = true,
-            )
+        if (stacked) {
+            TallContent(snapshot, title, colors, showPreviousNext)
+        } else {
+            WideContent(snapshot, title, colors, showPreviousNext)
         }
         return
     }
@@ -184,37 +281,20 @@ private fun CoverEdgeContent(
         Image(
             provider = ImageProvider(cover),
             contentDescription = null,
-            modifier = GlanceModifier.width(64.dp).fillMaxHeight(),
+            modifier = GlanceModifier.width(EDGE_COVER_WIDTH).fillMaxHeight(),
             contentScale = ContentScale.Crop,
         )
-        Column(
-            modifier = GlanceModifier.defaultWeight()
-                .fillMaxHeight()
-                .padding(start = 10.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+        Box(
+            modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
         ) {
-            TrackText(
-                title = title,
-                snapshot = snapshot,
-                colors = colors,
-                modifier = GlanceModifier.fillMaxWidth(),
-            )
-            Spacer(GlanceModifier.defaultWeight())
-            WidgetControls(
-                snapshot,
-                colors,
-                modifier = GlanceModifier.fillMaxWidth(),
-                center = true,
-            )
+            val inner = GlanceModifier
+                .fillMaxSize()
+                .padding(start = 10.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)
+            if (stacked) {
+                TallContent(snapshot, title, colors, showPreviousNext, inner)
+            } else {
+                WideContent(snapshot, title, colors, showPreviousNext, inner)
+            }
         }
     }
-}
-
-@Composable
-private fun CoverThumbnail(cover: Bitmap) {
-    Image(
-        provider = ImageProvider(cover),
-        contentDescription = null,
-        modifier = GlanceModifier.size(48.dp).cornerRadius(12.dp),
-        contentScale = ContentScale.Crop,
-    )
 }

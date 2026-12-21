@@ -19,6 +19,28 @@ String iconPackName(AppLocalizations l10n, AppIconPack pack) {
   };
 }
 
+/// Localized name of a widget [shape].
+String widgetShapeName(AppLocalizations l10n, WidgetShape shape) {
+  return switch (shape) {
+    WidgetShape.bar => l10n.optionBar,
+    WidgetShape.square => l10n.widgetShapeSquare,
+    WidgetShape.coverEdge => l10n.widgetShapeCoverEdge,
+  };
+}
+
+/// Localized name of a widget [background].
+String widgetBackgroundName(
+  AppLocalizations l10n,
+  WidgetBackground background,
+) {
+  return switch (background) {
+    WidgetBackground.coverColor => l10n.optionCoverColor,
+    WidgetBackground.blurredCover => l10n.optionBlurredCover,
+    WidgetBackground.dark => l10n.optionDark,
+    WidgetBackground.translucent => l10n.widgetBackgroundTranslucent,
+  };
+}
+
 /// Localized name of an equalizer [preset].
 String equalizerPresetName(AppLocalizations l10n, EqualizerPreset preset) {
   return switch (preset) {

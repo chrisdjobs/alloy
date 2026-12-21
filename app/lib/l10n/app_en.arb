@@ -181,6 +181,30 @@
       }
     }
   },
+  "homeSectionsSummary": "{visible} of {total} sections visible",
+  "@homeSectionsSummary": {
+    "description": "Subtitle of the home appearance row; counts the sections that show",
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetAppearanceSummary": "{shape} · {background}",
+  "@widgetAppearanceSummary": {
+    "description": "Subtitle of the widget appearance row; names the shape and background",
+    "placeholders": {
+      "shape": {
+        "type": "String"
+      },
+      "background": {
+        "type": "String"
+      }
+    }
+  },
   "iconPackLucide": "Lucide",
   "@iconPackLucide": {
     "description": "Name of the Lucide icon pack"
@@ -264,6 +288,18 @@
   "widgetTimeDescription": "Elapsed and total time, ticking while it plays",
   "@widgetTimeDescription": {
     "description": "Explanation under the widget time toggle"
+  },
+  "widgetPreviewTitle": "Midnight Drive",
+  "@widgetPreviewTitle": {
+    "description": "Sample track title shown in the widget preview while nothing plays"
+  },
+  "widgetPreviewArtist": "Alloy",
+  "@widgetPreviewArtist": {
+    "description": "Sample artist shown in the widget preview while nothing plays"
+  },
+  "widgetPreviewHint": "A low widget keeps the controls in a row; a taller square stacks them. A narrow widget hides previous and next (Android 12+).",
+  "@widgetPreviewHint": {
+    "description": "Explanation next to the widget previews about the responsive sizes"
   },
   "homeHeaderSection": "Header",
   "@homeHeaderSection": {

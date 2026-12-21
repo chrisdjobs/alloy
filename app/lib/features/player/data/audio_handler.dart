@@ -335,6 +335,15 @@ final class AlloyAudioHandler extends BaseAudioHandler
   @override
   Future<void> pause() => player.pause();
 
+  /// Pauses instead of stopping when the notification is swiped away.
+  ///
+  /// The default handler stops the service, which also tears down the cached
+  /// Flutter engine, so the widget and a later play would find no session.
+  /// Keeping the service alive preserves the queue for the widget and for
+  /// playback resumed from the media session.
+  @override
+  Future<void> onNotificationDeleted() => pause();
+
   @override
   Future<void> stop() async {
     await player.stop();

@@ -21,8 +21,7 @@ import android.provider.Settings
 import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
-import com.dynamjobs.alloy.widget.AlloyWidgetUpdates
-import com.dynamjobs.alloy.widget.HomeWidgetContract
+import com.dynamjobs.alloy.widget.registerHomeWidgetChannel
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -126,40 +125,7 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
-        // The activity can be gone while the shared engine keeps running the
-        // audio service, so only the application context is captured here.
-        val appContext = applicationContext
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HomeWidgetContract.CHANNEL)
-            .setMethodCallHandler { call, result ->
-                val payload = call.arguments as? Map<*, *>
-                when (call.method) {
-                    HomeWidgetContract.METHOD_SET_PLAYBACK -> {
-                        if (payload == null) {
-                            result.error("invalid", "Missing playback payload", null)
-                        } else {
-                            AlloyWidgetUpdates.updatePlayback(appContext, payload)
-                            result.success(null)
-                        }
-                    }
-                    HomeWidgetContract.METHOD_SET_APPEARANCE -> {
-                        if (payload == null) {
-                            result.error("invalid", "Missing appearance payload", null)
-                        } else {
-                            AlloyWidgetUpdates.updateAppearance(appContext, payload)
-                            result.success(null)
-                        }
-                    }
-                    HomeWidgetContract.METHOD_SET_COVER -> {
-                        if (payload == null) {
-                            result.error("invalid", "Missing cover payload", null)
-                        } else {
-                            AlloyWidgetUpdates.updateCover(appContext, payload)
-                            result.success(null)
-                        }
-                    }
-                    else -> result.notImplemented()
-                }
-            }
+        registerHomeWidgetChannel(flutterEngine, applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_ROUTE_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

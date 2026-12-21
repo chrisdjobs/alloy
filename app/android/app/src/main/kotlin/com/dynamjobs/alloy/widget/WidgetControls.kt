@@ -77,6 +77,7 @@ internal fun TrackText(
 internal fun WidgetControls(
     snapshot: WidgetSnapshot,
     colors: WidgetColors,
+    showPreviousNext: Boolean,
     modifier: GlanceModifier = GlanceModifier,
     center: Boolean = false,
 ) {
@@ -96,8 +97,8 @@ internal fun WidgetControls(
         if (snapshot.playing) R.string.widget_pause else R.string.widget_play,
     )
 
-    // 4dp gaps keep the three controls at 132dp, so the cover-edge layout
-    // still fits a 3-cell-wide widget (218 - 64 cover - 22 pad).
+    // 4dp gaps keep the three controls at 132dp; layouts with a cover on the
+    // left only show previous and next on wider widgets.
     Row(
         modifier = modifier,
         horizontalAlignment = if (center) {
@@ -107,7 +108,7 @@ internal fun WidgetControls(
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (snapshot.previousNextEnabled) {
+        if (showPreviousNext) {
             WidgetIconButton(
                 icon = R.drawable.ic_widget_previous,
                 contentDescription = context.getString(R.string.widget_previous),
@@ -141,7 +142,7 @@ internal fun WidgetControls(
                 ),
             )
         }
-        if (snapshot.previousNextEnabled) {
+        if (showPreviousNext) {
             Spacer(GlanceModifier.width(4.dp))
             WidgetIconButton(
                 icon = R.drawable.ic_widget_next,

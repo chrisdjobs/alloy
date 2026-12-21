@@ -313,6 +313,37 @@ abstract final class AppSizing {
   /// Icon size of a row in the settings screens.
   static const double settingsRowIcon = 24;
 
+  /// Height of the bar preview in the widget appearance settings.
+  static const double widgetPreviewBar = 80;
+
+  /// Side of the square preview in the widget appearance settings.
+  static const double widgetPreviewSquare = 150;
+
+  /// Width of the cover strip of a cover-at-the-edge widget preview.
+  static const double widgetPreviewEdgeCover = 64;
+
+  /// Width of the cover strip in the narrow square preview; the 64 dp strip
+  /// leaves too little room for the track title, artist and time there.
+  static const double widgetPreviewEdgeCoverCompact = 40;
+
+  /// Card width below which a cover-at-the-edge preview uses the slim strip.
+  static const double widgetPreviewEdgeCompactBelow = 200;
+
+  /// Side of the rounded cover of a square-shape widget preview.
+  static const double widgetPreviewSquircle = 40;
+
+  /// Diameter of the play button in a widget preview.
+  static const double widgetPreviewPlay = 44;
+
+  /// Glyph size of the play and pause icons in a widget preview.
+  static const double widgetPreviewPlayIcon = 22;
+
+  /// Glyph size of the previous and next icons in a widget preview.
+  static const double widgetPreviewControlIcon = 24;
+
+  /// Glyph size of the demo cover shown while nothing plays.
+  static const double widgetPreviewDemoIcon = 40;
+
   /// Diameter of an inline progress indicator.
   static const double inlineProgress = 14;
 

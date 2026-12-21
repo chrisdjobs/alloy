@@ -45,7 +45,10 @@ final class AndroidPlaybackEngine extends AudioServicePlaybackEngine {
         // plain white dot. This monochrome drawable keeps the ring and dot
         // readable in the media notification.
         androidNotificationIcon: 'drawable/ic_stat_alloy',
-        androidNotificationOngoing: true,
+        // Keep the service in the foreground while paused. Otherwise Android
+        // 12+ may refuse to restart it when a media button arrives from the
+        // background, and the system can kill it along with the session.
+        androidStopForegroundOnPause: false,
       ),
     );
     return AndroidPlaybackEngine(

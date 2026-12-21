@@ -150,6 +150,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String homeSectionsSummary(int visible, int total) {
+    return '$visible de $total secciones visibles';
+  }
+
+  @override
+  String widgetAppearanceSummary(String shape, String background) {
+    return '$shape · $background';
+  }
+
+  @override
   String get iconPackLucide => 'Lucide';
 
   @override
@@ -213,6 +223,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get widgetTimeDescription =>
       'Tiempo transcurrido y total, avanzando mientras suena';
+
+  @override
+  String get widgetPreviewTitle => 'Viaje nocturno';
+
+  @override
+  String get widgetPreviewArtist => 'Alloy';
+
+  @override
+  String get widgetPreviewHint =>
+      'Un widget bajo mantiene los controles en fila; si es más alto, el cuadrado los apila. Si es estrecho oculta anterior y siguiente (Android 12+).';
 
   @override
   String get homeHeaderSection => 'Cabecera';
