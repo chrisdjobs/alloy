@@ -136,6 +136,7 @@ jobs:
           flutter build apk --release --flavor web --split-per-abi
           --split-debug-info=build/symbols
           --dart-define=UPDATER_ENABLED=true
+          --dart-define=LOSSLESS_DOWNLOADER_ENABLED=true
 
       - name: Collect and verify the APKs
         env:
