@@ -3056,6 +3056,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The update failed. Try again.'**
   String get updatesFailed;
+
+  /// Label of the lossless downloader destination and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloaderTitle;
+
+  /// Intro text of the lossless downloader screen
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a resolved FLAC audio URL, its cover and its synced lyrics. The file is saved with its tags.'**
+  String get downloaderIntro;
+
+  /// Section title for the audio and cover URLs
+  ///
+  /// In en, this message translates to:
+  /// **'Audio and cover'**
+  String get downloaderSourceSection;
+
+  /// Label of the FLAC audio URL field
+  ///
+  /// In en, this message translates to:
+  /// **'FLAC audio URL'**
+  String get downloaderAudioUrl;
+
+  /// Hint of the FLAC audio URL field
+  ///
+  /// In en, this message translates to:
+  /// **'https://…/track.flac'**
+  String get downloaderAudioUrlHint;
+
+  /// Label of the cover image URL field
+  ///
+  /// In en, this message translates to:
+  /// **'Cover URL (optional)'**
+  String get downloaderCoverUrl;
+
+  /// Hint of the cover image URL field
+  ///
+  /// In en, this message translates to:
+  /// **'https://…/cover.jpg'**
+  String get downloaderCoverUrlHint;
+
+  /// Label of the LRC lyrics field
+  ///
+  /// In en, this message translates to:
+  /// **'Synced lyrics (LRC)'**
+  String get downloaderLyrics;
+
+  /// Hint of the LRC lyrics field
+  ///
+  /// In en, this message translates to:
+  /// **'[00:12.34] First line'**
+  String get downloaderLyricsHint;
+
+  /// Section title for the metadata tags
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get downloaderTagsSection;
+
+  /// Label of the TITLE tag field
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get downloaderTagTitle;
+
+  /// Label of the ARTIST tag field
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get downloaderTagArtist;
+
+  /// Label of the ALBUM tag field
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get downloaderTagAlbum;
+
+  /// Label of the TRACKNUMBER tag field
+  ///
+  /// In en, this message translates to:
+  /// **'Track number'**
+  String get downloaderTagTrackNumber;
+
+  /// Label of the DATE tag field
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get downloaderTagDate;
+
+  /// Label of the GENRE tag field
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get downloaderTagGenre;
+
+  /// Button that starts the download
+  ///
+  /// In en, this message translates to:
+  /// **'Download FLAC'**
+  String get downloaderAction;
+
+  /// Toast shown when the audio URL is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the FLAC audio URL first'**
+  String get downloaderAudioUrlRequired;
+
+  /// Toast shown when the FLAC was saved
+  ///
+  /// In en, this message translates to:
+  /// **'Download complete'**
+  String get downloaderSuccess;
+
+  /// Toast shown when the download failed
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get downloaderFailed;
+
+  /// Shows where the FLAC file was saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String downloaderSavedTo(String path);
+
+  /// Shows the size of the saved FLAC file
+  ///
+  /// In en, this message translates to:
+  /// **'Size: {size}'**
+  String downloaderFileSize(String size);
+
+  /// Progress line while the audio downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {received} of {total}'**
+  String downloaderProgress(String received, String total);
+
+  /// Warning when the cover was skipped
+  ///
+  /// In en, this message translates to:
+  /// **'The cover could not be downloaded; the FLAC has no cover.'**
+  String get downloaderWarningCover;
+
+  /// Warning when the lyrics were skipped
+  ///
+  /// In en, this message translates to:
+  /// **'The lyrics were empty or not valid LRC; they were not embedded.'**
+  String get downloaderWarningLyrics;
+
+  /// Warning when the metadata write failed
+  ///
+  /// In en, this message translates to:
+  /// **'The FLAC was saved, but its tags could not be written.'**
+  String get downloaderWarningMetadata;
+
+  /// Failure message for a network error
+  ///
+  /// In en, this message translates to:
+  /// **'The audio could not be downloaded.'**
+  String get downloaderErrorNetwork;
+
+  /// Failure message when the download is not FLAC
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not return a FLAC file.'**
+  String get downloaderErrorNotFlac;
+
+  /// Failure message for a file system error
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved.'**
+  String get downloaderErrorFileSystem;
+
+  /// Failure message for an invalid input
+  ///
+  /// In en, this message translates to:
+  /// **'Check the audio URL.'**
+  String get downloaderErrorInvalidInput;
+
+  /// Failure message for an unknown error
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get downloaderErrorUnknown;
 }
 
 class _AppLocalizationsDelegate

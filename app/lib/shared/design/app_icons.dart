@@ -12,6 +12,7 @@ final class AppIconSet {
     required this.settings,
     required this.home,
     required this.discover,
+    required this.downloader,
     required this.me,
     required this.play,
     required this.pause,
@@ -85,6 +86,9 @@ final class AppIconSet {
 
   /// Discover destination.
   final IconData discover;
+
+  /// Lossless downloader destination.
+  final IconData downloader;
 
   /// "Me" destination.
   final IconData me;
@@ -284,6 +288,9 @@ abstract final class AppIcons {
   /// Discover destination (Lucide).
   static const IconData discover = LucideIcons.compass;
 
+  /// Lossless downloader destination (Lucide).
+  static const IconData downloader = LucideIcons.download;
+
   /// "Me" destination (Lucide).
   static const IconData me = LucideIcons.user;
 
@@ -471,6 +478,7 @@ abstract final class AppIcons {
     settings: AppIcons.settings,
     home: AppIcons.home,
     discover: AppIcons.discover,
+    downloader: AppIcons.downloader,
     me: AppIcons.me,
     play: AppIcons.play,
     pause: AppIcons.pause,
@@ -539,6 +547,7 @@ abstract final class AppIcons {
     settings: Icons.settings_outlined,
     home: Icons.home_outlined,
     discover: Icons.explore_outlined,
+    downloader: Icons.download_outlined,
     me: Icons.person_outline_rounded,
     play: Icons.play_arrow_rounded,
     pause: Icons.pause_rounded,

@@ -1824,4 +1824,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatesFailed => 'The update failed. Try again.';
+
+  @override
+  String get downloaderTitle => 'Downloads';
+
+  @override
+  String get downloaderIntro =>
+      'Paste a resolved FLAC audio URL, its cover and its synced lyrics. The file is saved with its tags.';
+
+  @override
+  String get downloaderSourceSection => 'Audio and cover';
+
+  @override
+  String get downloaderAudioUrl => 'FLAC audio URL';
+
+  @override
+  String get downloaderAudioUrlHint => 'https://…/track.flac';
+
+  @override
+  String get downloaderCoverUrl => 'Cover URL (optional)';
+
+  @override
+  String get downloaderCoverUrlHint => 'https://…/cover.jpg';
+
+  @override
+  String get downloaderLyrics => 'Synced lyrics (LRC)';
+
+  @override
+  String get downloaderLyricsHint => '[00:12.34] First line';
+
+  @override
+  String get downloaderTagsSection => 'Tags';
+
+  @override
+  String get downloaderTagTitle => 'Title';
+
+  @override
+  String get downloaderTagArtist => 'Artist';
+
+  @override
+  String get downloaderTagAlbum => 'Album';
+
+  @override
+  String get downloaderTagTrackNumber => 'Track number';
+
+  @override
+  String get downloaderTagDate => 'Date';
+
+  @override
+  String get downloaderTagGenre => 'Genre';
+
+  @override
+  String get downloaderAction => 'Download FLAC';
+
+  @override
+  String get downloaderAudioUrlRequired => 'Enter the FLAC audio URL first';
+
+  @override
+  String get downloaderSuccess => 'Download complete';
+
+  @override
+  String get downloaderFailed => 'Download failed';
+
+  @override
+  String downloaderSavedTo(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String downloaderFileSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String downloaderProgress(String received, String total) {
+    return 'Downloading $received of $total';
+  }
+
+  @override
+  String get downloaderWarningCover =>
+      'The cover could not be downloaded; the FLAC has no cover.';
+
+  @override
+  String get downloaderWarningLyrics =>
+      'The lyrics were empty or not valid LRC; they were not embedded.';
+
+  @override
+  String get downloaderWarningMetadata =>
+      'The FLAC was saved, but its tags could not be written.';
+
+  @override
+  String get downloaderErrorNetwork => 'The audio could not be downloaded.';
+
+  @override
+  String get downloaderErrorNotFlac => 'The server did not return a FLAC file.';
+
+  @override
+  String get downloaderErrorFileSystem => 'The file could not be saved.';
+
+  @override
+  String get downloaderErrorInvalidInput => 'Check the audio URL.';
+
+  @override
+  String get downloaderErrorUnknown => 'Something went wrong.';
 }

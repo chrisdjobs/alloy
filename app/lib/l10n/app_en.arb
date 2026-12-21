@@ -2316,5 +2316,147 @@
   "updatesFailed": "The update failed. Try again.",
   "@updatesFailed": {
     "description": "Generic update failure; details go to the log"
+  },
+  "downloaderTitle": "Downloads",
+  "@downloaderTitle": {
+    "description": "Label of the lossless downloader destination and screen title"
+  },
+  "downloaderIntro": "Paste a resolved FLAC audio URL, its cover and its synced lyrics. The file is saved with its tags.",
+  "@downloaderIntro": {
+    "description": "Intro text of the lossless downloader screen"
+  },
+  "downloaderSourceSection": "Audio and cover",
+  "@downloaderSourceSection": {
+    "description": "Section title for the audio and cover URLs"
+  },
+  "downloaderAudioUrl": "FLAC audio URL",
+  "@downloaderAudioUrl": {
+    "description": "Label of the FLAC audio URL field"
+  },
+  "downloaderAudioUrlHint": "https://…/track.flac",
+  "@downloaderAudioUrlHint": {
+    "description": "Hint of the FLAC audio URL field"
+  },
+  "downloaderCoverUrl": "Cover URL (optional)",
+  "@downloaderCoverUrl": {
+    "description": "Label of the cover image URL field"
+  },
+  "downloaderCoverUrlHint": "https://…/cover.jpg",
+  "@downloaderCoverUrlHint": {
+    "description": "Hint of the cover image URL field"
+  },
+  "downloaderLyrics": "Synced lyrics (LRC)",
+  "@downloaderLyrics": {
+    "description": "Label of the LRC lyrics field"
+  },
+  "downloaderLyricsHint": "[00:12.34] First line",
+  "@downloaderLyricsHint": {
+    "description": "Hint of the LRC lyrics field"
+  },
+  "downloaderTagsSection": "Tags",
+  "@downloaderTagsSection": {
+    "description": "Section title for the metadata tags"
+  },
+  "downloaderTagTitle": "Title",
+  "@downloaderTagTitle": {
+    "description": "Label of the TITLE tag field"
+  },
+  "downloaderTagArtist": "Artist",
+  "@downloaderTagArtist": {
+    "description": "Label of the ARTIST tag field"
+  },
+  "downloaderTagAlbum": "Album",
+  "@downloaderTagAlbum": {
+    "description": "Label of the ALBUM tag field"
+  },
+  "downloaderTagTrackNumber": "Track number",
+  "@downloaderTagTrackNumber": {
+    "description": "Label of the TRACKNUMBER tag field"
+  },
+  "downloaderTagDate": "Date",
+  "@downloaderTagDate": {
+    "description": "Label of the DATE tag field"
+  },
+  "downloaderTagGenre": "Genre",
+  "@downloaderTagGenre": {
+    "description": "Label of the GENRE tag field"
+  },
+  "downloaderAction": "Download FLAC",
+  "@downloaderAction": {
+    "description": "Button that starts the download"
+  },
+  "downloaderAudioUrlRequired": "Enter the FLAC audio URL first",
+  "@downloaderAudioUrlRequired": {
+    "description": "Toast shown when the audio URL is empty"
+  },
+  "downloaderSuccess": "Download complete",
+  "@downloaderSuccess": {
+    "description": "Toast shown when the FLAC was saved"
+  },
+  "downloaderFailed": "Download failed",
+  "@downloaderFailed": {
+    "description": "Toast shown when the download failed"
+  },
+  "downloaderSavedTo": "Saved to {path}",
+  "@downloaderSavedTo": {
+    "description": "Shows where the FLAC file was saved",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "downloaderFileSize": "Size: {size}",
+  "@downloaderFileSize": {
+    "description": "Shows the size of the saved FLAC file",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloaderProgress": "Downloading {received} of {total}",
+  "@downloaderProgress": {
+    "description": "Progress line while the audio downloads",
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "downloaderWarningCover": "The cover could not be downloaded; the FLAC has no cover.",
+  "@downloaderWarningCover": {
+    "description": "Warning when the cover was skipped"
+  },
+  "downloaderWarningLyrics": "The lyrics were empty or not valid LRC; they were not embedded.",
+  "@downloaderWarningLyrics": {
+    "description": "Warning when the lyrics were skipped"
+  },
+  "downloaderWarningMetadata": "The FLAC was saved, but its tags could not be written.",
+  "@downloaderWarningMetadata": {
+    "description": "Warning when the metadata write failed"
+  },
+  "downloaderErrorNetwork": "The audio could not be downloaded.",
+  "@downloaderErrorNetwork": {
+    "description": "Failure message for a network error"
+  },
+  "downloaderErrorNotFlac": "The server did not return a FLAC file.",
+  "@downloaderErrorNotFlac": {
+    "description": "Failure message when the download is not FLAC"
+  },
+  "downloaderErrorFileSystem": "The file could not be saved.",
+  "@downloaderErrorFileSystem": {
+    "description": "Failure message for a file system error"
+  },
+  "downloaderErrorInvalidInput": "Check the audio URL.",
+  "@downloaderErrorInvalidInput": {
+    "description": "Failure message for an invalid input"
+  },
+  "downloaderErrorUnknown": "Something went wrong.",
+  "@downloaderErrorUnknown": {
+    "description": "Failure message for an unknown error"
   }
 }
