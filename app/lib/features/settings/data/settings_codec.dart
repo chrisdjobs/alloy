@@ -80,6 +80,9 @@ abstract final class SettingsCodec {
   /// Row holding the comma-separated [HomeSection] names Home hides.
   static const hiddenHomeSectionsKey = 'hidden_home_sections';
 
+  /// Row holding whether the Home header glow follows the cover.
+  static const homeGradientFromCoverKey = 'home_gradient_from_cover';
+
   /// Row holding the [WidgetShape] name.
   static const widgetShapeKey = 'widget_shape';
 
@@ -162,6 +165,9 @@ abstract final class SettingsCodec {
       hiddenHomeSections:
           _decodeHiddenHomeSections(entries[hiddenHomeSectionsKey]) ??
           defaults.hiddenHomeSections,
+      homeGradientFromCover:
+          _decodeBool(entries[homeGradientFromCoverKey]) ??
+          defaults.homeGradientFromCover,
       widgetShape:
           _decodeEnum(entries[widgetShapeKey], WidgetShape.values) ??
           defaults.widgetShape,
@@ -226,6 +232,9 @@ abstract final class SettingsCodec {
         hiddenHomeSectionsKey: settings.hiddenHomeSections
             .map((section) => section.name)
             .join(','),
+      homeGradientFromCoverKey: settings.homeGradientFromCover
+          ? 'true'
+          : 'false',
       widgetShapeKey: settings.widgetShape.name,
       widgetBackgroundKey: settings.widgetBackground.name,
       widgetPlayButtonKey: settings.widgetPlayButton.name,

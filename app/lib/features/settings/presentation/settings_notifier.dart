@@ -77,6 +77,11 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(hiddenHomeSections: sections));
   }
 
+  /// Whether the Home header glow follows the playing track's cover.
+  Future<void> setHomeGradientFromCover(bool enabled) {
+    return replace(state.copyWith(homeGradientFromCover: enabled));
+  }
+
   /// Selects the shape of the Android home-screen widget.
   Future<void> setWidgetShape(WidgetShape shape) {
     return replace(state.copyWith(widgetShape: shape));

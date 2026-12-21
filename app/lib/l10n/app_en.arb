@@ -172,6 +172,10 @@
   "@activeTabPillAccent": {
     "description": "Option that paints the active tab with the accent color"
   },
+  "activeTabPillCover": "Cover color",
+  "@activeTabPillCover": {
+    "description": "Option that paints the active tab with the playing track's cover color"
+  },
   "appearanceSummary": "Accent color · {iconPack}",
   "@appearanceSummary": {
     "description": "Subtitle of the appearance row; names the active icon pack",
@@ -316,6 +320,10 @@
   "homeHeaderIconGlow": "Your icon's glow",
   "@homeHeaderIconGlow": {
     "description": "Home header option tinted by the app icon"
+  },
+  "homeHeaderCoverGlow": "Your cover's glow",
+  "@homeHeaderCoverGlow": {
+    "description": "Home header option tinted by the playing track's cover"
   },
   "homeSectionsHint": "Drag to change the order; switch off what you don't want to see.",
   "@homeSectionsHint": {

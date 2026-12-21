@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
@@ -18,10 +19,12 @@ import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:alloy/features/updater/presentation/update_prompt.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
+import 'package:alloy/shared/design/gradients.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/toast/app_toast.dart';
+import 'package:alloy/shared/widgets/artwork_visual_transition.dart';
 import 'package:alloy/shared/widgets/preset_glow.dart';
 import 'package:alloy/shared/widgets/tbd_placeholder.dart';
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
@@ -62,7 +65,9 @@ class AdaptiveShell extends ConsumerStatefulWidget {
 }
 
 class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        ArtworkVisualTransition<AdaptiveShell> {
   late final AnimationController _panelController;
   late final PlayerPanelController _panelActions;
 
@@ -328,6 +333,22 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     }
   }
 
+  /// Accent of the playing track's cover, or null while there is none.
+  ///
+  /// Only watched while the pill follows the cover, so the bar never loads
+  /// artwork the listener did not ask for.
+  int? _coverAccentArgb() {
+    final artworkRef = ref.watch(
+      playerProvider.select((state) => state.value?.track?.artworkRef),
+    );
+    if (artworkRef == null) return null;
+    final visual = watchArtworkVisual((
+      artworkRef: artworkRef,
+      size: ArtworkSize.small,
+    ));
+    return visual?.accentColorArgb;
+  }
+
   @override
   Widget build(BuildContext context) {
     final order = ref.watch(
@@ -339,6 +360,9 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     final pillStyle = ref.watch(
       settingsProvider.select((settings) => settings.activeTabPillStyle),
     );
+    final coverAccentArgb = pillStyle == AppTabPillStyle.cover
+        ? _coverAccentArgb()
+        : null;
     final current = AppTab.values[widget.navigationShell.currentIndex];
     final glow = ref.watch(activeGradientPresetProvider).glow;
     // Rebuild when the mini-player appears or disappears so the reserved space
@@ -383,6 +407,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
               current: current,
               glow: glow,
               pillStyle: pillStyle,
+              coverAccentArgb: coverAccentArgb,
               searchInBar: searchInBar,
               trackId: trackId,
               isFavorite: trackId != null && favoriteIds.contains(trackId),
@@ -466,6 +491,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                             width: 180,
                             glow: glow,
                             pillStyle: pillStyle,
+                            coverAccentArgb: coverAccentArgb,
                           ),
                           selectedIcon: _NavPill(
                             tab: tab,
@@ -473,6 +499,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                             width: 180,
                             glow: glow,
                             pillStyle: pillStyle,
+                            coverAccentArgb: coverAccentArgb,
                           ),
                           label: Text(_labelOf(tab, context).toUpperCase()),
                         ),
@@ -500,6 +527,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     required AppTab current,
     required List<RadialGradient> glow,
     required AppTabPillStyle pillStyle,
+    required int? coverAccentArgb,
     required bool searchInBar,
     required String? trackId,
     required bool isFavorite,
@@ -543,6 +571,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
             onSearch: _openSearch,
             glow: glow,
             pillStyle: pillStyle,
+            coverAccentArgb: coverAccentArgb,
             searchEnabled: searchInBar,
           ),
       ],
@@ -619,6 +648,7 @@ class _AlloyBottomBar extends StatelessWidget {
     required this.onSearch,
     required this.glow,
     required this.pillStyle,
+    required this.coverAccentArgb,
     required this.searchEnabled,
   });
 
@@ -631,6 +661,9 @@ class _AlloyBottomBar extends StatelessWidget {
   final List<RadialGradient> glow;
   final AppTabPillStyle pillStyle;
 
+  /// Cover accent of the playing track; null falls back to the theme accent.
+  final int? coverAccentArgb;
+
   /// Whether the magnifier takes a slot at the end of the bar.
   final bool searchEnabled;
 
@@ -640,9 +673,11 @@ class _AlloyBottomBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final selectedIndex = tabs.indexOf(current);
     final slots = tabs.length + (searchEnabled ? 1 : 0);
-    final selectedForeground = pillStyle == AppTabPillStyle.accent
-        ? AppColors.onAccent
-        : AppColors.textPrimary;
+    final selectedForeground = _pillForeground(
+      context,
+      pillStyle,
+      coverAccentArgb,
+    );
 
     return SafeArea(
       top: false,
@@ -684,6 +719,7 @@ class _AlloyBottomBar extends StatelessWidget {
                         key: ValueKey(pillStyle),
                         glow: glow,
                         style: pillStyle,
+                        coverAccentArgb: coverAccentArgb,
                       ),
                     ),
                   ),
@@ -723,10 +759,18 @@ class _AlloyBottomBar extends StatelessWidget {
 
 /// Fill of the active tab pill in the bar and the sidebar.
 class _TabPillFill extends StatelessWidget {
-  const new({required this.glow, required this.style, super.key});
+  const new({
+    required this.glow,
+    required this.style,
+    required this.coverAccentArgb,
+    super.key,
+  });
 
   final List<RadialGradient> glow;
   final AppTabPillStyle style;
+
+  /// Cover accent of the playing track; null falls back to the theme accent.
+  final int? coverAccentArgb;
 
   @override
   Widget build(BuildContext context) {
@@ -735,10 +779,47 @@ class _TabPillFill extends StatelessWidget {
     }
     // The switcher gives its children loose constraints, so the fill has to
     // take the whole pill on its own instead of collapsing to zero.
-    return SizedBox.expand(
-      child: ColoredBox(color: Theme.of(context).colorScheme.primary),
-    );
+    final fill = switch (style) {
+      AppTabPillStyle.iconColors => AppColors.accent,
+      AppTabPillStyle.accent => Theme.of(context).colorScheme.primary,
+      AppTabPillStyle.cover =>
+        coverAccentArgb == null
+            ? Theme.of(context).colorScheme.primary
+            : Color(coverAccentArgb!),
+    };
+    if (style == AppTabPillStyle.cover) {
+      return SizedBox.expand(
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: AppGradients.accent(fill)),
+        ),
+      );
+    }
+    return SizedBox.expand(child: ColoredBox(color: fill));
   }
+}
+
+/// Icon color of the active tab pill, readable on the pill's own fill.
+Color _pillForeground(
+  BuildContext context,
+  AppTabPillStyle style,
+  int? coverAccentArgb,
+) {
+  return switch (style) {
+    AppTabPillStyle.iconColors => AppColors.textPrimary,
+    AppTabPillStyle.accent => AppColors.onAccent,
+    AppTabPillStyle.cover => _onColor(
+      coverAccentArgb == null
+          ? Theme.of(context).colorScheme.primary
+          : Color(coverAccentArgb),
+    ),
+  };
+}
+
+/// Text color that stays readable over [background].
+Color _onColor(Color background) {
+  return ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+      ? AppColors.textPrimary
+      : AppColors.onAccent;
 }
 
 class _BottomTab extends StatefulWidget {
@@ -843,6 +924,7 @@ class _NavPill extends StatelessWidget {
     required this.selected,
     required this.glow,
     required this.pillStyle,
+    required this.coverAccentArgb,
     this.width,
   });
 
@@ -850,15 +932,16 @@ class _NavPill extends StatelessWidget {
   final bool selected;
   final List<RadialGradient> glow;
   final AppTabPillStyle pillStyle;
+
+  /// Cover accent of the playing track; null falls back to the theme accent.
+  final int? coverAccentArgb;
   final double? width;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = switch ((selected, pillStyle)) {
-      (true, AppTabPillStyle.accent) => AppColors.onAccent,
-      (true, AppTabPillStyle.iconColors) => AppColors.textPrimary,
-      (false, _) => AppColors.textSecondary,
-    };
+    final foreground = selected
+        ? _pillForeground(context, pillStyle, coverAccentArgb)
+        : AppColors.textSecondary;
 
     return AnimatedContainer(
       duration: AppDurations.navPill,
@@ -871,7 +954,11 @@ class _NavPill extends StatelessWidget {
         children: [
           if (selected)
             Positioned.fill(
-              child: _TabPillFill(glow: glow, style: pillStyle),
+              child: _TabPillFill(
+                glow: glow,
+                style: pillStyle,
+                coverAccentArgb: coverAccentArgb,
+              ),
             ),
           Padding(
             padding: const EdgeInsets.symmetric(

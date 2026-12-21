@@ -15,7 +15,13 @@ import 'package:material_ui/material_ui.dart';
 /// replace it.
 class HomeHeader extends ConsumerWidget {
   /// Creates the header with [quickActions] under the title.
-  const new({required this.title, this.quickActions = const [], super.key});
+  const new({
+    required this.title,
+    this.quickActions = const [],
+    this.gradientFromCover = false,
+    this.coverColorArgb,
+    super.key,
+  });
 
   /// Page title.
   final String title;
@@ -23,9 +29,20 @@ class HomeHeader extends ConsumerWidget {
   /// Shortcut cards; the row is omitted when empty.
   final List<Widget> quickActions;
 
+  /// Whether the glow takes the playing track's cover color instead of the
+  /// active app icon preset.
+  final bool gradientFromCover;
+
+  /// Accent of the playing track's cover; null keeps the preset glow.
+  final int? coverColorArgb;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preset = ref.watch(activeGradientPresetProvider);
+    final coverColor = coverColorArgb;
+    final layers = gradientFromCover && coverColor != null
+        ? _coverGlow(Color(coverColor))
+        : preset.glow;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -35,7 +52,7 @@ class HomeHeader extends ConsumerWidget {
           left: 0,
           right: 0,
           height: AppSizing.homeGlowHeight,
-          child: PresetGlow(layers: preset.glow),
+          child: PresetGlow(layers: layers),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,6 +81,39 @@ class HomeHeader extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Glow layers derived from a single cover [color].
+///
+/// Mirrors the preset's two-layer wash: a strong layer on the left and a
+/// softer one on the right in a nearby hue, so a cover header keeps the shape
+/// of the icon glow.
+List<RadialGradient> _coverGlow(Color color) {
+  final hsl = HSLColor.fromColor(color);
+  final shifted = hsl.withHue((hsl.hue + 32) % 360).toColor();
+
+  return [
+    RadialGradient(
+      center: const Alignment(-0.4, -0.58),
+      radius: 1.04,
+      colors: [
+        color.withValues(alpha: 0.54),
+        color.withValues(alpha: 0.18),
+        color.withValues(alpha: 0),
+      ],
+      stops: const [0, 0.5, 1],
+    ),
+    RadialGradient(
+      center: const Alignment(0.65, -0.26),
+      radius: 0.66,
+      colors: [
+        shifted.withValues(alpha: 0.3),
+        shifted.withValues(alpha: 0.11),
+        shifted.withValues(alpha: 0),
+      ],
+      stops: const [0, 0.6, 1],
+    ),
+  ];
 }
 
 /// Dark shortcut card with an accent icon and a label.

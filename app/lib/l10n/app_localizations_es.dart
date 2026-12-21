@@ -143,6 +143,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activeTabPillAccent => 'Acento';
 
   @override
+  String get activeTabPillCover => 'Color del álbum';
+
+  @override
   String appearanceSummary(String iconPack) {
     return 'Color de acento · $iconPack';
   }
@@ -243,6 +246,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeHeaderIconGlow => 'Brillo del icono';
+
+  @override
+  String get homeHeaderCoverGlow => 'Brillo de la portada';
 
   @override
   String get homeSectionsHint =>

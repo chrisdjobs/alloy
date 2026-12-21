@@ -357,6 +357,12 @@ abstract class AppLocalizations {
   /// **'Accent'**
   String get activeTabPillAccent;
 
+  /// Option that paints the active tab with the playing track's cover color
+  ///
+  /// In en, this message translates to:
+  /// **'Cover color'**
+  String get activeTabPillCover;
+
   /// Subtitle of the appearance row; names the active icon pack
   ///
   /// In en, this message translates to:
@@ -542,6 +548,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your icon\'s glow'**
   String get homeHeaderIconGlow;
+
+  /// Home header option tinted by the playing track's cover
+  ///
+  /// In en, this message translates to:
+  /// **'Your cover\'s glow'**
+  String get homeHeaderCoverGlow;
 
   /// Explanation above the home section list
   ///

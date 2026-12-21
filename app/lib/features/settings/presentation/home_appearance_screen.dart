@@ -7,11 +7,12 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/widgets/app_choice_chip.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Home appearance: which sections show and in what order.
+/// Home appearance: header glow, sections that show and in what order.
 class HomeAppearanceScreen extends StatelessWidget {
   /// Creates the home appearance screen.
   const new({super.key});
@@ -23,6 +24,8 @@ class HomeAppearanceScreen extends StatelessWidget {
     return SettingsSubScreen(
       title: l10n.homeTitle,
       children: [
+        SettingsSection(title: l10n.homeHeaderSection),
+        const _HomeHeaderGlowChoices(),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.page,
@@ -37,6 +40,41 @@ class HomeAppearanceScreen extends StatelessWidget {
         ),
         const _HomeSectionsList(),
       ],
+    );
+  }
+}
+
+/// Chips that pick whether the Home header glow follows the app icon or the
+/// playing track's cover.
+class _HomeHeaderGlowChoices extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final fromCover = ref.watch(
+      settingsProvider.select((settings) => settings.homeGradientFromCover),
+    );
+    final notifier = ref.read(settingsProvider.notifier);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          AppChoiceChip(
+            label: l10n.homeHeaderIconGlow,
+            selected: !fromCover,
+            onTap: () => unawaited(notifier.setHomeGradientFromCover(false)),
+          ),
+          AppChoiceChip(
+            label: l10n.homeHeaderCoverGlow,
+            selected: fromCover,
+            onTap: () => unawaited(notifier.setHomeGradientFromCover(true)),
+          ),
+        ],
+      ),
     );
   }
 }

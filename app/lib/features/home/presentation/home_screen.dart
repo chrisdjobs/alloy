@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:alloy/core/artwork/artwork_ref.dart';
+import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/home/domain/home_sections.dart';
 import 'package:alloy/features/home/presentation/home_callbacks.dart';
 import 'package:alloy/features/home/presentation/home_play_history.dart';
@@ -17,6 +19,7 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/widgets/artwork_visual_transition.dart';
 import 'package:alloy/shared/widgets/no_tracks_state.dart';
 import 'package:alloy/shared/widgets/retry_message.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +38,8 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.excludedFolders,
     required this.homeSections,
     required this.hiddenHomeSections,
+    required this.homeGradientFromCover,
+    required this.artworkRef,
     required this.onPlay,
     required this.onShuffleAll,
     required this.onOpenFavorites,
@@ -65,6 +70,13 @@ class HomeScreen extends ConsumerStatefulWidget {
   /// Home sections the listener switched off.
   final List<HomeSection> hiddenHomeSections;
 
+  /// Whether the Home header glow follows the playing track's cover instead
+  /// of the active app icon preset.
+  final bool homeGradientFromCover;
+
+  /// Cover of the playing track; null while nothing plays or it has none.
+  final ArtworkRef? artworkRef;
+
   /// Opens a track from a carousel.
   final PlayTracksCallback onPlay;
 
@@ -90,7 +102,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with ArtworkVisualTransition<HomeScreen> {
   HomePeriod _period = HomePeriod.week;
 
   /// Window and data last loaded. The selected period changes immediately,
@@ -145,6 +158,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       for (final section in widget.homeSections)
         if (!widget.hiddenHomeSections.contains(section)) section,
     ];
+    final coverRef = widget.homeGradientFromCover ? widget.artworkRef : null;
+    final coverVisual = coverRef == null
+        ? null
+        : watchArtworkVisual((artworkRef: coverRef, size: ArtworkSize.small));
     final showsQuickAccess = visibleSections.contains(HomeSection.quickAccess);
     final sectionWidgets = <HomeSection, List<Widget>>{
       HomeSection.mixesForYou: [
@@ -197,6 +214,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         HomeHeader(
           title: l10n.homeTitle,
+          gradientFromCover: widget.homeGradientFromCover,
+          coverColorArgb: coverVisual?.accentColorArgb,
           quickActions: tracks == null || !showsQuickAccess
               ? const []
               : [

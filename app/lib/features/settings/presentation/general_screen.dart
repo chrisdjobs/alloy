@@ -175,6 +175,13 @@ class GeneralScreen extends ConsumerWidget {
                   notifier.setActiveTabPillStyle(AppTabPillStyle.accent),
                 ),
               ),
+              AppChoiceChip(
+                label: l10n.activeTabPillCover,
+                selected: settings.activeTabPillStyle == AppTabPillStyle.cover,
+                onTap: () => unawaited(
+                  notifier.setActiveTabPillStyle(AppTabPillStyle.cover),
+                ),
+              ),
             ],
           ),
         ),

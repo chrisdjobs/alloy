@@ -213,6 +213,7 @@ abstract final class ProfileCodec {
       'translationLanguage': settings.translationLanguage,
       'onboardingCompleted': settings.onboardingCompleted,
       'excludedFolders': settings.excludedFolders,
+      'homeGradientFromCover': settings.homeGradientFromCover,
     };
   }
 
@@ -262,6 +263,9 @@ abstract final class ProfileCodec {
           _asBool(map['onboardingCompleted']) ?? defaults.onboardingCompleted,
       excludedFolders:
           _folders(map['excludedFolders']) ?? defaults.excludedFolders,
+      homeGradientFromCover:
+          _asBool(map['homeGradientFromCover']) ??
+          defaults.homeGradientFromCover,
     );
   }
 

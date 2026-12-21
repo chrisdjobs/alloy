@@ -143,6 +143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activeTabPillAccent => 'Accent';
 
   @override
+  String get activeTabPillCover => 'Cover color';
+
+  @override
   String appearanceSummary(String iconPack) {
     return 'Accent color · $iconPack';
   }
@@ -243,6 +246,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeHeaderIconGlow => 'Your icon\'s glow';
+
+  @override
+  String get homeHeaderCoverGlow => 'Your cover\'s glow';
 
   @override
   String get homeSectionsHint =>

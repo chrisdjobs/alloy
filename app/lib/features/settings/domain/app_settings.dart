@@ -35,6 +35,9 @@ enum AppTabPillStyle {
 
   /// Accent color of the theme.
   accent,
+
+  /// Gradient of the playing track's cover color.
+  cover,
 }
 
 /// Where the accent color comes from; exactly one source at a time.
@@ -215,6 +218,10 @@ abstract class AppSettings with _$AppSettings {
 
     /// Home sections the listener switched off.
     @Default(<HomeSection>[]) List<HomeSection> hiddenHomeSections,
+
+    /// Whether the Home header glow follows the playing track's cover instead
+    /// of the active app icon preset.
+    @Default(false) bool homeGradientFromCover,
 
     /// Shape of the Android home-screen widget.
     @Default(WidgetShape.square) WidgetShape widgetShape,

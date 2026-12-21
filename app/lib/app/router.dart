@@ -155,6 +155,16 @@ GoRouter createAppRouter({
                           (settings) => settings.hiddenHomeSections,
                         ),
                       ),
+                      homeGradientFromCover: ref.watch(
+                        settingsProvider.select(
+                          (settings) => settings.homeGradientFromCover,
+                        ),
+                      ),
+                      artworkRef: ref.watch(
+                        playerProvider.select(
+                          (state) => state.value?.track?.artworkRef,
+                        ),
+                      ),
                       onPlay: (tracks, index) {
                         unawaited(
                           ref
