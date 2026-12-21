@@ -11,6 +11,9 @@ file.
   retries network timeouts, rejects non-FLAC responses, embeds the cover,
   lyrics and tags, and saves the finished `.flac` in `Downloads/Alloy` with
   progress and warnings. The store build does not show it.
+- Fixed Alloy closing right after pressing play on Android 11 and older: the
+  playback notification asked the system for a compact button past the end of
+  its actions, so the system rejected the notification and killed the app.
 
 ## 0.5.0 - 2026-12-21
 
