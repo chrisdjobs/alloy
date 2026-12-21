@@ -233,9 +233,12 @@ abstract final class ProfileCodec {
       activeTabPillStyle:
           _enumByName(map['activeTabPillStyle'], AppTabPillStyle.values) ??
           defaults.activeTabPillStyle,
-      navOrder: _navOrder(map['navOrder']) ?? defaults.navOrder,
+      navOrder:
+          _navOrder(map['navOrder']) ??
+          defaults.navOrder.where(isAppTabEnabled).toList(),
       startTab:
-          _enumByName(map['startTab'], AppTab.values) ?? defaults.startTab,
+          _enabledTab(_enumByName(map['startTab'], AppTab.values)) ??
+          defaults.startTab,
       libraryStartTab:
           _enumByName(map['libraryStartTab'], LibraryStartTab.values) ??
           defaults.libraryStartTab,
@@ -358,13 +361,20 @@ abstract final class ProfileCodec {
     final ordered = <AppTab>[];
     for (final item in list) {
       final tab = _enumByName(_asText(item), AppTab.values);
-      if (tab != null && !ordered.contains(tab)) ordered.add(tab);
+      if (tab != null && isAppTabEnabled(tab) && !ordered.contains(tab)) {
+        ordered.add(tab);
+      }
     }
-    // A profile that lost tabs keeps every destination reachable.
-    for (final tab in AppTab.values) {
+    // A profile that lost tabs keeps every destination this build can show.
+    for (final tab in enabledAppTabs) {
       if (!ordered.contains(tab)) ordered.add(tab);
     }
     return ordered;
+  }
+
+  /// Drops destinations this build does not show.
+  static AppTab? _enabledTab(AppTab? tab) {
+    return tab != null && isAppTabEnabled(tab) ? tab : null;
   }
 
   /// Decodes the equalizer curve; a malformed or incomplete one is dropped.

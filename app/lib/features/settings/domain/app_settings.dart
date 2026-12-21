@@ -1,3 +1,4 @@
+import 'package:alloy/features/downloader/domain/downloader_config.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -15,9 +16,26 @@ enum AppTab {
   /// Library.
   library,
 
+  /// Lossless downloader, only available when the downloader flag is on.
+  downloader,
+
   /// Settings hub, shown as "Me".
   me,
 }
+
+/// Whether [tab] is available in this build.
+bool isAppTabEnabled(AppTab tab) {
+  return switch (tab) {
+    AppTab.downloader => losslessDownloaderEnabled,
+    _ => true,
+  };
+}
+
+/// Destinations available in this build, in router branch order.
+List<AppTab> get enabledAppTabs => [
+  for (final tab in AppTab.values)
+    if (isAppTabEnabled(tab)) tab,
+];
 
 /// Icon packs the user can switch between.
 enum AppIconPack {
@@ -158,7 +176,13 @@ abstract class AppSettings with _$AppSettings {
     @Default(AppTabPillStyle.iconColors) AppTabPillStyle activeTabPillStyle,
 
     /// Visual order of the bottom bar.
-    @Default([AppTab.home, AppTab.discover, AppTab.library, AppTab.me])
+    @Default([
+      AppTab.home,
+      AppTab.discover,
+      AppTab.library,
+      AppTab.downloader,
+      AppTab.me,
+    ])
     List<AppTab> navOrder,
 
     /// Destination the app opens on.
