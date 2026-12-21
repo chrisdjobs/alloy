@@ -469,7 +469,13 @@ final class AlloyAudioHandler extends BaseAudioHandler
           MediaControl.skipToNext,
         ],
         systemActions: const {MediaAction.seek},
-        androidCompactActionIndices: const [0, 1, 3],
+        // The favorite control is a session custom action, not a notification
+        // action, so the notification only has three buttons when it is
+        // present. Android < 13 builds the compact view from these indices and
+        // kills the app when one points past the notification's actions.
+        androidCompactActionIndices: _favoriteControls == null
+            ? const [0, 1, 3]
+            : const [0, 1, 2],
         processingState: _audioProcessingState(state.processingState),
         playing: state.playing,
         updatePosition: position ?? player.position,
