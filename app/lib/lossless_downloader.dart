@@ -265,9 +265,11 @@ final class LosslessDownloader {
       title: _text(tags['TITLE']),
       trackArtist: _text(tags['ARTIST']),
       album: _text(tags['ALBUM']),
+      albumArtist: _text(tags['ALBUMARTIST']),
       year: _year(tags['DATE']),
       genre: _text(tags['GENRE']),
       trackNumber: _intPrefix(tags['TRACKNUMBER']),
+      trackTotal: _intPrefix(tags['TRACKTOTAL']),
       lyrics: lyrics,
       pictures: [
         if (cover != null)
