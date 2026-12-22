@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.6.1 - 2026-12-21
 
 - The web build's Downloads tab is now Fetch (Traer in Spanish) and searches
   instead of asking for a URL: type a song or album, pick a track or open an
