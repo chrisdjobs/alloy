@@ -51,6 +51,7 @@ internal object M4aEncoder {
         )
         var trackIndex = -1
         var muxerStarted = false
+        var muxerStopped = false
         try {
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             codec.start()
@@ -125,6 +126,9 @@ internal object M4aEncoder {
                 }
             }
             if (!muxerStarted) return null
+            // Stopping writes the index; the file is unreadable before it.
+            muxer.stop()
+            muxerStopped = true
             return output.readBytes().takeIf { it.isNotEmpty() }
         } finally {
             try {
@@ -134,7 +138,7 @@ internal object M4aEncoder {
             }
             codec.release()
             try {
-                if (muxerStarted) muxer.stop()
+                if (muxerStarted && !muxerStopped) muxer.stop()
             } catch (_: IllegalStateException) {
                 // The muxer never started; nothing to stop.
             }

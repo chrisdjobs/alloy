@@ -462,8 +462,8 @@ internal object WaveformDecoder {
                 val fraction = position - index
                 for (channel in 0 until dstChannels) {
                     val srcChannel = if (channel < srcChannels) channel else 0
-                    val from = source.getShort(index * srcBytesPerFrame + srcChannel * 2)
-                    val to = source.getShort((index + 1) * srcBytesPerFrame + srcChannel * 2)
+                    val from = sampleAt(source, srcBytesPerFrame, index, srcChannel)
+                    val to = sampleAt(source, srcBytesPerFrame, index + 1, srcChannel)
                     result.putShort((from + (to - from) * fraction).toInt().toShort())
                 }
                 position += step
@@ -475,6 +475,21 @@ internal object WaveformDecoder {
             val bytes = result.array()
             val size = result.position()
             return if (size == bytes.size) bytes else bytes.copyOf(size)
+        }
+
+        /**
+         * Sample of [channel] at [index], where -1 is the last frame of the
+         * previous chunk: a pending position just below zero spans the chunk
+         * boundary and interpolates between both frames.
+         */
+        private fun sampleAt(
+            source: ByteBuffer,
+            srcBytesPerFrame: Int,
+            index: Int,
+            channel: Int,
+        ): Short {
+            if (index < 0) return lastFrame?.get(channel) ?: 0
+            return source.getShort(index * srcBytesPerFrame + channel * 2)
         }
 
         /** Emits the frame still held by the filter, once the input ended. */
