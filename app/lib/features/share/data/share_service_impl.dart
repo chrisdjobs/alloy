@@ -85,7 +85,7 @@ final class ShareServiceImpl implements ShareService {
       return Ok(
         await renderer.renderPreview(data, width: width, height: height),
       );
-    } on Exception catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       return Err(
         Failure.unknown(
           message: 'Could not draw the share card',
@@ -146,9 +146,10 @@ final class ShareServiceImpl implements ShareService {
               videoHasAudio: audio != null,
             ),
           );
-        } on Exception catch (error) {
+        } on Object catch (error) {
           // A device without a usable encoder still gets the image and the
-          // audio segment instead of losing the share.
+          // audio segment instead of losing the share. The encoder can throw
+          // errors as well as exceptions; both must fall back.
           Logger.warning('Could not encode the share video: $error');
         }
       }
@@ -168,7 +169,7 @@ final class ShareServiceImpl implements ShareService {
           audioName: audio == null ? null : '$name.mp3',
         ),
       );
-    } on Exception catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       return Err(
         Failure.unknown(
           message: 'Could not prepare the share',

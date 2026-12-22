@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alloy/core/logger.dart';
+import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/lyrics_provider_ref.dart';
 import 'package:alloy/features/library/domain/track.dart';
@@ -8,6 +9,7 @@ import 'package:alloy/features/share/domain/share_card.dart';
 import 'package:alloy/features/share/domain/share_card_labels.dart';
 import 'package:alloy/features/share/domain/share_card_preview.dart';
 import 'package:alloy/features/share/domain/share_config.dart';
+import 'package:alloy/features/share/domain/share_file_saver.dart';
 import 'package:alloy/features/share/domain/share_format.dart';
 import 'package:alloy/features/share/domain/share_service.dart';
 import 'package:alloy/features/share/domain/share_service_ref.dart';
@@ -55,6 +57,7 @@ class ShareSession extends _$ShareSession {
   static const Duration _defaultSegment = Duration(seconds: 30);
 
   late final Track _track;
+  Future<void>? _loadFuture;
   var _alive = true;
   var _ready = false;
 
@@ -74,8 +77,11 @@ class ShareSession extends _$ShareSession {
     final end = duration == null || duration > _defaultSegment
         ? _defaultSegment
         : duration;
-    unawaited(Future.microtask(_load));
-    return ShareState(config: ShareConfig(end: end));
+    _loadFuture = Future<void>.microtask(_load);
+    unawaited(_loadFuture);
+    // Audio starts off until the load confirms the track can provide it; a tap
+    // on Share before that must not promise an attachment that cannot exist.
+    return ShareState(config: ShareConfig(end: end, withAudio: false));
   }
 
   /// Localized strings drawn on the card, refreshed when the locale changes.
@@ -334,6 +340,9 @@ class ShareSession extends _$ShareSession {
   /// without an encoder send the card and, when it travels, its audio.
   Future<ShareActionOutcome> share() async {
     if (state.busy) return ShareActionOutcome.busy;
+    state = state.copyWith(busy: true);
+    await _awaitLoaded();
+    if (!_alive) return ShareActionOutcome.busy;
     final config = state.config;
     final prepared = await _prepare(config);
     if (prepared == null) return ShareActionOutcome.failed;
@@ -350,6 +359,9 @@ class ShareSession extends _$ShareSession {
   /// instead, and the state reports where each one landed.
   Future<ShareActionOutcome> save() async {
     if (state.busy) return ShareActionOutcome.busy;
+    state = state.copyWith(busy: true);
+    await _awaitLoaded();
+    if (!_alive) return ShareActionOutcome.busy;
     final config = state.config;
     final prepared = await _prepare(config);
     if (prepared == null) return ShareActionOutcome.failed;
@@ -357,7 +369,18 @@ class ShareSession extends _$ShareSession {
       state = state.copyWith(busy: false);
       return ShareActionOutcome.noAudio;
     }
-    final saved = await ref.read(shareServiceProvider).save(prepared);
+    final Result<ShareSavedFiles> saved;
+    try {
+      saved = await ref.read(shareServiceProvider).save(prepared);
+    } on Object catch (error, stackTrace) {
+      Logger.error(
+        'Could not save the share of ${_track.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (_alive) state = state.copyWith(busy: false);
+      return ShareActionOutcome.failed;
+    }
     if (!_alive) return ShareActionOutcome.busy;
     final files = saved.valueOrNull;
     if (files == null) {
@@ -373,34 +396,73 @@ class ShareSession extends _$ShareSession {
     return ShareActionOutcome.done;
   }
 
+  /// Waits for the initial load of lyrics and audio support.
+  ///
+  /// An action must see the resolved configuration: before the load ends,
+  /// audio is off and the segment still has its default window, so preparing
+  /// early would drop the attachment or cut the wrong stretch.
+  Future<void> _awaitLoaded() async {
+    try {
+      await _loadFuture;
+    } on Object catch (error, stackTrace) {
+      Logger.error(
+        'Could not load the share of ${_track.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   Future<ShareArtifacts?> _prepare(ShareConfig config) async {
-    state = state.copyWith(busy: true);
-    final result = await ref
-        .read(shareServiceProvider)
-        .prepare(
-          track: _track,
-          config: config,
-          labels: state.labels,
-          lines: state.lines,
-          // The image fallback keeps the window that is on screen when
-          // sharing; on Android the active line follows the segment.
-          activeLine: state.activeLine,
-        );
-    if (!_alive) return null;
-    final artifacts = result.valueOrNull;
-    if (artifacts == null) {
-      state = state.copyWith(busy: false);
+    try {
+      final result = await ref
+          .read(shareServiceProvider)
+          .prepare(
+            track: _track,
+            config: config,
+            labels: state.labels,
+            lines: state.lines,
+            // The image fallback keeps the window that is on screen when
+            // sharing; on Android the active line follows the segment.
+            activeLine: state.activeLine,
+          );
+      if (!_alive) return null;
+      final artifacts = result.valueOrNull;
+      if (artifacts == null) {
+        state = state.copyWith(busy: false);
+        return null;
+      }
+      return artifacts;
+    } on Object catch (error, stackTrace) {
+      // Preparing crosses the video encoder and the platform channel; an
+      // unexpected error must still clear the busy flag of the screen.
+      Logger.error(
+        'Could not prepare the share of ${_track.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (_alive) state = state.copyWith(busy: false);
       return null;
     }
-    return artifacts;
   }
 
   Future<ShareActionOutcome> _shareFiles(ShareArtifacts artifacts) async {
-    final service = ref.read(shareServiceProvider);
-    final result = await service.share(artifacts, text: _shareText());
-    if (!_alive) return ShareActionOutcome.busy;
-    state = state.copyWith(busy: false);
-    return result.isOk ? ShareActionOutcome.done : ShareActionOutcome.failed;
+    try {
+      final result = await ref
+          .read(shareServiceProvider)
+          .share(artifacts, text: _shareText());
+      if (!_alive) return ShareActionOutcome.busy;
+      state = state.copyWith(busy: false);
+      return result.isOk ? ShareActionOutcome.done : ShareActionOutcome.failed;
+    } on Object catch (error, stackTrace) {
+      Logger.error(
+        'Could not share ${_track.id}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (_alive) state = state.copyWith(busy: false);
+      return ShareActionOutcome.failed;
+    }
   }
 
   /// Text the copy action puts on the clipboard.
@@ -432,9 +494,7 @@ class ShareSession extends _$ShareSession {
     if (!_alive) return;
 
     final synced = lyrics.valueOrNull?.synced ?? const <LyricLine>[];
-    var config = canAudio
-        ? state.config
-        : state.config.copyWith(withAudio: false);
+    var config = state.config.copyWith(withAudio: canAudio);
     // A lyrics card without lines would be an empty cover with extra steps;
     // the template also disappears from the picker.
     if (synced.isEmpty && config.card == ShareCard.lyrics) {
