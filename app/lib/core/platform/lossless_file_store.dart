@@ -1,10 +1,19 @@
-/// File operations the lossless downloader needs from the host.
+/// File operations the downloader needs from the host.
 ///
 /// Lives in `core/platform` so the downloader keeps `dart:io` out of its code
 /// and tests can point it at a temporary folder.
 abstract interface class LosslessFileStore {
-  /// Folder where finished downloads land by default on this platform.
-  Future<String> defaultOutputDirectory();
+  /// Temporary folder where downloads are staged and tagged before publishing.
+  Future<String> stagingDirectory();
+
+  /// Publishes the finished file at [sourcePath] as [fileName] with [mimeType]
+  /// into the user-visible `Downloads/Alloy` folder and returns where it
+  /// landed.
+  Future<String> publish({
+    required String sourcePath,
+    required String fileName,
+    required String mimeType,
+  });
 
   /// Creates [directory] when it does not exist.
   Future<void> ensureDirectory(String directory);

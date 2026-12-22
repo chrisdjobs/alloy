@@ -55,8 +55,8 @@ final class LosslessDownloader {
   /// First try plus two retries on network failures.
   static const _maxAttempts = 3;
 
-  /// Downloads the audio at [audioUrl], tags it and saves it in
-  /// [outputDirectory].
+  /// Downloads the audio at [audioUrl], tags it in [stagingDirectory] and
+  /// publishes it into the public Downloads folder.
   ///
   /// The audio lands in a `.part` file first and is renamed to the extension
   /// of [format] once its magic bytes prove the stream is that container, so a
@@ -70,7 +70,7 @@ final class LosslessDownloader {
     required String coverUrl,
     required String lrcContent,
     required Map<String, String> tags,
-    required String outputDirectory,
+    required String stagingDirectory,
     CancelToken? cancelToken,
     void Function(int received, int total)? onProgress,
   }) async {
@@ -85,11 +85,11 @@ final class LosslessDownloader {
 
     final warnings = <DownloadWarning>[];
     final baseName = _baseName(tags);
-    final partPath = p.join(outputDirectory, '$baseName.part');
-    final audioPath = p.join(outputDirectory, '$baseName.${format.extension}');
+    final partPath = p.join(stagingDirectory, '$baseName.part');
+    final audioPath = p.join(stagingDirectory, '$baseName.${format.extension}');
 
     try {
-      await _files.ensureDirectory(outputDirectory);
+      await _files.ensureDirectory(stagingDirectory);
       await _downloadAudio(
         url: trimmedAudio,
         savePath: partPath,
@@ -142,9 +142,30 @@ final class LosslessDownloader {
       }
 
       final size = await _files.sizeOf(audioPath);
+      final String published;
+      try {
+        published = await _files.publish(
+          sourcePath: audioPath,
+          fileName: p.basename(audioPath),
+          mimeType: format.mimeType,
+        );
+      } on Object catch (error, stackTrace) {
+        await _files.delete(audioPath);
+        Logger.error(
+          'Could not publish the download to the public folder',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return DownloadResult(
+          success: false,
+          errorMessage: error.toString(),
+          failureKind: DownloadFailureKind.fileSystem,
+        );
+      }
+      await _files.delete(audioPath);
       return DownloadResult(
         success: true,
-        filePath: audioPath,
+        filePath: published,
         fileSizeBytes: size,
         warnings: List.unmodifiable(warnings),
       );

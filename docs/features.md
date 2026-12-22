@@ -42,7 +42,7 @@ characters. Update this table whenever a feature is added or changed.
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
 | home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos, título con desplazamiento y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes, a scrolling title and a live preview. | released | false |
-| downloader | Traer | Fetch | Busca una canción o un álbum y descárgalo en FLAC con etiquetas, carátula y letra sincronizada; solo en la versión web. | Search a song or album and download it as FLAC with tags, cover and synced lyrics; web version only. | released | false |
+| downloader | Traer | Fetch | Busca una canción o un álbum y descárgalo con etiquetas, carátula y letra sincronizada; muestra formato y tamaño, se puede cancelar y guarda en Descargas/Alloy; solo en la versión web. | Search a song or album and download it with tags, cover and synced lyrics; shows format and size, can be cancelled and saves to Downloads/Alloy; web version only. | released | false |
 
 ## Library
 
@@ -139,26 +139,31 @@ characters. Update this table whenever a feature is added or changed.
 
 - Fetch tab (Traer in Spanish), only in the `web` flavor build (the store build
   hides the tab, its route, its settings entries and its start-tab chip):
-  search a song or album and download individual tracks or a whole album as
-  FLAC. Search matches Internet Archive's lossless audio items and uses the
-  iTunes Search API to resolve a bare track name to its album; results are
-  grouped into albums and tracks. An album opens a sheet with its track list,
-  a download action per track and a download-all action.
+  search a song or album and download individual tracks or a whole album.
+  Search matches Internet Archive's audio items and uses the iTunes Search API
+  to resolve a bare track name to its album; results are grouped into albums
+  and tracks. An album opens a sheet with its track list, a download action per
+  track and a download-all action.
+- FLAC ranks first; M4A, OGG, OPUS and MP3 are accepted too, from the most to
+  the least convenient. Every result row, album sheet and the album header
+  shows the format and the file size.
 - Every file embeds its title, artist, album, album artist, genre, year, track
   number and track total, the front cover and synced LRCLIB lyrics when
   available. Album downloads run in order and show the current track, position
   in the batch and bytes received, followed by a summary of successes and
   failures.
 - Downloads the audio to a temporary `.part` file with a progress bar, retries
-  network timeouts twice with exponential backoff and checks the `fLaC` header,
-  so an HTML error page fails clearly instead of saving a broken file. Then it
-  embeds the tags, the front cover and the original LRC with its timestamps and
-  renames the result to `.flac`. A failed cover or missing synced lyrics only
-  add a warning; a failed metadata write keeps the FLAC and reports the partial
-  success.
-- Saves into `Alloy` inside the app-specific Downloads folder on Android and
-  into the user's Downloads folder on Linux and macOS, falling back to the
-  documents folder. No transcoding, no external tools.
+  network timeouts twice with exponential backoff and checks the container
+  header of the chosen format, so an HTML error page fails clearly instead of
+  saving a broken file. A running download can be cancelled from the progress
+  panel; the partial file is deleted and the rest of the album batch stops.
+  Then it embeds the tags, the front cover and the original LRC with its
+  timestamps. A failed cover or missing synced lyrics only add a warning; a
+  failed metadata write keeps the audio and reports the partial success.
+- Stages and tags the file in the app's temporary folder, then publishes it
+  into the public `Downloads/Alloy` folder — the same place shared videos land
+  — through MediaStore on Android 10+ and the user's Downloads folder on
+  Linux. No transcoding, no external tools.
 
 ## Personalization and settings
 

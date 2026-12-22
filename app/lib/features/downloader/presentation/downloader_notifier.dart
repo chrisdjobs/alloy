@@ -122,15 +122,15 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       results: const <DownloadOutcome>[],
     );
 
-    final String directory;
+    final String stagingDirectory;
     try {
-      directory = await ref
+      stagingDirectory = await ref
           .read(losslessFileStoreProvider)
-          .defaultOutputDirectory();
+          .stagingDirectory();
     } on Exception catch (error) {
       _cancelToken = null;
       _cancelRequested = false;
-      Logger.warning('Could not resolve the output folder: $error');
+      Logger.warning('Could not prepare the downloads folder: $error');
       state = state.copyWith(
         downloading: false,
         currentTitle: null,
@@ -139,7 +139,7 @@ class DownloaderNotifier extends _$DownloaderNotifier {
             title: tracks.length == 1 ? tracks.first.title : '',
             result: DownloadResult(
               success: false,
-              errorMessage: 'Could not resolve the output folder: $error',
+              errorMessage: 'Could not prepare the downloads folder: $error',
               failureKind: DownloadFailureKind.fileSystem,
             ),
           ),
@@ -174,7 +174,7 @@ class DownloaderNotifier extends _$DownloaderNotifier {
         coverUrl: track.coverUrl ?? '',
         lrcContent: lyrics,
         tags: track.toTags(),
-        outputDirectory: directory,
+        stagingDirectory: stagingDirectory,
         cancelToken: cancelToken,
         onProgress: (received, total) {
           // One rebuild per percent keeps a long download from flooding the

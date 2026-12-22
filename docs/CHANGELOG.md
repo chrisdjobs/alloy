@@ -8,12 +8,16 @@ file.
 
 - The web build's Downloads tab is now Fetch (Traer in Spanish) and searches
   instead of asking for a URL: type a song or album, pick a track or open an
-  album to download it (or the whole album) as FLAC. Matches come from Internet
-  Archive's lossless audio items, with the iTunes Search API resolving bare
-  track names to their album. Every file gets its title, artist, album, album
-  artist, genre, year and track numbers, the cover and synced LRCLIB lyrics
-  when available, and album downloads show per-track progress plus a summary of
-  successes and failures. The store build still hides the tab.
+  album to download it (or the whole album). Matches come from Internet
+  Archive's audio items, with the iTunes Search API resolving bare track names
+  to their album. FLAC is preferred but M4A, OGG, OPUS and MP3 are accepted
+  too, and every result and album row shows the format and file size. Every
+  file gets its title, artist, album, album artist, genre, year and track
+  numbers, the cover and synced LRCLIB lyrics when available. Album downloads
+  show per-track progress, can be cancelled, and finish with a summary of
+  successes and failures. Finished files are published into the public
+  `Downloads/Alloy` folder (the same place shared videos land) instead of
+  app-specific storage. The store build still hides the tab.
 
 ## 0.6.0 - 2026-12-21
 

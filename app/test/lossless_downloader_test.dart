@@ -33,7 +33,7 @@ void main() {
   }) {
     final dio = Dio()..httpClientAdapter = _FakeAdapter(routes);
     return LosslessDownloader(
-      files: const DartIoLosslessFileStore(),
+      files: DartIoLosslessFileStore(publicDirectory: directory.path),
       dio: dio,
       retryDelay: Duration.zero,
       writeTags: (path, tag) async => written.add((path, tag)),
@@ -68,7 +68,7 @@ void main() {
         'DATE': '2024',
         'GENRE': 'Pop',
       },
-      outputDirectory: directory.path,
+      stagingDirectory: directory.path,
       onProgress: recordProgress,
     );
 
@@ -76,7 +76,10 @@ void main() {
     expect(result.warnings, isEmpty);
     expect(result.failureKind, isNull);
     expect(result.errorMessage, isNull);
-    expect(result.filePath, p.join(directory.path, 'Artist - Song.flac'));
+    expect(
+      result.filePath,
+      p.join(directory.path, 'Alloy', 'Artist - Song.flac'),
+    );
     expect(result.fileSizeBytes, _flacBytes.length);
 
     final saved = File(result.filePath!);
@@ -91,7 +94,8 @@ void main() {
 
     expect(written, hasLength(1));
     final (path, tag) = written.single;
-    expect(path, result.filePath);
+    // Tags are written on the staged copy before it is published.
+    expect(path, p.join(directory.path, 'Artist - Song.flac'));
     expect(tag.title, 'Song');
     expect(tag.trackArtist, 'Artist');
     expect(tag.album, 'Album');
@@ -124,7 +128,7 @@ void main() {
       coverUrl: '',
       lrcContent: '',
       tags: const {'TITLE': 'Broken', 'ARTIST': 'Nobody'},
-      outputDirectory: directory.path,
+      stagingDirectory: directory.path,
     );
 
     expect(result.success, isFalse);
@@ -148,13 +152,13 @@ void main() {
       coverUrl: '',
       lrcContent: '   ',
       tags: const {'TITLE': 'Instrumental', 'ARTIST': 'Artist'},
-      outputDirectory: directory.path,
+      stagingDirectory: directory.path,
     );
 
     expect(result.success, isTrue);
     expect(
       result.filePath,
-      p.join(directory.path, 'Artist - Instrumental.flac'),
+      p.join(directory.path, 'Alloy', 'Artist - Instrumental.flac'),
     );
     expect(result.warnings, [DownloadWarning.lyricsSkipped]);
     expect(written.single.$2.lyrics, isNull);
