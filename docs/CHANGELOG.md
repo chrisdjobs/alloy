@@ -9,6 +9,9 @@ file.
 - Settings is now grouped into three sections — Preferences (appearance,
   language, audio), Library and data (music and storage, profile backup) and
   App (updates, privacy, about) — instead of one flat list.
+- General appearance now shows a hint when the accent source is Cover color:
+  the theme follows the playing track's cover and the app repaints when the
+  song changes.
 
 ## 0.6.1 - 2026-12-21
 
