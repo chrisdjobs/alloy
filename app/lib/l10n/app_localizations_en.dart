@@ -1830,7 +1830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloaderIntro =>
-      'Search a song or album and download it as FLAC with its tags, cover and synced lyrics.';
+      'Search a song or album and download it with its tags, cover and synced lyrics.';
 
   @override
   String get downloaderSearchHint => 'Song or album';
@@ -1886,7 +1886,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloaderWarningCover =>
-      'The cover could not be downloaded; the FLAC has no cover.';
+      'The cover could not be downloaded; the file has no cover.';
 
   @override
   String get downloaderWarningLyrics =>
@@ -1894,13 +1894,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloaderWarningMetadata =>
-      'The FLAC was saved, but its tags could not be written.';
+      'The file was saved, but its tags could not be written.';
 
   @override
   String get downloaderErrorNetwork => 'The audio could not be downloaded.';
 
   @override
-  String get downloaderErrorNotFlac => 'The server did not return a FLAC file.';
+  String get downloaderErrorNotAudio =>
+      'The server did not return a valid audio file.';
 
   @override
   String get downloaderErrorFileSystem => 'The file could not be saved.';

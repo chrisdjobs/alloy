@@ -2321,7 +2321,7 @@
   "@downloaderTitle": {
     "description": "Label of the lossless downloader destination and screen title"
   },
-  "downloaderIntro": "Search a song or album and download it as FLAC with its tags, cover and synced lyrics.",
+  "downloaderIntro": "Search a song or album and download it with its tags, cover and synced lyrics.",
   "@downloaderIntro": {
     "description": "Intro text of the lossless downloader screen"
   },
@@ -2379,7 +2379,7 @@
   },
   "downloaderSuccess": "Download complete",
   "@downloaderSuccess": {
-    "description": "Toast shown when the FLAC was saved"
+    "description": "Toast shown when the file was saved"
   },
   "downloaderFailed": "Download failed",
   "@downloaderFailed": {
@@ -2387,7 +2387,7 @@
   },
   "downloaderSavedTo": "Saved to {path}",
   "@downloaderSavedTo": {
-    "description": "Shows where the FLAC file was saved",
+    "description": "Shows where the saved file landed",
     "placeholders": {
       "path": {
         "type": "String"
@@ -2396,7 +2396,7 @@
   },
   "downloaderFileSize": "Size: {size}",
   "@downloaderFileSize": {
-    "description": "Shows the size of the saved FLAC file",
+    "description": "Shows the size of the saved file",
     "placeholders": {
       "size": {
         "type": "String"
@@ -2415,7 +2415,7 @@
       }
     }
   },
-  "downloaderWarningCover": "The cover could not be downloaded; the FLAC has no cover.",
+  "downloaderWarningCover": "The cover could not be downloaded; the file has no cover.",
   "@downloaderWarningCover": {
     "description": "Warning when the cover was skipped"
   },
@@ -2423,7 +2423,7 @@
   "@downloaderWarningLyrics": {
     "description": "Warning when the lyrics were skipped"
   },
-  "downloaderWarningMetadata": "The FLAC was saved, but its tags could not be written.",
+  "downloaderWarningMetadata": "The file was saved, but its tags could not be written.",
   "@downloaderWarningMetadata": {
     "description": "Warning when the metadata write failed"
   },
@@ -2431,9 +2431,9 @@
   "@downloaderErrorNetwork": {
     "description": "Failure message for a network error"
   },
-  "downloaderErrorNotFlac": "The server did not return a FLAC file.",
-  "@downloaderErrorNotFlac": {
-    "description": "Failure message when the download is not FLAC"
+  "downloaderErrorNotAudio": "The server did not return a valid audio file.",
+  "@downloaderErrorNotAudio": {
+    "description": "Failure message when the download is not playable audio"
   },
   "downloaderErrorFileSystem": "The file could not be saved.",
   "@downloaderErrorFileSystem": {

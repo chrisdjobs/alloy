@@ -6,7 +6,7 @@ sealed class ArchiveEntry {
   const new();
 }
 
-/// An item that holds several FLAC tracks.
+/// An item that holds several playable tracks.
 final class ArchiveAlbumEntry extends ArchiveEntry {
   /// Creates an album entry.
   const new(this.album);
@@ -15,7 +15,7 @@ final class ArchiveAlbumEntry extends ArchiveEntry {
   final DownloadAlbum album;
 }
 
-/// An item that holds a single FLAC track.
+/// An item that holds a single playable track.
 final class ArchiveTrackEntry extends ArchiveEntry {
   /// Creates a track entry.
   const new(this.track);
@@ -24,10 +24,49 @@ final class ArchiveTrackEntry extends ArchiveEntry {
   final DownloadTrack track;
 }
 
+/// Maps an Internet Archive file [format] and [name] to a playable format.
+///
+/// The extension wins when it names a container the library can play; the
+/// Internet Archive format label is the fallback. Returns null for non-audio
+/// files and unsupported formats such as WAVE or AIFF.
+DownloadAudioFormat? archiveAudioFormat(String format, String name) {
+  final extension = p.extension(name).replaceFirst('.', '').toLowerCase();
+  final fromExtension = switch (extension) {
+    'flac' => DownloadAudioFormat.flac,
+    'm4a' => DownloadAudioFormat.m4a,
+    'ogg' || 'oga' => DownloadAudioFormat.ogg,
+    'opus' => DownloadAudioFormat.opus,
+    'mp3' => DownloadAudioFormat.mp3,
+    _ => null,
+  };
+  if (fromExtension != null) return fromExtension;
+
+  final label = format.trim().toLowerCase();
+  if (label.isEmpty) return null;
+  if (label.contains('flac')) return DownloadAudioFormat.flac;
+  if (label.contains('mpeg-4 audio') ||
+      label.contains('mpeg4 audio') ||
+      label.contains('aac') ||
+      label.contains('alac') ||
+      label.contains('apple lossless')) {
+    return DownloadAudioFormat.m4a;
+  }
+  if (label.contains('opus')) return DownloadAudioFormat.opus;
+  if (label.contains('ogg') || label.contains('vorbis')) {
+    return DownloadAudioFormat.ogg;
+  }
+  if (label.contains('mp3') || label.contains('mpeg audio')) {
+    return DownloadAudioFormat.mp3;
+  }
+  return null;
+}
+
 /// Reads an item from the `/metadata/{identifier}` payload.
 ///
-/// Returns null when the item is unavailable, has no FLAC files or is not an
-/// audio item.
+/// Returns null when the item is unavailable, has no playable audio files or
+/// is not an audio item. When an item holds several encodings of the same
+/// track (a FLAC original plus MP3 derivatives, for example), the most
+/// convenient one is kept.
 ArchiveEntry? parseArchiveItem({
   required String identifier,
   required Map<String, dynamic> payload,
@@ -39,30 +78,52 @@ ArchiveEntry? parseArchiveItem({
   if (metadata is! Map || rawFiles is! List) return null;
   final meta = metadata.cast<String, dynamic>();
 
-  final flacFiles = <Map<String, dynamic>>[];
-  final flacBaseNames = <String>{};
+  final bestByBase = <String, Map<String, dynamic>>{};
+  final formatsByBase = <String, DownloadAudioFormat>{};
   for (final raw in rawFiles) {
     if (raw is! Map) continue;
     final file = raw.cast<String, dynamic>();
-    final format = '${file['format'] ?? ''}'.trim().toLowerCase();
     final name = '${file['name'] ?? ''}'.trim();
-    if (format == 'flac' && name.isNotEmpty) {
-      flacFiles.add(file);
-      flacBaseNames.add(p.basenameWithoutExtension(name).toLowerCase());
+    if (name.isEmpty) continue;
+    final format = archiveAudioFormat('${file['format'] ?? ''}', name);
+    if (format == null) continue;
+    final base = p.basenameWithoutExtension(name).toLowerCase();
+    if (base.isEmpty) continue;
+    final current = bestByBase[base];
+    if (current == null) {
+      bestByBase[base] = file;
+      formatsByBase[base] = format;
+      continue;
+    }
+    final currentFormat = formatsByBase[base]!;
+    if (_preferFile(
+      candidate: file,
+      candidateFormat: format,
+      current: current,
+      currentFormat: currentFormat,
+    )) {
+      bestByBase[base] = file;
+      formatsByBase[base] = format;
     }
   }
-  if (flacFiles.isEmpty) return null;
+  if (bestByBase.isEmpty) return null;
 
-  final isAlbum = flacFiles.length > 1;
+  final audioFiles = bestByBase.values.toList(growable: false);
+  final isAlbum = audioFiles.length > 1;
   final itemTitle = _text(meta['title']) ?? identifier;
   final itemArtist = _text(meta['creator']);
   final itemYear =
       _year(meta['year']) ?? _year(meta['date']) ?? _year(meta['publicdate']);
   final itemGenre = _text(meta['genre']);
-  final coverUrl = _coverUrl(identifier, rawFiles, flacBaseNames, baseUrl);
+  final coverUrl = _coverUrl(
+    identifier,
+    rawFiles,
+    bestByBase.keys.toSet(),
+    baseUrl,
+  );
 
   final fileAlbums = <String, int>{};
-  for (final file in flacFiles) {
+  for (final file in audioFiles) {
     final album = _text(file['album']);
     if (album != null) {
       fileAlbums.update(album, (count) => count + 1, ifAbsent: () => 1);
@@ -71,22 +132,27 @@ ArchiveEntry? parseArchiveItem({
   final albumTitle = isAlbum
       ? (_mostCommon(fileAlbums) ?? _cleanTitle(itemTitle))
       : _mostCommon(fileAlbums);
-  final albumArtist = itemArtist ?? _firstText(flacFiles, const ['artist']);
+  final albumArtist =
+      _mostCommonText(audioFiles, const ['artist']) ??
+      _mostCommonText(audioFiles, const ['creator']) ??
+      itemArtist;
 
   final tracks = <DownloadTrack>[];
-  for (final file in flacFiles) {
+  for (final file in audioFiles) {
     final name = '${file['name']}'.trim();
+    final base = p.basenameWithoutExtension(name).toLowerCase();
     final parsedName = _parseFileName(name);
     final rawTitle = _text(file['title']) ?? parsedName.title;
     final trackTitle = _stripArtistSuffix(rawTitle, albumArtist);
     final trackNumber = _intPrefix(file['track']) ?? parsedName.number;
     final explicitTotal = _trackTotal(file['track']);
-    final trackTotal = explicitTotal ?? (isAlbum ? flacFiles.length : null);
+    final trackTotal = explicitTotal ?? (isAlbum ? audioFiles.length : null);
     tracks.add(
       DownloadTrack(
         id: '$identifier/$name',
         title: trackTitle,
         audioUrl: '$baseUrl/download/$identifier/${_encodePath(name)}',
+        format: formatsByBase[base] ?? DownloadAudioFormat.flac,
         artist: _text(file['artist']) ?? _text(file['creator']) ?? albumArtist,
         album: _text(file['album']) ?? albumTitle,
         albumArtist: albumArtist,
@@ -123,10 +189,30 @@ ArchiveEntry? parseArchiveItem({
   );
 }
 
+bool _preferFile({
+  required Map<String, dynamic> candidate,
+  required DownloadAudioFormat candidateFormat,
+  required Map<String, dynamic> current,
+  required DownloadAudioFormat currentFormat,
+}) {
+  if (candidateFormat.index != currentFormat.index) {
+    return candidateFormat.index < currentFormat.index;
+  }
+  final candidateOriginal = _isOriginal(candidate);
+  final currentOriginal = _isOriginal(current);
+  if (candidateOriginal != currentOriginal) return candidateOriginal;
+  return (_intValue(candidate['size']) ?? 0) >
+      (_intValue(current['size']) ?? 0);
+}
+
+bool _isOriginal(Map<String, dynamic> file) {
+  return '${file['source'] ?? ''}'.trim().toLowerCase() == 'original';
+}
+
 String _coverUrl(
   String identifier,
   List<dynamic> rawFiles,
-  Set<String> flacBaseNames,
+  Set<String> audioBaseNames,
   String baseUrl,
 ) {
   Map<String, dynamic>? best;
@@ -142,7 +228,7 @@ String _coverUrl(
     if (lower.contains('spectrogram')) continue;
     if (lower.endsWith('_thumb.jpg') || lower == '__ia_thumb.jpg') continue;
     final baseName = p.basenameWithoutExtension(lower);
-    if (format == 'png' && flacBaseNames.contains(baseName)) continue;
+    if (format == 'png' && audioBaseNames.contains(baseName)) continue;
     final named = RegExp('cover|front|folder|artwork').hasMatch(lower);
     if ('${file['source'] ?? ''}'.toLowerCase() != 'original' && !named) {
       continue;
@@ -221,14 +307,17 @@ String? _text(Object? value) {
   return null;
 }
 
-String? _firstText(List<Map<String, dynamic>> files, List<String> keys) {
+String? _mostCommonText(List<Map<String, dynamic>> files, List<String> keys) {
+  final counts = <String, int>{};
   for (final file in files) {
     for (final key in keys) {
       final value = _text(file[key]);
-      if (value != null) return value;
+      if (value == null) continue;
+      counts.update(value, (count) => count + 1, ifAbsent: () => 1);
+      break;
     }
   }
-  return null;
+  return _mostCommon(counts);
 }
 
 String? _mostCommon(Map<String, int> counts) {
@@ -261,9 +350,13 @@ int? _intValue(Object? value) {
 
 int? _trackTotal(Object? value) {
   if (value is! String) return null;
-  final parts = value.split('/');
-  if (parts.length < 2) return null;
-  return _intPrefix(parts[1]);
+  final match = RegExp(
+    r'^\s*\d+\s*(?:/|of)\s*(\d+)',
+    caseSensitive: false,
+  ).firstMatch(value);
+  if (match == null) return null;
+  final total = int.tryParse(match.group(1)!);
+  return total == null || total <= 0 ? null : total;
 }
 
 int? _year(Object? value) {

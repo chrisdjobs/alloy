@@ -135,6 +135,7 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       var lastReported = 0;
       final result = await downloader.downloadAndTag(
         audioUrl: track.audioUrl,
+        format: track.format,
         coverUrl: track.coverUrl ?? '',
         lrcContent: lyrics,
         tags: track.toTags(),

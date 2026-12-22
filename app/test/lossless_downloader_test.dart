@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:alloy/core/platform/dart_io_lossless_file_store.dart';
+import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/lossless_downloader.dart';
 import 'package:alloy/models/download_result.dart';
 import 'package:dio/dio.dart';
@@ -56,6 +57,7 @@ void main() {
 
     final result = await downloader.downloadAndTag(
       audioUrl: _audioUrl,
+      format: DownloadAudioFormat.flac,
       coverUrl: _coverUrl,
       lrcContent: '[00:12.34] Hola\n[00:15.00] Mundo',
       tags: {
@@ -118,6 +120,7 @@ void main() {
 
     final result = await downloader.downloadAndTag(
       audioUrl: _audioUrl,
+      format: DownloadAudioFormat.flac,
       coverUrl: '',
       lrcContent: '',
       tags: const {'TITLE': 'Broken', 'ARTIST': 'Nobody'},
@@ -125,7 +128,7 @@ void main() {
     );
 
     expect(result.success, isFalse);
-    expect(result.failureKind, DownloadFailureKind.notFlac);
+    expect(result.failureKind, DownloadFailureKind.notAudio);
     expect(result.errorMessage, contains('HTML'));
     expect(result.filePath, isNull);
     expect(written, isEmpty);
@@ -141,6 +144,7 @@ void main() {
 
     final result = await downloader.downloadAndTag(
       audioUrl: _audioUrl,
+      format: DownloadAudioFormat.flac,
       coverUrl: '',
       lrcContent: '   ',
       tags: const {'TITLE': 'Instrumental', 'ARTIST': 'Artist'},

@@ -2,17 +2,18 @@ import 'dart:typed_data';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/lossless_file_store.dart';
+import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/models/download_result.dart';
-import 'package:alloy/utils/flac_validator.dart';
+import 'package:alloy/utils/audio_validator.dart';
 import 'package:dio/dio.dart';
 import 'package:haudiotagger/haudiotagger.dart';
 import 'package:lrc_parser/lrc_parser.dart';
 import 'package:path/path.dart' as p;
 
-/// Writes [tag] into the FLAC file at [path].
+/// Writes [tag] into the audio file at [path].
 typedef TagWriter = Future<void> Function(String path, Tag tag);
 
-/// Downloads a FLAC stream, embeds its metadata and leaves the file ready to
+/// Downloads an audio stream, embeds its metadata and leaves the file ready to
 /// play in the output folder.
 ///
 /// The caller resolves the audio URL, the cover URL and the lyrics; this class
@@ -52,13 +53,15 @@ final class LosslessDownloader {
   /// Downloads the audio at [audioUrl], tags it and saves it in
   /// [outputDirectory].
   ///
-  /// The audio lands in a `.part` file first and is renamed to `.flac` once its
-  /// magic bytes prove it is a FLAC stream, so a server that answers with an
-  /// HTML error page never leaves a broken file behind. A failed cover or
-  /// empty lyrics only add a warning; a failed metadata write keeps the
-  /// downloaded FLAC and reports the partial success.
+  /// The audio lands in a `.part` file first and is renamed to the extension
+  /// of [format] once its magic bytes prove the stream is that container, so a
+  /// server that answers with an HTML error page never leaves a broken file
+  /// behind. A failed cover or empty lyrics only add a warning; a failed
+  /// metadata write keeps the downloaded audio and reports the partial
+  /// success.
   Future<DownloadResult> downloadAndTag({
     required String audioUrl,
+    required DownloadAudioFormat format,
     required String coverUrl,
     required String lrcContent,
     required Map<String, String> tags,
@@ -77,7 +80,7 @@ final class LosslessDownloader {
     final warnings = <DownloadWarning>[];
     final baseName = _baseName(tags);
     final partPath = p.join(outputDirectory, '$baseName.part');
-    final flacPath = p.join(outputDirectory, '$baseName.flac');
+    final audioPath = p.join(outputDirectory, '$baseName.${format.extension}');
 
     try {
       await _files.ensureDirectory(outputDirectory);
@@ -88,47 +91,47 @@ final class LosslessDownloader {
       );
 
       final head = await _files.readHead(partPath);
-      if (head == null || !FlacValidator.hasFlacMagic(head)) {
+      if (head == null || !AudioValidator.hasMagic(format, head)) {
         await _files.delete(partPath);
-        final markup = head != null && FlacValidator.looksLikeMarkup(head);
+        final markup = head != null && AudioValidator.looksLikeMarkup(head);
         return DownloadResult(
           success: false,
           errorMessage: markup
-              ? 'The server answered with an HTML page instead of FLAC audio'
-              : 'The downloaded file is not a FLAC stream',
-          failureKind: DownloadFailureKind.notFlac,
+              ? 'The server answered with an HTML page instead of audio'
+              : 'The downloaded file is not a valid ${format.label} stream',
+          failureKind: DownloadFailureKind.notAudio,
         );
       }
 
       final cover = await _downloadCover(coverUrl, warnings);
       final lyrics = _prepareLyrics(lrcContent, warnings);
 
-      await _files.replace(from: partPath, to: flacPath);
+      await _files.replace(from: partPath, to: audioPath);
 
       final tag = _buildTag(tags: tags, cover: cover, lyrics: lyrics);
       try {
-        await _writeTags(flacPath, tag);
+        await _writeTags(audioPath, tag);
       } on Object catch (error, stackTrace) {
         // The audio is already saved; keep it and report the partial result.
         Logger.error(
-          'Could not write the FLAC tags',
+          'Could not write the audio tags',
           error: error,
           stackTrace: stackTrace,
         );
         warnings.add(DownloadWarning.metadataFailed);
       }
 
-      final size = await _files.sizeOf(flacPath);
+      final size = await _files.sizeOf(audioPath);
       return DownloadResult(
         success: true,
-        filePath: flacPath,
+        filePath: audioPath,
         fileSizeBytes: size,
         warnings: List.unmodifiable(warnings),
       );
     } on DioException catch (error, stackTrace) {
       await _files.delete(partPath);
       Logger.error(
-        'Could not download the FLAC audio',
+        'Could not download the audio',
         error: error,
         stackTrace: stackTrace,
       );
@@ -140,7 +143,7 @@ final class LosslessDownloader {
     } on Exception catch (error, stackTrace) {
       await _files.delete(partPath);
       Logger.error(
-        'Could not save the FLAC download',
+        'Could not save the download',
         error: error,
         stackTrace: stackTrace,
       );
@@ -152,7 +155,7 @@ final class LosslessDownloader {
     } on Object catch (error, stackTrace) {
       await _files.delete(partPath);
       Logger.error(
-        'Could not finish the FLAC download',
+        'Could not finish the download',
         error: error,
         stackTrace: stackTrace,
       );

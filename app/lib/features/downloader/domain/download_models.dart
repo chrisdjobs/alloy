@@ -1,10 +1,43 @@
-/// A downloadable FLAC track resolved from an online catalog.
+/// Audio container of a downloadable track.
+///
+/// Declared from most to least convenient: lossless first, then the smaller
+/// formats the library can play.
+enum DownloadAudioFormat {
+  /// Native FLAC stream.
+  flac(extension: 'flac', label: 'FLAC', mimeType: 'audio/flac'),
+
+  /// MPEG-4 audio (ALAC or AAC) in an `.m4a` container.
+  m4a(extension: 'm4a', label: 'M4A', mimeType: 'audio/mp4'),
+
+  /// Ogg Vorbis.
+  ogg(extension: 'ogg', label: 'OGG', mimeType: 'audio/ogg'),
+
+  /// Ogg Opus.
+  opus(extension: 'opus', label: 'OPUS', mimeType: 'audio/ogg'),
+
+  /// MPEG-1/2 Layer III.
+  mp3(extension: 'mp3', label: 'MP3', mimeType: 'audio/mpeg');
+
+  new({required this.extension, required this.label, required this.mimeType});
+
+  /// File extension without the dot.
+  final String extension;
+
+  /// Short uppercase label shown in the UI.
+  final String label;
+
+  /// MIME type used when publishing the finished file.
+  final String mimeType;
+}
+
+/// A downloadable audio track resolved from an online catalog.
 final class DownloadTrack {
   /// Creates a downloadable track.
   const new({
     required this.id,
     required this.title,
     required this.audioUrl,
+    required this.format,
     this.artist,
     this.album,
     this.albumArtist,
@@ -23,8 +56,11 @@ final class DownloadTrack {
   /// Track title.
   final String title;
 
-  /// Direct URL of the FLAC file.
+  /// Direct URL of the audio file.
   final String audioUrl;
+
+  /// Container of the audio file behind [audioUrl].
+  final DownloadAudioFormat format;
 
   /// Performer shown as the track artist.
   final String? artist;
@@ -50,13 +86,13 @@ final class DownloadTrack {
   /// Track length in milliseconds.
   final int? durationMs;
 
-  /// Size of the FLAC file in bytes, when known.
+  /// Size of the audio file in bytes, when known.
   final int? sizeBytes;
 
   /// URL of the cover art, when the catalog has one.
   final String? coverUrl;
 
-  /// Tags written into the downloaded FLAC, keyed by tag name.
+  /// Tags written into the downloaded file, keyed by tag name.
   Map<String, String> toTags() {
     return {
       'TITLE': ?_text(title),
@@ -112,6 +148,28 @@ final class DownloadAlbum {
 
   /// Number of downloadable tracks in the album.
   int get trackCount => tracks.length;
+
+  /// Best format among the tracks (FLAC first, then the rest in order).
+  DownloadAudioFormat? get bestFormat {
+    DownloadAudioFormat? best;
+    for (final track in tracks) {
+      if (best == null || track.format.index < best.index) {
+        best = track.format;
+      }
+    }
+    return best;
+  }
+
+  /// Sum of the known track sizes in bytes; null when none reports a size.
+  int? get totalSizeBytes {
+    int? total;
+    for (final track in tracks) {
+      final size = track.sizeBytes;
+      if (size == null) continue;
+      total = (total ?? 0) + size;
+    }
+    return total;
+  }
 }
 
 /// Matches returned by a catalog search, grouped by kind.

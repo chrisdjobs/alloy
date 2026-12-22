@@ -257,7 +257,7 @@ class DownloaderResultCard extends StatelessWidget {
 String _failureText(AppLocalizations l10n, DownloadFailureKind? kind) {
   return switch (kind) {
     DownloadFailureKind.network => l10n.downloaderErrorNetwork,
-    DownloadFailureKind.notFlac => l10n.downloaderErrorNotFlac,
+    DownloadFailureKind.notAudio => l10n.downloaderErrorNotAudio,
     DownloadFailureKind.fileSystem => l10n.downloaderErrorFileSystem,
     DownloadFailureKind.invalidInput => l10n.downloaderErrorInvalidInput,
     DownloadFailureKind.unknown || null => l10n.downloaderErrorUnknown,

@@ -1837,7 +1837,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get downloaderIntro =>
-      'Busca una canción o un álbum y descárgalo en FLAC con sus etiquetas, carátula y letra sincronizada.';
+      'Busca una canción o un álbum y descárgalo con sus etiquetas, carátula y letra sincronizada.';
 
   @override
   String get downloaderSearchHint => 'Canción o álbum';
@@ -1893,7 +1893,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get downloaderWarningCover =>
-      'No se pudo descargar la carátula; el FLAC no tiene carátula.';
+      'No se pudo descargar la carátula; el archivo no tiene carátula.';
 
   @override
   String get downloaderWarningLyrics =>
@@ -1901,14 +1901,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get downloaderWarningMetadata =>
-      'El FLAC se guardó, pero no se pudieron escribir sus etiquetas.';
+      'El archivo se guardó, pero no se pudieron escribir sus etiquetas.';
 
   @override
   String get downloaderErrorNetwork => 'No se pudo descargar el audio.';
 
   @override
-  String get downloaderErrorNotFlac =>
-      'El servidor no devolvió un archivo FLAC.';
+  String get downloaderErrorNotAudio =>
+      'El servidor no devolvió un archivo de audio válido.';
 
   @override
   String get downloaderErrorFileSystem => 'No se pudo guardar el archivo.';

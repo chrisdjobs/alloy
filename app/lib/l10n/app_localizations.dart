@@ -3066,7 +3066,7 @@ abstract class AppLocalizations {
   /// Intro text of the lossless downloader screen
   ///
   /// In en, this message translates to:
-  /// **'Search a song or album and download it as FLAC with its tags, cover and synced lyrics.'**
+  /// **'Search a song or album and download it with its tags, cover and synced lyrics.'**
   String get downloaderIntro;
 
   /// Hint of the downloader search field
@@ -3123,7 +3123,7 @@ abstract class AppLocalizations {
   /// **'{success} of {total} downloaded'**
   String downloaderBatchResult(int success, int total);
 
-  /// Toast shown when the FLAC was saved
+  /// Toast shown when the file was saved
   ///
   /// In en, this message translates to:
   /// **'Download complete'**
@@ -3135,13 +3135,13 @@ abstract class AppLocalizations {
   /// **'Download failed'**
   String get downloaderFailed;
 
-  /// Shows where the FLAC file was saved
+  /// Shows where the saved file landed
   ///
   /// In en, this message translates to:
   /// **'Saved to {path}'**
   String downloaderSavedTo(String path);
 
-  /// Shows the size of the saved FLAC file
+  /// Shows the size of the saved file
   ///
   /// In en, this message translates to:
   /// **'Size: {size}'**
@@ -3156,7 +3156,7 @@ abstract class AppLocalizations {
   /// Warning when the cover was skipped
   ///
   /// In en, this message translates to:
-  /// **'The cover could not be downloaded; the FLAC has no cover.'**
+  /// **'The cover could not be downloaded; the file has no cover.'**
   String get downloaderWarningCover;
 
   /// Warning when the lyrics were skipped
@@ -3168,7 +3168,7 @@ abstract class AppLocalizations {
   /// Warning when the metadata write failed
   ///
   /// In en, this message translates to:
-  /// **'The FLAC was saved, but its tags could not be written.'**
+  /// **'The file was saved, but its tags could not be written.'**
   String get downloaderWarningMetadata;
 
   /// Failure message for a network error
@@ -3177,11 +3177,11 @@ abstract class AppLocalizations {
   /// **'The audio could not be downloaded.'**
   String get downloaderErrorNetwork;
 
-  /// Failure message when the download is not FLAC
+  /// Failure message when the download is not playable audio
   ///
   /// In en, this message translates to:
-  /// **'The server did not return a FLAC file.'**
-  String get downloaderErrorNotFlac;
+  /// **'The server did not return a valid audio file.'**
+  String get downloaderErrorNotAudio;
 
   /// Failure message for a file system error
   ///

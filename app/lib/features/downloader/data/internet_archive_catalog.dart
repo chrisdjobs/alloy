@@ -9,12 +9,13 @@ import 'package:alloy/features/downloader/domain/download_catalog.dart';
 import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:http/http.dart' as http;
 
-/// Searches Internet Archive audio items that contain FLAC files.
+/// Searches Internet Archive audio items for playable tracks and albums.
 ///
-/// A direct search matches phrases of the query in item titles and creators.
-/// When the query is a bare track name, [suggestions] resolves it to an album
-/// and the catalog searches that album, deriving the matching track from its
-/// file list.
+/// A direct search requires every significant word of the query in the item
+/// title or creator. When the query is a bare track name, [suggestions]
+/// resolves it to an album and the catalog searches that album, deriving the
+/// matching track from its file list. Items that offer FLAC rank ahead of
+/// other formats when their relevance is the same.
 final class InternetArchiveCatalog implements DownloadCatalog {
   /// Creates the catalog.
   const new({
@@ -36,7 +37,6 @@ final class InternetArchiveCatalog implements DownloadCatalog {
   static const _maxAlbums = 10;
   static const _maxTracks = 10;
   static const _maxDerivedTracks = 8;
-  static const _maxPhrases = 12;
   static const _suggestionTimeout = Duration(seconds: 6);
   static const _userAgent = 'Alloy (https://github.com/dynamjobs/alloy)';
 
@@ -69,8 +69,7 @@ final class InternetArchiveCatalog implements DownloadCatalog {
           _fetchEntry(httpClient, candidate.identifier),
       ]);
 
-      final albums = <DownloadAlbum>[];
-      final seenAlbums = <String>{};
+      final albumsByKey = <String, DownloadAlbum>{};
       final singleTracks = <DownloadTrack>[];
       for (final entry in entries) {
         switch (entry) {
@@ -78,11 +77,15 @@ final class InternetArchiveCatalog implements DownloadCatalog {
             continue;
           case ArchiveAlbumEntry(:final album):
             final key = _dedupeKey([album.title, album.artist]);
-            if (seenAlbums.add(key)) albums.add(album);
+            final existing = albumsByKey[key];
+            if (existing == null || _preferAlbum(album, existing)) {
+              albumsByKey[key] = album;
+            }
           case ArchiveTrackEntry(:final track):
             singleTracks.add(track);
         }
       }
+      final albums = albumsByKey.values.toList(growable: false);
 
       final derivedIds = <String>{};
       final derived = <DownloadTrack>[];
@@ -94,13 +97,17 @@ final class InternetArchiveCatalog implements DownloadCatalog {
           }
         }
       }
-      final seenTracks = <String>{};
-      final tracks = <DownloadTrack>[];
+      final tracksByKey = <String, DownloadTrack>{};
       for (final track in [...derived, ...singleTracks]) {
-        if (tracks.length >= _maxTracks) break;
         final key = _dedupeKey([track.title, track.artist]);
-        if (seenTracks.add(key)) tracks.add(track);
+        final existing = tracksByKey[key];
+        if (existing == null || _preferTrack(track, existing)) {
+          tracksByKey[key] = track;
+        }
       }
+      final tracks = tracksByKey.values
+          .take(_maxTracks)
+          .toList(growable: false);
 
       return Ok(
         DownloadSearchResults(
@@ -123,15 +130,13 @@ final class InternetArchiveCatalog implements DownloadCatalog {
   }
 
   Future<List<_ItemDoc>> _searchItems(http.Client client, List<String> tokens) {
-    final clauses = <String>[];
-    for (final phrase in _phrases(tokens)) {
-      final escaped = _escape(phrase);
-      clauses
-        ..add('title:("$escaped")')
-        ..add('creator:("$escaped")');
-    }
-    final query =
-        '(${clauses.join(' OR ')}) AND mediatype:audio AND format:(Flac)';
+    final significant = _significantTokens(tokens);
+    final matchTokens = significant.isEmpty ? tokens : significant;
+    final clauses = <String>[
+      for (final token in matchTokens)
+        '(title:("${_escape(token)}") OR creator:("${_escape(token)}"))',
+    ];
+    final query = '${clauses.join(' AND ')} AND mediatype:audio';
     return _searchDocs(client, query, rows: 40);
   }
 
@@ -166,12 +171,12 @@ final class InternetArchiveCatalog implements DownloadCatalog {
         final exactFuture = _searchDocs(
           client,
           'creator:("$escapedArtist") AND title:("$escapedAlbum") '
-          'AND mediatype:audio AND format:(Flac)',
+          'AND mediatype:audio',
           rows: 3,
         );
         final byArtistFuture = _searchDocs(
           client,
-          'creator:("$escapedArtist") AND mediatype:audio AND format:(Flac)',
+          'creator:("$escapedArtist") AND mediatype:audio',
           rows: 40,
         );
         final exact = await exactFuture;
@@ -196,6 +201,8 @@ final class InternetArchiveCatalog implements DownloadCatalog {
           ..sort((a, b) {
             final byScore = b.score.compareTo(a.score);
             if (byScore != 0) return byScore;
+            final byFormat = _formatRank(a.doc).compareTo(_formatRank(b.doc));
+            if (byFormat != 0) return byFormat;
             return b.doc.downloads.compareTo(a.doc.downloads);
           });
         return [
@@ -219,7 +226,14 @@ final class InternetArchiveCatalog implements DownloadCatalog {
     final uri = Uri.parse('$baseUrl/advancedsearch.php').replace(
       queryParameters: {
         'q': query,
-        'fl[]': ['identifier', 'title', 'creator', 'year', 'downloads'],
+        'fl[]': [
+          'identifier',
+          'title',
+          'creator',
+          'year',
+          'downloads',
+          'format',
+        ],
         'rows': '$rows',
         'page': '1',
         'output': 'json',
@@ -316,11 +330,20 @@ final class InternetArchiveCatalog implements DownloadCatalog {
   _ItemDoc? _docFrom(Map<String, dynamic> raw) {
     final identifier = '${raw['identifier'] ?? ''}'.trim();
     if (identifier.isEmpty) return null;
+    DownloadAudioFormat? bestFormat;
+    for (final label in _textList(raw['format'])) {
+      final format = archiveAudioFormat(label, '');
+      if (format == null) continue;
+      if (bestFormat == null || format.index < bestFormat.index) {
+        bestFormat = format;
+      }
+    }
     return _ItemDoc(
       identifier: identifier,
       title: _text(raw['title']) ?? '',
       creator: _text(raw['creator']) ?? '',
       downloads: _intValue(raw['downloads']) ?? 0,
+      bestFormat: bestFormat,
     );
   }
 
@@ -338,13 +361,16 @@ final class InternetArchiveCatalog implements DownloadCatalog {
           identifier: doc.identifier,
           score: score,
           downloads: doc.downloads,
+          formatRank: _formatRank(doc),
         );
       }
     }
 
-    final minimumCoverage = tokens.length == 1 ? 1 : 2;
+    final significant = _significantTokens(tokens);
+    final matchTokens = significant.isEmpty ? tokens : significant;
+    final minimumCoverage = matchTokens.length == 1 ? 1 : 2;
     for (final doc in docs) {
-      if (_coverage(doc, tokens) >= minimumCoverage) put(doc, 0);
+      if (_coverage(doc, matchTokens) >= minimumCoverage) put(doc, 0);
     }
     for (final entry in resolved) {
       put(entry.doc, entry.weight);
@@ -352,17 +378,46 @@ final class InternetArchiveCatalog implements DownloadCatalog {
     return byId.values.toList()..sort((a, b) {
       final byScore = b.score.compareTo(a.score);
       if (byScore != 0) return byScore;
+      final byFormat = a.formatRank.compareTo(b.formatRank);
+      if (byFormat != 0) return byFormat;
       return b.downloads.compareTo(a.downloads);
     });
   }
 
+  bool _preferAlbum(DownloadAlbum candidate, DownloadAlbum current) {
+    final candidateRank = _albumFormatRank(candidate);
+    final currentRank = _albumFormatRank(current);
+    if (candidateRank != currentRank) return candidateRank < currentRank;
+    if (candidate.trackCount != current.trackCount) {
+      return candidate.trackCount > current.trackCount;
+    }
+    return (candidate.totalSizeBytes ?? 0) > (current.totalSizeBytes ?? 0);
+  }
+
+  bool _preferTrack(DownloadTrack candidate, DownloadTrack current) {
+    if (candidate.format.index != current.format.index) {
+      return candidate.format.index < current.format.index;
+    }
+    return (candidate.sizeBytes ?? 0) > (current.sizeBytes ?? 0);
+  }
+
+  int _albumFormatRank(DownloadAlbum album) {
+    return album.bestFormat?.index ?? DownloadAudioFormat.values.length;
+  }
+
   double _score(_ItemDoc doc, List<String> tokens) {
-    final coverage = _coverage(doc, tokens) / tokens.length;
+    final significant = _significantTokens(tokens);
+    final matchTokens = significant.isEmpty ? tokens : significant;
+    final coverage = _coverage(doc, matchTokens) / matchTokens.length;
     final phrase = doc.haystack.contains(tokens.join(' ')) ? 0.5 : 0.0;
-    final exactTitle = doc.title.trim().toLowerCase() == tokens.join(' ')
+    final exactTitle = _foldText(doc.title).trim() == tokens.join(' ')
         ? 1.0
         : 0.0;
     return coverage + phrase + exactTitle;
+  }
+
+  int _formatRank(_ItemDoc doc) {
+    return doc.bestFormat?.index ?? DownloadAudioFormat.values.length;
   }
 
   int _coverage(_ItemDoc doc, List<String> tokens) {
@@ -388,23 +443,11 @@ final class InternetArchiveCatalog implements DownloadCatalog {
     return required.every(combined.contains);
   }
 
-  List<String> _phrases(List<String> tokens) {
-    if (tokens.length == 1) return [tokens.single];
-    final phrases = <String>[];
-    final seen = <String>{};
-    void add(Iterable<String> slice) {
-      final phrase = slice.join(' ');
-      if (phrase.isNotEmpty && seen.add(phrase)) phrases.add(phrase);
-    }
-
-    add(tokens);
-    for (var size = tokens.length - 1; size >= 2; size--) {
-      for (var start = 0; start + size <= tokens.length; start++) {
-        add(tokens.sublist(start, start + size));
-        if (phrases.length >= _maxPhrases) return phrases;
-      }
-    }
-    return phrases;
+  List<String> _significantTokens(List<String> tokens) {
+    return [
+      for (final token in tokens)
+        if (token.length > 1 && !_stopwords.contains(token)) token,
+    ];
   }
 
   bool _isCompilationArtist(String artist) {
@@ -458,9 +501,11 @@ final class InternetArchiveCatalog implements DownloadCatalog {
   }
 
   String _dedupeKey(List<String?> parts) {
-    return _foldText(
-      parts.whereType<String>().map((part) => part.trim()).join('|'),
-    );
+    return parts
+        .whereType<String>()
+        .map((part) => _foldTokens(part).join(' '))
+        .where((part) => part.isNotEmpty)
+        .join('|');
   }
 
   List<String> _rawTokens(String value) {
@@ -504,6 +549,17 @@ final class InternetArchiveCatalog implements DownloadCatalog {
     if (value is String) return int.tryParse(value.trim());
     return null;
   }
+
+  List<String> _textList(Object? value) {
+    if (value is String) return [value];
+    if (value is List) {
+      return [
+        for (final item in value)
+          if (item is String) item,
+      ];
+    }
+    return const [];
+  }
 }
 
 String _foldText(String value) {
@@ -516,7 +572,7 @@ String _foldText(String value) {
   return buffer.toString();
 }
 
-final RegExp _separator = RegExp(r'[\s,.;:!?()\[\]{}"\/\\|&+]+');
+final RegExp _separator = RegExp(r'[\s,.;:!?()\[\]{}"\/\\|&+\-–—]+');
 
 const Set<String> _compilationArtists = {
   'various artists',
@@ -597,12 +653,14 @@ final class _ItemDoc {
     required this.title,
     required this.creator,
     required this.downloads,
+    required this.bestFormat,
   });
 
   final String identifier;
   final String title;
   final String creator;
   final int downloads;
+  final DownloadAudioFormat? bestFormat;
 
   String get haystack => _foldText('$title $creator');
 }
@@ -612,11 +670,13 @@ final class _Candidate {
     required this.identifier,
     required this.score,
     required this.downloads,
+    required this.formatRank,
   });
 
   final String identifier;
   final double score;
   final int downloads;
+  final int formatRank;
 }
 
 final class _ResolvedDoc {

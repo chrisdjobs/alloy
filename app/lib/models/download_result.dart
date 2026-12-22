@@ -1,11 +1,11 @@
-/// Why a lossless download failed.
+/// Why an audio download failed.
 enum DownloadFailureKind {
   /// The audio could not be fetched, even after the retries.
   network,
 
-  /// The server answered with something that is not a FLAC stream, such as an
+  /// The server answered with something that is not playable audio, such as an
   /// HTML error page.
-  notFlac,
+  notAudio,
 
   /// The file could not be written to the output folder.
   fileSystem,
@@ -19,17 +19,17 @@ enum DownloadFailureKind {
 
 /// A non-fatal problem reported by a download that still finished.
 enum DownloadWarning {
-  /// The cover could not be fetched, so the FLAC has no front cover.
+  /// The cover could not be fetched, so the file has no front cover.
   coverSkipped,
 
   /// The lyrics were empty or not valid LRC, so none were embedded.
   lyricsSkipped,
 
-  /// The FLAC was saved, but its metadata could not be written.
+  /// The file was saved, but its metadata could not be written.
   metadataFailed,
 }
 
-/// Outcome of a lossless download.
+/// Outcome of an audio download.
 final class DownloadResult {
   /// Creates a result.
   const new({
@@ -41,16 +41,16 @@ final class DownloadResult {
     this.warnings = const [],
   });
 
-  /// Whether a playable FLAC file was left at [filePath].
+  /// Whether a playable audio file was left at [filePath].
   final bool success;
 
-  /// Absolute path of the saved FLAC file, or null when nothing was saved.
+  /// Location of the saved audio file, or null when nothing was saved.
   final String? filePath;
 
   /// Technical detail of the failure; null on success.
   final String? errorMessage;
 
-  /// Size of the saved FLAC file in bytes; null when nothing was saved.
+  /// Size of the saved audio file in bytes; null when nothing was saved.
   final int? fileSizeBytes;
 
   /// Why the download failed; null on success.
