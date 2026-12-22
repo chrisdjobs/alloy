@@ -1182,7 +1182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareNoLyrics => 'No lyrics to pick';
 
   @override
-  String get shareNoAudio => 'This track has no local audio file';
+  String get shareNoAudio => 'This track has no audio to share';
 
   @override
   String get shareJustFound => 'Just found it';

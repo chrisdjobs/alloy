@@ -1557,9 +1557,9 @@
   "@shareNoLyrics": {
     "description": "Empty state of the pick lines sheet"
   },
-  "shareNoAudio": "This track has no local audio file",
+  "shareNoAudio": "This track has no audio to share",
   "@shareNoAudio": {
-    "description": "Error shown when the track cannot provide an audio segment"
+    "description": "Shown when the track cannot provide an audio segment"
   },
   "shareJustFound": "Just found it",
   "@shareJustFound": {

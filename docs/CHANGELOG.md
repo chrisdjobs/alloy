@@ -6,6 +6,14 @@ file.
 
 ## Unreleased
 
+- Fixed sharing a card getting stuck on "Preparing…" on Android: the video
+  encoder now converts frames and drains the codecs on a worker thread instead
+  of blocking the main thread until Android showed its not-responding dialog.
+- Sharing now includes audio from every local format, not only MP3: FLAC, OGG,
+  OPUS and M4A tracks are decoded and re-encoded to AAC (M4A). Tapping Share
+  or Save before the screen finishes loading no longer drops the audio or
+  leaves the button stuck, and the "no audio" hint no longer claims a local
+  file is missing when the track cannot provide an audio segment.
 - Settings is now grouped into three sections — Preferences (appearance,
   language, audio), Library and data (music and storage, profile backup) and
   App (updates, privacy, about) — instead of one flat list.

@@ -2091,10 +2091,10 @@ abstract class AppLocalizations {
   /// **'No lyrics to pick'**
   String get shareNoLyrics;
 
-  /// Error shown when the track cannot provide an audio segment
+  /// Shown when the track cannot provide an audio segment
   ///
   /// In en, this message translates to:
-  /// **'This track has no local audio file'**
+  /// **'This track has no audio to share'**
   String get shareNoAudio;
 
   /// Tagline of the details share card

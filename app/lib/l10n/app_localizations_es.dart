@@ -1184,7 +1184,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareNoLyrics => 'No hay letras para elegir';
 
   @override
-  String get shareNoAudio => 'Esta pista no tiene archivo de audio local';
+  String get shareNoAudio => 'Esta pista no tiene audio para compartir';
 
   @override
   String get shareJustFound => 'Recién descubierta';
