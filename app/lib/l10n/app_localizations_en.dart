@@ -114,6 +114,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentSourceNote => 'The accent has one source at a time.';
 
   @override
+  String get accentSourceCoverHint =>
+      'The theme follows the playing track\'s cover and repaints the whole app when the song changes.';
+
+  @override
   String get bottomBarSection => 'Bottom bar';
 
   @override

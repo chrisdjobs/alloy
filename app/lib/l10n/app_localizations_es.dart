@@ -114,6 +114,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accentSourceNote => 'El acento tiene un solo origen a la vez.';
 
   @override
+  String get accentSourceCoverHint =>
+      'El tema sigue la portada de la canción actual y se vuelve a pintar en toda la app al cambiar de canción.';
+
+  @override
   String get bottomBarSection => 'Barra inferior';
 
   @override

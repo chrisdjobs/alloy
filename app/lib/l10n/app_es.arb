@@ -34,6 +34,7 @@
   "systemColors": "Colores del sistema",
   "accentSourceCover": "Color del álbum",
   "accentSourceNote": "El acento tiene un solo origen a la vez.",
+  "accentSourceCoverHint": "El tema sigue la portada de la canción actual y se vuelve a pintar en toda la app al cambiar de canción.",
   "bottomBarSection": "Barra inferior",
   "bottomBarHint": "Arrastra para cambiar el orden de las pestañas (arriba = izquierda).",
   "searchInBar": "Búsqueda en la barra",

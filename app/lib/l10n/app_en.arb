@@ -136,6 +136,10 @@
   "@accentSourceNote": {
     "description": "Note under the accent source chips about their mutual exclusion"
   },
+  "accentSourceCoverHint": "The theme follows the playing track's cover and repaints the whole app when the song changes.",
+  "@accentSourceCoverHint": {
+    "description": "Hint under the accent source chips when the cover source is selected, warning that the app repaints on track changes"
+  },
   "bottomBarSection": "Bottom bar",
   "@bottomBarSection": {
     "description": "Section of the general settings with the navigation bar order"

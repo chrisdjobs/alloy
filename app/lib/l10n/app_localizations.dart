@@ -303,6 +303,12 @@ abstract class AppLocalizations {
   /// **'The accent has one source at a time.'**
   String get accentSourceNote;
 
+  /// Hint under the accent source chips when the cover source is selected, warning that the app repaints on track changes
+  ///
+  /// In en, this message translates to:
+  /// **'The theme follows the playing track\'s cover and repaints the whole app when the song changes.'**
+  String get accentSourceCoverHint;
+
   /// Section of the general settings with the navigation bar order
   ///
   /// In en, this message translates to:
