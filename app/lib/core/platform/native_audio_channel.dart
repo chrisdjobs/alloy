@@ -37,6 +37,19 @@ abstract interface class NativeAudioChannel {
     required int sampleRate,
     required int channels,
   });
+
+  /// Encodes raw little-endian 16-bit PCM at [sampleRate] and [channels] into
+  /// an AAC file in an MP4 container (M4A) at [bitrate].
+  ///
+  /// Returns null when the host cannot encode it. Android ships no MP3
+  /// encoder, so AAC in M4A is the portable container for audio segments that
+  /// must be re-encoded instead of copied.
+  Future<Uint8List?> encodeM4a({
+    required Uint8List pcm,
+    required int sampleRate,
+    required int channels,
+    required int bitrate,
+  });
 }
 
 /// [NativeAudioChannel] that always answers "not available".
@@ -60,6 +73,14 @@ final class UnsupportedNativeAudioChannel implements NativeAudioChannel {
     required String formatHint,
     required int sampleRate,
     required int channels,
+  }) async => null;
+
+  @override
+  Future<Uint8List?> encodeM4a({
+    required Uint8List pcm,
+    required int sampleRate,
+    required int channels,
+    required int bitrate,
   }) async => null;
 }
 
@@ -130,6 +151,27 @@ final class MethodChannelNativeAudioChannel implements NativeAudioChannel {
       return null;
     }
   }
+
+  @override
+  Future<Uint8List?> encodeM4a({
+    required Uint8List pcm,
+    required int sampleRate,
+    required int channels,
+    required int bitrate,
+  }) async {
+    try {
+      return await _channel.invokeMethod<Uint8List>('encodeM4a', {
+        'pcm': pcm,
+        'sampleRate': sampleRate,
+        'channels': channels,
+        'bitrate': bitrate,
+      });
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
 }
 
 /// [NativeAudioChannel] for Linux, backed by the system `ffmpeg`.
@@ -190,8 +232,95 @@ final class FfmpegCliNativeAudioChannel implements NativeAudioChannel {
     required int sampleRate,
     required int channels,
   }) async {
-    // The share video exists only on Android.
-    return null;
+    if (inputData.isEmpty) return null;
+    final hint = formatHint.replaceAll(RegExp('[^a-zA-Z0-9]'), '');
+    try {
+      final temp = await Directory.systemTemp.createTemp('alloy_decode_');
+      try {
+        final input = File('${temp.path}/input.$hint');
+        final output = File('${temp.path}/output.pcm');
+        await input.writeAsBytes(inputData, flush: true);
+        final ok = await _runFfmpeg([
+          '-v',
+          'error',
+          '-y',
+          '-i',
+          input.path,
+          '-ar',
+          '$sampleRate',
+          '-ac',
+          '$channels',
+          '-f',
+          's16le',
+          '-acodec',
+          'pcm_s16le',
+          output.path,
+        ]);
+        if (!ok) return null;
+        final bytes = await output.readAsBytes();
+        return bytes.isEmpty ? null : bytes;
+      } finally {
+        await temp.delete(recursive: true);
+      }
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  @override
+  Future<Uint8List?> encodeM4a({
+    required Uint8List pcm,
+    required int sampleRate,
+    required int channels,
+    required int bitrate,
+  }) async {
+    if (pcm.isEmpty) return null;
+    try {
+      final temp = await Directory.systemTemp.createTemp('alloy_encode_');
+      try {
+        final input = File('${temp.path}/input.pcm');
+        final output = File('${temp.path}/output.m4a');
+        await input.writeAsBytes(pcm, flush: true);
+        final ok = await _runFfmpeg([
+          '-v',
+          'error',
+          '-y',
+          '-f',
+          's16le',
+          '-ar',
+          '$sampleRate',
+          '-ac',
+          '$channels',
+          '-i',
+          input.path,
+          '-codec:a',
+          'aac',
+          '-b:a',
+          '$bitrate',
+          '-f',
+          'ipod',
+          output.path,
+        ]);
+        if (!ok) return null;
+        final bytes = await output.readAsBytes();
+        return bytes.isEmpty ? null : bytes;
+      } finally {
+        await temp.delete(recursive: true);
+      }
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// Runs `ffmpeg` with [args]; false when it fails or is not installed.
+  Future<bool> _runFfmpeg(List<String> args) async {
+    try {
+      final result = await Process.run('ffmpeg', args);
+      return result.exitCode == 0;
+    } on ProcessException {
+      // ffmpeg is not installed; the caller falls back to no audio.
+      return false;
+    }
   }
 }
 
