@@ -721,6 +721,18 @@
   "@settingsTitle": {
     "description": "Top-level settings destination and screen title"
   },
+  "preferencesSection": "Preferences",
+  "@preferencesSection": {
+    "description": "Settings hub group with the app look, sound and language"
+  },
+  "libraryDataSection": "Library and data",
+  "@libraryDataSection": {
+    "description": "Settings hub group with the music source and the profile backup"
+  },
+  "appSection": "App",
+  "@appSection": {
+    "description": "Settings hub group with updates, privacy and the about screen"
+  },
   "privacyTitle": "Privacy",
   "@privacyTitle": {
     "description": "Settings screen with the privacy statement"

@@ -969,6 +969,24 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
+  /// Settings hub group with the app look, sound and language
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferencesSection;
+
+  /// Settings hub group with the music source and the profile backup
+  ///
+  /// In en, this message translates to:
+  /// **'Library and data'**
+  String get libraryDataSection;
+
+  /// Settings hub group with updates, privacy and the about screen
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get appSection;
+
   /// Settings screen with the privacy statement
   ///
   /// In en, this message translates to:

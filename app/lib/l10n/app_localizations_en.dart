@@ -555,6 +555,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get preferencesSection => 'Preferences';
+
+  @override
+  String get libraryDataSection => 'Library and data';
+
+  @override
+  String get appSection => 'App';
+
+  @override
   String get privacyTitle => 'Privacy';
 
   @override

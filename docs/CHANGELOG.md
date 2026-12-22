@@ -4,6 +4,12 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- Settings is now grouped into three sections — Preferences (appearance,
+  language, audio), Library and data (music and storage, profile backup) and
+  App (updates, privacy, about) — instead of one flat list.
+
 ## 0.6.1 - 2026-12-21
 
 - The web build's Downloads tab is now Fetch (Traer in Spanish) and searches

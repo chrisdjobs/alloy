@@ -167,6 +167,9 @@ characters. Update this table whenever a feature is added or changed.
 
 ## Personalization and settings
 
+- Settings hub: rows grouped in three sections — Preferences (appearance,
+  language, audio), Library and data (music and storage, profile backup) and
+  App (updates, privacy, about) — with each row's current value as subtitle.
 - Appearance: hub with three sections. General is wired: app icon, accent color
   with one source at a time (fixed swatch, app icon colors, system colors, or
   the playing track's cover color; system colors keep the default accent until
