@@ -3060,14 +3060,68 @@ abstract class AppLocalizations {
   /// Label of the lossless downloader destination and screen title
   ///
   /// In en, this message translates to:
-  /// **'Downloads'**
+  /// **'Fetch'**
   String get downloaderTitle;
 
   /// Intro text of the lossless downloader screen
   ///
   /// In en, this message translates to:
-  /// **'Paste a resolved FLAC audio URL, its cover and its synced lyrics. The file is saved with its tags.'**
+  /// **'Search a song or album and download it as FLAC with its tags, cover and synced lyrics.'**
   String get downloaderIntro;
+
+  /// Hint of the downloader search field
+  ///
+  /// In en, this message translates to:
+  /// **'Song or album'**
+  String get downloaderSearchHint;
+
+  /// Failure message when the catalog search fails
+  ///
+  /// In en, this message translates to:
+  /// **'The catalog could not be searched.'**
+  String get downloaderSearchFailed;
+
+  /// Empty state when the catalog search returns nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No matches found'**
+  String get downloaderNoResults;
+
+  /// Section title for album matches in the downloader
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get downloaderAlbumsSection;
+
+  /// Section title for track matches in the downloader
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks'**
+  String get downloaderTracksSection;
+
+  /// Tooltip of the action that downloads one track
+  ///
+  /// In en, this message translates to:
+  /// **'Download track'**
+  String get downloaderDownloadTrack;
+
+  /// Action that downloads every track of an album
+  ///
+  /// In en, this message translates to:
+  /// **'Download album'**
+  String get downloaderDownloadAlbum;
+
+  /// Track position while an album download runs
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String downloaderBatchCounter(int current, int total);
+
+  /// Summary of an album download result
+  ///
+  /// In en, this message translates to:
+  /// **'{success} of {total} downloaded'**
+  String downloaderBatchResult(int success, int total);
 
   /// Section title for the audio and cover URLs
   ///

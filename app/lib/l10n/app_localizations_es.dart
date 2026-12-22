@@ -1833,11 +1833,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updatesFailed => 'La actualización falló. Inténtalo de nuevo.';
 
   @override
-  String get downloaderTitle => 'Descargas';
+  String get downloaderTitle => 'Traer';
 
   @override
   String get downloaderIntro =>
-      'Pega una URL de audio FLAC resuelta, su carátula y su letra sincronizada. El archivo se guarda con sus etiquetas.';
+      'Busca una canción o un álbum y descárgalo en FLAC con sus etiquetas, carátula y letra sincronizada.';
+
+  @override
+  String get downloaderSearchHint => 'Canción o álbum';
+
+  @override
+  String get downloaderSearchFailed => 'No se pudo buscar en el catálogo.';
+
+  @override
+  String get downloaderNoResults => 'Sin coincidencias';
+
+  @override
+  String get downloaderAlbumsSection => 'Álbumes';
+
+  @override
+  String get downloaderTracksSection => 'Pistas';
+
+  @override
+  String get downloaderDownloadTrack => 'Descargar pista';
+
+  @override
+  String get downloaderDownloadAlbum => 'Descargar álbum';
+
+  @override
+  String downloaderBatchCounter(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String downloaderBatchResult(int success, int total) {
+    return '$success de $total descargadas';
+  }
 
   @override
   String get downloaderSourceSection => 'Audio y carátula';

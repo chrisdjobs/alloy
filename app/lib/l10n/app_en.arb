@@ -2317,13 +2317,65 @@
   "@updatesFailed": {
     "description": "Generic update failure; details go to the log"
   },
-  "downloaderTitle": "Downloads",
+  "downloaderTitle": "Fetch",
   "@downloaderTitle": {
     "description": "Label of the lossless downloader destination and screen title"
   },
-  "downloaderIntro": "Paste a resolved FLAC audio URL, its cover and its synced lyrics. The file is saved with its tags.",
+  "downloaderIntro": "Search a song or album and download it as FLAC with its tags, cover and synced lyrics.",
   "@downloaderIntro": {
     "description": "Intro text of the lossless downloader screen"
+  },
+  "downloaderSearchHint": "Song or album",
+  "@downloaderSearchHint": {
+    "description": "Hint of the downloader search field"
+  },
+  "downloaderSearchFailed": "The catalog could not be searched.",
+  "@downloaderSearchFailed": {
+    "description": "Failure message when the catalog search fails"
+  },
+  "downloaderNoResults": "No matches found",
+  "@downloaderNoResults": {
+    "description": "Empty state when the catalog search returns nothing"
+  },
+  "downloaderAlbumsSection": "Albums",
+  "@downloaderAlbumsSection": {
+    "description": "Section title for album matches in the downloader"
+  },
+  "downloaderTracksSection": "Tracks",
+  "@downloaderTracksSection": {
+    "description": "Section title for track matches in the downloader"
+  },
+  "downloaderDownloadTrack": "Download track",
+  "@downloaderDownloadTrack": {
+    "description": "Tooltip of the action that downloads one track"
+  },
+  "downloaderDownloadAlbum": "Download album",
+  "@downloaderDownloadAlbum": {
+    "description": "Action that downloads every track of an album"
+  },
+  "downloaderBatchCounter": "{current} of {total}",
+  "@downloaderBatchCounter": {
+    "description": "Track position while an album download runs",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloaderBatchResult": "{success} of {total} downloaded",
+  "@downloaderBatchResult": {
+    "description": "Summary of an album download result",
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "downloaderSourceSection": "Audio and cover",
   "@downloaderSourceSection": {
