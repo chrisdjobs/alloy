@@ -236,6 +236,34 @@ class MainActivity : AudioServiceActivity() {
                             }.start()
                         }
                     }
+                    "encodeM4a" -> {
+                        val pcm = call.argument<ByteArray>("pcm")
+                        val sampleRate = call.argument<Int>("sampleRate") ?: 44100
+                        val channels = call.argument<Int>("channels") ?: 2
+                        val bitrate = call.argument<Int>("bitrate") ?: 192000
+                        if (pcm == null) {
+                            result.error("invalid", "Missing PCM data", null)
+                        } else {
+                            // Encoding a 30 s segment takes long enough that it
+                            // must stay off the platform thread.
+                            Thread {
+                                try {
+                                    val m4a = M4aEncoder.encode(
+                                        pcm,
+                                        sampleRate,
+                                        channels,
+                                        bitrate,
+                                        cacheDir,
+                                    )
+                                    runOnUiThread { result.success(m4a) }
+                                } catch (error: Exception) {
+                                    runOnUiThread {
+                                        result.error("encode", error.message, null)
+                                    }
+                                }
+                            }.start()
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
