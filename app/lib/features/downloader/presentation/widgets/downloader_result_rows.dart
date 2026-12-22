@@ -1,3 +1,4 @@
+import 'package:alloy/core/utils/byte_format.dart';
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_cover.dart';
@@ -48,10 +49,16 @@ class DownloaderAlbumRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final subtitle = [
       if (album.artist?.trim().isNotEmpty ?? false) album.artist!,
       if (album.year case final year?) '$year',
       l10n.trackCount(album.trackCount),
+    ].join(' · ');
+    final meta = [
+      if (album.bestFormat case final format?) format.label,
+      if (album.totalSizeBytes case final size?)
+        formatBytes(size, locale: locale),
     ].join(' · ');
 
     return InkWell(
@@ -86,6 +93,15 @@ class DownloaderAlbumRow extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
+                    if (meta.isNotEmpty)
+                      Text(
+                        meta,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.label.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -120,9 +136,14 @@ class DownloaderTrackRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final subtitle = [
       if (track.artist?.trim().isNotEmpty ?? false) track.artist!,
       if (track.album?.trim().isNotEmpty ?? false) track.album!,
+    ].join(' · ');
+    final meta = [
+      track.format.label,
+      if (track.sizeBytes case final size?) formatBytes(size, locale: locale),
     ].join(' · ');
     final duration = track.durationMs;
 
@@ -156,6 +177,14 @@ class DownloaderTrackRow extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
                 ],
               ),
             ),
