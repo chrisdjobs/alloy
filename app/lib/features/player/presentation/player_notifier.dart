@@ -11,6 +11,7 @@ import 'package:alloy/features/player/domain/playback_repository.dart';
 import 'package:alloy/features/player/domain/playback_restore.dart';
 import 'package:alloy/features/player/domain/playback_session.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
+import 'package:alloy/features/player/presentation/track_preloader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -419,6 +420,7 @@ class PlayerNotifier extends _$PlayerNotifier {
   /// Skips to the next track, starting it when playback was paused.
   Future<void> next() async {
     final wasPlaying = state.value?.playing ?? false;
+    unawaited(ref.read(trackPreloaderProvider).preload(_neighbor(1)));
     final engine = ref.read(playbackEngineProvider);
     final skipped = await engine.skipNext();
     _report(skipped);
@@ -428,6 +430,7 @@ class PlayerNotifier extends _$PlayerNotifier {
 
   /// Skips to the previous track.
   Future<void> previous() async {
+    unawaited(ref.read(trackPreloaderProvider).preload(_neighbor(-1)));
     _report(await ref.read(playbackEngineProvider).skipPrevious());
   }
 
@@ -532,6 +535,17 @@ class PlayerNotifier extends _$PlayerNotifier {
     final engine = ref.read(playbackEngineProvider);
     _report(await engine.stop());
     await _persist(engine, ref.read(playbackRepositoryProvider));
+  }
+
+  /// Queue neighbour [offset] positions from the current track, wrapping.
+  Track? _neighbor(int offset) {
+    final current = state.value;
+    final queue = current?.queue;
+    final index = current?.queueIndex;
+    if (queue == null || index == null || queue.isEmpty) return null;
+    if (index < 0 || index >= queue.length) return null;
+    final length = queue.length;
+    return queue[(index + offset + length) % length];
   }
 
   /// Loads the saved session into a fresh engine without starting playback.
