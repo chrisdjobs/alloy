@@ -95,9 +95,23 @@ class GeneralScreen extends ConsumerWidget {
             AppSpacing.page,
             0,
           ),
-          child: Text(
-            l10n.accentSourceNote,
-            style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.accentSourceNote,
+                style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+              ),
+              if (settings.accentSource == AccentSource.cover) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.accentSourceCoverHint,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
