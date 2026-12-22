@@ -1,4 +1,8 @@
+import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/lossless_file_store.dart';
+import 'package:alloy/features/downloader/domain/download_catalog.dart';
+import 'package:alloy/features/downloader/domain/download_lyrics_lookup.dart';
+import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
 import 'package:alloy/lossless_downloader.dart';
 import 'package:alloy/models/download_result.dart';
@@ -20,57 +24,158 @@ final losslessDownloaderProvider = Provider<LosslessDownloader>((ref) {
   return LosslessDownloader(files: ref.watch(losslessFileStoreProvider));
 });
 
-/// Runs the download started from the downloader screen and exposes its
-/// progress and result.
+/// Searches the online catalog; bootstrap overrides it with the real source.
+final downloadCatalogProvider = Provider<DownloadCatalog>((ref) {
+  throw UnimplementedError(
+    'downloadCatalogProvider must be overridden during bootstrap',
+  );
+});
+
+/// Finds synced lyrics before a download; bootstrap overrides it with LRCLIB.
+final downloadLyricsLookupProvider = Provider<DownloadLyricsLookup>((ref) {
+  throw UnimplementedError(
+    'downloadLyricsLookupProvider must be overridden during bootstrap',
+  );
+});
+
+/// Searches the catalog and runs track and album downloads from the downloader
+/// screen.
 @Riverpod(keepAlive: true)
 class DownloaderNotifier extends _$DownloaderNotifier {
+  var _searchGeneration = 0;
+
   @override
   DownloaderState build() => const DownloaderState();
 
-  /// Downloads the audio at [audioUrl], embeds [tags], the cover at
-  /// [coverUrl] and [lrcContent], and saves the FLAC in the platform's
-  /// default output folder.
-  Future<void> download({
-    required String audioUrl,
-    required String coverUrl,
-    required String lrcContent,
-    required Map<String, String> tags,
-  }) async {
-    if (state.downloading) return;
-    state = const DownloaderState(downloading: true);
-    final store = ref.read(losslessFileStoreProvider);
+  /// Searches the catalog for [query] and publishes the matches.
+  ///
+  /// An empty query clears the results. Responses from superseded searches are
+  /// dropped, so fast typing never shows an older result set.
+  Future<void> search(String query) async {
+    final trimmed = query.trim();
+    if (trimmed == state.query && state.search.isLoading) return;
+    final generation = ++_searchGeneration;
+    if (trimmed.isEmpty) {
+      state = state.copyWith(
+        query: '',
+        search: const AsyncData<DownloadSearchResults>(DownloadSearchResults()),
+      );
+      return;
+    }
+    state = state.copyWith(
+      query: trimmed,
+      search: const AsyncLoading<DownloadSearchResults>(),
+    );
+    final result = await ref.read(downloadCatalogProvider).search(trimmed);
+    if (generation != _searchGeneration) return;
+    state = state.copyWith(
+      search: result.fold(
+        onOk: AsyncData.new,
+        onErr: (failure) => AsyncError<DownloadSearchResults>(
+          failure,
+          failure.stackTrace ?? StackTrace.current,
+        ),
+      ),
+    );
+  }
+
+  /// Downloads [track] with its tags, cover and synced lyrics.
+  Future<void> downloadTrack(DownloadTrack track) {
+    return _downloadTracks([track]);
+  }
+
+  /// Downloads every track of [album] in order.
+  Future<void> downloadAlbum(DownloadAlbum album) {
+    return _downloadTracks(album.tracks);
+  }
+
+  Future<void> _downloadTracks(List<DownloadTrack> tracks) async {
+    if (state.downloading || tracks.isEmpty) return;
+    state = state.copyWith(
+      downloading: true,
+      received: 0,
+      total: 0,
+      batchCompleted: 0,
+      batchTotal: tracks.length,
+      currentTitle: tracks.first.title,
+      results: const <DownloadOutcome>[],
+    );
+
     final String directory;
     try {
-      directory = await store.defaultOutputDirectory();
+      directory = await ref
+          .read(losslessFileStoreProvider)
+          .defaultOutputDirectory();
     } on Exception catch (error) {
-      state = DownloaderState(
-        result: DownloadResult(
-          success: false,
-          errorMessage: 'Could not resolve the output folder: $error',
-          failureKind: DownloadFailureKind.fileSystem,
-        ),
+      Logger.warning('Could not resolve the output folder: $error');
+      state = state.copyWith(
+        downloading: false,
+        currentTitle: null,
+        results: [
+          DownloadOutcome(
+            title: tracks.length == 1 ? tracks.first.title : '',
+            result: DownloadResult(
+              success: false,
+              errorMessage: 'Could not resolve the output folder: $error',
+              failureKind: DownloadFailureKind.fileSystem,
+            ),
+          ),
+        ],
       );
       return;
     }
 
-    var lastReported = 0;
-    final result = await ref
-        .read(losslessDownloaderProvider)
-        .downloadAndTag(
-          audioUrl: audioUrl,
-          coverUrl: coverUrl,
-          lrcContent: lrcContent,
-          tags: tags,
-          outputDirectory: directory,
-          onProgress: (received, total) {
-            // One rebuild per percent keeps a long download from flooding the
-            // screen with frames.
-            final step = total > 0 ? total ~/ 100 : 1 << 16;
-            if (received < total && received - lastReported < step) return;
-            lastReported = received;
-            state = state.copyWith(received: received, total: total);
-          },
+    final downloader = ref.read(losslessDownloaderProvider);
+    final lyricsLookup = ref.read(downloadLyricsLookupProvider);
+    final outcomes = <DownloadOutcome>[];
+    for (var index = 0; index < tracks.length; index++) {
+      final track = tracks[index];
+      state = state.copyWith(currentTitle: track.title, received: 0, total: 0);
+      final lyrics = await _lyricsFor(lyricsLookup, track);
+      var lastReported = 0;
+      final result = await downloader.downloadAndTag(
+        audioUrl: track.audioUrl,
+        coverUrl: track.coverUrl ?? '',
+        lrcContent: lyrics,
+        tags: track.toTags(),
+        outputDirectory: directory,
+        onProgress: (received, total) {
+          // One rebuild per percent keeps a long download from flooding the
+          // screen with frames.
+          final step = total > 0 ? total ~/ 100 : 1 << 16;
+          if (received < total && received - lastReported < step) return;
+          lastReported = received;
+          state = state.copyWith(received: received, total: total);
+        },
+      );
+      outcomes.add(DownloadOutcome(title: track.title, result: result));
+      state = state.copyWith(batchCompleted: index + 1);
+    }
+    state = state.copyWith(
+      downloading: false,
+      currentTitle: null,
+      received: 0,
+      total: 0,
+      results: List.unmodifiable(outcomes),
+    );
+  }
+
+  Future<String> _lyricsFor(
+    DownloadLyricsLookup lookup,
+    DownloadTrack track,
+  ) async {
+    try {
+      final result = await lookup.syncedLyrics(track);
+      final failure = result.failureOrNull;
+      if (failure != null) {
+        Logger.warning(
+          'Could not fetch lyrics for "${track.title}": ${failure.message}',
         );
-    state = DownloaderState(result: result);
+      }
+      return result.valueOrNull ?? '';
+    } on Object catch (error) {
+      Logger.warning('Could not fetch lyrics for "${track.title}": $error');
+      return '';
+    }
   }
 }

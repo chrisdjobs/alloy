@@ -44,6 +44,9 @@ import 'package:alloy/core/platform/process_disk_space.dart';
 import 'package:alloy/core/platform/public_file_user_file_saver.dart';
 import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/core/platform/toast_presenter.dart';
+import 'package:alloy/features/downloader/data/internet_archive_catalog.dart';
+import 'package:alloy/features/downloader/data/itunes_catalog.dart';
+import 'package:alloy/features/downloader/data/lrclib_download_lyrics.dart';
 import 'package:alloy/features/downloader/presentation/downloader_notifier.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
@@ -397,6 +400,19 @@ Future<void> bootstrap() async {
         losslessFileStoreProvider.overrideWithValue(
           const DartIoLosslessFileStore(),
         ),
+        downloadCatalogProvider.overrideWith((ref) {
+          final client = http.Client();
+          ref.onDispose(client.close);
+          return InternetArchiveCatalog(
+            client: client,
+            suggestions: ItunesCatalog(client: client),
+          );
+        }),
+        downloadLyricsLookupProvider.overrideWith((ref) {
+          final client = http.Client();
+          ref.onDispose(client.close);
+          return LrclibDownloadLyrics(LrclibLyricsSource(client: client));
+        }),
         libraryRepositoryProvider.overrideWith((ref) {
           ref.onDispose(() {
             unawaited(libraryRepository.dispose());

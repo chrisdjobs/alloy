@@ -1,20 +1,23 @@
 import 'dart:async';
 
-import 'package:alloy/core/utils/byte_format.dart';
+import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/features/downloader/presentation/downloader_notifier.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_album_sheet.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_result_rows.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_status.dart';
 import 'package:alloy/l10n/app_localizations.dart';
-import 'package:alloy/models/download_result.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
+import 'package:alloy/shared/widgets/retry_message.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Lossless downloader: paste a resolved FLAC URL, its cover and its synced
-/// lyrics, and save the file with its tags embedded.
+/// Search-based lossless downloader: find a song or album and save it as FLAC
+/// with its tags, cover and synced lyrics.
 class DownloaderScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
   const new({super.key});
@@ -24,60 +27,77 @@ class DownloaderScreen extends ConsumerStatefulWidget {
 }
 
 class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
-  final _audioUrl = TextEditingController();
-  final _coverUrl = TextEditingController();
-  final _lyrics = TextEditingController();
-  final _title = TextEditingController();
-  final _artist = TextEditingController();
-  final _album = TextEditingController();
-  final _trackNumber = TextEditingController();
-  final _date = TextEditingController();
-  final _genre = TextEditingController();
+  static const _debounceDelay = Duration(milliseconds: 450);
+  final _query = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    // The notifier outlives the screen, so a rebuilt tab keeps the last query.
+    _query.text = ref.read(downloaderProvider).query;
+  }
 
   @override
   void dispose() {
-    for (final controller in [
-      _audioUrl,
-      _coverUrl,
-      _lyrics,
-      _title,
-      _artist,
-      _album,
-      _trackNumber,
-      _date,
-      _genre,
-    ]) {
-      controller.dispose();
-    }
+    _debounce?.cancel();
+    _query.dispose();
     super.dispose();
   }
 
-  void _start() {
-    final l10n = AppLocalizations.of(context);
-    final audioUrl = _audioUrl.text.trim();
-    if (audioUrl.isEmpty) {
-      unawaited(
-        AppToast.of(context, ref).show(l10n.downloaderAudioUrlRequired),
-      );
+  void _onQueryChanged(String value) {
+    setState(() {});
+    _debounce?.cancel();
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      unawaited(ref.read(downloaderProvider.notifier).search(''));
       return;
     }
-    final tags = <String, String>{
-      'TITLE': _title.text.trim(),
-      'ARTIST': _artist.text.trim(),
-      'ALBUM': _album.text.trim(),
-      'TRACKNUMBER': _trackNumber.text.trim(),
-      'DATE': _date.text.trim(),
-      'GENRE': _genre.text.trim(),
-    }..removeWhere((_, value) => value.isEmpty);
+    _debounce = Timer(_debounceDelay, () {
+      unawaited(ref.read(downloaderProvider.notifier).search(trimmed));
+    });
+  }
+
+  void _submit(String value) {
+    _debounce?.cancel();
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    unawaited(ref.read(downloaderProvider.notifier).search(trimmed));
+  }
+
+  void _clear() {
+    _debounce?.cancel();
+    _query.clear();
+    setState(() {});
+    unawaited(ref.read(downloaderProvider.notifier).search(''));
+  }
+
+  void _retry() {
     unawaited(
       ref
           .read(downloaderProvider.notifier)
-          .download(
-            audioUrl: audioUrl,
-            coverUrl: _coverUrl.text.trim(),
-            lrcContent: _lyrics.text,
-            tags: tags,
-          ),
+          .search(ref.read(downloaderProvider).query),
+    );
+  }
+
+  void _downloadTrack(DownloadTrack track) {
+    unawaited(ref.read(downloaderProvider.notifier).downloadTrack(track));
+  }
+
+  void _downloadAlbum(DownloadAlbum album) {
+    unawaited(ref.read(downloaderProvider.notifier).downloadAlbum(album));
+  }
+
+  void _openAlbum(DownloadAlbum album, {required bool enabled}) {
+    unawaited(
+      showDownloaderAlbumSheet(
+        context,
+        album: album,
+        enabled: enabled,
+        onDownloadTrack: _downloadTrack,
+        onDownloadAlbum: _downloadAlbum,
+      ),
     );
   }
 
@@ -85,328 +105,172 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(downloaderProvider);
-    final locale = Localizations.localeOf(context).toLanguageTag();
 
-    ref.listen(downloaderProvider.select((value) => value.result), (
+    ref.listen(downloaderProvider.select((value) => value.results), (
       previous,
       next,
     ) {
-      if (next == null || identical(previous, next)) return;
-      final toast = AppToast.of(context, ref);
+      if (next.isEmpty || identical(previous, next)) return;
+      final allSucceeded = next.every((outcome) => outcome.result.success);
       unawaited(
-        toast.show(
-          next.success ? l10n.downloaderSuccess : l10n.downloaderFailed,
-        ),
+        AppToast.of(
+          context,
+          ref,
+        ).show(allSucceeded ? l10n.downloaderSuccess : l10n.downloaderFailed),
       );
     });
 
     return SafeArea(
       bottom: false,
       child: Column(
-        children: [
-          AlloyPageHeader(title: l10n.downloaderTitle),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.page,
-                  ),
-                  child: Text(
-                    l10n.downloaderIntro,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                _SectionTitle(l10n.downloaderSourceSection),
-                _FormField(
-                  controller: _audioUrl,
-                  label: l10n.downloaderAudioUrl,
-                  hint: l10n.downloaderAudioUrlHint,
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                ),
-                _FormField(
-                  controller: _coverUrl,
-                  label: l10n.downloaderCoverUrl,
-                  hint: l10n.downloaderCoverUrlHint,
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                ),
-                _FormField(
-                  controller: _lyrics,
-                  label: l10n.downloaderLyrics,
-                  hint: l10n.downloaderLyricsHint,
-                  minLines: 4,
-                  maxLines: 8,
-                  keyboardType: TextInputType.multiline,
-                  autocorrect: false,
-                ),
-                _SectionTitle(l10n.downloaderTagsSection),
-                _FormField(controller: _title, label: l10n.downloaderTagTitle),
-                _FormField(
-                  controller: _artist,
-                  label: l10n.downloaderTagArtist,
-                ),
-                _FormField(controller: _album, label: l10n.downloaderTagAlbum),
-                _FormField(
-                  controller: _trackNumber,
-                  label: l10n.downloaderTagTrackNumber,
-                  keyboardType: TextInputType.number,
-                ),
-                _FormField(
-                  controller: _date,
-                  label: l10n.downloaderTagDate,
-                  keyboardType: TextInputType.datetime,
-                ),
-                _FormField(controller: _genre, label: l10n.downloaderTagGenre),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    AppSpacing.lg,
-                    AppSpacing.page,
-                    0,
-                  ),
-                  child: FilledButton.icon(
-                    onPressed: state.downloading ? null : _start,
-                    icon: Icon(context.icons.downloader),
-                    label: Text(l10n.downloaderAction),
-                  ),
-                ),
-                if (state.downloading) _Progress(state: state, locale: locale),
-                if (state.result case final result?)
-                  _ResultCard(result: result),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Section heading inside the form.
-class _SectionTitle extends StatelessWidget {
-  const new(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        AppSpacing.lg,
-        AppSpacing.page,
-        AppSpacing.sm,
-      ),
-      child: Text(title, style: AppTextStyles.title),
-    );
-  }
-}
-
-/// Labelled text field of the form.
-class _FormField extends StatelessWidget {
-  const new({
-    required this.controller,
-    required this.label,
-    this.hint,
-    this.minLines = 1,
-    this.maxLines = 1,
-    this.keyboardType,
-    this.autocorrect = true,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final String? hint;
-  final int minLines;
-  final int maxLines;
-  final TextInputType? keyboardType;
-  final bool autocorrect;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        0,
-        AppSpacing.page,
-        AppSpacing.md,
-      ),
-      child: TextField(
-        controller: controller,
-        minLines: minLines,
-        maxLines: maxLines,
-        keyboardType: keyboardType,
-        autocorrect: autocorrect,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          isDense: true,
-          border: const OutlineInputBorder(borderRadius: AppRadii.card),
-        ),
-      ),
-    );
-  }
-}
-
-/// Download progress bar and the bytes received so far.
-class _Progress extends StatelessWidget {
-  const new({required this.state, required this.locale});
-
-  final DownloaderState state;
-  final String locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final total = state.total > 0
-        ? formatBytes(state.total, locale: locale)
-        : '—';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        AppSpacing.lg,
-        AppSpacing.page,
-        0,
-      ),
-      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LinearProgressIndicator(
-            value: state.total > 0 ? state.received / state.total : null,
-            borderRadius: AppRadii.pill,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.downloaderProgress(
-              formatBytes(state.received, locale: locale),
-              total,
+          AlloyPageHeader(title: l10n.downloaderTitle),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            child: TextField(
+              controller: _query,
+              textInputAction: TextInputAction.search,
+              onChanged: _onQueryChanged,
+              onSubmitted: _submit,
+              style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: AppColors.surface,
+                hintText: l10n.downloaderSearchHint,
+                hintStyle: AppTextStyles.body.copyWith(
+                  color: AppColors.textMuted,
+                ),
+                prefixIcon: Icon(
+                  context.icons.search,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
+                suffixIcon: _query.text.trim().isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: _clear,
+                        tooltip: l10n.close,
+                        icon: Icon(
+                          context.icons.close,
+                          color: AppColors.textSecondary,
+                          size: 20,
+                        ),
+                      ),
+                border: const OutlineInputBorder(
+                  borderRadius: AppRadii.card,
+                  borderSide: BorderSide(color: AppColors.outline),
+                ),
+                enabledBorder: const OutlineInputBorder(
+                  borderRadius: AppRadii.card,
+                  borderSide: BorderSide(color: AppColors.outline),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: AppRadii.card,
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
             ),
-            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Expanded(child: _body(context, state)),
         ],
       ),
     );
   }
-}
 
-/// Outcome of the last download: saved path, warnings or the failure reason.
-class _ResultCard extends StatelessWidget {
-  const new({required this.result});
-
-  final DownloadResult result;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _body(BuildContext context, DownloaderState state) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final success = result.success;
-    final color = success ? AppColors.accent : AppColors.error;
-    final path = result.filePath;
-    final size = result.fileSizeBytes;
+    final enabled = !state.downloading;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        AppSpacing.lg,
-        AppSpacing.page,
-        0,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: AppRadii.card,
-          border: Border.all(color: AppColors.outline),
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      children: [
+        if (state.downloading) DownloaderProgressPanel(state: state),
+        if (!state.downloading && state.results.isNotEmpty)
+          DownloaderResultCard(outcomes: state.results),
+        ...state.search.when<List<Widget>>(
+          loading: () => const [
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.xl),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ],
+          error: (_, _) => [
+            RetryMessage(
+              message: l10n.downloaderSearchFailed,
+              actionLabel: l10n.retry,
+              onAction: _retry,
+            ),
+          ],
+          data: (results) => _results(context, state, results, enabled),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+      ],
+    );
+  }
+
+  List<Widget> _results(
+    BuildContext context,
+    DownloaderState state,
+    DownloadSearchResults results,
+    bool enabled,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    if (state.query.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.page,
+            vertical: AppSpacing.sm,
+          ),
+          child: Text(
+            l10n.downloaderIntro,
+            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+      ];
+    }
+    if (results.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    success ? context.icons.check : context.icons.error,
-                    color: color,
-                    size: 20,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      success ? l10n.downloaderSuccess : l10n.downloaderFailed,
-                      style: AppTextStyles.trackTitle.copyWith(color: color),
-                    ),
-                  ),
-                ],
+              Icon(context.icons.search, size: 32, color: AppColors.textMuted),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.downloaderNoResults,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.title.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
-              if (!success) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  _failureText(l10n, result.failureKind),
-                  style: AppTextStyles.body,
-                ),
-                if (result.errorMessage case final message?) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    message,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ],
-              if (path != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                SelectableText(
-                  l10n.downloaderSavedTo(path),
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-              if (size != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.downloaderFileSize(formatBytes(size, locale: locale)),
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-              for (final warning in result.warnings) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  _warningText(l10n, warning),
-                  style: AppTextStyles.body.copyWith(color: AppColors.accent),
-                ),
-              ],
             ],
           ),
         ),
-      ),
-    );
+      ];
+    }
+    return [
+      if (results.albums.isNotEmpty) ...[
+        DownloaderSectionTitle(title: l10n.downloaderAlbumsSection),
+        for (final album in results.albums)
+          DownloaderAlbumRow(
+            album: album,
+            onTap: () => _openAlbum(album, enabled: enabled),
+          ),
+      ],
+      if (results.tracks.isNotEmpty) ...[
+        DownloaderSectionTitle(title: l10n.downloaderTracksSection),
+        for (final track in results.tracks)
+          DownloaderTrackRow(
+            track: track,
+            enabled: enabled,
+            onDownload: () => _downloadTrack(track),
+          ),
+      ],
+    ];
   }
-}
-
-String _failureText(AppLocalizations l10n, DownloadFailureKind? kind) {
-  return switch (kind) {
-    DownloadFailureKind.network => l10n.downloaderErrorNetwork,
-    DownloadFailureKind.notFlac => l10n.downloaderErrorNotFlac,
-    DownloadFailureKind.fileSystem => l10n.downloaderErrorFileSystem,
-    DownloadFailureKind.invalidInput => l10n.downloaderErrorInvalidInput,
-    DownloadFailureKind.unknown || null => l10n.downloaderErrorUnknown,
-  };
-}
-
-String _warningText(AppLocalizations l10n, DownloadWarning warning) {
-  return switch (warning) {
-    DownloadWarning.coverSkipped => l10n.downloaderWarningCover,
-    DownloadWarning.lyricsSkipped => l10n.downloaderWarningLyrics,
-    DownloadWarning.metadataFailed => l10n.downloaderWarningMetadata,
-  };
 }
