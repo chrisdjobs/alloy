@@ -144,6 +144,7 @@ final class ShareServiceImpl implements ShareService {
             height: height,
             duration: config.length,
             audioBytes: audio?.bytes,
+            audioFormat: audio?.format,
           );
           return Ok(
             ShareArtifacts(

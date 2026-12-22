@@ -32,6 +32,9 @@ class MainActivity : AudioServiceActivity() {
     /** Deletion waiting for the user's answer to the system prompt. */
     private var pendingDelete: PendingDelete? = null
 
+    /** Session encoding the share card into an MP4, when one is running. */
+    private var shareVideoEncoder: ShareVideoEncoder? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MEDIA_STORE_CHANNEL)
@@ -263,6 +266,87 @@ class MainActivity : AudioServiceActivity() {
                                 }
                             }.start()
                         }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VIDEO_ENCODER_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "start" -> {
+                        val path = call.argument<String>("path")
+                        val width = call.argument<Int>("width") ?: 0
+                        val height = call.argument<Int>("height") ?: 0
+                        val fps = call.argument<Int>("fps") ?: 0
+                        val videoBitrate = call.argument<Int>("videoBitrate") ?: 0
+                        val audioBitrate = call.argument<Int>("audioBitrate") ?: 0
+                        val sampleRate = call.argument<Int>("sampleRate") ?: 0
+                        val audioChannels = call.argument<Int>("audioChannels") ?: 0
+                        val pcm = call.argument<ByteArray>("pcm")
+                        if (path == null || pcm == null) {
+                            result.error("invalid", "Missing video encoder arguments", null)
+                        } else {
+                            shareVideoEncoder?.cancel()
+                            val encoder = ShareVideoEncoder(
+                                width = width,
+                                height = height,
+                                fps = fps,
+                                videoBitrate = videoBitrate,
+                                audioBitrate = audioBitrate,
+                                sampleRate = sampleRate,
+                                audioChannels = audioChannels,
+                                pcm = pcm,
+                                outputPath = path,
+                            )
+                            shareVideoEncoder = encoder
+                            encoder.start { error ->
+                                if (error == null) {
+                                    result.success(null)
+                                } else {
+                                    shareVideoEncoder = null
+                                    result.error("video_encoder", error.message, null)
+                                }
+                            }
+                        }
+                    }
+                    "appendFrame" -> {
+                        val encoder = shareVideoEncoder
+                        val rgba = call.argument<ByteArray>("rgba")
+                        val repeatCount = call.argument<Int>("repeatCount") ?: 1
+                        if (encoder == null || rgba == null) {
+                            result.error("invalid", "No active video encoder", null)
+                        } else {
+                            // The session queues the frame on its worker; the
+                            // platform thread never waits on a codec buffer.
+                            encoder.appendFrame(rgba, repeatCount) { error ->
+                                if (error == null) {
+                                    result.success(null)
+                                } else {
+                                    shareVideoEncoder = null
+                                    result.error("video_encoder", error.message, null)
+                                }
+                            }
+                        }
+                    }
+                    "finish" -> {
+                        val encoder = shareVideoEncoder
+                        if (encoder == null) {
+                            result.error("invalid", "No active video encoder", null)
+                        } else {
+                            encoder.finish { error ->
+                                shareVideoEncoder = null
+                                if (error == null) {
+                                    result.success(null)
+                                } else {
+                                    result.error("video_encoder", error.message, null)
+                                }
+                            }
+                        }
+                    }
+                    "cancel" -> {
+                        shareVideoEncoder?.cancel()
+                        shareVideoEncoder = null
+                        result.success(null)
                     }
                     else -> result.notImplemented()
                 }
@@ -779,6 +863,7 @@ class MainActivity : AudioServiceActivity() {
         const val AUDIO_ROUTE_CHANNEL = "com.dynamjobs.alloy/audio_route"
         const val UPDATER_CHANNEL = "com.dynamjobs.alloy/updater"
         const val WAVEFORM_CHANNEL = "com.dynamjobs.alloy/waveform"
+        const val VIDEO_ENCODER_CHANNEL = "com.dynamjobs.alloy/video_encoder"
 
         /** Channel answers of the ringtone request. */
         const val RINGTONE_APPLIED = "applied"

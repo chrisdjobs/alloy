@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:alloy/features/share/domain/share_audio_format.dart';
 import 'package:alloy/features/share/domain/share_video_renderer.dart';
 
 /// [ShareVideoRenderer] for platforms without a video encoder.
@@ -20,6 +21,7 @@ final class UnavailableShareVideoRenderer implements ShareVideoRenderer {
     required int height,
     required Duration duration,
     Uint8List? audioBytes,
+    ShareAudioFormat? audioFormat,
   }) async {
     throw UnsupportedError('Video encoding is not available on this platform');
   }

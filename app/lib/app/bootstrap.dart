@@ -36,6 +36,7 @@ import 'package:alloy/core/platform/media_store_file_deleter.dart';
 import 'package:alloy/core/platform/method_channel_disk_space.dart';
 import 'package:alloy/core/platform/method_channel_ringtone_setter.dart';
 import 'package:alloy/core/platform/native_audio_channel.dart';
+import 'package:alloy/core/platform/native_video_encoder.dart';
 import 'package:alloy/core/platform/notification_permission.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
 import 'package:alloy/core/platform/permission_handler_notification_permission.dart';
@@ -191,6 +192,11 @@ Future<void> bootstrap() async {
       : platform.isLinux
       ? const FfmpegCliNativeAudioChannel()
       : const UnsupportedNativeAudioChannel();
+  // Android encodes the share video with MediaCodec on its own worker thread;
+  // the other platforms keep the card and the audio apart.
+  final nativeVideoEncoder = platform.isAndroid
+      ? const MethodChannelNativeVideoEncoder()
+      : const UnsupportedNativeVideoEncoder();
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
@@ -376,6 +382,7 @@ Future<void> bootstrap() async {
                 ? AndroidShareVideoRenderer(
                     tempFiles: const DartIoTempFileWriter(),
                     decoder: nativeAudioChannel,
+                    encoder: nativeVideoEncoder,
                   )
                 : const UnavailableShareVideoRenderer(),
             artwork: artworkRepository,
