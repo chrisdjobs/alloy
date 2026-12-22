@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.6.2 - 2026-12-22
 
 - Fixed sharing a card getting stuck on "Preparing…" on Android: the video
   encoder now converts frames and drains the codecs on a worker thread instead
@@ -17,6 +17,8 @@ file.
 - Settings is now grouped into three sections — Preferences (appearance,
   language, audio), Library and data (music and storage, profile backup) and
   App (updates, privacy, about) — instead of one flat list.
+- New installs default the active tab pill, accent source and Home glow to the
+  playing track's cover color; existing settings are kept.
 - General appearance now shows a hint when the accent source is Cover color:
   the theme follows the playing track's cover and the app repaints when the
   song changes.

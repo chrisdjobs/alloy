@@ -181,6 +181,8 @@ characters. Update this table whenever a feature is added or changed.
   bar, the destination the app opens on (and, for Library, the section it
   shows) and the colors of the active tab pill (app icon, accent or the
   playing track's cover color). Onboarding offers the same accent sources.
+  New installs default the accent source, active tab pill and Home glow to the
+  playing track's cover color; existing settings are kept.
   Home is wired too: the header glow follows either the app icon or the
   playing track's cover, and the sections it shows (quick access, mixes,
   recently played, most played, activity, statistics) are switched on or off
