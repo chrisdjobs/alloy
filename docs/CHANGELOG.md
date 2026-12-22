@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.6.0 - 2026-12-21
 
 - Fixed Alloy closing right after pressing play on Android 11 and older: the
   playback notification asked the system for a compact button past the end of
