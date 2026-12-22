@@ -2377,70 +2377,6 @@
       }
     }
   },
-  "downloaderSourceSection": "Audio and cover",
-  "@downloaderSourceSection": {
-    "description": "Section title for the audio and cover URLs"
-  },
-  "downloaderAudioUrl": "FLAC audio URL",
-  "@downloaderAudioUrl": {
-    "description": "Label of the FLAC audio URL field"
-  },
-  "downloaderAudioUrlHint": "https://…/track.flac",
-  "@downloaderAudioUrlHint": {
-    "description": "Hint of the FLAC audio URL field"
-  },
-  "downloaderCoverUrl": "Cover URL (optional)",
-  "@downloaderCoverUrl": {
-    "description": "Label of the cover image URL field"
-  },
-  "downloaderCoverUrlHint": "https://…/cover.jpg",
-  "@downloaderCoverUrlHint": {
-    "description": "Hint of the cover image URL field"
-  },
-  "downloaderLyrics": "Synced lyrics (LRC)",
-  "@downloaderLyrics": {
-    "description": "Label of the LRC lyrics field"
-  },
-  "downloaderLyricsHint": "[00:12.34] First line",
-  "@downloaderLyricsHint": {
-    "description": "Hint of the LRC lyrics field"
-  },
-  "downloaderTagsSection": "Tags",
-  "@downloaderTagsSection": {
-    "description": "Section title for the metadata tags"
-  },
-  "downloaderTagTitle": "Title",
-  "@downloaderTagTitle": {
-    "description": "Label of the TITLE tag field"
-  },
-  "downloaderTagArtist": "Artist",
-  "@downloaderTagArtist": {
-    "description": "Label of the ARTIST tag field"
-  },
-  "downloaderTagAlbum": "Album",
-  "@downloaderTagAlbum": {
-    "description": "Label of the ALBUM tag field"
-  },
-  "downloaderTagTrackNumber": "Track number",
-  "@downloaderTagTrackNumber": {
-    "description": "Label of the TRACKNUMBER tag field"
-  },
-  "downloaderTagDate": "Date",
-  "@downloaderTagDate": {
-    "description": "Label of the DATE tag field"
-  },
-  "downloaderTagGenre": "Genre",
-  "@downloaderTagGenre": {
-    "description": "Label of the GENRE tag field"
-  },
-  "downloaderAction": "Download FLAC",
-  "@downloaderAction": {
-    "description": "Button that starts the download"
-  },
-  "downloaderAudioUrlRequired": "Enter the FLAC audio URL first",
-  "@downloaderAudioUrlRequired": {
-    "description": "Toast shown when the audio URL is empty"
-  },
   "downloaderSuccess": "Download complete",
   "@downloaderSuccess": {
     "description": "Toast shown when the FLAC was saved"
@@ -2503,7 +2439,7 @@
   "@downloaderErrorFileSystem": {
     "description": "Failure message for a file system error"
   },
-  "downloaderErrorInvalidInput": "Check the audio URL.",
+  "downloaderErrorInvalidInput": "The track has no valid audio URL.",
   "@downloaderErrorInvalidInput": {
     "description": "Failure message for an invalid input"
   },

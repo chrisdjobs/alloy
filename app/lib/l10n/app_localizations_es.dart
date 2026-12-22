@@ -1871,55 +1871,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get downloaderSourceSection => 'Audio y carátula';
-
-  @override
-  String get downloaderAudioUrl => 'URL del audio FLAC';
-
-  @override
-  String get downloaderAudioUrlHint => 'https://…/track.flac';
-
-  @override
-  String get downloaderCoverUrl => 'URL de la carátula (opcional)';
-
-  @override
-  String get downloaderCoverUrlHint => 'https://…/cover.jpg';
-
-  @override
-  String get downloaderLyrics => 'Letra sincronizada (LRC)';
-
-  @override
-  String get downloaderLyricsHint => '[00:12.34] Primera línea';
-
-  @override
-  String get downloaderTagsSection => 'Etiquetas';
-
-  @override
-  String get downloaderTagTitle => 'Título';
-
-  @override
-  String get downloaderTagArtist => 'Artista';
-
-  @override
-  String get downloaderTagAlbum => 'Álbum';
-
-  @override
-  String get downloaderTagTrackNumber => 'Número de pista';
-
-  @override
-  String get downloaderTagDate => 'Fecha';
-
-  @override
-  String get downloaderTagGenre => 'Género';
-
-  @override
-  String get downloaderAction => 'Descargar FLAC';
-
-  @override
-  String get downloaderAudioUrlRequired =>
-      'Introduce primero la URL del audio FLAC';
-
-  @override
   String get downloaderSuccess => 'Descarga completada';
 
   @override
@@ -1963,7 +1914,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get downloaderErrorFileSystem => 'No se pudo guardar el archivo.';
 
   @override
-  String get downloaderErrorInvalidInput => 'Revisa la URL del audio.';
+  String get downloaderErrorInvalidInput =>
+      'La pista no tiene una URL de audio válida.';
 
   @override
   String get downloaderErrorUnknown => 'Algo salió mal.';

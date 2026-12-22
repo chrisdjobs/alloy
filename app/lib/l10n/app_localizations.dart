@@ -3123,102 +3123,6 @@ abstract class AppLocalizations {
   /// **'{success} of {total} downloaded'**
   String downloaderBatchResult(int success, int total);
 
-  /// Section title for the audio and cover URLs
-  ///
-  /// In en, this message translates to:
-  /// **'Audio and cover'**
-  String get downloaderSourceSection;
-
-  /// Label of the FLAC audio URL field
-  ///
-  /// In en, this message translates to:
-  /// **'FLAC audio URL'**
-  String get downloaderAudioUrl;
-
-  /// Hint of the FLAC audio URL field
-  ///
-  /// In en, this message translates to:
-  /// **'https://…/track.flac'**
-  String get downloaderAudioUrlHint;
-
-  /// Label of the cover image URL field
-  ///
-  /// In en, this message translates to:
-  /// **'Cover URL (optional)'**
-  String get downloaderCoverUrl;
-
-  /// Hint of the cover image URL field
-  ///
-  /// In en, this message translates to:
-  /// **'https://…/cover.jpg'**
-  String get downloaderCoverUrlHint;
-
-  /// Label of the LRC lyrics field
-  ///
-  /// In en, this message translates to:
-  /// **'Synced lyrics (LRC)'**
-  String get downloaderLyrics;
-
-  /// Hint of the LRC lyrics field
-  ///
-  /// In en, this message translates to:
-  /// **'[00:12.34] First line'**
-  String get downloaderLyricsHint;
-
-  /// Section title for the metadata tags
-  ///
-  /// In en, this message translates to:
-  /// **'Tags'**
-  String get downloaderTagsSection;
-
-  /// Label of the TITLE tag field
-  ///
-  /// In en, this message translates to:
-  /// **'Title'**
-  String get downloaderTagTitle;
-
-  /// Label of the ARTIST tag field
-  ///
-  /// In en, this message translates to:
-  /// **'Artist'**
-  String get downloaderTagArtist;
-
-  /// Label of the ALBUM tag field
-  ///
-  /// In en, this message translates to:
-  /// **'Album'**
-  String get downloaderTagAlbum;
-
-  /// Label of the TRACKNUMBER tag field
-  ///
-  /// In en, this message translates to:
-  /// **'Track number'**
-  String get downloaderTagTrackNumber;
-
-  /// Label of the DATE tag field
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get downloaderTagDate;
-
-  /// Label of the GENRE tag field
-  ///
-  /// In en, this message translates to:
-  /// **'Genre'**
-  String get downloaderTagGenre;
-
-  /// Button that starts the download
-  ///
-  /// In en, this message translates to:
-  /// **'Download FLAC'**
-  String get downloaderAction;
-
-  /// Toast shown when the audio URL is empty
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the FLAC audio URL first'**
-  String get downloaderAudioUrlRequired;
-
   /// Toast shown when the FLAC was saved
   ///
   /// In en, this message translates to:
@@ -3288,7 +3192,7 @@ abstract class AppLocalizations {
   /// Failure message for an invalid input
   ///
   /// In en, this message translates to:
-  /// **'Check the audio URL.'**
+  /// **'The track has no valid audio URL.'**
   String get downloaderErrorInvalidInput;
 
   /// Failure message for an unknown error
