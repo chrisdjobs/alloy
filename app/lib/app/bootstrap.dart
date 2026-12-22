@@ -635,6 +635,53 @@ _savedQueue(PlaybackRepository sessions, TrackLookup library) async {
   );
 }
 
+/// Cover accent of the playing track as a plain ARGB value, or null while
+/// there is no cover visual yet.
+///
+/// Exposes only the [int] so Riverpod compares by value and a new artwork
+/// visual with the same accent does not notify. The accent comes from the
+/// artwork meta, identical for both sizes, so the small variant suffices.
+final _coverAccentArgbProvider = Provider<int?>((ref) {
+  final artworkRef = ref.watch(
+    playerProvider.select((state) => state.value?.track?.artworkRef),
+  );
+  if (artworkRef == null) return null;
+  return ref
+      .watch(
+        artworkVisualProvider((
+          artworkRef: artworkRef,
+          size: ArtworkSize.small,
+        )),
+      )
+      .value
+      ?.accentColorArgb;
+});
+
+/// Accent applied to the app theme, resolved as ARGB.
+///
+/// Watches the cover accent only when the listener picked the cover source, so
+/// track changes never rebuild the root with any other source. Exposing the
+/// resolved [int] skips rebuilds when the resolved color did not change (for
+/// example a missing cover falling back to the current preset accent).
+final _themeAccentArgbProvider = Provider<int>((ref) {
+  final (source, accentArgb) = ref.watch(
+    settingsProvider.select(
+      (settings) => (settings.accentSource, settings.accentArgb),
+    ),
+  );
+  final preset = ref.watch(activeGradientPresetProvider);
+  final coverAccent = source == AccentSource.cover
+      ? ref.watch(_coverAccentArgbProvider)
+      : null;
+  return resolveAccentArgb(
+    source: source,
+    presetAccent: preset.accent.toARGB32(),
+    defaultAccent: AppColors.accent.toARGB32(),
+    accentArgb: accentArgb,
+    coverAccent: coverAccent,
+  );
+});
+
 /// Root widget: theme, router and localization configuration.
 class AlloyApp extends ConsumerWidget {
   /// Creates the root widget.
@@ -654,17 +701,7 @@ class AlloyApp extends ConsumerWidget {
       ..watch(homeWidgetBridgeSyncProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final localeCode = settings.localeCode;
-    // The theme keeps the preset accent: the live cover color lives in the
-    // pill, home glow and player surfaces, so a track change never rebuilds
-    // the whole tree from the root.
-    final accent = Color(
-      resolveAccentArgb(
-        source: settings.accentSource,
-        presetAccent: preset.accent.toARGB32(),
-        defaultAccent: AppColors.accent.toARGB32(),
-        accentArgb: settings.accentArgb,
-      ),
-    );
+    final accent = Color(ref.watch(_themeAccentArgbProvider));
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
