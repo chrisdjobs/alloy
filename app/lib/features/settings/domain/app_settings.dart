@@ -161,7 +161,7 @@ abstract class AppSettings with _$AppSettings {
     int? accentArgb,
 
     /// Source of the accent color; the sources exclude each other.
-    @Default(AccentSource.icon) AccentSource accentSource,
+    @Default(AccentSource.cover) AccentSource accentSource,
 
     /// Launcher icon preset id; unknown ids fall back to the build default.
     @Default('default') String appIconId,
@@ -173,7 +173,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(false) bool searchInBarEnabled,
 
     /// Colors of the active tab pill in the bottom bar.
-    @Default(AppTabPillStyle.iconColors) AppTabPillStyle activeTabPillStyle,
+    @Default(AppTabPillStyle.cover) AppTabPillStyle activeTabPillStyle,
 
     /// Visual order of the bottom bar.
     @Default([
@@ -245,7 +245,7 @@ abstract class AppSettings with _$AppSettings {
 
     /// Whether the Home header glow follows the playing track's cover instead
     /// of the active app icon preset.
-    @Default(false) bool homeGradientFromCover,
+    @Default(true) bool homeGradientFromCover,
 
     /// Shape of the Android home-screen widget.
     @Default(WidgetShape.square) WidgetShape widgetShape,
