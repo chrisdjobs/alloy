@@ -654,29 +654,15 @@ class AlloyApp extends ConsumerWidget {
       ..watch(homeWidgetBridgeSyncProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final localeCode = settings.localeCode;
-    // The cover accent follows the playing track, so the theme is rebuilt when
-    // the track or its artwork resolves.
-    final track = ref.watch(
-      playerProvider.select((state) => state.value?.track),
-    );
-    final artworkRef = track?.artworkRef;
-    final coverVisual = artworkRef == null
-        ? null
-        : ref
-              .watch(
-                artworkVisualProvider((
-                  artworkRef: artworkRef,
-                  size: ArtworkSize.large,
-                )),
-              )
-              .value;
+    // The theme keeps the preset accent: the live cover color lives in the
+    // pill, home glow and player surfaces, so a track change never rebuilds
+    // the whole tree from the root.
     final accent = Color(
       resolveAccentArgb(
         source: settings.accentSource,
         presetAccent: preset.accent.toARGB32(),
         defaultAccent: AppColors.accent.toARGB32(),
         accentArgb: settings.accentArgb,
-        coverAccent: coverVisual?.accentColorArgb,
       ),
     );
 
