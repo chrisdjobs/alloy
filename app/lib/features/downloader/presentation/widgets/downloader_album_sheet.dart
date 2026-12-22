@@ -7,6 +7,9 @@ import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Share of the screen height the album sheet may cover.
+const double _sheetHeightFactor = 0.85;
+
 /// Shows the track list of [album] with per-track and whole-album downloads.
 Future<void> showDownloaderAlbumSheet(
   BuildContext context, {
@@ -22,11 +25,16 @@ Future<void> showDownloaderAlbumSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
     ),
-    builder: (context) => DownloaderAlbumSheet(
-      album: album,
-      enabled: enabled,
-      onDownloadTrack: onDownloadTrack,
-      onDownloadAlbum: onDownloadAlbum,
+    builder: (context) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * _sheetHeightFactor,
+      ),
+      child: DownloaderAlbumSheet(
+        album: album,
+        enabled: enabled,
+        onDownloadTrack: onDownloadTrack,
+        onDownloadAlbum: onDownloadAlbum,
+      ),
     ),
   );
 }
