@@ -2,6 +2,7 @@ import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/platform/user_file_saver.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/share/domain/share_artifacts.dart';
+import 'package:alloy/features/share/domain/share_audio_format.dart';
 import 'package:alloy/features/share/domain/share_file_saver.dart';
 
 /// [ShareFileSaver] that hands the exported files to a [UserFileSaver].
@@ -37,7 +38,9 @@ final class LocalShareFileSaver implements ShareFileSaver {
           ? await saver.save(
               name: artifacts.audioName!,
               bytes: artifacts.audioBytes!,
-              mimeType: 'audio/mpeg',
+              mimeType:
+                  artifacts.audioFormat?.mimeType ??
+                  ShareAudioFormat.mp3.mimeType,
             )
           : null;
       return Ok(ShareSavedFiles(image: image, audio: audio));

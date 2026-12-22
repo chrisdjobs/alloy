@@ -18,9 +18,9 @@ abstract interface class ShareService {
 
   /// Whether [track] can provide an audio segment to share.
   ///
-  /// False for tracks without a local MP3 or a known duration, so the screen
-  /// can disable the audio switch instead of promising an attachment that
-  /// `prepare` will drop.
+  /// False for tracks without a local audio file or a known duration, so the
+  /// screen can disable the audio switch instead of promising an attachment
+  /// that `prepare` will drop.
   Future<bool> canExtractAudio(Track track);
 
   /// Draws the frame of the on-screen preview at [width].

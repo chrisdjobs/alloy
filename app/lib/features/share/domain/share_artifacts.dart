@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:alloy/features/share/domain/share_audio_format.dart';
+
 /// Files built for one share action.
 ///
 /// Android encodes the card and its audio into one MP4 ([videoBytes]); the
@@ -15,6 +17,7 @@ final class ShareArtifacts {
     this.imageName,
     this.audioBytes,
     this.audioName,
+    this.audioFormat,
   });
 
   /// Encoded MP4 of the static card, when the platform encodes video.
@@ -37,6 +40,9 @@ final class ShareArtifacts {
 
   /// File name of [audioBytes].
   final String? audioName;
+
+  /// Container and MIME type of [audioBytes], when the share carries one.
+  final ShareAudioFormat? audioFormat;
 
   /// Whether the share travels as one video.
   bool get hasVideo => videoBytes != null && videoName != null;

@@ -381,6 +381,7 @@ Future<void> bootstrap() async {
             artwork: artworkRepository,
             resolveUri: source.resolveUri,
             files: const DartIoLocalFileReader(),
+            audioChannel: nativeAudioChannel,
             // Linux cannot share files; the screen keeps only save there.
             gateway: platform.isLinux
                 ? const UnavailableShareGateway()

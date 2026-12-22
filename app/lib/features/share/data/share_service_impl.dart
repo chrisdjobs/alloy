@@ -4,11 +4,13 @@ import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/local_file_reader.dart';
+import 'package:alloy/core/platform/native_audio_channel.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
-import 'package:alloy/features/share/data/mp3_segment_cutter.dart';
+import 'package:alloy/features/share/data/audio_segment_cutter.dart';
+import 'package:alloy/features/share/domain/share_audio_format.dart';
 import 'package:alloy/features/share/domain/share_card.dart';
 import 'package:alloy/features/share/domain/share_card_data.dart';
 import 'package:alloy/features/share/domain/share_card_labels.dart';
@@ -29,6 +31,7 @@ final class ShareServiceImpl implements ShareService {
     required this.artwork,
     required this.resolveUri,
     required this.files,
+    required this.audioChannel,
     required this.gateway,
     required this.saver,
   });
@@ -48,6 +51,9 @@ final class ShareServiceImpl implements ShareService {
   /// Reads the bytes of the local audio file.
   final LocalFileReader files;
 
+  /// Decodes tracks that need re-encoding and encodes their M4A segment.
+  final NativeAudioChannel audioChannel;
+
   /// Opens the platform share sheet.
   final ShareGateway gateway;
 
@@ -63,7 +69,7 @@ final class ShareServiceImpl implements ShareService {
       return false;
     }
     final uri = resolveUri(track);
-    return uri.isScheme('file') && _isMp3(track, uri.toFilePath());
+    return uri.isScheme('file') && _sourceHint(track, uri.toFilePath()) != null;
   }
 
   @override
@@ -137,7 +143,7 @@ final class ShareServiceImpl implements ShareService {
             width: width,
             height: height,
             duration: config.length,
-            audioBytes: audio,
+            audioBytes: audio?.bytes,
           );
           return Ok(
             ShareArtifacts(
@@ -165,8 +171,9 @@ final class ShareServiceImpl implements ShareService {
         ShareArtifacts(
           imageBytes: image,
           imageName: '$name.png',
-          audioBytes: audio,
-          audioName: audio == null ? null : '$name.mp3',
+          audioBytes: audio?.bytes,
+          audioName: audio == null ? null : '$name.${audio.format.extension}',
+          audioFormat: audio?.format,
         ),
       );
     } on Object catch (error, stackTrace) {
@@ -202,7 +209,8 @@ final class ShareServiceImpl implements ShareService {
         ShareFile(
           name: artifacts.audioName!,
           bytes: artifacts.audioBytes!,
-          mimeType: 'audio/mpeg',
+          mimeType:
+              artifacts.audioFormat?.mimeType ?? ShareAudioFormat.mp3.mimeType,
         ),
     ], text: text);
   }
@@ -312,30 +320,48 @@ final class ShareServiceImpl implements ShareService {
     );
   }
 
-  Future<Uint8List?> _cutAudio(Track track, ShareConfig config) async {
+  Future<ShareAudioSegment?> _cutAudio(Track track, ShareConfig config) async {
     final total = track.duration;
     if (total == null || total <= Duration.zero) return null;
     final uri = resolveUri(track);
     if (!uri.isScheme('file')) return null;
     final path = uri.toFilePath();
-    if (!_isMp3(track, path)) return null;
+    final hint = _sourceHint(track, path);
+    if (hint == null) return null;
     final bytes = await files.readBytes(path);
     if (bytes == null) {
       Logger.warning('Could not read the audio of ${track.id}');
       return null;
     }
-    return const Mp3SegmentCutter().cut(
-      bytes,
+    return await AudioSegmentCutter(channel: audioChannel).cut(
+      bytes: bytes,
+      sourceHint: hint,
       start: config.start,
       end: config.end,
       total: total,
     );
   }
 
-  bool _isMp3(Track track, String path) {
-    final format = track.format?.toLowerCase();
-    return (format?.contains('mp3') ?? false) ||
-        path.toLowerCase().endsWith('.mp3');
+  /// Format hint of the local file, without the dot, or null when the share
+  /// cannot decode it.
+  ///
+  /// The extension of the path wins because the host decoder writes a temp
+  /// file with it; the track format covers files without an extension.
+  String? _sourceHint(Track track, String path) {
+    final extension = _extension(path);
+    if (_shareableFormats.contains(extension)) return extension;
+    final format = track.format?.toLowerCase().trim();
+    if (format != null && _shareableFormats.contains(format)) return format;
+    return null;
+  }
+
+  static const _shareableFormats = {'mp3', 'flac', 'ogg', 'opus', 'm4a'};
+
+  String _extension(String path) {
+    final slash = path.lastIndexOf('/');
+    final dot = path.lastIndexOf('.');
+    if (dot <= slash || dot == path.length - 1) return '';
+    return path.substring(dot + 1).toLowerCase();
   }
 
   String _baseName(Track track) {
