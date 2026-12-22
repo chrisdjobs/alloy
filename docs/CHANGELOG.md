@@ -4,6 +4,17 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- The web build's Downloads tab is now Fetch (Traer in Spanish) and searches
+  instead of asking for a URL: type a song or album, pick a track or open an
+  album to download it (or the whole album) as FLAC. Matches come from Internet
+  Archive's lossless audio items, with the iTunes Search API resolving bare
+  track names to their album. Every file gets its title, artist, album, album
+  artist, genre, year and track numbers, the cover and synced LRCLIB lyrics
+  when available, and album downloads show per-track progress plus a summary of
+  successes and failures. The store build still hides the tab.
+
 ## 0.6.0 - 2026-12-21
 
 - Fixed Alloy closing right after pressing play on Android 11 and older: the
