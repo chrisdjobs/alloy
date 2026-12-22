@@ -1,4 +1,5 @@
 import 'package:alloy/shared/design/gradient_presets_provider.dart';
+import 'package:alloy/shared/design/gradients.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
@@ -41,7 +42,7 @@ class HomeHeader extends ConsumerWidget {
     final preset = ref.watch(activeGradientPresetProvider);
     final coverColor = coverColorArgb;
     final layers = gradientFromCover && coverColor != null
-        ? _coverGlow(Color(coverColor))
+        ? AppGradients.coverGlow(Color(coverColor))
         : preset.glow;
 
     return Stack(
@@ -81,39 +82,6 @@ class HomeHeader extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// Glow layers derived from a single cover [color].
-///
-/// Mirrors the preset's two-layer wash: a strong layer on the left and a
-/// softer one on the right in a nearby hue, so a cover header keeps the shape
-/// of the icon glow.
-List<RadialGradient> _coverGlow(Color color) {
-  final hsl = HSLColor.fromColor(color);
-  final shifted = hsl.withHue((hsl.hue + 32) % 360).toColor();
-
-  return [
-    RadialGradient(
-      center: const Alignment(-0.4, -0.58),
-      radius: 1.04,
-      colors: [
-        color.withValues(alpha: 0.54),
-        color.withValues(alpha: 0.18),
-        color.withValues(alpha: 0),
-      ],
-      stops: const [0, 0.5, 1],
-    ),
-    RadialGradient(
-      center: const Alignment(0.65, -0.26),
-      radius: 0.66,
-      colors: [
-        shifted.withValues(alpha: 0.3),
-        shifted.withValues(alpha: 0.11),
-        shifted.withValues(alpha: 0),
-      ],
-      stops: const [0, 0.6, 1],
-    ),
-  ];
 }
 
 /// Dark shortcut card with an accent icon and a label.
