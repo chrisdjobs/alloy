@@ -3135,6 +3135,12 @@ abstract class AppLocalizations {
   /// **'Download failed'**
   String get downloaderFailed;
 
+  /// Toast and title shown when the download was cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Download cancelled'**
+  String get downloaderCancelled;
+
   /// Shows where the saved file landed
   ///
   /// In en, this message translates to:
@@ -3194,6 +3200,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The track has no valid audio URL.'**
   String get downloaderErrorInvalidInput;
+
+  /// Failure message when the listener cancelled the download
+  ///
+  /// In en, this message translates to:
+  /// **'The download was cancelled.'**
+  String get downloaderErrorCancelled;
 
   /// Failure message for an unknown error
   ///

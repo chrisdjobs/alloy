@@ -506,6 +506,7 @@
   "downloaderBatchResult": "{success} de {total} descargadas",
   "downloaderSuccess": "Descarga completada",
   "downloaderFailed": "La descarga falló",
+  "downloaderCancelled": "Descarga cancelada",
   "downloaderSavedTo": "Guardado en {path}",
   "downloaderFileSize": "Tamaño: {size}",
   "downloaderProgress": "Descargando {received} de {total}",
@@ -516,5 +517,6 @@
   "downloaderErrorNotAudio": "El servidor no devolvió un archivo de audio válido.",
   "downloaderErrorFileSystem": "No se pudo guardar el archivo.",
   "downloaderErrorInvalidInput": "La pista no tiene una URL de audio válida.",
+  "downloaderErrorCancelled": "La descarga se canceló.",
   "downloaderErrorUnknown": "Algo salió mal."
 }

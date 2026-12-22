@@ -1877,6 +1877,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get downloaderFailed => 'La descarga falló';
 
   @override
+  String get downloaderCancelled => 'Descarga cancelada';
+
+  @override
   String downloaderSavedTo(String path) {
     return 'Guardado en $path';
   }
@@ -1916,6 +1919,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get downloaderErrorInvalidInput =>
       'La pista no tiene una URL de audio válida.';
+
+  @override
+  String get downloaderErrorCancelled => 'La descarga se canceló.';
 
   @override
   String get downloaderErrorUnknown => 'Algo salió mal.';

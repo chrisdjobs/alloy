@@ -1870,6 +1870,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloaderFailed => 'Download failed';
 
   @override
+  String get downloaderCancelled => 'Download cancelled';
+
+  @override
   String downloaderSavedTo(String path) {
     return 'Saved to $path';
   }
@@ -1908,6 +1911,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloaderErrorInvalidInput => 'The track has no valid audio URL.';
+
+  @override
+  String get downloaderErrorCancelled => 'The download was cancelled.';
 
   @override
   String get downloaderErrorUnknown => 'Something went wrong.';

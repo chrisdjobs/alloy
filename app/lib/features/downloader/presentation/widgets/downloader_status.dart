@@ -11,10 +11,13 @@ import 'package:material_ui/material_ui.dart';
 /// bytes received.
 class DownloaderProgressPanel extends StatelessWidget {
   /// Creates the panel for [state].
-  const new({required this.state, super.key});
+  const new({required this.state, required this.onCancel, super.key});
 
   /// Downloader state with the live progress.
   final DownloaderState state;
+
+  /// Cancels the running download and stops the batch.
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -77,14 +80,21 @@ class DownloaderProgressPanel extends StatelessWidget {
                 borderRadius: AppRadii.pill,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.downloaderProgress(
-                  formatBytes(state.received, locale: locale),
-                  total,
-                ),
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.downloaderProgress(
+                        formatBytes(state.received, locale: locale),
+                        total,
+                      ),
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  TextButton(onPressed: onCancel, child: Text(l10n.cancel)),
+                ],
               ),
             ],
           ),
@@ -111,11 +121,27 @@ class DownloaderResultCard extends StatelessWidget {
         .where((outcome) => outcome.result.success)
         .length;
     final allSucceeded = successCount == outcomes.length;
-    final color = allSucceeded ? AppColors.accent : AppColors.error;
+    final cancelled = outcomes.any(
+      (outcome) => outcome.result.failureKind == DownloadFailureKind.cancelled,
+    );
+    final failed = outcomes.any(
+      (outcome) =>
+          !outcome.result.success &&
+          outcome.result.failureKind != DownloadFailureKind.cancelled,
+    );
+    final color = allSucceeded
+        ? AppColors.accent
+        : cancelled && !failed
+        ? AppColors.textSecondary
+        : AppColors.error;
+    final singleCancelled =
+        single?.result.failureKind == DownloadFailureKind.cancelled;
     final title = single == null
         ? l10n.downloaderBatchResult(successCount, outcomes.length)
         : single.result.success
         ? l10n.downloaderSuccess
+        : singleCancelled
+        ? l10n.downloaderCancelled
         : l10n.downloaderFailed;
     final totalSize = outcomes.fold<int>(
       0,
@@ -143,7 +169,11 @@ class DownloaderResultCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    allSucceeded ? context.icons.check : context.icons.error,
+                    allSucceeded
+                        ? context.icons.check
+                        : cancelled && !failed
+                        ? context.icons.close
+                        : context.icons.error,
                     color: color,
                     size: 20,
                   ),
@@ -176,8 +206,10 @@ class DownloaderResultCard extends StatelessWidget {
     final size = result.fileSizeBytes;
     final message = result.errorMessage;
 
+    final cancelled = result.failureKind == DownloadFailureKind.cancelled;
+
     return [
-      if (!result.success) ...[
+      if (!result.success && !cancelled) ...[
         const SizedBox(height: AppSpacing.sm),
         Text(_failureText(l10n, result.failureKind), style: AppTextStyles.body),
         if (message != null) ...[
@@ -260,6 +292,7 @@ String _failureText(AppLocalizations l10n, DownloadFailureKind? kind) {
     DownloadFailureKind.notAudio => l10n.downloaderErrorNotAudio,
     DownloadFailureKind.fileSystem => l10n.downloaderErrorFileSystem,
     DownloadFailureKind.invalidInput => l10n.downloaderErrorInvalidInput,
+    DownloadFailureKind.cancelled => l10n.downloaderErrorCancelled,
     DownloadFailureKind.unknown || null => l10n.downloaderErrorUnknown,
   };
 }

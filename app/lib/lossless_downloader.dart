@@ -13,6 +13,11 @@ import 'package:path/path.dart' as p;
 /// Writes [tag] into the audio file at [path].
 typedef TagWriter = Future<void> Function(String path, Tag tag);
 
+const _cancelledResult = DownloadResult(
+  success: false,
+  failureKind: DownloadFailureKind.cancelled,
+);
+
 /// Downloads an audio stream, embeds its metadata and leaves the file ready to
 /// play in the output folder.
 ///
@@ -66,6 +71,7 @@ final class LosslessDownloader {
     required String lrcContent,
     required Map<String, String> tags,
     required String outputDirectory,
+    CancelToken? cancelToken,
     void Function(int received, int total)? onProgress,
   }) async {
     final trimmedAudio = audioUrl.trim();
@@ -87,6 +93,7 @@ final class LosslessDownloader {
       await _downloadAudio(
         url: trimmedAudio,
         savePath: partPath,
+        cancelToken: cancelToken,
         onProgress: onProgress,
       );
 
@@ -103,8 +110,16 @@ final class LosslessDownloader {
         );
       }
 
-      final cover = await _downloadCover(coverUrl, warnings);
+      final cover = await _downloadCover(
+        coverUrl,
+        warnings,
+        cancelToken: cancelToken,
+      );
       final lyrics = _prepareLyrics(lrcContent, warnings);
+      if (cancelToken?.isCancelled ?? false) {
+        await _files.delete(partPath);
+        return _cancelledResult;
+      }
 
       await _files.replace(from: partPath, to: audioPath);
 
@@ -121,6 +136,11 @@ final class LosslessDownloader {
         warnings.add(DownloadWarning.metadataFailed);
       }
 
+      if (cancelToken?.isCancelled ?? false) {
+        await _files.delete(audioPath);
+        return _cancelledResult;
+      }
+
       final size = await _files.sizeOf(audioPath);
       return DownloadResult(
         success: true,
@@ -130,6 +150,10 @@ final class LosslessDownloader {
       );
     } on DioException catch (error, stackTrace) {
       await _files.delete(partPath);
+      if (error.type == DioExceptionType.cancel ||
+          CancelToken.isCancel(error)) {
+        return _cancelledResult;
+      }
       Logger.error(
         'Could not download the audio',
         error: error,
@@ -170,12 +194,14 @@ final class LosslessDownloader {
   Future<void> _downloadAudio({
     required String url,
     required String savePath,
+    required CancelToken? cancelToken,
     void Function(int received, int total)? onProgress,
   }) {
     return _withRetries(() async {
       await _dio.download(
         url,
         savePath,
+        cancelToken: cancelToken,
         onReceiveProgress: (received, total) {
           onProgress?.call(received, total < 0 ? 0 : total);
         },
@@ -185,14 +211,16 @@ final class LosslessDownloader {
 
   Future<Uint8List?> _downloadCover(
     String coverUrl,
-    List<DownloadWarning> warnings,
-  ) async {
+    List<DownloadWarning> warnings, {
+    required CancelToken? cancelToken,
+  }) async {
     final url = coverUrl.trim();
     if (url.isEmpty) return null;
     try {
       final response = await _withRetries(
         () => _dio.get<List<int>>(
           url,
+          cancelToken: cancelToken,
           options: Options(responseType: ResponseType.bytes),
         ),
       );
@@ -223,6 +251,7 @@ final class LosslessDownloader {
   }
 
   bool _isRetryable(DioException error) {
+    if (error.type == DioExceptionType.cancel) return false;
     return switch (error.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||

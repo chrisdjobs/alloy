@@ -6,6 +6,7 @@ import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
 import 'package:alloy/lossless_downloader.dart';
 import 'package:alloy/models/download_result.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -38,11 +39,18 @@ final downloadLyricsLookupProvider = Provider<DownloadLyricsLookup>((ref) {
   );
 });
 
+const _cancelledResult = DownloadResult(
+  success: false,
+  failureKind: DownloadFailureKind.cancelled,
+);
+
 /// Searches the catalog and runs track and album downloads from the downloader
 /// screen.
 @Riverpod(keepAlive: true)
 class DownloaderNotifier extends _$DownloaderNotifier {
   var _searchGeneration = 0;
+  CancelToken? _cancelToken;
+  bool _cancelRequested = false;
 
   @override
   DownloaderState build() => const DownloaderState();
@@ -79,6 +87,16 @@ class DownloaderNotifier extends _$DownloaderNotifier {
     );
   }
 
+  /// Cancels the running download and stops the rest of the batch.
+  void cancelDownload() {
+    if (!state.downloading) return;
+    _cancelRequested = true;
+    final token = _cancelToken;
+    if (token != null && !token.isCancelled) {
+      token.cancel('Cancelled by the listener');
+    }
+  }
+
   /// Downloads [track] with its tags, cover and synced lyrics.
   Future<void> downloadTrack(DownloadTrack track) {
     return _downloadTracks([track]);
@@ -91,6 +109,9 @@ class DownloaderNotifier extends _$DownloaderNotifier {
 
   Future<void> _downloadTracks(List<DownloadTrack> tracks) async {
     if (state.downloading || tracks.isEmpty) return;
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+    _cancelRequested = false;
     state = state.copyWith(
       downloading: true,
       received: 0,
@@ -107,6 +128,8 @@ class DownloaderNotifier extends _$DownloaderNotifier {
           .read(losslessFileStoreProvider)
           .defaultOutputDirectory();
     } on Exception catch (error) {
+      _cancelToken = null;
+      _cancelRequested = false;
       Logger.warning('Could not resolve the output folder: $error');
       state = state.copyWith(
         downloading: false,
@@ -130,8 +153,20 @@ class DownloaderNotifier extends _$DownloaderNotifier {
     final outcomes = <DownloadOutcome>[];
     for (var index = 0; index < tracks.length; index++) {
       final track = tracks[index];
+      if (_cancelRequested || cancelToken.isCancelled) {
+        outcomes.add(
+          DownloadOutcome(title: track.title, result: _cancelledResult),
+        );
+        break;
+      }
       state = state.copyWith(currentTitle: track.title, received: 0, total: 0);
       final lyrics = await _lyricsFor(lyricsLookup, track);
+      if (_cancelRequested || cancelToken.isCancelled) {
+        outcomes.add(
+          DownloadOutcome(title: track.title, result: _cancelledResult),
+        );
+        break;
+      }
       var lastReported = 0;
       final result = await downloader.downloadAndTag(
         audioUrl: track.audioUrl,
@@ -140,6 +175,7 @@ class DownloaderNotifier extends _$DownloaderNotifier {
         lrcContent: lyrics,
         tags: track.toTags(),
         outputDirectory: directory,
+        cancelToken: cancelToken,
         onProgress: (received, total) {
           // One rebuild per percent keeps a long download from flooding the
           // screen with frames.
@@ -150,8 +186,11 @@ class DownloaderNotifier extends _$DownloaderNotifier {
         },
       );
       outcomes.add(DownloadOutcome(title: track.title, result: result));
+      if (result.failureKind == DownloadFailureKind.cancelled) break;
       state = state.copyWith(batchCompleted: index + 1);
     }
+    _cancelToken = null;
+    _cancelRequested = false;
     state = state.copyWith(
       downloading: false,
       currentTitle: null,

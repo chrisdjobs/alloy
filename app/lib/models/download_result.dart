@@ -13,6 +13,9 @@ enum DownloadFailureKind {
   /// The request was rejected before starting, such as an empty audio URL.
   invalidInput,
 
+  /// The listener cancelled the download before it finished.
+  cancelled,
+
   /// Anything else.
   unknown,
 }

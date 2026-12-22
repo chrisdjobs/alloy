@@ -7,6 +7,7 @@ import 'package:alloy/features/downloader/presentation/widgets/downloader_album_
 import 'package:alloy/features/downloader/presentation/widgets/downloader_result_rows.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_status.dart';
 import 'package:alloy/l10n/app_localizations.dart';
+import 'package:alloy/models/download_result.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
@@ -89,6 +90,10 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     unawaited(ref.read(downloaderProvider.notifier).downloadAlbum(album));
   }
 
+  void _cancelDownload() {
+    ref.read(downloaderProvider.notifier).cancelDownload();
+  }
+
   void _openAlbum(DownloadAlbum album, {required bool enabled}) {
     unawaited(
       showDownloaderAlbumSheet(
@@ -112,12 +117,16 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     ) {
       if (next.isEmpty || identical(previous, next)) return;
       final allSucceeded = next.every((outcome) => outcome.result.success);
-      unawaited(
-        AppToast.of(
-          context,
-          ref,
-        ).show(allSucceeded ? l10n.downloaderSuccess : l10n.downloaderFailed),
+      final anyCancelled = next.any(
+        (outcome) =>
+            outcome.result.failureKind == DownloadFailureKind.cancelled,
       );
+      final message = allSucceeded
+          ? l10n.downloaderSuccess
+          : anyCancelled
+          ? l10n.downloaderCancelled
+          : l10n.downloaderFailed;
+      unawaited(AppToast.of(context, ref).show(message));
     });
 
     return SafeArea(
@@ -189,7 +198,8 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        if (state.downloading) DownloaderProgressPanel(state: state),
+        if (state.downloading)
+          DownloaderProgressPanel(state: state, onCancel: _cancelDownload),
         if (!state.downloading && state.results.isNotEmpty)
           DownloaderResultCard(outcomes: state.results),
         ...state.search.when<List<Widget>>(

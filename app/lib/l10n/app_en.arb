@@ -2385,6 +2385,10 @@
   "@downloaderFailed": {
     "description": "Toast shown when the download failed"
   },
+  "downloaderCancelled": "Download cancelled",
+  "@downloaderCancelled": {
+    "description": "Toast and title shown when the download was cancelled"
+  },
   "downloaderSavedTo": "Saved to {path}",
   "@downloaderSavedTo": {
     "description": "Shows where the saved file landed",
@@ -2442,6 +2446,10 @@
   "downloaderErrorInvalidInput": "The track has no valid audio URL.",
   "@downloaderErrorInvalidInput": {
     "description": "Failure message for an invalid input"
+  },
+  "downloaderErrorCancelled": "The download was cancelled.",
+  "@downloaderErrorCancelled": {
+    "description": "Failure message when the listener cancelled the download"
   },
   "downloaderErrorUnknown": "Something went wrong.",
   "@downloaderErrorUnknown": {
