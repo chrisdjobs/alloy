@@ -82,9 +82,10 @@ final class AudioSegmentCutter {
 
   /// Stretch of [pcm] between [start] and [end], aligned to whole frames.
   ///
-  /// The offsets follow the share of the file duration, so a decoded track
-  /// whose exact sample count differs from the tag duration still lands on
-  /// the right stretch.
+  /// The decoded stream starts at time zero and plays at [sampleRate], so the
+  /// sample position comes straight from the requested time. Scaling by the
+  /// decoded length over the tag duration would drift whenever the tag is
+  /// not exact and misplace the lyrics against the sound.
   Uint8List _slice(
     Uint8List pcm, {
     required Duration start,
@@ -98,10 +99,10 @@ final class AudioSegmentCutter {
     if (endUs <= startUs) return Uint8List(0);
     const frameBytes = channels * 2;
     final lastFrame = pcm.length - pcm.length % frameBytes;
-    var from = pcm.length * startUs ~/ totalUs;
-    var to = pcm.length * endUs ~/ totalUs;
-    from -= from % frameBytes;
-    to -= to % frameBytes;
+    final from =
+        (startUs * sampleRate ~/ Duration.microsecondsPerSecond) * frameBytes;
+    var to =
+        (endUs * sampleRate ~/ Duration.microsecondsPerSecond) * frameBytes;
     if (to > lastFrame) to = lastFrame;
     if (from >= to) return Uint8List(0);
     return Uint8List.sublistView(pcm, from, to);
