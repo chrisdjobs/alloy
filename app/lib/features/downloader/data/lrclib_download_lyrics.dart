@@ -7,7 +7,7 @@ import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
 
 /// Looks up synced lyrics on the library's online lyrics source before a
-/// download starts, so the FLAC gets the timed LRC embedded.
+/// download starts, so the audio file gets the timed LRC embedded.
 ///
 /// The catalog metadata is noisy (featured artists, edition suffixes), so it
 /// tries the raw title and artist first and then progressively cleaner

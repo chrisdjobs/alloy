@@ -14,8 +14,9 @@ import 'package:http/http.dart' as http;
 /// A direct search requires every significant word of the query in the item
 /// title or creator. When the query is a bare track name, [suggestions]
 /// resolves it to an album and the catalog searches that album, deriving the
-/// matching track from its file list. Items that offer FLAC rank ahead of
-/// other formats when their relevance is the same.
+/// matching track from its file list. Items that offer a native 320 kbps MP3
+/// rank first, then lossless, then the remaining formats, when their relevance
+/// is the same.
 final class InternetArchiveCatalog implements DownloadCatalog {
   /// Creates the catalog.
   const new({

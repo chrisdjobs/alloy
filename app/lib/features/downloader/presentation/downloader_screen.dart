@@ -17,8 +17,8 @@ import 'package:alloy/shared/widgets/retry_message.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Search-based lossless downloader: find a song or album and save it as FLAC
-/// with its tags, cover and synced lyrics.
+/// Search-based downloader: find a song or album and save it as FLAC or a
+/// native 320 kbps MP3 (no transcoding) with its tags, cover and synced lyrics.
 class DownloaderScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
   const new({super.key});

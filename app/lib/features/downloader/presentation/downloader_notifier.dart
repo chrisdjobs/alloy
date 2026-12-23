@@ -20,7 +20,7 @@ final losslessFileStoreProvider = Provider<LosslessFileStore>((ref) {
   );
 });
 
-/// Downloads and tags FLAC files.
+/// Downloads and tags lossless or 320 kbps MP3 files.
 final losslessDownloaderProvider = Provider<LosslessDownloader>((ref) {
   return LosslessDownloader(files: ref.watch(losslessFileStoreProvider));
 });

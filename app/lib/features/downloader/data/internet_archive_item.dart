@@ -24,19 +24,32 @@ final class ArchiveTrackEntry extends ArchiveEntry {
   final DownloadTrack track;
 }
 
-/// Maps an Internet Archive file [format] and [name] to a playable format.
+/// Maps an Internet Archive file [format] and [name] to an accepted format.
 ///
 /// The extension wins when it names a container the library can play; the
-/// Internet Archive format label is the fallback. Returns null for non-audio
-/// files and unsupported formats such as WAVE or AIFF.
-DownloadAudioFormat? archiveAudioFormat(String format, String name) {
+/// Internet Archive format label is the fallback. MP3 is accepted only when it
+/// is 320 kbps: the Archive labels those files as `320Kbps MP3` or reports a
+/// bitrate of 320, while the other MP3 files are derived VBR (around
+/// 160–190 kbps) or lower. Returns null for non-audio files, unsupported
+/// formats such as WAVE or AIFF, and MP3 below 320 kbps.
+DownloadAudioFormat? archiveAudioFormat(
+  String format,
+  String name, {
+  Object? bitrate,
+  int? sizeBytes,
+  int? durationMs,
+}) {
   final extension = p.extension(name).replaceFirst('.', '').toLowerCase();
+  if (extension == 'mp3') {
+    return _is320Mp3(format, bitrate, sizeBytes, durationMs)
+        ? DownloadAudioFormat.mp3_320
+        : null;
+  }
   final fromExtension = switch (extension) {
     'flac' => DownloadAudioFormat.flac,
     'm4a' => DownloadAudioFormat.m4a,
     'ogg' || 'oga' => DownloadAudioFormat.ogg,
     'opus' => DownloadAudioFormat.opus,
-    'mp3' => DownloadAudioFormat.mp3,
     _ => null,
   };
   if (fromExtension != null) return fromExtension;
@@ -56,17 +69,55 @@ DownloadAudioFormat? archiveAudioFormat(String format, String name) {
     return DownloadAudioFormat.ogg;
   }
   if (label.contains('mp3') || label.contains('mpeg audio')) {
-    return DownloadAudioFormat.mp3;
+    return _is320Mp3(format, bitrate, sizeBytes, durationMs)
+        ? DownloadAudioFormat.mp3_320
+        : null;
   }
   return null;
+}
+
+bool _is320Mp3(
+  String format,
+  Object? bitrate,
+  int? sizeBytes,
+  int? durationMs,
+) {
+  final label = format.trim().toLowerCase();
+  final labelBitrate = _labelBitrate(label);
+  if (labelBitrate != null) return labelBitrate >= 320;
+  if (label.contains('320')) return true;
+  final reported = _parseKbps(bitrate);
+  if (reported != null) return reported >= 320;
+  final estimated = _estimatedKbps(sizeBytes, durationMs);
+  return estimated != null && estimated >= 300;
+}
+
+int? _labelBitrate(String label) {
+  final match = RegExp(r'(\d{1,3})\s*kbps').firstMatch(label);
+  if (match == null) return null;
+  return int.tryParse(match.group(1)!);
+}
+
+int? _parseKbps(Object? value) {
+  if (value is num) return value.round();
+  if (value is! String) return null;
+  final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(value.trim());
+  if (match == null) return null;
+  return double.tryParse(match.group(0)!)?.round();
+}
+
+int? _estimatedKbps(int? sizeBytes, int? durationMs) {
+  if (sizeBytes == null || durationMs == null) return null;
+  if (sizeBytes <= 0 || durationMs <= 0) return null;
+  return (sizeBytes * 8 / (durationMs / 1000) / 1000).round();
 }
 
 /// Reads an item from the `/metadata/{identifier}` payload.
 ///
 /// Returns null when the item is unavailable, has no playable audio files or
 /// is not an audio item. When an item holds several encodings of the same
-/// track (a FLAC original plus MP3 derivatives, for example), the most
-/// convenient one is kept.
+/// track (a FLAC original plus a 320 kbps MP3, for example), the preferred
+/// one is kept. MP3 files below 320 kbps are ignored.
 ArchiveEntry? parseArchiveItem({
   required String identifier,
   required Map<String, dynamic> payload,
@@ -85,9 +136,16 @@ ArchiveEntry? parseArchiveItem({
     final file = raw.cast<String, dynamic>();
     final name = '${file['name'] ?? ''}'.trim();
     if (name.isEmpty) continue;
-    final format = archiveAudioFormat('${file['format'] ?? ''}', name);
+    final durationMs = _durationMs(file['length']);
+    final format = archiveAudioFormat(
+      '${file['format'] ?? ''}',
+      name,
+      bitrate: file['bitrate'],
+      sizeBytes: _intValue(file['size']),
+      durationMs: durationMs,
+    );
     if (format == null) continue;
-    final base = p.basenameWithoutExtension(name).toLowerCase();
+    final base = _baseKey(name);
     if (base.isEmpty) continue;
     final current = bestByBase[base];
     if (current == null) {
@@ -140,7 +198,7 @@ ArchiveEntry? parseArchiveItem({
   final tracks = <DownloadTrack>[];
   for (final file in audioFiles) {
     final name = '${file['name']}'.trim();
-    final base = p.basenameWithoutExtension(name).toLowerCase();
+    final base = _baseKey(name);
     final parsedName = _parseFileName(name);
     final rawTitle = _text(file['title']) ?? parsedName.title;
     final trackTitle = _stripArtistSuffix(rawTitle, albumArtist);
@@ -152,7 +210,7 @@ ArchiveEntry? parseArchiveItem({
         id: '$identifier/$name',
         title: trackTitle,
         audioUrl: '$baseUrl/download/$identifier/${_encodePath(name)}',
-        format: formatsByBase[base] ?? DownloadAudioFormat.flac,
+        format: formatsByBase[base]!,
         artist: _text(file['artist']) ?? _text(file['creator']) ?? albumArtist,
         album: _text(file['album']) ?? albumTitle,
         albumArtist: albumArtist,
@@ -227,7 +285,7 @@ String _coverUrl(
     final lower = name.toLowerCase();
     if (lower.contains('spectrogram')) continue;
     if (lower.endsWith('_thumb.jpg') || lower == '__ia_thumb.jpg') continue;
-    final baseName = p.basenameWithoutExtension(lower);
+    final baseName = _baseKey(lower);
     if (format == 'png' && audioBaseNames.contains(baseName)) continue;
     final named = RegExp('cover|front|folder|artwork').hasMatch(lower);
     if ('${file['source'] ?? ''}'.toLowerCase() != 'original' && !named) {
@@ -249,6 +307,26 @@ String _encodePath(String name) {
   return name.split('/').map(Uri.encodeComponent).join('/');
 }
 
+String _baseKey(String name) {
+  return _stripQualitySuffix(p.basenameWithoutExtension(name).toLowerCase())
+      .trim();
+}
+
+String _stripQualitySuffix(String value) {
+  final stripped = value.replaceFirst(
+    RegExp(
+      r'[\s_-]+(?:32|40|48|56|64|80|96|112|128|160|192|224|256|320)'
+      r'[\s_-]?(?:kbps?|kb)?$',
+      caseSensitive: false,
+    ),
+    '',
+  );
+  return stripped.replaceFirst(
+    RegExp(r'[\s_-]+vbr$', caseSensitive: false),
+    '',
+  );
+}
+
 String _cleanTitle(String title) {
   var text = title;
   text = text.replaceAll(RegExp(r'[\(\[\{]\s*(?:19|20)\d{2}\s*[\)\]\}]'), ' ');
@@ -260,7 +338,8 @@ String _cleanTitle(String title) {
 }
 
 ({String title, int? number}) _parseFileName(String name) {
-  final base = p.basenameWithoutExtension(name).trim();
+  final base = _stripQualitySuffix(p.basenameWithoutExtension(name).trim())
+      .trim();
   final match = RegExp(r'^\s*(\d{1,3})(?:\s*[-._)]\s*|\s+)(.+)$')
       .firstMatch(base);
   if (match != null) {

@@ -1,8 +1,12 @@
 /// Audio container of a downloadable track.
 ///
-/// Declared from most to least convenient: lossless first, then the smaller
-/// formats the library can play.
+/// Declared from most to least preferred: MP3 at 320 kbps wins when a catalog
+/// offers it, then lossless, then the remaining lossy formats. MP3 below
+/// 320 kbps is not an accepted download format.
 enum DownloadAudioFormat {
+  /// MPEG-1/2 Layer III at 320 kbps.
+  mp3_320(extension: 'mp3', label: 'MP3 320', mimeType: 'audio/mpeg'),
+
   /// Native FLAC stream.
   flac(extension: 'flac', label: 'FLAC', mimeType: 'audio/flac'),
 
@@ -13,10 +17,7 @@ enum DownloadAudioFormat {
   ogg(extension: 'ogg', label: 'OGG', mimeType: 'audio/ogg'),
 
   /// Ogg Opus.
-  opus(extension: 'opus', label: 'OPUS', mimeType: 'audio/ogg'),
-
-  /// MPEG-1/2 Layer III.
-  mp3(extension: 'mp3', label: 'MP3', mimeType: 'audio/mpeg');
+  opus(extension: 'opus', label: 'OPUS', mimeType: 'audio/ogg');
 
   new({required this.extension, required this.label, required this.mimeType});
 
@@ -149,7 +150,7 @@ final class DownloadAlbum {
   /// Number of downloadable tracks in the album.
   int get trackCount => tracks.length;
 
-  /// Best format among the tracks (FLAC first, then the rest in order).
+  /// Best format among the tracks (MP3 320 first, then the rest in order).
   DownloadAudioFormat? get bestFormat {
     DownloadAudioFormat? best;
     for (final track in tracks) {

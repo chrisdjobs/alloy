@@ -22,7 +22,7 @@ abstract final class AudioValidator {
       DownloadAudioFormat.m4a => _startsWith(bytes, 4, _ftyp),
       DownloadAudioFormat.ogg ||
       DownloadAudioFormat.opus => _startsWith(bytes, 0, _oggMagic),
-      DownloadAudioFormat.mp3 =>
+      DownloadAudioFormat.mp3_320 =>
         _startsWith(bytes, 0, _id3) || _looksLikeMpegFrame(bytes),
     };
   }
