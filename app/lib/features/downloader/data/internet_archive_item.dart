@@ -267,7 +267,7 @@ bool _isOriginal(Map<String, dynamic> file) {
   return '${file['source'] ?? ''}'.trim().toLowerCase() == 'original';
 }
 
-String _coverUrl(
+String? _coverUrl(
   String identifier,
   List<dynamic> rawFiles,
   Set<String> audioBaseNames,
@@ -283,7 +283,7 @@ String _coverUrl(
     final name = '${file['name'] ?? ''}'.trim();
     if (name.isEmpty) continue;
     final lower = name.toLowerCase();
-    if (lower.contains('spectrogram')) continue;
+    if (lower.contains('spectrogram') || lower.contains('waveform')) continue;
     if (lower.endsWith('_thumb.jpg') || lower == '__ia_thumb.jpg') continue;
     final baseName = _baseKey(lower);
     if (format == 'png' && audioBaseNames.contains(baseName)) continue;
@@ -300,7 +300,9 @@ String _coverUrl(
   if (best != null) {
     return '$baseUrl/download/$identifier/${_encodePath('${best['name']}')}';
   }
-  return '$baseUrl/services/img/$identifier';
+  // Internet Archive's item thumbnail is a waveform for audio items, so an
+  // item without real artwork keeps no cover instead of showing that image.
+  return null;
 }
 
 String _encodePath(String name) {
