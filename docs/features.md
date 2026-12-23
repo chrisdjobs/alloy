@@ -109,6 +109,8 @@ characters. Update this table whenever a feature is added or changed.
 ## Lyrics
 
 - Lyrics embedded in file tags, with timed and plain text display.
+- A three-dot menu at the top right of the lyrics view opens the lyrics
+  options: search synced lyrics by default and translate lyrics automatically.
 - LRCLIB as an optional online fallback when the listener allows online
   lyrics; hits are cached in the database.
 - Optional lyrics translation with Google Translate (off by default), cached
@@ -180,8 +182,10 @@ characters. Update this table whenever a feature is added or changed.
   App (updates, privacy, about) — with each row's current value as subtitle.
 - Appearance: hub with three sections. General is wired: app icon, accent color
   with one source at a time (fixed swatch, app icon colors, system colors, or
-  the playing track's cover color; system colors keep the default accent until
-  Material You is wired), icon pack, bottom bar order, search button in the
+  the playing track's cover color, which is explained as taking the cover's
+  main color and warns that repainting the app on song changes may slow
+  animations; system colors keep the default accent until Material You is
+  wired), icon pack, bottom bar order, search button in the
   bar, the destination the app opens on (and, for Library, the section it
   shows) and the colors of the active tab pill (app icon, accent or the
   playing track's cover color). Onboarding offers the same accent sources.

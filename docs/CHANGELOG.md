@@ -6,6 +6,13 @@ file.
 
 ## Unreleased
 
+- The Cover color accent option is now labelled Album cover color (Color de la
+  portada in Spanish) and explains in plain words what it does: it takes the
+  main color of the playing track's cover, and since the whole app repaints
+  when the song changes, animations may run slower.
+- The lyrics view brings back the three-dot menu at the top right of the
+  now-playing header: it opens the lyrics options (search synced lyrics by
+  default and translate lyrics automatically).
 - New installs default the accent color to the app icon colors instead of the
   playing track's cover color; existing settings are kept.
 - Cover-derived accents are stronger and more saturated: a dark purple cover
