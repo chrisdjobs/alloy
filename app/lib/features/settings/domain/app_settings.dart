@@ -161,7 +161,7 @@ abstract class AppSettings with _$AppSettings {
     int? accentArgb,
 
     /// Source of the accent color; the sources exclude each other.
-    @Default(AccentSource.cover) AccentSource accentSource,
+    @Default(AccentSource.icon) AccentSource accentSource,
 
     /// Launcher icon preset id; unknown ids fall back to the build default.
     @Default('default') String appIconId,

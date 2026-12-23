@@ -6,6 +6,8 @@ file.
 
 ## Unreleased
 
+- New installs default the accent color to the app icon colors instead of the
+  playing track's cover color; existing settings are kept.
 - Cover-derived accents are stronger and more saturated: a dark purple cover
   now paints the seek bar and play button vivid violet instead of pale
   lavender (cached artwork colors are re-extracted once).
