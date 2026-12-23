@@ -4,6 +4,17 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- The text sent with a shared card or copied from the share screen now carries
+  only the track credit (`Song – Artist • Album`, album only when present);
+  lyrics never leave the card.
+- Fixed the lyrics card of the shared MP4 running out of sync with its audio
+  on MP3 tracks: the audio segment is cut frame by frame at the selected time
+  (skipping ID3 tags and VBR metadata) instead of by byte proportion, which
+  counted cover-art tags as audio. Decoded formats are sliced by sample time
+  for the same reason.
+
 ## 0.6.2 - 2026-12-22
 
 - Fixed sharing a card getting stuck on "Preparing…" on Android: the video

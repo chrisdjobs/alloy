@@ -127,17 +127,21 @@ characters. Update this table whenever a feature is added or changed.
 ## Share
 
 - Share card editor with a track segment, synced lyrics selection, preview and
-  file export/share. On Android the export is one MP4 encoded on a worker
-  thread, so the screen stays responsive: the lyrics card moves its active line
-  with the segment, while the cover and details cards repeat a still frame, and
-  the platform encoder muxes the audio in (silent when the audio switch is
-  off). The audio segment comes from the track's local file: MP3 is cut without
-  re-encoding, and every other local format (FLAC, OGG, OPUS, M4A) is decoded
-  and re-encoded to AAC in M4A. Saving writes the video into the public
-  Downloads folder (`Downloads/Alloy`), visible to the gallery and other apps,
-  and sharing sends it from a temporary folder the system can clean. Linux has
-  no video encoder yet, so saving there writes the image and the audio segment
-  apart (MP3 cut, other formats as M4A when the host can convert them).
+  file export/share. The text sent with the files and copied from the screen
+  is only the track credit (`Song – Artist • Album`), never the lyrics. On
+  Android the export is one MP4 encoded on a worker thread, so the screen
+  stays responsive: the lyrics card moves its active line with the segment,
+  while the cover and details cards repeat a still frame, and the platform
+  encoder muxes the audio in (silent when the audio switch is off). The audio
+  segment comes from the track's local file: MP3 is cut on frame boundaries at
+  the selected time without re-encoding (ID3 tags skipped, so lyrics and
+  audio stay in sync), and every other local format (FLAC, OGG, OPUS, M4A) is
+  decoded, sliced by sample time and re-encoded to AAC in M4A. Saving writes
+  the video into the public Downloads folder (`Downloads/Alloy`), visible to
+  the gallery and other apps, and sharing sends it from a temporary folder
+  the system can clean. Linux has no video encoder yet, so saving there
+  writes the image and the audio segment apart (MP3 cut, other formats as M4A
+  when the host can convert them).
 
 ## Downloads
 
