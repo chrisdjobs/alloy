@@ -13,6 +13,7 @@ import 'package:alloy/features/player/presentation/player_panel_provider.dart';
 import 'package:alloy/features/player/presentation/track_waveform_provider.dart';
 import 'package:alloy/features/player/presentation/widgets/audio_output_dialog.dart';
 import 'package:alloy/features/player/presentation/widgets/lyrics_body.dart';
+import 'package:alloy/features/player/presentation/widgets/lyrics_options_sheet.dart';
 import 'package:alloy/features/player/presentation/widgets/now_playing_actions.dart';
 import 'package:alloy/features/player/presentation/widgets/overflow_menu.dart';
 import 'package:alloy/features/player/presentation/widgets/queue_sheet.dart';
@@ -376,6 +377,7 @@ class _PanelContentState extends ConsumerState<_PanelContent>
     final accent = CoverAccent.of(context, visual);
 
     void close() => ref.read(playerPanelProvider).collapse();
+    void openLyricsOptions() => unawaited(showLyricsOptionsSheet(context));
     void openAudioOutput() => unawaited(showAudioOutputDialog(context));
     final showsAudioOutput =
         ref.watch(audioOutputModeProvider) != AudioOutputMode.unsupported;
@@ -404,6 +406,7 @@ class _PanelContentState extends ConsumerState<_PanelContent>
                   onAudioOutput: showsAudioOutput && !widget.showLyrics
                       ? openAudioOutput
                       : null,
+                  onLyricsOptions: widget.showLyrics ? openLyricsOptions : null,
                 ),
               ),
               Expanded(
@@ -706,7 +709,12 @@ class _Controls extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const new({required this.title, required this.onClose, this.onAudioOutput});
+  const new({
+    required this.title,
+    required this.onClose,
+    this.onAudioOutput,
+    this.onLyricsOptions,
+  });
 
   final String title;
   final VoidCallback onClose;
@@ -714,10 +722,15 @@ class _Header extends StatelessWidget {
   /// Opens the audio output dialog; hidden while null.
   final VoidCallback? onAudioOutput;
 
+  /// Opens the lyrics options; hidden while null.
+  final VoidCallback? onLyricsOptions;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final onAudioOutput = this.onAudioOutput;
+    final onLyricsOptions = this.onLyricsOptions;
+    final empty = onAudioOutput == null && onLyricsOptions == null;
 
     return Row(
       children: [
@@ -744,9 +757,15 @@ class _Header extends StatelessWidget {
             tooltip: l10n.audioOutputTitle,
             color: AppColors.textPrimary,
             icon: Icon(context.icons.speaker),
-          )
-        else
-          const SizedBox(width: AppSizing.iconButton),
+          ),
+        if (onLyricsOptions != null)
+          IconButton(
+            onPressed: onLyricsOptions,
+            tooltip: l10n.lyricsOptions,
+            color: AppColors.textPrimary,
+            icon: Icon(context.icons.more),
+          ),
+        if (empty) const SizedBox(width: AppSizing.iconButton),
       ],
     );
   }
