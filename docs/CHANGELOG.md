@@ -6,6 +6,9 @@ file.
 
 ## Unreleased
 
+- Cover-derived accents are stronger and more saturated: a dark purple cover
+  now paints the seek bar and play button vivid violet instead of pale
+  lavender (cached artwork colors are re-extracted once).
 - The text sent with a shared card or copied from the share screen now carries
   only the track credit (`Song – Artist • Album`, album only when present);
   lyrics never leave the card.
