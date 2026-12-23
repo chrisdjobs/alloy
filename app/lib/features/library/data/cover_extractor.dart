@@ -187,14 +187,14 @@ const _minAccentChroma = 16.0;
 
 /// Accent tone band for cool hues: light enough to read on the dark UI,
 /// dark enough that the lifted chroma reads as a strong color.
-const _minAccentTone = 66.0;
-const _maxAccentTone = 74.0;
+const _minAccentTone = 58.0;
+const _maxAccentTone = 68.0;
 
 /// Gain applied to a cover color's chroma before it becomes the accent.
-const _accentChromaGain = 1.9;
+const _accentChromaGain = 2.2;
 
 /// Lowest chroma of the lifted accent; keeps muted cover tints visible.
-const _minLiftedAccentChroma = 44.0;
+const _minLiftedAccentChroma = 56.0;
 
 /// Accent tone band for warm hues; above it reds read as salmon and pink.
 const _minWarmAccentTone = 52.0;
