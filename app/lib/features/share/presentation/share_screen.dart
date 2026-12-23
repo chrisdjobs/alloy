@@ -277,18 +277,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   }
 
   Future<void> _copy() async {
-    final state = ref.read(shareSessionProvider(widget.track));
-    final artist = widget.track.artist?.trim();
-    final heading = artist == null || artist.isEmpty
-        ? widget.track.title
-        : '${widget.track.title} — $artist';
-    final text = [
-      heading,
-      if (state.config.card == ShareCard.lyrics)
-        for (final line in state.lines)
-          if (line.text.trim().isNotEmpty) line.text.trim(),
-    ].join('\n');
-    await Clipboard.setData(ClipboardData(text: text));
+    await Clipboard.setData(ClipboardData(text: _session.shareText()));
     if (!mounted) return;
     _show(AppLocalizations.of(context).shareCopied);
   }

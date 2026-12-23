@@ -450,7 +450,7 @@ class ShareSession extends _$ShareSession {
     try {
       final result = await ref
           .read(shareServiceProvider)
-          .share(artifacts, text: _shareText());
+          .share(artifacts, text: shareText());
       if (!_alive) return ShareActionOutcome.busy;
       state = state.copyWith(busy: false);
       return result.isOk ? ShareActionOutcome.done : ShareActionOutcome.failed;
@@ -465,19 +465,15 @@ class ShareSession extends _$ShareSession {
     }
   }
 
-  /// Text the copy action puts on the clipboard.
-  String _shareText() {
-    final artist = _track.artist?.trim();
-    final heading = artist == null || artist.isEmpty
-        ? _track.title
-        : '${_track.title} — $artist';
-    final lyrics = state.config.card == ShareCard.lyrics
-        ? [
-            for (final line in state.lines)
-              if (line.text.trim().isNotEmpty) line.text.trim(),
-          ]
-        : const <String>[];
-    return [heading, ...lyrics].join('\n');
+  /// Text that travels with the shared files and goes to the clipboard.
+  ///
+  /// Only the track credit: lyrics never leave the card.
+  String shareText() {
+    final title = _track.title.trim();
+    final artist = _track.artist?.trim() ?? '';
+    final album = _track.album?.trim() ?? '';
+    final credit = artist.isEmpty ? title : '$title – $artist';
+    return album.isEmpty ? credit : '$credit • $album';
   }
 
   /// Loads the lyrics and checks whether the track can provide audio.
