@@ -6,6 +6,15 @@ file.
 
 ## Unreleased
 
+- Fetch now prefers native 320 kbps MP3 over lossless and never offers MP3
+  files below 320 kbps; nothing is transcoded, so catalogs that only have
+  lower-bitrate MP3 are skipped.
+- Fetch searches Jamendo, the Free Music Archive, Audius and Musopen
+  alongside Internet Archive, merges the results and keeps the best format
+  for the same title and artist. Jamendo needs a free `JAMENDO_CLIENT_ID`
+  (see `.env.example`); the other catalogs need no key.
+- Internet Archive items without real artwork no longer show its waveform
+  thumbnail as the cover: they keep the placeholder cover instead.
 - The Cover color accent option is now labelled Album cover color (Color de la
   portada in Spanish) and explains in plain words what it does: it takes the
   main color of the playing track's cover, and since the whole app repaints

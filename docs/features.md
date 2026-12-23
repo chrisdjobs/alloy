@@ -150,13 +150,18 @@ characters. Update this table whenever a feature is added or changed.
 - Fetch tab (Traer in Spanish), only in the `web` flavor build (the store build
   hides the tab, its route, its settings entries and its start-tab chip):
   search a song or album and download individual tracks or a whole album.
-  Search matches Internet Archive's audio items and uses the iTunes Search API
-  to resolve a bare track name to its album; results are grouped into albums
-  and tracks. An album opens a sheet with its track list, a download action per
-  track and a download-all action.
-- FLAC ranks first; M4A, OGG, OPUS and MP3 are accepted too, from the most to
-  the least convenient. Every result row, album sheet and the album header
-  shows the format and the file size.
+  Search runs in parallel against Internet Archive, Jamendo, the Free Music
+  Archive, Audius and Musopen (Jamendo only when a free API key is configured
+  at build time), and uses the iTunes Search API to resolve a bare track name
+  to its album; results are grouped into albums and tracks per source and
+  merged, keeping the best format for the same title and artist. An album opens
+  a sheet with its track list, a download action per track and a
+  download-all action. Items without real artwork keep the placeholder cover
+  instead of Internet Archive's waveform thumbnail.
+- Native 320 kbps MP3 ranks first, then FLAC, M4A, OGG and OPUS. MP3 files
+  below 320 kbps are never offered and nothing is transcoded, so a catalog
+  that only has lower-bitrate MP3 is skipped. Every result row, album sheet
+  and the album header shows the format and the file size.
 - Every file embeds its title, artist, album, album artist, genre, year, track
   number and track total, the front cover and synced LRCLIB lyrics when
   available. Album downloads run in order and show the current track, position
