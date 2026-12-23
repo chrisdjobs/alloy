@@ -3,6 +3,7 @@ import 'package:alloy/core/platform/lossless_file_store.dart';
 import 'package:alloy/features/downloader/domain/download_catalog.dart';
 import 'package:alloy/features/downloader/domain/download_lyrics_lookup.dart';
 import 'package:alloy/features/downloader/domain/download_models.dart';
+import 'package:alloy/features/downloader/presentation/downloader_result_merger.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
 import 'package:alloy/lossless_downloader.dart';
 import 'package:alloy/models/download_result.dart';
@@ -25,10 +26,10 @@ final losslessDownloaderProvider = Provider<LosslessDownloader>((ref) {
   return LosslessDownloader(files: ref.watch(losslessFileStoreProvider));
 });
 
-/// Searches the online catalog; bootstrap overrides it with the real source.
-final downloadCatalogProvider = Provider<DownloadCatalog>((ref) {
+/// Catalogs searched in parallel; bootstrap overrides it with the real sources.
+final downloadCatalogsProvider = Provider<List<DownloadCatalog>>((ref) {
   throw UnimplementedError(
-    'downloadCatalogProvider must be overridden during bootstrap',
+    'downloadCatalogsProvider must be overridden during bootstrap',
   );
 });
 
@@ -74,8 +75,12 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       query: trimmed,
       search: const AsyncLoading<DownloadSearchResults>(),
     );
-    final result = await ref.read(downloadCatalogProvider).search(trimmed);
+    final catalogs = ref.read(downloadCatalogsProvider);
+    final results = await Future.wait([
+      for (final catalog in catalogs) catalog.search(trimmed),
+    ]);
     if (generation != _searchGeneration) return;
+    final result = mergeDownloadResults(results);
     state = state.copyWith(
       search: result.fold(
         onOk: AsyncData.new,
