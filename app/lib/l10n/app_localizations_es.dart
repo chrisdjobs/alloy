@@ -108,14 +108,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get systemColors => 'Colores del sistema';
 
   @override
-  String get accentSourceCover => 'Color del álbum';
+  String get accentSourceCover => 'Color de la portada';
 
   @override
   String get accentSourceNote => 'El acento tiene un solo origen a la vez.';
 
   @override
   String get accentSourceCoverHint =>
-      'El tema sigue la portada de la canción actual y se vuelve a pintar en toda la app al cambiar de canción.';
+      'Usa el color principal de la portada de la canción actual como color de acento de la app. Como toda la app se vuelve a pintar al cambiar de canción, las animaciones pueden ir más lentas.';
 
   @override
   String get bottomBarSection => 'Barra inferior';

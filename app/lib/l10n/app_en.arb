@@ -128,7 +128,7 @@
   "@systemColors": {
     "description": "Chip that picks the phone's Material You colors as the accent source"
   },
-  "accentSourceCover": "Cover color",
+  "accentSourceCover": "Album cover color",
   "@accentSourceCover": {
     "description": "Chip that picks the playing track's cover as the accent source"
   },
@@ -136,9 +136,9 @@
   "@accentSourceNote": {
     "description": "Note under the accent source chips about their mutual exclusion"
   },
-  "accentSourceCoverHint": "The theme follows the playing track's cover and repaints the whole app when the song changes.",
+  "accentSourceCoverHint": "Uses the main color of the playing track's cover as the app's accent color. Since the whole app repaints when the song changes, animations may run slower.",
   "@accentSourceCoverHint": {
-    "description": "Hint under the accent source chips when the cover source is selected, warning that the app repaints on track changes"
+    "description": "Hint under the accent source chips when the cover source is selected: explains what the cover accent does and warns that repainting may slow animations"
   },
   "bottomBarSection": "Bottom bar",
   "@bottomBarSection": {

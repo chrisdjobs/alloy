@@ -108,14 +108,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemColors => 'System colors';
 
   @override
-  String get accentSourceCover => 'Cover color';
+  String get accentSourceCover => 'Album cover color';
 
   @override
   String get accentSourceNote => 'The accent has one source at a time.';
 
   @override
   String get accentSourceCoverHint =>
-      'The theme follows the playing track\'s cover and repaints the whole app when the song changes.';
+      'Uses the main color of the playing track\'s cover as the app\'s accent color. Since the whole app repaints when the song changes, animations may run slower.';
 
   @override
   String get bottomBarSection => 'Bottom bar';

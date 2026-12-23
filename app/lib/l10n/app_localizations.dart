@@ -294,7 +294,7 @@ abstract class AppLocalizations {
   /// Chip that picks the playing track's cover as the accent source
   ///
   /// In en, this message translates to:
-  /// **'Cover color'**
+  /// **'Album cover color'**
   String get accentSourceCover;
 
   /// Note under the accent source chips about their mutual exclusion
@@ -303,10 +303,10 @@ abstract class AppLocalizations {
   /// **'The accent has one source at a time.'**
   String get accentSourceNote;
 
-  /// Hint under the accent source chips when the cover source is selected, warning that the app repaints on track changes
+  /// Hint under the accent source chips when the cover source is selected: explains what the cover accent does and warns that repainting may slow animations
   ///
   /// In en, this message translates to:
-  /// **'The theme follows the playing track\'s cover and repaints the whole app when the song changes.'**
+  /// **'Uses the main color of the playing track\'s cover as the app\'s accent color. Since the whole app repaints when the song changes, animations may run slower.'**
   String get accentSourceCoverHint;
 
   /// Section of the general settings with the navigation bar order
