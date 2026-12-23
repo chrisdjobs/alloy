@@ -40,7 +40,7 @@ final class ArtworkCache {
   /// Versioned because the meta header gained the accent color and its
   /// derivation has changed since; entries written by older builds would be
   /// read with the wrong layout or a stale accent.
-  static String metaKey(ArtworkRef ref) => '${ref.hash}_meta_v4';
+  static String metaKey(ArtworkRef ref) => '${ref.hash}_meta_v5';
 
   /// Reads [key], marking it as recently used.
   Future<Uint8List?> read(String key) async {

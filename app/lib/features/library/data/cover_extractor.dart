@@ -32,7 +32,7 @@ final class ExtractedArtwork {
   /// Dominant color darkened until text stays readable.
   final int backdropColorArgb;
 
-  /// Cover-derived accent, lifted to a tone that reads on the dark UI.
+  /// Cover-derived accent, lifted and saturated to read strong on the dark UI.
   final int accentColorArgb;
 }
 
@@ -115,8 +115,9 @@ Future<List<int>> _rankedColors(img.Image square) async {
 /// Near-black neutrals are skipped, so a mostly black cover lends the color of
 /// its lighter subjects instead of painting the accents black. The first
 /// chromatic color wins; a cover with no hue at all (black and white art)
-/// falls back to a crisp neutral. The hue and chroma of the cover are kept;
-/// only the tone moves into the band the dark UI needs.
+/// falls back to a crisp neutral. The hue of the cover is kept; its chroma is
+/// lifted and only the tone moves into the band the dark UI needs, so a dark
+/// cover color stays strong instead of turning pastel.
 int _accentFor(List<int> ranked) {
   Hct? neutral;
   Hct? chromatic;
@@ -146,16 +147,22 @@ bool _isNearBlack(Hct hct) =>
 /// purple stay recognizable at the top of the general band.
 bool _isWarmHue(double hue) => hue < _warmHueEnd || hue >= _warmHueStart;
 
-/// Moves [hct] into the accent tone band without touching its hue.
+/// Moves [hct] into the accent tone band and lifts its chroma, keeping the
+/// hue.
 ///
 /// Warm hues get their own, lower band so a cover red stays a strong red
-/// instead of becoming a pale pink. Chroma is kept, so a vivid cover color
-/// stays vivid.
+/// instead of becoming a pale pink. Raising the tone of a dark cover color
+/// while keeping its chroma turns it pastel, so the chroma is gained (with a
+/// floor) and `Hct.from` clips it to what the sRGB gamut holds at that tone.
 int _readableAccent(Hct hct) {
   final tone = _isWarmHue(hct.hue)
       ? hct.tone.clamp(_minWarmAccentTone, _maxWarmAccentTone)
       : hct.tone.clamp(_minAccentTone, _maxAccentTone);
-  return Hct.from(hct.hue, hct.chroma, tone).toInt();
+  final chroma = math.max(
+    hct.chroma * _accentChromaGain,
+    _minLiftedAccentChroma,
+  );
+  return Hct.from(hct.hue, chroma, tone).toInt();
 }
 
 /// Lifts [hct] to a crisp near-white, the accent for art without a hue.
@@ -178,9 +185,16 @@ const _nearBlackChroma = 6.0;
 /// neutral accent.
 const _minAccentChroma = 16.0;
 
-/// Accent tone band for cool hues, the light range the player was tuned for.
-const _minAccentTone = 76.0;
-const _maxAccentTone = 84.0;
+/// Accent tone band for cool hues: light enough to read on the dark UI,
+/// dark enough that the lifted chroma reads as a strong color.
+const _minAccentTone = 66.0;
+const _maxAccentTone = 74.0;
+
+/// Gain applied to a cover color's chroma before it becomes the accent.
+const _accentChromaGain = 1.9;
+
+/// Lowest chroma of the lifted accent; keeps muted cover tints visible.
+const _minLiftedAccentChroma = 44.0;
 
 /// Accent tone band for warm hues; above it reds read as salmon and pink.
 const _minWarmAccentTone = 52.0;
