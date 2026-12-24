@@ -29,7 +29,8 @@ characters. Update this table whenever a feature is added or changed.
 | lyrics-translation | Traducción de letras | Lyrics translation | Traducción opcional con Google Translate, guardada en la base de datos local. | Optional Google Translate translation, cached in the local database. | released | false |
 | home | Inicio | Home | Recién añadido, mezclas generadas y estadísticas de escucha. | Recently added, generated mixes and listening statistics. | released | false |
 | discover | Descubrir | Discover | Un mazo de cartas con previews de 30 segundos para redescubrir tu biblioteca y guardar favoritos. | A card deck with 30-second previews to rediscover your library and save favorites. | released | false |
-| sort-orders | Siete órdenes | Seven sort orders | Ordena por título, fecha, álbum, artista o duración. | Sort by title, date added, album, artist or duration. | released | false |
+| sort-orders | Diez órdenes | Ten sort orders | Ordena las pistas por título, fecha, álbum, artista, año, duración o reproducciones. | Sort tracks by title, date added, album, artist, year, duration or play count. | released | false |
+| library-options | Opciones por pestaña | Per-tab options | Cada pestaña de la biblioteca abre su propia hoja de opciones con sus órdenes, guardados en ajustes; Pistas también muestra u oculta la duración. | Each library tab opens its own options sheet with its sort orders, saved in settings; Tracks can also show or hide the duration. | released | false |
 | device-scan | Escaneo automático | Automatic device scan | Escanea el dispositivo al abrir la app y salta carpetas que no son música, como WhatsApp o grabaciones de voz. | Scans the device when the app opens and skips non-music folders like WhatsApp or voice recordings. | released | false |
 | sleep-timer | Temporizador | Sleep timer | Pausa al final de la pista o tras un tiempo que elijas. | Stops at the end of the track or after a time you choose. | released | false |
 | track-editor | Editor de metadatos | Metadata editor | Edita una pista y su carátula, el nombre de un artista o los campos de un álbum. | Edits a track and its cover, an artist name or an album's fields. | released | false |
@@ -54,8 +55,13 @@ characters. Update this table whenever a feature is added or changed.
 - Device scan exclusions: WhatsApp, notifications, alarms, ringtones, podcasts,
   audiobooks, downloads and voice recordings are skipped by default, and custom
   folders can be added.
-- Tracks, albums and artists views; search across all three; seven track sort
-  orders (title A/Z, newest/oldest, album, artist, duration).
+- Tracks, playlists, albums and artists tabs; search across all three; each
+  tab opens its own options sheet from its header icon and remembers its
+  order (Tracks: title, recently/oldest added, album, artist, year, duration
+  or most played, plus show duration; Playlists: name or recently added;
+  Artists: name, most tracks, most albums or plays; Albums: title, year,
+  recently added, artist, most tracks or plays). The choice is saved in
+  settings and travels in profile backups.
 - Options menu on every track, artist and album: play, play next, queue, add to
   playlist, hide, pin on top, edit and delete (album menus also open the
   artist). Deleting an artist or an album removes all of its files.

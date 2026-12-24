@@ -6,6 +6,12 @@ file.
 
 ## Unreleased
 
+- Each Library tab (Tracks, Playlists, Artists, Albums) now has its own header
+  options icon and sheet with its own sort order, saved in settings and
+  profile backups. Tracks adds year newest/oldest and most played (ten orders)
+  and keeps the Show duration switch; playlists sort by name or recently
+  added, artists by name, most tracks, most albums or plays, and albums by
+  title, year, date added, artist, tracks or plays.
 - Fetch download failures now show only the short reason in the result card;
   the technical error output is written to the log instead of filling the
   screen.
