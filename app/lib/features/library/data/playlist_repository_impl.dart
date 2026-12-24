@@ -312,6 +312,7 @@ class _PlaylistBuilder {
     id: playlist.id,
     name: playlist.name,
     trackCount: trackCount,
+    createdAt: playlist.createdAt,
     artworkRef: artworkRef,
   );
 }

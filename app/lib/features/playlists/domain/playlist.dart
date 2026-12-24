@@ -26,6 +26,10 @@ abstract class Playlist with _$Playlist {
     required String name,
     @Default(PlaylistKind.custom) PlaylistKind kind,
     @Default(0) int trackCount,
+
+    /// When the listener created the custom list; the favorites list has no
+    /// creation date.
+    DateTime? createdAt,
     ArtworkRef? artworkRef,
   }) = _Playlist;
 

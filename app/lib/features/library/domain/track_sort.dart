@@ -22,14 +22,28 @@ enum TrackSort {
 
   /// Shortest track first.
   duration,
+
+  /// Newest release year first.
+  yearNewest,
+
+  /// Oldest release year first.
+  yearOldest,
+
+  /// Most counted plays first.
+  mostPlayed,
 }
 
 /// Returns [tracks] ordered by [sort].
 ///
 /// The input list is left untouched. Ties fall back to the title so the order
 /// stays stable while a scan streams new rows in; tracks missing the sort key
-/// go last.
-List<Track> sortTracks(List<Track> tracks, TrackSort sort) {
+/// go last. [playCounts] maps track ids to their counted plays and defaults to
+/// none, so [TrackSort.mostPlayed] places unplayed tracks last.
+List<Track> sortTracks(
+  List<Track> tracks,
+  TrackSort sort, {
+  Map<String, int> playCounts = const {},
+}) {
   final ordered = [...tracks];
   switch (sort) {
     case TrackSort.titleAscending:
@@ -57,6 +71,30 @@ List<Track> sortTracks(List<Track> tracks, TrackSort sort) {
       ordered.sort(
         (a, b) =>
             _thenByTitle(_compareOptional(a.durationMs, b.durationMs), a, b),
+      );
+    case TrackSort.yearNewest:
+      ordered.sort(
+        (a, b) => _thenByTitle(
+          _compareOptional(a.year, b.year, descending: true),
+          a,
+          b,
+        ),
+      );
+    case TrackSort.yearOldest:
+      ordered.sort(
+        (a, b) => _thenByTitle(_compareOptional(a.year, b.year), a, b),
+      );
+    case TrackSort.mostPlayed:
+      ordered.sort(
+        (a, b) => _thenByTitle(
+          _compareOptional(
+            playCounts[a.id] ?? 0,
+            playCounts[b.id] ?? 0,
+            descending: true,
+          ),
+          a,
+          b,
+        ),
       );
   }
   return ordered;
