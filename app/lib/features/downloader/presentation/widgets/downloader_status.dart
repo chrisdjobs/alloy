@@ -204,7 +204,6 @@ class DownloaderResultCard extends StatelessWidget {
   ) {
     final path = result.filePath;
     final size = result.fileSizeBytes;
-    final message = result.errorMessage;
 
     final cancelled = result.failureKind == DownloadFailureKind.cancelled;
 
@@ -212,13 +211,6 @@ class DownloaderResultCard extends StatelessWidget {
       if (!result.success && !cancelled) ...[
         const SizedBox(height: AppSpacing.sm),
         Text(_failureText(l10n, result.failureKind), style: AppTextStyles.body),
-        if (message != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            message,
-            style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-          ),
-        ],
       ],
       if (path != null) ...[
         const SizedBox(height: AppSpacing.sm),
@@ -274,13 +266,6 @@ class DownloaderResultCard extends StatelessWidget {
             _failureText(l10n, outcome.result.failureKind),
             style: AppTextStyles.body,
           ),
-          if (outcome.result.errorMessage case final message?) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              message,
-              style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-            ),
-          ],
         ],
     ];
   }

@@ -170,7 +170,8 @@ characters. Update this table whenever a feature is added or changed.
   number and track total, the front cover and synced LRCLIB lyrics when
   available. Album downloads run in order and show the current track, position
   in the batch and bytes received, followed by a summary of successes and
-  failures.
+  failures. A failed download shows only the short plain reason in the result
+  card; the technical output from yt-dlp or the server is written to the log.
 - Downloads the audio to a temporary `.part` file with a progress bar, retries
   network timeouts twice with exponential backoff and checks the container
   header of the chosen format, so an HTML error page fails clearly instead of

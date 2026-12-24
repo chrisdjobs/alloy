@@ -82,6 +82,7 @@ final class LosslessDownloader {
   }) async {
     final trimmedAudio = audioUrl.trim();
     if (trimmedAudio.isEmpty) {
+      Logger.warning('Could not download the audio: the audio URL is empty');
       return const DownloadResult(
         success: false,
         errorMessage: 'The audio URL is empty',
@@ -116,11 +117,15 @@ final class LosslessDownloader {
       if (head == null || !AudioValidator.hasMagic(format, head)) {
         await _files.delete(partPath);
         final markup = head != null && AudioValidator.looksLikeMarkup(head);
+        final errorMessage = markup
+            ? 'The server answered with an HTML page instead of audio'
+            : 'The downloaded file is not a valid ${format.label} stream';
+        Logger.warning(
+          'Could not validate the downloaded audio: $errorMessage',
+        );
         return DownloadResult(
           success: false,
-          errorMessage: markup
-              ? 'The server answered with an HTML page instead of audio'
-              : 'The downloaded file is not a valid ${format.label} stream',
+          errorMessage: errorMessage,
           failureKind: DownloadFailureKind.notAudio,
         );
       }

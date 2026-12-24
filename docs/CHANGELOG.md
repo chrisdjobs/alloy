@@ -6,6 +6,9 @@ file.
 
 ## Unreleased
 
+- Fetch download failures now show only the short reason in the result card;
+  the technical error output is written to the log instead of filling the
+  screen.
 - Fetch now also searches YouTube Music and downloads its tracks as their
   native M4A stream with yt-dlp: on Android with a bundled Python runtime and
   self-updating yt-dlp, on Linux with the system `yt-dlp` binary; cover, tags

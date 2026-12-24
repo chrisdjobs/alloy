@@ -142,10 +142,14 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       stagingDirectory = await ref
           .read(losslessFileStoreProvider)
           .stagingDirectory();
-    } on Exception catch (error) {
+    } on Exception catch (error, stackTrace) {
       _cancelToken = null;
       _cancelRequested = false;
-      Logger.warning('Could not prepare the downloads folder: $error');
+      Logger.error(
+        'Could not prepare the downloads folder',
+        error: error,
+        stackTrace: stackTrace,
+      );
       state = state.copyWith(
         downloading: false,
         currentTitle: null,
