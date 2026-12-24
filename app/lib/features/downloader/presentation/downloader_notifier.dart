@@ -1,5 +1,6 @@
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/lossless_file_store.dart';
+import 'package:alloy/core/platform/youtube_audio_downloader.dart';
 import 'package:alloy/features/downloader/domain/download_catalog.dart';
 import 'package:alloy/features/downloader/domain/download_lyrics_lookup.dart';
 import 'package:alloy/features/downloader/domain/download_models.dart';
@@ -21,9 +22,18 @@ final losslessFileStoreProvider = Provider<LosslessFileStore>((ref) {
   );
 });
 
-/// Downloads and tags lossless or 320 kbps MP3 files.
+/// Runs yt-dlp for YouTube Music links; bootstrap overrides it with the
+/// platform backend (Android channel or the Linux `yt-dlp` binary).
+final youtubeAudioDownloaderProvider = Provider<YoutubeAudioDownloader>(
+  (ref) => const UnsupportedYoutubeAudioDownloader(),
+);
+
+/// Downloads and tags lossless, 320 kbps MP3 or YouTube Music M4A files.
 final losslessDownloaderProvider = Provider<LosslessDownloader>((ref) {
-  return LosslessDownloader(files: ref.watch(losslessFileStoreProvider));
+  return LosslessDownloader(
+    files: ref.watch(losslessFileStoreProvider),
+    youtubeDownloader: ref.watch(youtubeAudioDownloaderProvider),
+  );
 });
 
 /// Catalogs searched in parallel; bootstrap overrides it with the real sources.

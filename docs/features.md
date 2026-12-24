@@ -151,17 +151,21 @@ characters. Update this table whenever a feature is added or changed.
   hides the tab, its route, its settings entries and its start-tab chip):
   search a song or album and download individual tracks or a whole album.
   Search runs in parallel against Internet Archive, Jamendo, the Free Music
-  Archive, Audius and Musopen (Jamendo only when a free API key is configured
-  at build time), and uses the iTunes Search API to resolve a bare track name
-  to its album; results are grouped into albums and tracks per source and
-  merged, keeping the best format for the same title and artist. An album opens
-  a sheet with its track list, a download action per track and a
+  Archive, Audius, Musopen and YouTube Music (Jamendo only when a free API key
+  is configured at build time), and uses the iTunes Search API to resolve a
+  bare track name to its album; results are grouped into albums and tracks per
+  source and merged, keeping the best format for the same title and artist. An
+  album opens a sheet with its track list, a download action per track and a
   download-all action. Items without real artwork keep the placeholder cover
-  instead of Internet Archive's waveform thumbnail.
+  instead of Internet Archive's waveform thumbnail. YouTube Music results are
+  individual tracks offered as M4A with cover, artists, album and duration;
+  they download the native AAC stream with yt-dlp (bundled on Android, system
+  binary on Linux) and report an error on hosts without it.
 - Native 320 kbps MP3 ranks first, then FLAC, M4A, OGG and OPUS. MP3 files
   below 320 kbps are never offered and nothing is transcoded, so a catalog
   that only has lower-bitrate MP3 is skipped. Every result row, album sheet
-  and the album header shows the format and the file size.
+  and the album header shows the format and the file size; YouTube Music
+  tracks have no size until downloaded.
 - Every file embeds its title, artist, album, album artist, genre, year, track
   number and track total, the front cover and synced LRCLIB lyrics when
   available. Album downloads run in order and show the current track, position
@@ -178,7 +182,8 @@ characters. Update this table whenever a feature is added or changed.
 - Stages and tags the file in the app's temporary folder, then publishes it
   into the public `Downloads/Alloy` folder — the same place shared videos land
   — through MediaStore on Android 10+ and the user's Downloads folder on
-  Linux. No transcoding, no external tools.
+  Linux. No transcoding; YouTube Music tracks are fetched with yt-dlp (bundled
+  on Android, system binary on Linux) and keep its native M4A stream.
 
 ## Personalization and settings
 
@@ -228,8 +233,9 @@ characters. Update this table whenever a feature is added or changed.
 - Audio: equalizer and audio output selector.
 - Privacy: no accounts, telemetry or tracking. The library and playback work
   offline; online lyrics (LRCLIB), lyrics translation (Google Translate) and
-  the Fetch downloader (Internet Archive, iTunes Search and LRCLIB) are the
-  only optional network features.
+  the Fetch downloader (Internet Archive, Jamendo, Free Music Archive, Audius,
+  Musopen, YouTube Music, iTunes Search and LRCLIB) are the only optional
+  network features.
 - About: version, licenses and project links.
 
 ## Platforms

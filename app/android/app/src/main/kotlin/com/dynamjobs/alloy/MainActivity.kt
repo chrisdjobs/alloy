@@ -129,6 +129,7 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
         registerHomeWidgetChannel(flutterEngine, applicationContext)
+        registerYoutubeAudioChannel(flutterEngine, applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_ROUTE_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

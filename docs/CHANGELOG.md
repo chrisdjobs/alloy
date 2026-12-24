@@ -6,6 +6,10 @@ file.
 
 ## Unreleased
 
+- Fetch now also searches YouTube Music and downloads its tracks as their
+  native M4A stream with yt-dlp: on Android with a bundled Python runtime and
+  self-updating yt-dlp, on Linux with the system `yt-dlp` binary; cover, tags
+  and synced lyrics are embedded and nothing is transcoded.
 - Fetch now prefers native 320 kbps MP3 over lossless and never offers MP3
   files below 320 kbps; nothing is transcoded, so catalogs that only have
   lower-bitrate MP3 are skipped.

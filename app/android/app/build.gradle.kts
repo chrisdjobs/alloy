@@ -68,6 +68,16 @@ android {
         includeInBundle = false
     }
 
+    packaging {
+        jniLibs {
+            // youtubedl-android extracts its Python runtime from a bundled
+            // `libpython.zip.so` next to the other native libraries, so the
+            // libraries must exist as files in the install directory instead
+            // of being loaded straight from the APK.
+            useLegacyPackaging = true
+        }
+    }
+
     defaultConfig {
         applicationId = "com.dynamjobs.alloy"
         // You can update the following values to match your application needs.
@@ -182,4 +192,8 @@ dependencies {
     // AppWidgets. 1.2.0 is the latest stable line compatible with AGP 9.1.
     implementation("androidx.glance:glance:1.2.0")
     implementation("androidx.glance:glance-appwidget:1.2.0")
+    // yt-dlp on device for YouTube Music: bundled Python runtime plus a
+    // runtime-updatable yt-dlp. Only the library module is used; the FFmpeg
+    // module is not needed because downloads keep the native M4A stream.
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
 }

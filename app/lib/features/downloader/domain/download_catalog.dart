@@ -17,8 +17,8 @@ final class CatalogSuggestion {
 }
 
 /// Searches a catalog of downloadable music (Free Music Archive, Jamendo,
-/// Audius, Musopen and Internet Archive) for native 320 kbps MP3 or lossless
-/// tracks.
+/// Audius, Musopen, Internet Archive and YouTube Music) for native 320 kbps
+/// MP3, lossless tracks or the native M4A stream of YouTube Music.
 abstract interface class DownloadCatalog {
   /// Finds albums and individual tracks matching [query].
   Future<Result<DownloadSearchResults>> search(String query);

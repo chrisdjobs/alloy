@@ -45,6 +45,7 @@ import 'package:alloy/core/platform/process_disk_space.dart';
 import 'package:alloy/core/platform/public_file_user_file_saver.dart';
 import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/core/platform/toast_presenter.dart';
+import 'package:alloy/core/platform/youtube_audio_downloader.dart';
 import 'package:alloy/features/downloader/data/audius_catalog.dart';
 import 'package:alloy/features/downloader/data/fma_catalog.dart';
 import 'package:alloy/features/downloader/data/internet_archive_catalog.dart';
@@ -52,6 +53,7 @@ import 'package:alloy/features/downloader/data/itunes_catalog.dart';
 import 'package:alloy/features/downloader/data/jamendo_catalog.dart';
 import 'package:alloy/features/downloader/data/lrclib_download_lyrics.dart';
 import 'package:alloy/features/downloader/data/musopen_catalog.dart';
+import 'package:alloy/features/downloader/data/youtube_music_catalog.dart';
 import 'package:alloy/features/downloader/presentation/downloader_notifier.dart';
 import 'package:alloy/features/library/data/artwork_cache.dart';
 import 'package:alloy/features/library/data/artwork_repository_impl.dart';
@@ -201,6 +203,14 @@ Future<void> bootstrap() async {
   final nativeVideoEncoder = platform.isAndroid
       ? const MethodChannelNativeVideoEncoder()
       : const UnsupportedNativeVideoEncoder();
+  // YouTube Music tracks are fetched with yt-dlp: youtubedl-android on Android
+  // and the system binary on Linux. Other hosts report the download as
+  // unsupported.
+  final youtubeAudioDownloader = platform.isAndroid
+      ? MethodChannelYoutubeAudioDownloader()
+      : platform.isLinux
+      ? ProcessYoutubeAudioDownloader()
+      : const UnsupportedYoutubeAudioDownloader();
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
@@ -412,6 +422,13 @@ Future<void> bootstrap() async {
         losslessFileStoreProvider.overrideWithValue(
           const DartIoLosslessFileStore(),
         ),
+        youtubeAudioDownloaderProvider.overrideWith((ref) {
+          final downloader = youtubeAudioDownloader;
+          if (downloader is MethodChannelYoutubeAudioDownloader) {
+            ref.onDispose(downloader.dispose);
+          }
+          return downloader;
+        }),
         downloadCatalogsProvider.overrideWith((ref) {
           final client = http.Client();
           ref.onDispose(client.close);
@@ -427,6 +444,7 @@ Future<void> bootstrap() async {
             FmaCatalog(client: client),
             AudiusCatalog(client: client),
             MusopenCatalog(client: client),
+            YoutubeMusicCatalog(client: client),
           ];
         }),
         downloadLyricsLookupProvider.overrideWith((ref) {

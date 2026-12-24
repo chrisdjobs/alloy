@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/lossless_file_store.dart';
+import 'package:alloy/core/platform/youtube_audio_downloader.dart';
 import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/models/download_result.dart';
 import 'package:alloy/utils/audio_validator.dart';
@@ -28,14 +30,17 @@ final class LosslessDownloader {
   /// Creates a downloader.
   ///
   /// `files` performs the file work, `dio` carries the HTTP requests,
-  /// `writeTags` writes the metadata and `retryDelay` is the first wait
-  /// between network retries, doubled on each following attempt.
+  /// `writeTags` writes the metadata, `retryDelay` is the first wait between
+  /// network retries, doubled on each following attempt, and
+  /// `youtubeDownloader` fetches tracks whose URL points to YouTube (they are
+  /// never plain audio files).
   new({
     required this._files,
     Dio? dio,
     TagWriter? writeTags,
     this._retryDelay = const Duration(milliseconds: 500),
     Duration timeout = const Duration(seconds: 30),
+    this._youtubeDownloader = const UnsupportedYoutubeAudioDownloader(),
   }) : _dio =
            dio ??
            Dio(
@@ -50,6 +55,7 @@ final class LosslessDownloader {
   final LosslessFileStore _files;
   final Dio _dio;
   final TagWriter _writeTags;
+  final YoutubeAudioDownloader _youtubeDownloader;
   final Duration _retryDelay;
 
   /// First try plus two retries on network failures.
@@ -90,12 +96,21 @@ final class LosslessDownloader {
 
     try {
       await _files.ensureDirectory(stagingDirectory);
-      await _downloadAudio(
-        url: trimmedAudio,
-        savePath: partPath,
-        cancelToken: cancelToken,
-        onProgress: onProgress,
-      );
+      if (_isYoutubeUrl(trimmedAudio)) {
+        await _downloadYoutubeAudio(
+          url: trimmedAudio,
+          savePath: partPath,
+          cancelToken: cancelToken,
+          onProgress: onProgress,
+        );
+      } else {
+        await _downloadAudio(
+          url: trimmedAudio,
+          savePath: partPath,
+          cancelToken: cancelToken,
+          onProgress: onProgress,
+        );
+      }
 
       final head = await _files.readHead(partPath);
       if (head == null || !AudioValidator.hasMagic(format, head)) {
@@ -169,6 +184,25 @@ final class LosslessDownloader {
         fileSizeBytes: size,
         warnings: List.unmodifiable(warnings),
       );
+    } on YoutubeDownloadCancelledException {
+      await _files.delete(partPath);
+      await _files.delete('$partPath.part');
+      return _cancelledResult;
+    } on YoutubeDownloadException catch (error, stackTrace) {
+      await _files.delete(partPath);
+      await _files.delete('$partPath.part');
+      Logger.error(
+        'Could not download the YouTube audio',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return DownloadResult(
+        success: false,
+        errorMessage: error.details == null
+            ? error.message
+            : '${error.message}: ${error.details}',
+        failureKind: DownloadFailureKind.network,
+      );
     } on DioException catch (error, stackTrace) {
       await _files.delete(partPath);
       if (error.type == DioExceptionType.cancel ||
@@ -209,6 +243,40 @@ final class LosslessDownloader {
         errorMessage: error.toString(),
         failureKind: DownloadFailureKind.unknown,
       );
+    }
+  }
+
+  /// Whether [url] is a YouTube page that yt-dlp has to resolve, instead of a
+  /// direct audio stream.
+  bool _isYoutubeUrl(String url) {
+    final host = Uri.tryParse(url)?.host.toLowerCase() ?? '';
+    return host == 'youtu.be' ||
+        host == 'youtube.com' ||
+        host.endsWith('.youtube.com');
+  }
+
+  Future<void> _downloadYoutubeAudio({
+    required String url,
+    required String savePath,
+    required CancelToken? cancelToken,
+    void Function(int received, int total)? onProgress,
+  }) async {
+    if (cancelToken?.isCancelled ?? false) {
+      throw const YoutubeDownloadCancelledException();
+    }
+    final taskId = 'alloy-${DateTime.now().microsecondsSinceEpoch}';
+    final cancel = cancelToken?.whenCancel;
+    if (cancel != null) {
+      unawaited(cancel.then((_) => _youtubeDownloader.cancel(taskId)));
+    }
+    await _youtubeDownloader.downloadAudio(
+      watchUrl: url,
+      outputPath: savePath,
+      taskId: taskId,
+      onProgress: onProgress,
+    );
+    if (cancelToken?.isCancelled ?? false) {
+      throw const YoutubeDownloadCancelledException();
     }
   }
 
