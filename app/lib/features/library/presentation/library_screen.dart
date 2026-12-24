@@ -434,7 +434,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       AsyncValue(hasValue: true, :final value?) when value.isEmpty =>
         _EmptyState(onChooseFolder: () => unawaited(notifier.scanFolder())),
       AsyncValue(:final value?) => _trackList(
-        sortTracks(value, options.sort),
+        sortTracks(value, options.tracksSort),
         options,
       ),
       _ => const Center(child: CircularProgressIndicator()),

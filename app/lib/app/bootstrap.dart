@@ -4,6 +4,7 @@ import 'package:alloy/app/audio_bridge.dart';
 import 'package:alloy/app/equalizer_bridge.dart';
 import 'package:alloy/app/home_widget_bridge.dart';
 import 'package:alloy/app/library_tab_bridge.dart';
+import 'package:alloy/app/library_view_options_bridge.dart';
 import 'package:alloy/app/router.dart';
 import 'package:alloy/app/theme.dart';
 import 'package:alloy/app/translation_bridge.dart';
@@ -737,6 +738,7 @@ class AlloyApp extends ConsumerWidget {
       ..watch(audioBridgeProvider)
       ..watch(translationBridgeProvider)
       ..watch(libraryTabBridgeProvider)
+      ..watch(libraryViewOptionsBridgeProvider)
       ..watch(homeWidgetBridgeSyncProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final localeCode = settings.localeCode;

@@ -58,8 +58,8 @@ class LibraryOptionsSheet extends ConsumerWidget {
                   AppChoiceChip(
                     label: option.label,
                     icon: option.icon,
-                    selected: options.sort == option.sort,
-                    onTap: () => notifier.setSort(option.sort),
+                    selected: options.tracksSort == option.sort,
+                    onTap: () => notifier.setTracksSort(option.sort),
                   ),
               ],
             ),
