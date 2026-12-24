@@ -308,9 +308,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 title: l10n.libraryTitle,
                 actions: [
                   IconButton(
-                    onPressed: () => _showOptions(context),
+                    onPressed: () => unawaited(
+                      showLibraryOptionsSheet(context, selectedTab),
+                    ),
                     tooltip: l10n.libraryOptions,
-                    icon: Icon(context.icons.sort),
+                    icon: Icon(_optionsIcon(selectedTab, context.icons)),
                   ),
                   IconButton(
                     onPressed: () => context.push('/library/search'),
@@ -771,18 +773,6 @@ class _DetailScope extends StatelessWidget {
   }
 }
 
-void _showOptions(BuildContext context) {
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
-    ),
-    builder: (context) => const LibraryOptionsSheet(),
-  );
-}
-
 class _ArtistsBody extends ConsumerWidget {
   const new({
     required this.tracks,
@@ -875,6 +865,16 @@ class _NothingHere extends StatelessWidget {
 }
 
 String _playlistInitial(Playlist playlist) => playlist.name;
+
+/// Options icon of [tab], matching what its sheet customizes.
+IconData _optionsIcon(LibraryTab tab, AppIconSet icons) {
+  return switch (tab) {
+    LibraryTab.tracks => icons.sort,
+    LibraryTab.playlists => icons.queue,
+    LibraryTab.artists => icons.artist,
+    LibraryTab.albums => icons.album,
+  };
+}
 
 String _tabLabel(AppLocalizations l10n, LibraryTab tab) {
   return switch (tab) {

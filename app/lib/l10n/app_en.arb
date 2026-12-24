@@ -84,6 +84,22 @@
   "@sortDuration": {
     "description": "Sort chip: track length"
   },
+  "sortYearNewest": "Year, newest",
+  "@sortYearNewest": {
+    "description": "Sort chip: newest release year first"
+  },
+  "sortYearOldest": "Year, oldest",
+  "@sortYearOldest": {
+    "description": "Sort chip: oldest release year first"
+  },
+  "mostTracks": "Most tracks",
+  "@mostTracks": {
+    "description": "Sort chip: items with the most tracks first"
+  },
+  "mostAlbums": "Most albums",
+  "@mostAlbums": {
+    "description": "Sort chip: artists with the most albums first"
+  },
   "showDuration": "Show duration",
   "@showDuration": {
     "description": "Toggle that shows the track length in every library row"

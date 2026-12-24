@@ -75,6 +75,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sortDuration => 'Duración';
 
   @override
+  String get sortYearNewest => 'Año, más reciente';
+
+  @override
+  String get sortYearOldest => 'Año, más antiguo';
+
+  @override
+  String get mostTracks => 'Más pistas';
+
+  @override
+  String get mostAlbums => 'Más álbumes';
+
+  @override
   String get showDuration => 'Mostrar duración';
 
   @override

@@ -225,6 +225,30 @@ abstract class AppLocalizations {
   /// **'Duration'**
   String get sortDuration;
 
+  /// Sort chip: newest release year first
+  ///
+  /// In en, this message translates to:
+  /// **'Year, newest'**
+  String get sortYearNewest;
+
+  /// Sort chip: oldest release year first
+  ///
+  /// In en, this message translates to:
+  /// **'Year, oldest'**
+  String get sortYearOldest;
+
+  /// Sort chip: items with the most tracks first
+  ///
+  /// In en, this message translates to:
+  /// **'Most tracks'**
+  String get mostTracks;
+
+  /// Sort chip: artists with the most albums first
+  ///
+  /// In en, this message translates to:
+  /// **'Most albums'**
+  String get mostAlbums;
+
   /// Toggle that shows the track length in every library row
   ///
   /// In en, this message translates to:
