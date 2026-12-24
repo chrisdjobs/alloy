@@ -28,6 +28,7 @@ class PlaylistsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final playlists = ref.watch(playlistsProvider);
+    final sorted = ref.watch(sortedPlaylistsProvider);
 
     return switch (playlists) {
       AsyncValue(hasError: true) => Center(
@@ -47,7 +48,7 @@ class PlaylistsList extends ConsumerWidget {
           ],
         ),
       ),
-      AsyncValue(:final value?) => _body(context, value),
+      AsyncValue(hasValue: true) => _body(context, sorted),
       _ => const Center(child: CircularProgressIndicator()),
     };
   }

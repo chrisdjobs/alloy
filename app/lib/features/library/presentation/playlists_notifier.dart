@@ -1,7 +1,9 @@
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/features/playlists/domain/playlist_repository.dart';
+import 'package:alloy/features/playlists/domain/playlist_sort.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -82,6 +84,16 @@ class PlaylistsNotifier extends _$PlaylistsNotifier {
     }
     return Ok(playlist);
   }
+}
+
+/// Playlists of the library in the order chosen for the playlists tab.
+@Riverpod(keepAlive: true)
+List<Playlist> sortedPlaylists(Ref ref) {
+  final sort = ref.watch(
+    libraryViewOptionsProvider.select((options) => options.playlistsSort),
+  );
+  final playlists = ref.watch(playlistsProvider).value ?? const <Playlist>[];
+  return sortPlaylists(playlists, sort);
 }
 
 /// Emits the ids of the custom lists that contain [trackId].

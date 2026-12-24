@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:alloy/features/library/domain/album.dart';
+import 'package:alloy/features/library/domain/album_sort.dart';
 import 'package:alloy/features/library/domain/artist.dart';
+import 'package:alloy/features/library/domain/artist_sort.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
@@ -167,6 +169,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final l10n = AppLocalizations.of(context);
     final tracks = ref.watch(libraryProvider);
     final options = ref.watch(libraryViewOptionsProvider);
+    final playCounts =
+        ref.watch(libraryPlayCountsProvider).value ?? const <String, int>{};
     final progress = ref.watch(scanProgressProvider).value;
     final scanning = progress != null && !progress.isComplete;
     final notifier = ref.read(libraryProvider.notifier);
@@ -373,12 +377,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _tracksBody(tracks, options),
+                  _tracksBody(tracks, options, playCounts),
                   AlphabeticalScrollbar<Playlist>(
                     controller: _playlistController,
-                    items:
-                        ref.watch(playlistsProvider).value ??
-                        const <Playlist>[],
+                    items: ref.watch(sortedPlaylistsProvider),
                     initialOf: _playlistInitial,
                     child: PlaylistsList(
                       onOpen: _openPlaylist,
@@ -387,11 +389,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   ),
                   _ArtistsBody(
                     tracks: library,
+                    options: options,
+                    playCounts: playCounts,
                     onOpen: _openArtist,
                     controller: _artistController,
                   ),
                   _AlbumsBody(
                     tracks: library,
+                    options: options,
+                    playCounts: playCounts,
                     onOpen: _openAlbum,
                     controller: _albumController,
                   ),
@@ -426,6 +432,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   Widget _tracksBody(
     AsyncValue<List<Track>> tracks,
     LibraryViewOptions options,
+    Map<String, int> playCounts,
   ) {
     final notifier = ref.read(libraryProvider.notifier);
 
@@ -436,7 +443,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       AsyncValue(hasValue: true, :final value?) when value.isEmpty =>
         _EmptyState(onChooseFolder: () => unawaited(notifier.scanFolder())),
       AsyncValue(:final value?) => _trackList(
-        sortTracks(value, options.tracksSort),
+        sortTracks(value, options.tracksSort, playCounts: playCounts),
         options,
       ),
       _ => const Center(child: CircularProgressIndicator()),
@@ -776,11 +783,15 @@ class _DetailScope extends StatelessWidget {
 class _ArtistsBody extends ConsumerWidget {
   const new({
     required this.tracks,
+    required this.options,
+    required this.playCounts,
     required this.onOpen,
     required this.controller,
   });
 
   final List<Track> tracks;
+  final LibraryViewOptions options;
+  final Map<String, int> playCounts;
   final ValueChanged<Artist> onOpen;
   final ScrollController controller;
 
@@ -791,7 +802,12 @@ class _ArtistsBody extends ConsumerWidget {
         (sections) => sections[LibraryTab.artists]?.pinned ?? const <String>{},
       ),
     );
-    final artists = artistsFromTracks(tracks);
+    final artists = sortArtists(
+      artistsFromTracks(tracks),
+      options.artistsSort,
+      tracks: tracks,
+      playCounts: playCounts,
+    );
     if (artists.isEmpty) return const _NothingHere();
     final ordered = [
       for (final artist in artists)
@@ -815,11 +831,15 @@ class _ArtistsBody extends ConsumerWidget {
 class _AlbumsBody extends ConsumerWidget {
   const new({
     required this.tracks,
+    required this.options,
+    required this.playCounts,
     required this.onOpen,
     required this.controller,
   });
 
   final List<Track> tracks;
+  final LibraryViewOptions options;
+  final Map<String, int> playCounts;
   final ValueChanged<Album> onOpen;
   final ScrollController controller;
 
@@ -830,7 +850,12 @@ class _AlbumsBody extends ConsumerWidget {
         (sections) => sections[LibraryTab.albums]?.pinned ?? const <String>{},
       ),
     );
-    final albums = albumsFromTracks(tracks);
+    final albums = sortAlbums(
+      albumsFromTracks(tracks),
+      options.albumsSort,
+      tracks: tracks,
+      playCounts: playCounts,
+    );
     if (albums.isEmpty) return const _NothingHere();
     final ordered = [
       for (final album in albums)

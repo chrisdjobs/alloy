@@ -99,6 +99,17 @@ Stream<ScanProgress> scanProgress(Ref ref) {
   return ref.watch(libraryRepositoryProvider).scanProgress;
 }
 
+/// Counted plays of every track, refreshed when a play is recorded.
+@Riverpod(keepAlive: true)
+Stream<Map<String, int>> libraryPlayCounts(Ref ref) async* {
+  final repository = ref.watch(libraryRepositoryProvider);
+  final epoch = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+  yield await repository.playCounts(epoch);
+  await for (final _ in repository.playHistoryChanges) {
+    yield await repository.playCounts(epoch);
+  }
+}
+
 /// Ids of the tracks with no counted play, refreshed when a play is recorded.
 @Riverpod(keepAlive: true)
 Stream<Set<String>> neverPlayedTrackIds(Ref ref) async* {
