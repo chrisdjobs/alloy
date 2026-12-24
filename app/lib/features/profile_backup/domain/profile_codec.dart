@@ -3,7 +3,11 @@ import 'dart:typed_data';
 
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/result.dart';
+import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
+import 'package:alloy/features/playlists/domain/playlist_sort.dart';
 import 'package:alloy/features/profile_backup/domain/user_profile.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
@@ -201,6 +205,11 @@ abstract final class ProfileCodec {
       'navOrder': [for (final tab in settings.navOrder) tab.name],
       'startTab': settings.startTab.name,
       'libraryStartTab': settings.libraryStartTab.name,
+      'libraryTracksSort': settings.libraryTracksSort.name,
+      'libraryShowDuration': settings.libraryShowDuration,
+      'libraryPlaylistsSort': settings.libraryPlaylistsSort.name,
+      'libraryArtistsSort': settings.libraryArtistsSort.name,
+      'libraryAlbumsSort': settings.libraryAlbumsSort.name,
       'localeCode': ?settings.localeCode,
       'discoverPlayOnOpening': settings.discoverPlayOnOpening,
       'discoverBackToMusicOnLeaving': settings.discoverBackToMusicOnLeaving,
@@ -242,6 +251,20 @@ abstract final class ProfileCodec {
       libraryStartTab:
           _enumByName(map['libraryStartTab'], LibraryStartTab.values) ??
           defaults.libraryStartTab,
+      libraryTracksSort:
+          _enumByName(map['libraryTracksSort'], TrackSort.values) ??
+          defaults.libraryTracksSort,
+      libraryShowDuration:
+          _asBool(map['libraryShowDuration']) ?? defaults.libraryShowDuration,
+      libraryPlaylistsSort:
+          _enumByName(map['libraryPlaylistsSort'], PlaylistSort.values) ??
+          defaults.libraryPlaylistsSort,
+      libraryArtistsSort:
+          _enumByName(map['libraryArtistsSort'], ArtistSort.values) ??
+          defaults.libraryArtistsSort,
+      libraryAlbumsSort:
+          _enumByName(map['libraryAlbumsSort'], AlbumSort.values) ??
+          defaults.libraryAlbumsSort,
       localeCode: _asText(map['localeCode']) ?? defaults.localeCode,
       discoverPlayOnOpening:
           _asBool(map['discoverPlayOnOpening']) ??

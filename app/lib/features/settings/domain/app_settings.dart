@@ -1,5 +1,9 @@
 import 'package:alloy/features/downloader/domain/downloader_config.dart';
+import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
+import 'package:alloy/features/playlists/domain/playlist_sort.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -190,6 +194,21 @@ abstract class AppSettings with _$AppSettings {
 
     /// Section of the library shown when Library opens.
     @Default(LibraryStartTab.tracks) LibraryStartTab libraryStartTab,
+
+    /// Order of the tracks section of the library.
+    @Default(TrackSort.titleAscending) TrackSort libraryTracksSort,
+
+    /// Whether every track row of the library shows the track length.
+    @Default(false) bool libraryShowDuration,
+
+    /// Order of the playlists section of the library.
+    @Default(PlaylistSort.titleAscending) PlaylistSort libraryPlaylistsSort,
+
+    /// Order of the artists section of the library.
+    @Default(ArtistSort.titleAscending) ArtistSort libraryArtistsSort,
+
+    /// Order of the albums section of the library.
+    @Default(AlbumSort.titleAscending) AlbumSort libraryAlbumsSort,
 
     /// Language override; null follows the system locale.
     String? localeCode,

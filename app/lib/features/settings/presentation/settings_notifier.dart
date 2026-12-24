@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
+import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
+import 'package:alloy/features/playlists/domain/playlist_sort.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
 import 'package:alloy/features/settings/domain/settings_repository.dart';
@@ -65,6 +69,31 @@ class SettingsNotifier extends _$SettingsNotifier {
   /// Selects the library section the app opens on.
   Future<void> setLibraryStartTab(LibraryStartTab tab) {
     return replace(state.copyWith(libraryStartTab: tab));
+  }
+
+  /// Stores the order of the library tracks section.
+  Future<void> setLibraryTracksSort(TrackSort sort) {
+    return replace(state.copyWith(libraryTracksSort: sort));
+  }
+
+  /// Whether every track row of the library shows the track length.
+  Future<void> setLibraryShowDuration(bool enabled) {
+    return replace(state.copyWith(libraryShowDuration: enabled));
+  }
+
+  /// Stores the order of the library playlists section.
+  Future<void> setLibraryPlaylistsSort(PlaylistSort sort) {
+    return replace(state.copyWith(libraryPlaylistsSort: sort));
+  }
+
+  /// Stores the order of the library artists section.
+  Future<void> setLibraryArtistsSort(ArtistSort sort) {
+    return replace(state.copyWith(libraryArtistsSort: sort));
+  }
+
+  /// Stores the order of the library albums section.
+  Future<void> setLibraryAlbumsSort(AlbumSort sort) {
+    return replace(state.copyWith(libraryAlbumsSort: sort));
   }
 
   /// Stores the display order of the Home sections.

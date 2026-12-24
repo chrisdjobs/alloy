@@ -1,4 +1,8 @@
+import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
+import 'package:alloy/features/playlists/domain/playlist_sort.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/domain/equalizer.dart';
 
@@ -36,6 +40,21 @@ abstract final class SettingsCodec {
 
   /// Row holding the [LibraryStartTab] name Library opens on.
   static const libraryStartTabKey = 'library_start_tab';
+
+  /// Row holding the [TrackSort] name of the library tracks section.
+  static const libraryTracksSortKey = 'library_tracks_sort';
+
+  /// Row holding whether the library tracks list shows the track length.
+  static const libraryShowDurationKey = 'library_show_duration';
+
+  /// Row holding the [PlaylistSort] name of the library playlists section.
+  static const libraryPlaylistsSortKey = 'library_playlists_sort';
+
+  /// Row holding the [ArtistSort] name of the library artists section.
+  static const libraryArtistsSortKey = 'library_artists_sort';
+
+  /// Row holding the [AlbumSort] name of the library albums section.
+  static const libraryAlbumsSortKey = 'library_albums_sort';
 
   /// Row holding the language override.
   static const localeKey = 'locale';
@@ -130,6 +149,21 @@ abstract final class SettingsCodec {
       libraryStartTab:
           _decodeEnum(entries[libraryStartTabKey], LibraryStartTab.values) ??
           defaults.libraryStartTab,
+      libraryTracksSort:
+          _decodeEnum(entries[libraryTracksSortKey], TrackSort.values) ??
+          defaults.libraryTracksSort,
+      libraryShowDuration:
+          _decodeBool(entries[libraryShowDurationKey]) ??
+          defaults.libraryShowDuration,
+      libraryPlaylistsSort:
+          _decodeEnum(entries[libraryPlaylistsSortKey], PlaylistSort.values) ??
+          defaults.libraryPlaylistsSort,
+      libraryArtistsSort:
+          _decodeEnum(entries[libraryArtistsSortKey], ArtistSort.values) ??
+          defaults.libraryArtistsSort,
+      libraryAlbumsSort:
+          _decodeEnum(entries[libraryAlbumsSortKey], AlbumSort.values) ??
+          defaults.libraryAlbumsSort,
       localeCode: _decodeText(entries[localeKey]) ?? defaults.localeCode,
       discoverPlayOnOpening:
           _decodeBool(entries[discoverPlayOnOpeningKey]) ??
@@ -209,6 +243,11 @@ abstract final class SettingsCodec {
           .join(','),
       startTabKey: settings.startTab.name,
       libraryStartTabKey: settings.libraryStartTab.name,
+      libraryTracksSortKey: settings.libraryTracksSort.name,
+      libraryShowDurationKey: settings.libraryShowDuration ? 'true' : 'false',
+      libraryPlaylistsSortKey: settings.libraryPlaylistsSort.name,
+      libraryArtistsSortKey: settings.libraryArtistsSort.name,
+      libraryAlbumsSortKey: settings.libraryAlbumsSort.name,
       if (locale != null && locale.isNotEmpty) localeKey: locale,
       discoverPlayOnOpeningKey: settings.discoverPlayOnOpening
           ? 'true'
