@@ -1,7 +1,7 @@
 import 'package:alloy/features/library/domain/album.dart';
-import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
+import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'library_selection_notifier.g.dart';
@@ -31,10 +31,11 @@ class LibrarySelectionNotifier extends _$LibrarySelectionNotifier {
   @override
   Map<LibraryTab, LibrarySectionState> build() {
     final tracks = ref.watch(libraryProvider).value ?? const <Track>[];
+    final options = ref.watch(libraryViewOptionsProvider);
     _prune({
       LibraryTab.tracks: {for (final track in tracks) track.id},
       LibraryTab.artists: {
-        for (final artist in artistsFromTracks(tracks)) artist.id,
+        for (final artist in libraryArtists(tracks, options)) artist.id,
       },
       LibraryTab.albums: {
         for (final album in albumsFromTracks(tracks)) album.id,

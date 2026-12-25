@@ -147,6 +147,16 @@ abstract final class AppSizing {
   /// Height of a library row, cover included.
   static const double trackRow = 60;
 
+  /// Text block under an album or artist cover: title and one caption line.
+  static const double libraryTileText = 60;
+
+  /// Height of a three-column artist card's text block and inner padding,
+  /// cover excluded.
+  static const double artistCardText = 65;
+
+  /// Padding inside a three-column artist card around its square cover.
+  static const double artistCardPadding = 4;
+
   /// Width of the underline under the active library tab.
   static const double tabUnderlineWidth = 38;
 

@@ -79,8 +79,9 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
+    with TickerProviderStateMixin {
+  late List<LibraryTab> _visibleTabs;
+  late TabController _tabController;
   final _trackController = ScrollController();
   final _playlistController = ScrollController();
   final _artistController = ScrollController();
@@ -89,15 +90,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   /// Counts content changes; keys the cross-fade entries.
   var _contentChange = 0;
   Object? _contentShown;
+  var _tabSyncScheduled = false;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(
-      length: LibraryTab.values.length,
-      vsync: this,
-      initialIndex: LibraryTab.values.indexOf(ref.read(libraryTabProvider)),
-    )..addListener(_syncSelectedTab);
+    _visibleTabs = _visibleTabsOf(ref.read(libraryViewOptionsProvider));
+    _tabController = _createTabController(ref.read(libraryTabProvider));
 
     // A surface may ask for a playlist before the library is built at all
     // (Favorites on Home). Providers cannot be modified while the tree is
@@ -121,13 +120,77 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     super.dispose();
   }
 
+  /// Visible library sections of [options], in order.
+  List<LibraryTab> _visibleTabsOf(LibraryViewOptions options) {
+    return [for (final tab in visibleLibraryTabs(options)) libraryTabOf(tab)];
+  }
+
+  TabController _createTabController(LibraryTab selected) {
+    final index = _visibleTabs.indexOf(selected);
+    return TabController(
+      length: _visibleTabs.length,
+      vsync: this,
+      initialIndex: index < 0 ? 0 : index,
+    )..addListener(_syncSelectedTab);
+  }
+
+  bool _sameTabs(List<LibraryTab> left, List<LibraryTab> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index] != right[index]) return false;
+    }
+    return true;
+  }
+
+  /// Reconciles the tab bar with [options] after the current frame, because
+  /// the options can change from a sheet while this screen is still built.
+  void _scheduleTabSync(LibraryViewOptions options) {
+    if (_tabSyncScheduled) return;
+    final next = _visibleTabsOf(options);
+    if (_sameTabs(next, _visibleTabs)) return;
+    _tabSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tabSyncScheduled = false;
+      if (!mounted) return;
+      _applyVisibleTabs(_visibleTabsOf(ref.read(libraryViewOptionsProvider)));
+    });
+  }
+
+  void _applyVisibleTabs(List<LibraryTab> next) {
+    if (_sameTabs(next, _visibleTabs)) return;
+    final previous = _tabController;
+    final selected = ref.read(libraryTabProvider);
+    final target = next.contains(selected) ? selected : next.first;
+    final controller = TabController(
+      length: next.length,
+      vsync: this,
+      initialIndex: next.indexOf(target),
+    )..addListener(_syncSelectedTab);
+    setState(() {
+      _visibleTabs = next;
+      _tabController = controller;
+    });
+    // The old controller stays alive until the frame that swaps it rebuilds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      previous
+        ..removeListener(_syncSelectedTab)
+        ..dispose();
+    });
+    if (target != selected) {
+      ref.read(libraryTabProvider.notifier).select(target);
+    }
+  }
+
   /// Mirrors the section reached by a tap or a swipe into the provider.
   void _syncSelectedTab() {
-    final tab = LibraryTab.values[_tabController.index];
+    final tab = _visibleTabs[_tabController.index];
     if (ref.read(libraryTabProvider) != tab) {
       ref.read(libraryTabProvider.notifier).select(tab);
     }
   }
+
+  /// Options currently chosen for the library.
+  LibraryViewOptions get _options => ref.read(libraryViewOptionsProvider);
 
   /// Closes the open detail and returns to the section tabs.
   void _closeDetail() {
@@ -136,8 +199,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
 
   /// Selects [tab] behind the detail, so closing it reveals that section.
   void _selectTab(LibraryTab tab) {
-    ref.read(libraryTabProvider.notifier).select(tab);
-    final index = LibraryTab.values.indexOf(tab);
+    final target = _visibleTabs.contains(tab) ? tab : _visibleTabs.first;
+    ref.read(libraryTabProvider.notifier).select(target);
+    final index = _visibleTabs.indexOf(target);
     if (_tabController.index != index) _tabController.animateTo(index);
   }
 
@@ -169,6 +233,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final l10n = AppLocalizations.of(context);
     final tracks = ref.watch(libraryProvider);
     final options = ref.watch(libraryViewOptionsProvider);
+    _scheduleTabSync(options);
     final playCounts =
         ref.watch(libraryPlayCountsProvider).value ?? const <String, int>{};
     final progress = ref.watch(scanProgressProvider).value;
@@ -177,26 +242,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final library = tracks.value ?? const <Track>[];
     final detail = ref.watch(libraryOpenDetailProvider);
     final selectedTab = ref.watch(libraryTabProvider);
+    final tab = _visibleTabs.contains(selectedTab)
+        ? selectedTab
+        : _visibleTabs.first;
     final section =
-        ref.watch(librarySelectionProvider)[selectedTab] ??
-        const LibrarySectionState();
+        ref.watch(librarySelectionProvider)[tab] ?? const LibrarySectionState();
     final selecting = section.selected.isNotEmpty;
     final selectionTracks = selecting
-        ? _tracksOfTab(selectedTab, section.selected, library)
+        ? _tracksOfTab(tab, section.selected, library)
         : const <Track>[];
     final single = section.selected.length == 1;
-    final singleTrack = selecting && single && selectedTab == LibraryTab.tracks
+    final singleTrack = selecting && single && tab == LibraryTab.tracks
         ? _singleOf(library, section.selected, (track) => track.id)
         : null;
-    final singleArtist =
-        selecting && single && selectedTab == LibraryTab.artists
+    final singleArtist = selecting && single && tab == LibraryTab.artists
         ? _singleOf(
-            artistsFromTracks(library),
+            libraryArtists(library, options),
             section.selected,
             (artist) => artist.id,
           )
         : null;
-    final singleAlbum = selecting && single && selectedTab == LibraryTab.albums
+    final singleAlbum = selecting && single && tab == LibraryTab.albums
         ? _singleOf(
             albumsFromTracks(library),
             section.selected,
@@ -228,6 +294,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         child: ArtistScreen(
           artist: artist,
           tracks: library,
+          options: options,
           onBack: _closeDetail,
           onPlay: widget.onPlay,
           onShuffleAll: widget.onShuffleAll,
@@ -273,9 +340,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       // Keeps the bar in sync when another surface selects a section.
       ref.listen(libraryTabProvider, (previous, next) {
         if (_tabController.indexIsChanging) return;
-        final index = LibraryTab.values.indexOf(next);
-        if (_tabController.index != index) {
-          _tabController.animateTo(index);
+        final index = _visibleTabs.indexOf(next);
+        final target = index < 0 ? 0 : index;
+        if (_tabController.index != target) {
+          _tabController.animateTo(target);
         }
       });
 
@@ -286,7 +354,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           children: [
             if (selecting)
               LibrarySelectionHeader(
-                tab: selectedTab,
+                tab: tab,
                 count: section.selected.length,
                 allFavorite:
                     selectionTracks.isNotEmpty &&
@@ -295,28 +363,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 artist: singleArtist,
                 album: singleAlbum,
                 onAction: (action) => unawaited(
-                  _onSelectionAction(
-                    action,
-                    selectedTab,
-                    section.selected,
-                    library,
-                  ),
+                  _onSelectionAction(action, tab, section.selected, library),
                 ),
                 onClose: () => ref
                     .read(librarySelectionProvider.notifier)
-                    .clearSelection(selectedTab),
-                onSelectAll: () => _selectAll(selectedTab, library),
+                    .clearSelection(tab),
+                onSelectAll: () => _selectAll(tab, library),
               )
             else
               AlloyPageHeader(
                 title: l10n.libraryTitle,
                 actions: [
                   IconButton(
-                    onPressed: () => unawaited(
-                      showLibraryOptionsSheet(context, selectedTab),
-                    ),
+                    onPressed: () =>
+                        unawaited(showLibraryOptionsSheet(context, tab)),
                     tooltip: l10n.libraryOptions,
-                    icon: _LibraryOptionsIcon(tab: selectedTab),
+                    icon: _LibraryOptionsIcon(tab: tab),
                   ),
                   IconButton(
                     onPressed: () => context.push('/library/search'),
@@ -360,48 +422,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               dividerColor: Colors.transparent,
               labelColor: AppColors.textPrimary,
               unselectedLabelColor: AppColors.textMuted,
-              labelStyle: AppTextStyles.action,
-              unselectedLabelStyle: AppTextStyles.action,
+              labelStyle: AppTextStyles.action.copyWith(
+                fontSize: options.tabSize.fontSize,
+              ),
+              unselectedLabelStyle: AppTextStyles.action.copyWith(
+                fontSize: options.tabSize.fontSize,
+              ),
               tabs: [
-                for (final tab in LibraryTab.values)
+                for (final tab in _visibleTabs)
                   Tab(text: _tabLabel(l10n, tab).toUpperCase()),
               ],
               onTap: (index) {
                 ref
                     .read(libraryTabProvider.notifier)
-                    .select(LibraryTab.values[index]);
+                    .select(_visibleTabs[index]);
               },
             ),
             if (scanning) const _ScanBanner(),
             Expanded(
               child: TabBarView(
                 controller: _tabController,
-                children: [
-                  _tracksBody(tracks, options, playCounts),
-                  AlphabeticalScrollbar<Playlist>(
-                    controller: _playlistController,
-                    items: ref.watch(sortedPlaylistsProvider),
-                    initialOf: _playlistInitial,
-                    child: PlaylistsList(
-                      onOpen: _openPlaylist,
-                      controller: _playlistController,
-                    ),
-                  ),
-                  _ArtistsBody(
-                    tracks: library,
-                    options: options,
-                    playCounts: playCounts,
-                    onOpen: _openArtist,
-                    controller: _artistController,
-                  ),
-                  _AlbumsBody(
-                    tracks: library,
-                    options: options,
-                    playCounts: playCounts,
-                    onOpen: _openAlbum,
-                    controller: _albumController,
-                  ),
-                ],
+                children: _tabBodies(tracks, library, options, playCounts),
               ),
             ),
           ],
@@ -427,6 +468,44 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       },
       child: content,
     );
+  }
+
+  /// Bodies of the visible library tabs, in bar order.
+  List<Widget> _tabBodies(
+    AsyncValue<List<Track>> tracks,
+    List<Track> library,
+    LibraryViewOptions options,
+    Map<String, int> playCounts,
+  ) {
+    return [
+      for (final tab in _visibleTabs)
+        switch (tab) {
+          LibraryTab.tracks => _tracksBody(tracks, options, playCounts),
+          LibraryTab.playlists => AlphabeticalScrollbar<Playlist>(
+            controller: _playlistController,
+            items: ref.watch(sortedPlaylistsProvider),
+            initialOf: _playlistInitial,
+            child: PlaylistsList(
+              onOpen: _openPlaylist,
+              controller: _playlistController,
+            ),
+          ),
+          LibraryTab.artists => _ArtistsBody(
+            tracks: library,
+            options: options,
+            playCounts: playCounts,
+            onOpen: _openArtist,
+            controller: _artistController,
+          ),
+          LibraryTab.albums => _AlbumsBody(
+            tracks: library,
+            options: options,
+            playCounts: playCounts,
+            onOpen: _openAlbum,
+            controller: _albumController,
+          ),
+        },
+    ];
   }
 
   Widget _tracksBody(
@@ -585,7 +664,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     if (name == null || name.isEmpty) return;
 
     final id = artistKey(name);
-    for (final artist in artistsFromTracks(library)) {
+    for (final artist in libraryArtists(library, _options)) {
       if (artist.id == id) {
         _openArtist(artist);
         return;
@@ -620,7 +699,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         if (track != null) unawaited(context.push('/track-edit', extra: track));
       case LibraryTab.artists:
         final artist = _singleOf(
-          artistsFromTracks(library),
+          libraryArtists(library, _options),
           selected,
           (artist) => artist.id,
         );
@@ -672,7 +751,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       switch (tab) {
         case LibraryTab.artists:
           final artist = _singleOf(
-            artistsFromTracks(library),
+            libraryArtists(library, _options),
             selected,
             (artist) => artist.id,
           );
@@ -714,7 +793,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     return switch (tab) {
       LibraryTab.tracks => [for (final track in library) track.id],
       LibraryTab.artists => [
-        for (final artist in artistsFromTracks(library)) artist.id,
+        for (final artist in libraryArtists(library, _options)) artist.id,
       ],
       LibraryTab.albums => [
         for (final album in albumsFromTracks(library)) album.id,
@@ -735,8 +814,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           if (ids.contains(track.id)) track,
       ],
       LibraryTab.artists => [
-        for (final artist in artistsFromTracks(library))
-          if (ids.contains(artist.id)) ...artistTracks(library, artist),
+        for (final artist in libraryArtists(library, _options))
+          if (ids.contains(artist.id))
+            ...libraryArtistTracks(library, artist, _options),
       ],
       LibraryTab.albums => [
         for (final album in albumsFromTracks(library))
@@ -803,10 +883,12 @@ class _ArtistsBody extends ConsumerWidget {
       ),
     );
     final artists = sortArtists(
-      artistsFromTracks(tracks),
+      libraryArtists(tracks, options),
       options.artistsSort,
       tracks: tracks,
       playCounts: playCounts,
+      groupBy: options.artistsGroupBy,
+      splitCollaborations: options.splitCollaborations,
     );
     if (artists.isEmpty) return const _NothingHere();
     final ordered = [
@@ -821,6 +903,7 @@ class _ArtistsBody extends ConsumerWidget {
       initialOf: (artist) => artist.name,
       child: ArtistList(
         artists: ordered,
+        view: options.artistsView,
         onOpen: onOpen,
         controller: controller,
       ),
@@ -867,7 +950,13 @@ class _AlbumsBody extends ConsumerWidget {
       controller: controller,
       items: ordered,
       initialOf: (album) => album.title,
-      child: AlbumGrid(albums: ordered, onOpen: onOpen, controller: controller),
+      child: AlbumGrid(
+        albums: ordered,
+        view: options.albumsView,
+        columns: options.albumsColumns,
+        onOpen: onOpen,
+        controller: controller,
+      ),
     );
   }
 }

@@ -4,11 +4,11 @@ import 'dart:math' as math;
 import 'package:alloy/core/platform/ringtone_setter.dart';
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/library/domain/album.dart';
-import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/library_item_actions.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
+import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/library/presentation/ringtone_setter_provider.dart';
 import 'package:alloy/features/library/presentation/track_details_sheet.dart';
@@ -84,8 +84,13 @@ class TrackTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.primary;
     final cover = leading ?? ArtworkImage(artworkRef: track.artworkRef);
+    final artist = track.artist?.trim();
+    final artistLine = artist == null || artist.isEmpty
+        ? l10n.unknownArtist
+        : artist;
 
     return ColoredBox(
       color: isSelected
@@ -128,15 +133,14 @@ class TrackTile extends ConsumerWidget {
                           color: isCurrent ? accent : AppColors.textPrimary,
                         ),
                       ),
-                      if (track.artist != null)
-                        Text(
-                          track.artist!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.trackArtist.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                      Text(
+                        artistLine,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.trackArtist.copyWith(
+                          color: AppColors.textSecondary,
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -297,17 +301,9 @@ class TrackTile extends ConsumerWidget {
 
   /// Opens the artist of the track over the artists section.
   void _openArtist(BuildContext context, WidgetRef ref) {
-    final name = track.artist?.trim();
-    if (name == null || name.isEmpty) return;
-    final id = artistKey(name);
     final tracks = ref.read(libraryProvider).value ?? const <Track>[];
-    Artist? artist;
-    for (final candidate in artistsFromTracks(tracks)) {
-      if (candidate.id == id) {
-        artist = candidate;
-        break;
-      }
-    }
+    final options = ref.read(libraryViewOptionsProvider);
+    final artist = libraryArtistOfTrack(tracks, track, options);
     if (artist == null) return;
     ref.read(libraryTabProvider.notifier).select(LibraryTab.artists);
     ref.read(libraryOpenDetailProvider.notifier).openArtist(artist);

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/library/domain/album.dart';
-import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
+import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
 import 'package:alloy/features/player/presentation/mini_player.dart';
 import 'package:alloy/features/player/presentation/now_playing_screen.dart';
@@ -278,17 +278,9 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
 
   /// Opens the artist of [track] over the artists section.
   void _openArtist(Track track) {
-    final name = track.artist?.trim();
-    if (name == null || name.isEmpty) return;
-    final id = artistKey(name);
     final tracks = ref.read(libraryProvider).value ?? const <Track>[];
-    Artist? artist;
-    for (final candidate in artistsFromTracks(tracks)) {
-      if (candidate.id == id) {
-        artist = candidate;
-        break;
-      }
-    }
+    final options = ref.read(libraryViewOptionsProvider);
+    final artist = libraryArtistOfTrack(tracks, track, options);
     if (artist == null) return;
     _panelActions.collapse();
     ref.read(libraryTabProvider.notifier).select(LibraryTab.artists);

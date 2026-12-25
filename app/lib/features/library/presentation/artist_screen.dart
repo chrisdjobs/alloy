@@ -3,6 +3,7 @@ import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/library_detail_page.dart';
 import 'package:alloy/features/library/presentation/library_track_list.dart';
+import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
@@ -16,6 +17,7 @@ class ArtistScreen extends StatelessWidget {
   const new({
     required this.artist,
     required this.tracks,
+    required this.options,
     required this.onBack,
     required this.onPlay,
     required this.onShuffleAll,
@@ -30,6 +32,9 @@ class ArtistScreen extends StatelessWidget {
 
   /// Whole library; the screen keeps the artist's tracks and albums.
   final List<Track> tracks;
+
+  /// Library options that pick how tracks are credited to the artist.
+  final LibraryViewOptions options;
 
   /// Returns to the library tabs.
   final VoidCallback onBack;
@@ -52,7 +57,7 @@ class ArtistScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tracksOfArtist = artistTracks(tracks, artist);
+    final tracksOfArtist = libraryArtistTracks(tracks, artist, options);
     final albums = albumsFromTracks(tracksOfArtist);
 
     return LibraryDetailPage(

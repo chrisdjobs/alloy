@@ -1,8 +1,10 @@
 import 'package:alloy/features/library/domain/album_sort.dart';
 import 'package:alloy/features/library/domain/album_view.dart';
+import 'package:alloy/features/library/domain/artist.dart';
 import 'package:alloy/features/library/domain/artist_sort.dart';
 import 'package:alloy/features/library/domain/artist_view.dart';
 import 'package:alloy/features/library/domain/library_tab_size.dart';
+import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/playlists/domain/playlist_sort.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
@@ -160,6 +162,51 @@ List<LibraryStartTab> visibleLibraryTabs(LibraryViewOptions options) {
       if (!options.hiddenTabs.contains(tab)) tab,
   ];
   return visible.isEmpty ? const [LibraryStartTab.tracks] : visible;
+}
+
+/// Artists of [tracks] as the artists section groups them under [options].
+List<Artist> libraryArtists(List<Track> tracks, LibraryViewOptions options) {
+  return artistsFromTracks(
+    tracks,
+    groupBy: options.artistsGroupBy,
+    includeUnknown: !options.hideUnknownArtists,
+    splitCollaborations: options.splitCollaborations,
+  );
+}
+
+/// Tracks of [tracks] credited to [artist] under [options].
+List<Track> libraryArtistTracks(
+  List<Track> tracks,
+  Artist artist,
+  LibraryViewOptions options,
+) {
+  return artistTracks(
+    tracks,
+    artist,
+    groupBy: options.artistsGroupBy,
+    splitCollaborations: options.splitCollaborations,
+  );
+}
+
+/// Artist row of [track] in [tracks] under [options], when the section shows
+/// it.
+Artist? libraryArtistOfTrack(
+  List<Track> tracks,
+  Track track,
+  LibraryViewOptions options,
+) {
+  final credits = trackArtistCredits(
+    track,
+    groupBy: options.artistsGroupBy,
+    splitCollaborations: options.splitCollaborations,
+  );
+  final ids = credits.isEmpty
+      ? const {unknownArtistId}
+      : {for (final name in credits) artistKey(name)};
+  for (final artist in libraryArtists(tracks, options)) {
+    if (ids.contains(artist.id)) return artist;
+  }
+  return null;
 }
 
 /// Holds the chosen options of the library while the app is running.
