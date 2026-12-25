@@ -316,7 +316,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                       showLibraryOptionsSheet(context, selectedTab),
                     ),
                     tooltip: l10n.libraryOptions,
-                    icon: Icon(_optionsIcon(selectedTab, context.icons)),
+                    icon: _LibraryOptionsIcon(tab: selectedTab),
                   ),
                   IconButton(
                     onPressed: () => context.push('/library/search'),
@@ -891,14 +891,46 @@ class _NothingHere extends StatelessWidget {
 
 String _playlistInitial(Playlist playlist) => playlist.name;
 
-/// Options icon of [tab], matching what its sheet customizes.
-IconData _optionsIcon(LibraryTab tab, AppIconSet icons) {
-  return switch (tab) {
-    LibraryTab.tracks => icons.sort,
-    LibraryTab.playlists => icons.queue,
-    LibraryTab.artists => icons.artist,
-    LibraryTab.albums => icons.album,
-  };
+/// Header options icon: the sort arrow with a badge of [tab] at its lower
+/// right, as in the visual references.
+class _LibraryOptionsIcon extends StatelessWidget {
+  const new({required this.tab});
+
+  final LibraryTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final icons = context.icons;
+    final badge = switch (tab) {
+      LibraryTab.tracks => icons.track,
+      LibraryTab.playlists => icons.queue,
+      LibraryTab.artists => icons.artist,
+      LibraryTab.albums => icons.album,
+    };
+
+    return SizedBox(
+      width: 24,
+      height: 24,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(child: Icon(icons.sort, size: 24)),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: SizedBox(
+                width: 12,
+                height: 13,
+                child: Icon(badge, size: 10),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 String _tabLabel(AppLocalizations l10n, LibraryTab tab) {

@@ -57,12 +57,18 @@ class LibraryViewOptionsNotifier extends _$LibraryViewOptionsNotifier {
   @override
   LibraryViewOptions build() => const LibraryViewOptions();
 
-  /// Every tab option as it stands.
-  LibraryViewOptions get options => state;
-
   /// Replaces every tab option at once, used when stored settings load or
   /// change.
-  set options(LibraryViewOptions value) => state = value;
+  void replace(LibraryViewOptions value) {
+    if (state.tracksSort == value.tracksSort &&
+        state.showDuration == value.showDuration &&
+        state.playlistsSort == value.playlistsSort &&
+        state.artistsSort == value.artistsSort &&
+        state.albumsSort == value.albumsSort) {
+      return;
+    }
+    state = value;
+  }
 
   /// Reorders the tracks section.
   void setTracksSort(TrackSort sort) =>

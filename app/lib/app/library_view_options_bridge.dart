@@ -16,21 +16,17 @@ final libraryViewOptionsBridgeProvider = Provider<void>((ref) {
   var stored = ref.read(settingsProvider);
 
   void applyToOptions(AppSettings settings) {
-    final current = ref.read(libraryViewOptionsProvider);
-    if (current.tracksSort == settings.libraryTracksSort &&
-        current.showDuration == settings.libraryShowDuration &&
-        current.playlistsSort == settings.libraryPlaylistsSort &&
-        current.artistsSort == settings.libraryArtistsSort &&
-        current.albumsSort == settings.libraryAlbumsSort) {
-      return;
-    }
-    ref.read(libraryViewOptionsProvider.notifier).options = LibraryViewOptions(
-      tracksSort: settings.libraryTracksSort,
-      showDuration: settings.libraryShowDuration,
-      playlistsSort: settings.libraryPlaylistsSort,
-      artistsSort: settings.libraryArtistsSort,
-      albumsSort: settings.libraryAlbumsSort,
-    );
+    ref
+        .read(libraryViewOptionsProvider.notifier)
+        .replace(
+          LibraryViewOptions(
+            tracksSort: settings.libraryTracksSort,
+            showDuration: settings.libraryShowDuration,
+            playlistsSort: settings.libraryPlaylistsSort,
+            artistsSort: settings.libraryArtistsSort,
+            albumsSort: settings.libraryAlbumsSort,
+          ),
+        );
   }
 
   applyToOptions(stored);
