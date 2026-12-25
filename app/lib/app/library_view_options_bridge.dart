@@ -25,6 +25,15 @@ final libraryViewOptionsBridgeProvider = Provider<void>((ref) {
             playlistsSort: settings.libraryPlaylistsSort,
             artistsSort: settings.libraryArtistsSort,
             albumsSort: settings.libraryAlbumsSort,
+            albumsView: settings.libraryAlbumsView,
+            albumsColumns: settings.libraryAlbumsColumns,
+            artistsView: settings.libraryArtistsView,
+            artistsGroupBy: settings.libraryArtistsGroupBy,
+            hideUnknownArtists: settings.libraryHideUnknownArtists,
+            splitCollaborations: settings.librarySplitCollaborations,
+            tabOrder: settings.libraryTabOrder,
+            hiddenTabs: settings.hiddenLibraryTabs,
+            tabSize: settings.libraryTabSize,
           ),
         );
   }
@@ -43,6 +52,15 @@ final libraryViewOptionsBridgeProvider = Provider<void>((ref) {
         libraryPlaylistsSort: next.playlistsSort,
         libraryArtistsSort: next.artistsSort,
         libraryAlbumsSort: next.albumsSort,
+        libraryAlbumsView: next.albumsView,
+        libraryAlbumsColumns: next.albumsColumns,
+        libraryArtistsView: next.artistsView,
+        libraryArtistsGroupBy: next.artistsGroupBy,
+        libraryHideUnknownArtists: next.hideUnknownArtists,
+        librarySplitCollaborations: next.splitCollaborations,
+        libraryTabOrder: next.tabOrder,
+        hiddenLibraryTabs: next.hiddenTabs,
+        libraryTabSize: next.tabSize,
       );
       if (updated == stored) return;
       stored = updated;

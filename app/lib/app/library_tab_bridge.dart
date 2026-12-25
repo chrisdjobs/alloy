@@ -1,5 +1,4 @@
 import 'package:alloy/features/library/presentation/library_notifier.dart';
-import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:alloy/features/settings/presentation/settings_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,16 +13,6 @@ final libraryTabBridgeProvider = Provider<void>((ref) {
     _,
     next,
   ) {
-    ref.read(libraryTabProvider.notifier).select(_sectionOf(next));
+    ref.read(libraryTabProvider.notifier).select(libraryTabOf(next));
   }, fireImmediately: true);
 });
-
-/// Library section that corresponds to [tab].
-LibraryTab _sectionOf(LibraryStartTab tab) {
-  return switch (tab) {
-    LibraryStartTab.tracks => LibraryTab.tracks,
-    LibraryStartTab.playlists => LibraryTab.playlists,
-    LibraryStartTab.artists => LibraryTab.artists,
-    LibraryStartTab.albums => LibraryTab.albums,
-  };
-}

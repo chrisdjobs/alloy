@@ -1,6 +1,9 @@
 import 'package:alloy/features/downloader/domain/downloader_config.dart';
 import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/album_view.dart';
 import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/artist_view.dart';
+import 'package:alloy/features/library/domain/library_tab_size.dart';
 import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/playlists/domain/playlist_sort.dart';
@@ -209,6 +212,39 @@ abstract class AppSettings with _$AppSettings {
 
     /// Order of the albums section of the library.
     @Default(AlbumSort.titleAscending) AlbumSort libraryAlbumsSort,
+
+    /// Layout of the albums section of the library.
+    @Default(AlbumView.circles) AlbumView libraryAlbumsView,
+
+    /// Covers per row of the albums grid.
+    @Default(AlbumColumns.three) AlbumColumns libraryAlbumsColumns,
+
+    /// Layout of the artists section of the library.
+    @Default(ArtistView.grid) ArtistView libraryArtistsView,
+
+    /// Credited tag the artists section groups tracks by.
+    @Default(ArtistGroupBy.songArtist) ArtistGroupBy libraryArtistsGroupBy,
+
+    /// Whether the artists section drops its `<unknown>` row.
+    @Default(false) bool libraryHideUnknownArtists,
+
+    /// Whether a collaboration credit is split into each credited artist.
+    @Default(false) bool librarySplitCollaborations,
+
+    /// Display order of the library tabs; every tab is listed.
+    @Default([
+      LibraryStartTab.tracks,
+      LibraryStartTab.playlists,
+      LibraryStartTab.artists,
+      LibraryStartTab.albums,
+    ])
+    List<LibraryStartTab> libraryTabOrder,
+
+    /// Library tabs the listener switched off.
+    @Default(<LibraryStartTab>[]) List<LibraryStartTab> hiddenLibraryTabs,
+
+    /// Size of the library tab labels.
+    @Default(LibraryTabSize.large) LibraryTabSize libraryTabSize,
 
     /// Language override; null follows the system locale.
     String? localeCode,

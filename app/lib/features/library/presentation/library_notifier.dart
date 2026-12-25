@@ -8,6 +8,7 @@ import 'package:alloy/features/library/domain/library_repository.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
+import 'package:alloy/features/settings/domain/app_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -28,6 +29,26 @@ enum LibraryTab {
 
   /// Albums; designed but not built yet.
   albums,
+}
+
+/// Library section shown for [tab].
+LibraryTab libraryTabOf(LibraryStartTab tab) {
+  return switch (tab) {
+    LibraryStartTab.tracks => LibraryTab.tracks,
+    LibraryStartTab.playlists => LibraryTab.playlists,
+    LibraryStartTab.artists => LibraryTab.artists,
+    LibraryStartTab.albums => LibraryTab.albums,
+  };
+}
+
+/// Stored library tab for [section].
+LibraryStartTab libraryStartTabOf(LibraryTab section) {
+  return switch (section) {
+    LibraryTab.tracks => LibraryStartTab.tracks,
+    LibraryTab.playlists => LibraryStartTab.playlists,
+    LibraryTab.artists => LibraryStartTab.artists,
+    LibraryTab.albums => LibraryStartTab.albums,
+  };
 }
 
 /// Repository behind the library; bootstrap overrides it with the local one.

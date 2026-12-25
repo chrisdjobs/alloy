@@ -4,7 +4,10 @@ import 'dart:typed_data';
 import 'package:alloy/core/failure.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/album_view.dart';
 import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/artist_view.dart';
+import 'package:alloy/features/library/domain/library_tab_size.dart';
 import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/playlists/domain/playlist_sort.dart';
@@ -210,6 +213,17 @@ abstract final class ProfileCodec {
       'libraryPlaylistsSort': settings.libraryPlaylistsSort.name,
       'libraryArtistsSort': settings.libraryArtistsSort.name,
       'libraryAlbumsSort': settings.libraryAlbumsSort.name,
+      'libraryAlbumsView': settings.libraryAlbumsView.name,
+      'libraryAlbumsColumns': settings.libraryAlbumsColumns.name,
+      'libraryArtistsView': settings.libraryArtistsView.name,
+      'libraryArtistsGroupBy': settings.libraryArtistsGroupBy.name,
+      'libraryHideUnknownArtists': settings.libraryHideUnknownArtists,
+      'librarySplitCollaborations': settings.librarySplitCollaborations,
+      'libraryTabOrder': [for (final tab in settings.libraryTabOrder) tab.name],
+      'hiddenLibraryTabs': [
+        for (final tab in settings.hiddenLibraryTabs) tab.name,
+      ],
+      'libraryTabSize': settings.libraryTabSize.name,
       'localeCode': ?settings.localeCode,
       'discoverPlayOnOpening': settings.discoverPlayOnOpening,
       'discoverBackToMusicOnLeaving': settings.discoverBackToMusicOnLeaving,
@@ -265,6 +279,32 @@ abstract final class ProfileCodec {
       libraryAlbumsSort:
           _enumByName(map['libraryAlbumsSort'], AlbumSort.values) ??
           defaults.libraryAlbumsSort,
+      libraryAlbumsView:
+          _enumByName(map['libraryAlbumsView'], AlbumView.values) ??
+          defaults.libraryAlbumsView,
+      libraryAlbumsColumns:
+          _enumByName(map['libraryAlbumsColumns'], AlbumColumns.values) ??
+          defaults.libraryAlbumsColumns,
+      libraryArtistsView:
+          _enumByName(map['libraryArtistsView'], ArtistView.values) ??
+          defaults.libraryArtistsView,
+      libraryArtistsGroupBy:
+          _enumByName(map['libraryArtistsGroupBy'], ArtistGroupBy.values) ??
+          defaults.libraryArtistsGroupBy,
+      libraryHideUnknownArtists:
+          _asBool(map['libraryHideUnknownArtists']) ??
+          defaults.libraryHideUnknownArtists,
+      librarySplitCollaborations:
+          _asBool(map['librarySplitCollaborations']) ??
+          defaults.librarySplitCollaborations,
+      libraryTabOrder:
+          _libraryTabOrder(map['libraryTabOrder']) ?? defaults.libraryTabOrder,
+      hiddenLibraryTabs:
+          _hiddenLibraryTabs(map['hiddenLibraryTabs']) ??
+          defaults.hiddenLibraryTabs,
+      libraryTabSize:
+          _enumByName(map['libraryTabSize'], LibraryTabSize.values) ??
+          defaults.libraryTabSize,
       localeCode: _asText(map['localeCode']) ?? defaults.localeCode,
       discoverPlayOnOpening:
           _asBool(map['discoverPlayOnOpening']) ??
@@ -393,6 +433,32 @@ abstract final class ProfileCodec {
       if (!ordered.contains(tab)) ordered.add(tab);
     }
     return ordered;
+  }
+
+  static List<LibraryStartTab>? _libraryTabOrder(Object? value) {
+    final list = _asList(value);
+    if (list == null) return null;
+    final ordered = <LibraryStartTab>[];
+    for (final item in list) {
+      final tab = _enumByName(_asText(item), LibraryStartTab.values);
+      if (tab != null && !ordered.contains(tab)) ordered.add(tab);
+    }
+    // A profile that lost tabs keeps every library section this build shows.
+    for (final tab in LibraryStartTab.values) {
+      if (!ordered.contains(tab)) ordered.add(tab);
+    }
+    return ordered;
+  }
+
+  static List<LibraryStartTab>? _hiddenLibraryTabs(Object? value) {
+    final list = _asList(value);
+    if (list == null) return null;
+    final hidden = <LibraryStartTab>[];
+    for (final item in list) {
+      final tab = _enumByName(_asText(item), LibraryStartTab.values);
+      if (tab != null && !hidden.contains(tab)) hidden.add(tab);
+    }
+    return hidden;
   }
 
   /// Drops destinations this build does not show.

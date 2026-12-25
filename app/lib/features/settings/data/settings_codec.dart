@@ -1,5 +1,8 @@
 import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/album_view.dart';
 import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/artist_view.dart';
+import 'package:alloy/features/library/domain/library_tab_size.dart';
 import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/playlists/domain/playlist_sort.dart';
@@ -55,6 +58,33 @@ abstract final class SettingsCodec {
 
   /// Row holding the [AlbumSort] name of the library albums section.
   static const libraryAlbumsSortKey = 'library_albums_sort';
+
+  /// Row holding the [AlbumView] name of the library albums section.
+  static const libraryAlbumsViewKey = 'library_albums_view';
+
+  /// Row holding the [AlbumColumns] name of the albums grid.
+  static const libraryAlbumsColumnsKey = 'library_albums_columns';
+
+  /// Row holding the [ArtistView] name of the library artists section.
+  static const libraryArtistsViewKey = 'library_artists_view';
+
+  /// Row holding the [ArtistGroupBy] name the artists section groups by.
+  static const libraryArtistsGroupByKey = 'library_artists_group_by';
+
+  /// Row holding whether the artists section hides its `<unknown>` row.
+  static const libraryHideUnknownArtistsKey = 'library_hide_unknown_artists';
+
+  /// Row holding whether a collaboration is split into its artists.
+  static const librarySplitCollaborationsKey = 'library_split_collaborations';
+
+  /// Row holding the comma-separated [LibraryStartTab] names in tab order.
+  static const libraryTabOrderKey = 'library_tab_order';
+
+  /// Row holding the comma-separated [LibraryStartTab] names the bar hides.
+  static const hiddenLibraryTabsKey = 'hidden_library_tabs';
+
+  /// Row holding the [LibraryTabSize] name of the library tabs.
+  static const libraryTabSizeKey = 'library_tab_size';
 
   /// Row holding the language override.
   static const localeKey = 'locale';
@@ -164,6 +194,36 @@ abstract final class SettingsCodec {
       libraryAlbumsSort:
           _decodeEnum(entries[libraryAlbumsSortKey], AlbumSort.values) ??
           defaults.libraryAlbumsSort,
+      libraryAlbumsView:
+          _decodeEnum(entries[libraryAlbumsViewKey], AlbumView.values) ??
+          defaults.libraryAlbumsView,
+      libraryAlbumsColumns:
+          _decodeEnum(entries[libraryAlbumsColumnsKey], AlbumColumns.values) ??
+          defaults.libraryAlbumsColumns,
+      libraryArtistsView:
+          _decodeEnum(entries[libraryArtistsViewKey], ArtistView.values) ??
+          defaults.libraryArtistsView,
+      libraryArtistsGroupBy:
+          _decodeEnum(
+            entries[libraryArtistsGroupByKey],
+            ArtistGroupBy.values,
+          ) ??
+          defaults.libraryArtistsGroupBy,
+      libraryHideUnknownArtists:
+          _decodeBool(entries[libraryHideUnknownArtistsKey]) ??
+          defaults.libraryHideUnknownArtists,
+      librarySplitCollaborations:
+          _decodeBool(entries[librarySplitCollaborationsKey]) ??
+          defaults.librarySplitCollaborations,
+      libraryTabOrder:
+          _decodeLibraryTabOrder(entries[libraryTabOrderKey]) ??
+          defaults.libraryTabOrder,
+      hiddenLibraryTabs:
+          _decodeHiddenLibraryTabs(entries[hiddenLibraryTabsKey]) ??
+          defaults.hiddenLibraryTabs,
+      libraryTabSize:
+          _decodeEnum(entries[libraryTabSizeKey], LibraryTabSize.values) ??
+          defaults.libraryTabSize,
       localeCode: _decodeText(entries[localeKey]) ?? defaults.localeCode,
       discoverPlayOnOpening:
           _decodeBool(entries[discoverPlayOnOpeningKey]) ??
@@ -248,6 +308,24 @@ abstract final class SettingsCodec {
       libraryPlaylistsSortKey: settings.libraryPlaylistsSort.name,
       libraryArtistsSortKey: settings.libraryArtistsSort.name,
       libraryAlbumsSortKey: settings.libraryAlbumsSort.name,
+      libraryAlbumsViewKey: settings.libraryAlbumsView.name,
+      libraryAlbumsColumnsKey: settings.libraryAlbumsColumns.name,
+      libraryArtistsViewKey: settings.libraryArtistsView.name,
+      libraryArtistsGroupByKey: settings.libraryArtistsGroupBy.name,
+      libraryHideUnknownArtistsKey: settings.libraryHideUnknownArtists
+          ? 'true'
+          : 'false',
+      librarySplitCollaborationsKey: settings.librarySplitCollaborations
+          ? 'true'
+          : 'false',
+      libraryTabOrderKey: settings.libraryTabOrder
+          .map((tab) => tab.name)
+          .join(','),
+      if (settings.hiddenLibraryTabs.isNotEmpty)
+        hiddenLibraryTabsKey: settings.hiddenLibraryTabs
+            .map((tab) => tab.name)
+            .join(','),
+      libraryTabSizeKey: settings.libraryTabSize.name,
       if (locale != null && locale.isNotEmpty) localeKey: locale,
       discoverPlayOnOpeningKey: settings.discoverPlayOnOpening
           ? 'true'
@@ -344,6 +422,35 @@ abstract final class SettingsCodec {
     for (final name in value.split(',')) {
       final section = _decodeEnum(name.trim(), HomeSection.values);
       if (section != null && !hidden.contains(section)) hidden.add(section);
+    }
+    return hidden;
+  }
+
+  /// Decodes the stored library tab order; unknown names are dropped and tabs
+  /// missing from it (or added after the order was stored) keep their place
+  /// at the end, so no tab is ever lost.
+  static List<LibraryStartTab>? _decodeLibraryTabOrder(String? value) {
+    if (value == null) return null;
+    final ordered = <LibraryStartTab>[];
+    for (final name in value.split(',')) {
+      final tab = _decodeEnum(name.trim(), LibraryStartTab.values);
+      if (tab != null && !ordered.contains(tab)) ordered.add(tab);
+    }
+    for (final tab in LibraryStartTab.values) {
+      if (!ordered.contains(tab)) ordered.add(tab);
+    }
+    return ordered;
+  }
+
+  /// Decodes the stored library tabs the listener hid; a present but blank
+  /// value is an empty list, while a missing key returns null so the caller
+  /// falls back to the model defaults.
+  static List<LibraryStartTab>? _decodeHiddenLibraryTabs(String? value) {
+    if (value == null) return null;
+    final hidden = <LibraryStartTab>[];
+    for (final name in value.split(',')) {
+      final tab = _decodeEnum(name.trim(), LibraryStartTab.values);
+      if (tab != null && !hidden.contains(tab)) hidden.add(tab);
     }
     return hidden;
   }

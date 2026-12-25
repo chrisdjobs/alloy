@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/app_icon_switcher.dart';
 import 'package:alloy/features/library/domain/album_sort.dart';
+import 'package:alloy/features/library/domain/album_view.dart';
 import 'package:alloy/features/library/domain/artist_sort.dart';
+import 'package:alloy/features/library/domain/artist_view.dart';
+import 'package:alloy/features/library/domain/library_tab_size.dart';
 import 'package:alloy/features/library/domain/track_sort.dart';
 import 'package:alloy/features/player/domain/playback_rate.dart';
 import 'package:alloy/features/playlists/domain/playlist_sort.dart';
@@ -94,6 +97,51 @@ class SettingsNotifier extends _$SettingsNotifier {
   /// Stores the order of the library albums section.
   Future<void> setLibraryAlbumsSort(AlbumSort sort) {
     return replace(state.copyWith(libraryAlbumsSort: sort));
+  }
+
+  /// Selects the layout of the library albums section.
+  Future<void> setLibraryAlbumsView(AlbumView view) {
+    return replace(state.copyWith(libraryAlbumsView: view));
+  }
+
+  /// Selects the covers per row of the albums grid.
+  Future<void> setLibraryAlbumsColumns(AlbumColumns columns) {
+    return replace(state.copyWith(libraryAlbumsColumns: columns));
+  }
+
+  /// Selects the layout of the library artists section.
+  Future<void> setLibraryArtistsView(ArtistView view) {
+    return replace(state.copyWith(libraryArtistsView: view));
+  }
+
+  /// Selects the tag the artists section groups tracks by.
+  Future<void> setLibraryArtistsGroupBy(ArtistGroupBy groupBy) {
+    return replace(state.copyWith(libraryArtistsGroupBy: groupBy));
+  }
+
+  /// Whether the artists section hides its `<unknown>` row.
+  Future<void> setLibraryHideUnknownArtists(bool hide) {
+    return replace(state.copyWith(libraryHideUnknownArtists: hide));
+  }
+
+  /// Whether a collaboration credit is split into its artists.
+  Future<void> setLibrarySplitCollaborations(bool split) {
+    return replace(state.copyWith(librarySplitCollaborations: split));
+  }
+
+  /// Stores the display order of the library tabs.
+  Future<void> setLibraryTabOrder(List<LibraryStartTab> order) {
+    return replace(state.copyWith(libraryTabOrder: order));
+  }
+
+  /// Stores the library tabs the bar hides.
+  Future<void> setHiddenLibraryTabs(List<LibraryStartTab> tabs) {
+    return replace(state.copyWith(hiddenLibraryTabs: tabs));
+  }
+
+  /// Selects the size of the library tab labels.
+  Future<void> setLibraryTabSize(LibraryTabSize size) {
+    return replace(state.copyWith(libraryTabSize: size));
   }
 
   /// Stores the display order of the Home sections.
