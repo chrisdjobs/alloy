@@ -1,5 +1,6 @@
 import 'package:alloy/features/library/domain/album.dart';
 import 'package:alloy/features/library/domain/artist.dart';
+import 'package:alloy/features/library/domain/artist_view.dart';
 import 'package:alloy/features/library/domain/track.dart';
 
 /// Order of the artists tab.
@@ -30,8 +31,15 @@ List<Artist> sortArtists(
   ArtistSort sort, {
   List<Track> tracks = const [],
   Map<String, int> playCounts = const {},
+  ArtistGroupBy groupBy = ArtistGroupBy.songArtist,
+  bool splitCollaborations = false,
 }) {
-  final stats = _artistStats(tracks, playCounts);
+  final stats = _artistStats(
+    tracks,
+    playCounts,
+    groupBy: groupBy,
+    splitCollaborations: splitCollaborations,
+  );
   final ordered = [...artists];
   switch (sort) {
     case ArtistSort.titleAscending:
@@ -86,20 +94,32 @@ class _ArtistStats {
 
 Map<String, _ArtistStats> _artistStats(
   List<Track> tracks,
-  Map<String, int> playCounts,
-) {
+  Map<String, int> playCounts, {
+  required ArtistGroupBy groupBy,
+  required bool splitCollaborations,
+}) {
   final albums = <String, Set<String>>{};
   final plays = <String, int>{};
   for (final track in tracks) {
-    final name = track.artist?.trim();
-    if (name == null || name.isEmpty) continue;
-    final id = artistKey(name);
+    final credits = trackArtistCredits(
+      track,
+      groupBy: groupBy,
+      splitCollaborations: splitCollaborations,
+    );
+    final ids = credits.isEmpty
+        ? const [unknownArtistId]
+        : [for (final name in credits) artistKey(name)];
     final album = track.album?.trim();
-    if (album != null && album.isNotEmpty) {
-      (albums[id] ??= <String>{}).add(albumKey(artist: name, title: album));
-    }
+    final albumTitle = album == null || album.isEmpty ? null : album;
     final count = playCounts[track.id] ?? 0;
-    if (count > 0) plays[id] = (plays[id] ?? 0) + count;
+    for (final id in ids) {
+      if (albumTitle != null) {
+        (albums[id] ??= <String>{}).add(
+          albumKey(artist: track.artist, title: albumTitle),
+        );
+      }
+      if (count > 0) plays[id] = (plays[id] ?? 0) + count;
+    }
   }
   return {
     for (final id in {...albums.keys, ...plays.keys})
