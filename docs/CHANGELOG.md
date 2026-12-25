@@ -6,6 +6,14 @@ file.
 
 ## Unreleased
 
+- Library options sheets now cover every section of the design: Albums
+  switch between Circles, Rounded and List views with 2, 3 or 4 columns;
+  Artists switch between Grid, Circles and List cards, and gain Group by
+  (song or album artist), Hide `<unknown>` and Split collaborations. Every
+  sheet shares Tabs to show, hide and reorder the tab bar (one tab always
+  stays visible) and Tab size (large, medium, small); all choices are saved
+  in settings and travel in profile backups. Track rows without an artist
+  credit now show `<unknown>`.
 - Each Library tab (Tracks, Playlists, Artists, Albums) now has its own header
   options icon and sheet with its own sort order, saved in settings and
   profile backups. Tracks adds year newest/oldest and most played (ten orders)
