@@ -73,6 +73,21 @@ final class AppIconSet {
     required this.speed,
     required this.pin,
     required this.select,
+    required this.viewGrid,
+    required this.viewCircles,
+    required this.viewList,
+    required this.columns,
+    required this.sortAscending,
+    required this.sortDescending,
+    required this.sortYearNewest,
+    required this.sortYearOldest,
+    required this.sortRecentlyAdded,
+    required this.sortOldestAdded,
+    required this.mostPlayed,
+    required this.songArtist,
+    required this.albumArtist,
+    required this.chevronUp,
+    required this.chevronDown,
   });
 
   /// Library destination.
@@ -269,6 +284,51 @@ final class AppIconSet {
 
   /// Marks an item in the selection mode.
   final IconData select;
+
+  /// Grid view of the library sections.
+  final IconData viewGrid;
+
+  /// Circular cover view of the library sections.
+  final IconData viewCircles;
+
+  /// List view of the library sections.
+  final IconData viewList;
+
+  /// Covers per row of the albums grid.
+  final IconData columns;
+
+  /// Alphabetical ascending sort.
+  final IconData sortAscending;
+
+  /// Alphabetical descending sort.
+  final IconData sortDescending;
+
+  /// Sort by release year, newest first.
+  final IconData sortYearNewest;
+
+  /// Sort by release year, oldest first.
+  final IconData sortYearOldest;
+
+  /// Sort by the date added, newest first.
+  final IconData sortRecentlyAdded;
+
+  /// Sort by the date added, oldest first.
+  final IconData sortOldestAdded;
+
+  /// Sort by counted plays.
+  final IconData mostPlayed;
+
+  /// Group artists by the song artist tag.
+  final IconData songArtist;
+
+  /// Group artists by the album artist tag.
+  final IconData albumArtist;
+
+  /// Moves a library tab up.
+  final IconData chevronUp;
+
+  /// Moves a library tab down.
+  final IconData chevronDown;
 }
 
 /// Single swap point for functional icons.
@@ -380,7 +440,7 @@ abstract final class AppIcons {
   static const IconData calendar = LucideIcons.calendarDays;
 
   /// Track length (Lucide).
-  static const IconData duration = LucideIcons.clock;
+  static const IconData duration = LucideIcons.timer;
 
   /// Goes back (Lucide).
   static const IconData back = LucideIcons.arrowLeft;
@@ -472,6 +532,51 @@ abstract final class AppIcons {
   /// Marks an item in the selection mode (Lucide).
   static const IconData select = LucideIcons.squareCheck;
 
+  /// Grid view of the library sections (Lucide).
+  static const IconData viewGrid = LucideIcons.grid2X2;
+
+  /// Circular cover view of the library sections (Lucide).
+  static const IconData viewCircles = LucideIcons.circle;
+
+  /// List view of the library sections (Lucide).
+  static const IconData viewList = LucideIcons.list;
+
+  /// Covers per row of the albums grid (Lucide).
+  static const IconData columns = LucideIcons.columns3;
+
+  /// Alphabetical ascending sort (Lucide).
+  static const IconData sortAscending = LucideIcons.arrowDownAZ;
+
+  /// Alphabetical descending sort (Lucide).
+  static const IconData sortDescending = LucideIcons.arrowDownZA;
+
+  /// Sort by release year, newest first (Lucide).
+  static const IconData sortYearNewest = LucideIcons.arrowDown10;
+
+  /// Sort by release year, oldest first (Lucide).
+  static const IconData sortYearOldest = LucideIcons.arrowDown01;
+
+  /// Sort by the date added, newest first (Lucide).
+  static const IconData sortRecentlyAdded = LucideIcons.calendarArrowDown;
+
+  /// Sort by the date added, oldest first (Lucide).
+  static const IconData sortOldestAdded = LucideIcons.calendarArrowUp;
+
+  /// Sort by counted plays (Lucide).
+  static const IconData mostPlayed = LucideIcons.barChart3;
+
+  /// Group artists by the song artist tag (Lucide).
+  static const IconData songArtist = LucideIcons.fileMusic;
+
+  /// Group artists by the album artist tag (Lucide).
+  static const IconData albumArtist = LucideIcons.disc2;
+
+  /// Moves a library tab up (Lucide).
+  static const IconData chevronUp = LucideIcons.chevronUp;
+
+  /// Moves a library tab down (Lucide).
+  static const IconData chevronDown = LucideIcons.chevronDown;
+
   /// Lucide outline pack, the default.
   static const AppIconSet lucide = AppIconSet(
     library: AppIcons.library,
@@ -539,6 +644,21 @@ abstract final class AppIcons {
     speed: AppIcons.speed,
     pin: AppIcons.pin,
     select: AppIcons.select,
+    viewGrid: AppIcons.viewGrid,
+    viewCircles: AppIcons.viewCircles,
+    viewList: AppIcons.viewList,
+    columns: AppIcons.columns,
+    sortAscending: AppIcons.sortAscending,
+    sortDescending: AppIcons.sortDescending,
+    sortYearNewest: AppIcons.sortYearNewest,
+    sortYearOldest: AppIcons.sortYearOldest,
+    sortRecentlyAdded: AppIcons.sortRecentlyAdded,
+    sortOldestAdded: AppIcons.sortOldestAdded,
+    mostPlayed: AppIcons.mostPlayed,
+    songArtist: AppIcons.songArtist,
+    albumArtist: AppIcons.albumArtist,
+    chevronUp: AppIcons.chevronUp,
+    chevronDown: AppIcons.chevronDown,
   );
 
   /// Material pack.
@@ -577,7 +697,7 @@ abstract final class AppIcons {
     sort: Icons.sort_rounded,
     dragHandle: Icons.drag_indicator_rounded,
     calendar: Icons.calendar_today_rounded,
-    duration: Icons.schedule_rounded,
+    duration: Icons.timer_outlined,
     back: Icons.arrow_back_rounded,
     forward: Icons.chevron_right_rounded,
     check: Icons.check_rounded,
@@ -608,5 +728,20 @@ abstract final class AppIcons {
     speed: Icons.speed_rounded,
     pin: Icons.push_pin_outlined,
     select: Icons.check_box_outlined,
+    viewGrid: Icons.grid_view_rounded,
+    viewCircles: Icons.radio_button_unchecked_rounded,
+    viewList: Icons.view_list_rounded,
+    columns: Icons.view_column_rounded,
+    sortAscending: Icons.sort_by_alpha_rounded,
+    sortDescending: Icons.sort_by_alpha_rounded,
+    sortYearNewest: Icons.arrow_downward_rounded,
+    sortYearOldest: Icons.arrow_upward_rounded,
+    sortRecentlyAdded: Icons.calendar_month_rounded,
+    sortOldestAdded: Icons.calendar_month_rounded,
+    mostPlayed: Icons.bar_chart_rounded,
+    songArtist: Icons.audio_file_outlined,
+    albumArtist: Icons.disc_full_rounded,
+    chevronUp: Icons.keyboard_arrow_up_rounded,
+    chevronDown: Icons.keyboard_arrow_down_rounded,
   );
 }
