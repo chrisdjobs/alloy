@@ -43,7 +43,7 @@ characters. Update this table whenever a feature is added or changed.
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
 | home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos, título con desplazamiento y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes, a scrolling title and a live preview. | released | false |
-| downloader | Traer | Fetch | Busca una canción o un álbum y descárgalo con etiquetas, carátula y letra sincronizada; muestra formato y tamaño, se puede cancelar y guarda en Descargas/Alloy; solo en la versión web. | Search a song or album and download it with tags, cover and synced lyrics; shows format and size, can be cancelled and saves to Downloads/Alloy; web version only. | released | false |
+| downloader | Traer | Fetch | Busca una canción o un álbum en varios catálogos, incluido YouTube Music, y descárgalo con etiquetas, carátula y letra sincronizada; muestra formato y tamaño, se puede cancelar y guarda en Descargas/Alloy; solo en la versión web. | Search a song or album across several catalogs, including YouTube Music, and download it with tags, cover and synced lyrics; shows format and size, can be cancelled and saves to Downloads/Alloy; web version only. | released | false |
 
 ## Library
 
@@ -166,7 +166,8 @@ characters. Update this table whenever a feature is added or changed.
   source and merged, keeping the best format for the same title and artist. An
   album opens a sheet with its track list, a download action per track and a
   download-all action. Items without real artwork keep the placeholder cover
-  instead of Internet Archive's waveform thumbnail. YouTube Music results are
+  instead of Internet Archive's waveform thumbnail, and a cover that is still
+  downloading shows a small spinner. YouTube Music results are
   individual tracks offered as M4A with cover, artists, album and duration;
   they download the native AAC stream with yt-dlp (bundled on Android, system
   binary on Linux) and report an error on hosts without it.

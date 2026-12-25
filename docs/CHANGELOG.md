@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.7.0 - 2026-12-25
 
 - Library options sheets now cover every section of the design: Albums
   switch between Circles, Rounded and List views with 2, 3 or 4 columns;
@@ -22,7 +22,8 @@ file.
   title, year, date added, artist, tracks or plays.
 - Fetch download failures now show only the short reason in the result card;
   the technical error output is written to the log instead of filling the
-  screen.
+  screen. Result covers show a small spinner while they download, so a real
+  cover is never mistaken for a missing one.
 - Fetch now also searches YouTube Music and downloads its tracks as their
   native M4A stream with yt-dlp: on Android with a bundled Python runtime and
   self-updating yt-dlp, on Linux with the system `yt-dlp` binary; cover, tags
