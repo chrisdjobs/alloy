@@ -90,6 +90,61 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showDuration => 'Mostrar duración';
 
   @override
+  String get libraryView => 'Vista';
+
+  @override
+  String get viewCircles => 'Círculos';
+
+  @override
+  String get viewRounded => 'Redondeado';
+
+  @override
+  String get viewList => 'Lista';
+
+  @override
+  String get viewGrid => 'Cuadrícula';
+
+  @override
+  String get libraryColumns => 'Columnas';
+
+  @override
+  String get libraryGroupBy => 'Agrupar por';
+
+  @override
+  String get songArtist => 'Artista de la canción';
+
+  @override
+  String get hideUnknown => 'Ocultar <desconocido>';
+
+  @override
+  String get splitCollaborations => 'Separar colaboraciones';
+
+  @override
+  String get libraryTabs => 'Pestañas';
+
+  @override
+  String get libraryTabsHint =>
+      'Muestra, oculta y reordena las pestañas de la biblioteca';
+
+  @override
+  String get genres => 'Géneros';
+
+  @override
+  String get libraryTabSize => 'Tamaño de la pestaña';
+
+  @override
+  String get tabSizeLarge => 'Grande';
+
+  @override
+  String get tabSizeMedium => 'Mediano';
+
+  @override
+  String get tabSizeSmall => 'Pequeño';
+
+  @override
+  String get unknownArtist => '<desconocido>';
+
+  @override
   String get appearanceTitle => 'Apariencia';
 
   @override

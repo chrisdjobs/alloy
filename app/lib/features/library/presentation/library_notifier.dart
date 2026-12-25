@@ -9,6 +9,7 @@ import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/playlists/domain/playlist.dart';
 import 'package:alloy/features/settings/domain/app_settings.dart';
+import 'package:alloy/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -48,6 +49,16 @@ LibraryStartTab libraryStartTabOf(LibraryTab section) {
     LibraryTab.playlists => LibraryStartTab.playlists,
     LibraryTab.artists => LibraryStartTab.artists,
     LibraryTab.albums => LibraryStartTab.albums,
+  };
+}
+
+/// User-facing label of [tab].
+String libraryTabLabel(AppLocalizations l10n, LibraryTab tab) {
+  return switch (tab) {
+    LibraryTab.tracks => l10n.libraryTracks,
+    LibraryTab.playlists => l10n.libraryPlaylists,
+    LibraryTab.artists => l10n.libraryArtists,
+    LibraryTab.albums => l10n.libraryAlbums,
   };
 }
 

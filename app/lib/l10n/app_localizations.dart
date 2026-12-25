@@ -255,6 +255,114 @@ abstract class AppLocalizations {
   /// **'Show duration'**
   String get showDuration;
 
+  /// Section label above the layout chips of the albums and artists sheets
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get libraryView;
+
+  /// View chip: circular covers
+  ///
+  /// In en, this message translates to:
+  /// **'Circles'**
+  String get viewCircles;
+
+  /// View chip: rounded square covers
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get viewRounded;
+
+  /// View chip: one row per item
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get viewList;
+
+  /// View chip: cards with a square cover
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get viewGrid;
+
+  /// Section label above the albums grid column chips
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get libraryColumns;
+
+  /// Section label above the artist grouping chips
+  ///
+  /// In en, this message translates to:
+  /// **'Group by'**
+  String get libraryGroupBy;
+
+  /// Grouping chip: use the artist tag of each track
+  ///
+  /// In en, this message translates to:
+  /// **'Song artist'**
+  String get songArtist;
+
+  /// Toggle that hides the row gathering tracks without an artist
+  ///
+  /// In en, this message translates to:
+  /// **'Hide <unknown>'**
+  String get hideUnknown;
+
+  /// Toggle that credits each artist of a collaboration on their own
+  ///
+  /// In en, this message translates to:
+  /// **'Split collaborations'**
+  String get splitCollaborations;
+
+  /// Section label of the shared library tab switches
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs'**
+  String get libraryTabs;
+
+  /// Subtitle of the shared library tab switches
+  ///
+  /// In en, this message translates to:
+  /// **'Show, hide and reorder the library tabs'**
+  String get libraryTabsHint;
+
+  /// Disabled library tab placeholder shown in the tabs list
+  ///
+  /// In en, this message translates to:
+  /// **'Genres'**
+  String get genres;
+
+  /// Section label above the library tab size chips
+  ///
+  /// In en, this message translates to:
+  /// **'Tab size'**
+  String get libraryTabSize;
+
+  /// Tab size chip: default label size
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get tabSizeLarge;
+
+  /// Tab size chip: one step smaller
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get tabSizeMedium;
+
+  /// Tab size chip: compact labels
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get tabSizeSmall;
+
+  /// Name shown for tracks without an artist credit
+  ///
+  /// In en, this message translates to:
+  /// **'<unknown>'**
+  String get unknownArtist;
+
   /// Settings screen with the look of the app
   ///
   /// In en, this message translates to:

@@ -13,6 +13,7 @@ class AppChoiceChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.icon,
+    this.prefix,
     this.labelStyle,
     super.key,
   });
@@ -28,6 +29,9 @@ class AppChoiceChip extends StatelessWidget {
 
   /// Optional glyph before the label.
   final IconData? icon;
+
+  /// Optional short caption before the label, such as `AA` for text size.
+  final String? prefix;
 
   /// Text style of the label; defaults to the body style.
   final TextStyle? labelStyle;
@@ -72,6 +76,16 @@ class AppChoiceChip extends StatelessWidget {
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: AppSizing.chipIcon, color: glyph),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  if (prefix != null) ...[
+                    Text(
+                      prefix!,
+                      style: (labelStyle ?? AppTextStyles.body).copyWith(
+                        color: glyph,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                   ],
                   Text(

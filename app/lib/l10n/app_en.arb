@@ -104,6 +104,78 @@
   "@showDuration": {
     "description": "Toggle that shows the track length in every library row"
   },
+  "libraryView": "View",
+  "@libraryView": {
+    "description": "Section label above the layout chips of the albums and artists sheets"
+  },
+  "viewCircles": "Circles",
+  "@viewCircles": {
+    "description": "View chip: circular covers"
+  },
+  "viewRounded": "Rounded",
+  "@viewRounded": {
+    "description": "View chip: rounded square covers"
+  },
+  "viewList": "List",
+  "@viewList": {
+    "description": "View chip: one row per item"
+  },
+  "viewGrid": "Grid",
+  "@viewGrid": {
+    "description": "View chip: cards with a square cover"
+  },
+  "libraryColumns": "Columns",
+  "@libraryColumns": {
+    "description": "Section label above the albums grid column chips"
+  },
+  "libraryGroupBy": "Group by",
+  "@libraryGroupBy": {
+    "description": "Section label above the artist grouping chips"
+  },
+  "songArtist": "Song artist",
+  "@songArtist": {
+    "description": "Grouping chip: use the artist tag of each track"
+  },
+  "hideUnknown": "Hide <unknown>",
+  "@hideUnknown": {
+    "description": "Toggle that hides the row gathering tracks without an artist"
+  },
+  "splitCollaborations": "Split collaborations",
+  "@splitCollaborations": {
+    "description": "Toggle that credits each artist of a collaboration on their own"
+  },
+  "libraryTabs": "Tabs",
+  "@libraryTabs": {
+    "description": "Section label of the shared library tab switches"
+  },
+  "libraryTabsHint": "Show, hide and reorder the library tabs",
+  "@libraryTabsHint": {
+    "description": "Subtitle of the shared library tab switches"
+  },
+  "genres": "Genres",
+  "@genres": {
+    "description": "Disabled library tab placeholder shown in the tabs list"
+  },
+  "libraryTabSize": "Tab size",
+  "@libraryTabSize": {
+    "description": "Section label above the library tab size chips"
+  },
+  "tabSizeLarge": "Large",
+  "@tabSizeLarge": {
+    "description": "Tab size chip: default label size"
+  },
+  "tabSizeMedium": "Medium",
+  "@tabSizeMedium": {
+    "description": "Tab size chip: one step smaller"
+  },
+  "tabSizeSmall": "Small",
+  "@tabSizeSmall": {
+    "description": "Tab size chip: compact labels"
+  },
+  "unknownArtist": "<unknown>",
+  "@unknownArtist": {
+    "description": "Name shown for tracks without an artist credit"
+  },
   "appearanceTitle": "Appearance",
   "@appearanceTitle": {
     "description": "Settings screen with the look of the app"
