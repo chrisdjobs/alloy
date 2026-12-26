@@ -432,7 +432,10 @@ Future<void> bootstrap() async {
         trackCoverStoreProvider.overrideWithValue(trackCoverStore),
         coverPickerProvider.overrideWithValue(const FilePickerCoverPicker()),
         losslessFileStoreProvider.overrideWithValue(
-          const DartIoLosslessFileStore(),
+          DartIoLosslessFileStore(
+            downloadFolders:
+                downloadFolderStore ?? const UnsupportedDownloadFolderStore(),
+          ),
         ),
         if (downloadFolderStore != null)
           downloadFolderStoreProvider.overrideWithValue(downloadFolderStore),

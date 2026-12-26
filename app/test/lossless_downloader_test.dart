@@ -76,10 +76,7 @@ void main() {
     expect(result.warnings, isEmpty);
     expect(result.failureKind, isNull);
     expect(result.errorMessage, isNull);
-    expect(
-      result.filePath,
-      p.join(directory.path, 'Alloy', 'Artist - Song.flac'),
-    );
+    expect(result.filePath, p.join(directory.path, 'Artist - Song.flac'));
     expect(result.fileSizeBytes, _flacBytes.length);
 
     final saved = File(result.filePath!);
@@ -158,7 +155,7 @@ void main() {
     expect(result.success, isTrue);
     expect(
       result.filePath,
-      p.join(directory.path, 'Alloy', 'Artist - Instrumental.flac'),
+      p.join(directory.path, 'Artist - Instrumental.flac'),
     );
     expect(result.warnings, [DownloadWarning.lyricsSkipped]);
     expect(written.single.$2.lyrics, isNull);

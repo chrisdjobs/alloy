@@ -7,12 +7,18 @@ abstract interface class LosslessFileStore {
   Future<String> stagingDirectory();
 
   /// Publishes the finished file at [sourcePath] as [fileName] with [mimeType]
-  /// into the user-visible `Downloads/Alloy` folder and returns where it
-  /// landed.
+  /// inside the `Alloy` folder and returns where it landed.
+  ///
+  /// [downloadFolder] is the folder chosen in settings, as a directory path or
+  /// a storage access framework URI; null keeps the default public downloads
+  /// location. [subDirectory] is an optional nested folder inside `Alloy`,
+  /// such as an album folder.
   Future<String> publish({
     required String sourcePath,
     required String fileName,
     required String mimeType,
+    String? downloadFolder,
+    String? subDirectory,
   });
 
   /// Creates [directory] when it does not exist.

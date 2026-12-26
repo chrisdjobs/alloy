@@ -64,6 +64,10 @@ final class LosslessDownloader {
   /// Downloads the audio at [audioUrl], tags it in [stagingDirectory] and
   /// publishes it into the public Downloads folder.
   ///
+  /// [downloadFolder] overrides where the file lands with the folder chosen in
+  /// settings; [publishSubDirectory] places it in a nested folder inside
+  /// `Alloy`, such as an album folder.
+  ///
   /// The audio lands in a `.part` file first and is renamed to the extension
   /// of [format] once its magic bytes prove the stream is that container, so a
   /// server that answers with an HTML error page never leaves a broken file
@@ -77,6 +81,8 @@ final class LosslessDownloader {
     required String lrcContent,
     required Map<String, String> tags,
     required String stagingDirectory,
+    String? downloadFolder,
+    String? publishSubDirectory,
     CancelToken? cancelToken,
     void Function(int received, int total)? onProgress,
   }) async {
@@ -168,6 +174,8 @@ final class LosslessDownloader {
           sourcePath: audioPath,
           fileName: p.basename(audioPath),
           mimeType: format.mimeType,
+          downloadFolder: downloadFolder,
+          subDirectory: publishSubDirectory,
         );
       } on Object catch (error, stackTrace) {
         await _files.delete(audioPath);
@@ -182,7 +190,8 @@ final class LosslessDownloader {
           failureKind: DownloadFailureKind.fileSystem,
         );
       }
-      await _files.delete(audioPath);
+      // A store that publishes in place leaves the staged file as the result.
+      if (published != audioPath) await _files.delete(audioPath);
       return DownloadResult(
         success: true,
         filePath: published,
