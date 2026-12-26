@@ -16,6 +16,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.MimeTypeMap
@@ -34,6 +35,9 @@ class MainActivity : AudioServiceActivity() {
 
     /** Session encoding the share card into an MP4, when one is running. */
     private var shareVideoEncoder: ShareVideoEncoder? = null
+
+    /** Folder pick waiting for the system picker to come back. */
+    private var pendingFolderPick: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -352,6 +356,33 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DOWNLOAD_FOLDER_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "pickFolder" -> pickDownloadFolder(result)
+                    "saveBytes" -> {
+                        val folder = call.argument<String>("folder")
+                        val fileName = call.argument<String>("fileName")
+                        val bytes = call.argument<ByteArray>("bytes")
+                        if (folder == null || fileName == null || bytes == null) {
+                            result.error("invalid", "Missing folder, file name or bytes", null)
+                        } else {
+                            saveDownloadedFile(folder, fileName, bytes, result)
+                        }
+                    }
+                    "loadPersistedFolder" -> result.success(storedDownloadFolder())
+                    "persistFolder" -> {
+                        val folder = call.argument<String>("folder")
+                        if (folder == null) {
+                            result.error("invalid", "Missing folder", null)
+                        } else {
+                            storeDownloadFolder(folder)
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     /** Whether Android lets this app ask to install packages. */
@@ -568,6 +599,13 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == FOLDER_PICK_REQUEST_CODE) {
+            val pick = pendingFolderPick
+            pendingFolderPick = null
+            super.onActivityResult(requestCode, resultCode, data)
+            if (pick != null) finishFolderPick(resultCode, data, pick)
+            return
+        }
         val pending = pendingDelete
         if (requestCode != DELETE_REQUEST_CODE || pending == null) {
             super.onActivityResult(requestCode, resultCode, data)
@@ -641,6 +679,205 @@ class MainActivity : AudioServiceActivity() {
         File(path).delete()
     } catch (error: SecurityException) {
         false
+    }
+
+    /**
+     * Opens the system folder picker for the custom downloads folder.
+     *
+     * The storage access framework returns a tree URI the app can write into
+     * without any storage permission, so folders on a removable SD card work
+     * too. Taking a persistable grant keeps the access across restarts.
+     */
+    private fun pickDownloadFolder(result: MethodChannel.Result) {
+        if (pendingFolderPick != null) {
+            result.error("pick_busy", "Another folder picker is already open", null)
+            return
+        }
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PREFIX_URI_PERMISSION,
+        )
+        try {
+            pendingFolderPick = result
+            startActivityForResult(intent, FOLDER_PICK_REQUEST_CODE)
+        } catch (error: ActivityNotFoundException) {
+            pendingFolderPick = null
+            result.error("no_picker", "No folder picker is available", error)
+        }
+    }
+
+    /** Answers the folder pick with the chosen tree URI, or null on cancel. */
+    private fun finishFolderPick(resultCode: Int, data: Intent?, result: MethodChannel.Result) {
+        val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
+        if (uri == null) {
+            result.success(null)
+            return
+        }
+        try {
+            keepDownloadFolderAccess(uri, data?.flags ?: 0)
+            storeDownloadFolder(uri.toString())
+            result.success(uri.toString())
+        } catch (error: Exception) {
+            result.error("download_folder", error.message, null)
+        }
+    }
+
+    /**
+     * Keeps write access to the picked folder after the app restarts.
+     *
+     * Before Android 5 the framework has no persistable grants, so the URI
+     * only lasts for the current session.
+     */
+    private fun keepDownloadFolderAccess(uri: Uri, grantedFlags: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return
+        val modeFlags = grantedFlags and (
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+        val flags = if (modeFlags != 0) {
+            modeFlags
+        } else {
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        }
+        try {
+            contentResolver.takePersistableUriPermission(uri, flags)
+        } catch (error: SecurityException) {
+            // A provider without persistable grants still works for this run.
+        }
+    }
+
+    /** Writes [bytes] into the picked folder on a worker thread. */
+    private fun saveDownloadedFile(
+        folder: String,
+        fileName: String,
+        bytes: ByteArray,
+        result: MethodChannel.Result,
+    ) {
+        Thread {
+            try {
+                val saved = saveDownloadBytes(folder, fileName, bytes)
+                runOnUiThread { result.success(saved) }
+            } catch (error: Exception) {
+                runOnUiThread { result.error("download_folder", error.message, null) }
+            }
+        }.start()
+    }
+
+    /**
+     * Writes [bytes] into [folder], creating the `/`-separated subfolders of
+     * [fileName], and returns the document URI of the saved file.
+     *
+     * The folder is a tree URI granted by the storage access framework, so a
+     * removable SD card works without any storage permission.
+     */
+    private fun saveDownloadBytes(folder: String, fileName: String, bytes: ByteArray): String {
+        val treeUri = Uri.parse(folder)
+        require(treeUri.scheme == "content") { "Not a content folder: $folder" }
+        val segments = fileName.split('/').map { it.trim() }.filter { it.isNotEmpty() }
+        require(segments.isNotEmpty()) { "Missing file name" }
+        var parentId = DocumentsContract.getTreeDocumentId(treeUri)
+        for (segment in segments.dropLast(1)) {
+            parentId = ensureChildDirectory(treeUri, parentId, segment)
+        }
+        val name = segments.last()
+        val fileUri = createChildFile(treeUri, parentId, name)
+        val output = contentResolver.openOutputStream(fileUri)
+            ?: error("Could not open $name in the chosen folder for writing")
+        output.use { it.write(bytes) }
+        return fileUri.toString()
+    }
+
+    /** Document id of the directory named [name] under [parentId], created when missing. */
+    private fun ensureChildDirectory(treeUri: Uri, parentId: String, name: String): String {
+        val existing = findChild(treeUri, parentId, name, directory = true)
+        if (existing != null) return DocumentsContract.getDocumentId(existing)
+        val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentId)
+        val created = DocumentsContract.createDocument(
+            contentResolver,
+            parentUri,
+            DocumentsContract.Document.MIME_TYPE_DIR,
+            name,
+        ) ?: error("Could not create the folder $name")
+        return DocumentsContract.getDocumentId(created)
+    }
+
+    /** Document URI of the file [name] under [parentId]; replaces an older copy. */
+    private fun createChildFile(treeUri: Uri, parentId: String, name: String): Uri {
+        val existing = findChild(treeUri, parentId, name, directory = false)
+        if (existing != null) {
+            try {
+                contentResolver.delete(existing, null, null)
+            } catch (error: Exception) {
+                // A provider that refuses the delete still takes the new file
+                // next to the old one under a free name.
+            }
+        }
+        val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentId)
+        return DocumentsContract.createDocument(
+            contentResolver,
+            parentUri,
+            downloadMimeType(name),
+            name,
+        ) ?: error("Could not create $name in the chosen folder")
+    }
+
+    /** Direct child of [parentId] called [name], with its directory kind matched. */
+    private fun findChild(
+        treeUri: Uri,
+        parentId: String,
+        name: String,
+        directory: Boolean,
+    ): Uri? {
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentId)
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+        )
+        contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+            val idColumn = cursor.getColumnIndexOrThrow(
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            )
+            val nameColumn = cursor.getColumnIndexOrThrow(
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            )
+            val mimeColumn = cursor.getColumnIndexOrThrow(
+                DocumentsContract.Document.COLUMN_MIME_TYPE,
+            )
+            while (cursor.moveToNext()) {
+                val childName = cursor.getString(nameColumn) ?: continue
+                if (childName != name) continue
+                val isDirectory =
+                    cursor.getString(mimeColumn) == DocumentsContract.Document.MIME_TYPE_DIR
+                if (isDirectory != directory) continue
+                val childId = cursor.getString(idColumn) ?: continue
+                return DocumentsContract.buildDocumentUriUsingTree(treeUri, childId)
+            }
+        }
+        return null
+    }
+
+    /** MIME type for a downloaded file, guessed from its extension. */
+    private fun downloadMimeType(name: String): String {
+        val extension = name.substringAfterLast('.', "").lowercase()
+        if (extension.isEmpty()) return "application/octet-stream"
+        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+            ?: "application/octet-stream"
+    }
+
+    /** Folder URI remembered between launches, or null when none was saved. */
+    private fun storedDownloadFolder(): String? =
+        getSharedPreferences(FOLDER_PREFS, MODE_PRIVATE)
+            .getString(FOLDER_KEY, null)
+            ?.takeIf { it.isNotEmpty() }
+
+    /** Remembers [folder] for the next launch; an empty value forgets it. */
+    private fun storeDownloadFolder(folder: String) {
+        val editor = getSharedPreferences(FOLDER_PREFS, MODE_PRIVATE).edit()
+        if (folder.isEmpty()) editor.remove(FOLDER_KEY) else editor.putString(FOLDER_KEY, folder)
+        editor.apply()
     }
 
     /**
@@ -865,6 +1102,7 @@ class MainActivity : AudioServiceActivity() {
         const val UPDATER_CHANNEL = "com.dynamjobs.alloy/updater"
         const val WAVEFORM_CHANNEL = "com.dynamjobs.alloy/waveform"
         const val VIDEO_ENCODER_CHANNEL = "com.dynamjobs.alloy/video_encoder"
+        const val DOWNLOAD_FOLDER_CHANNEL = "com.dynamjobs.alloy/download_folder"
 
         /** Channel answers of the ringtone request. */
         const val RINGTONE_APPLIED = "applied"
@@ -873,6 +1111,11 @@ class MainActivity : AudioServiceActivity() {
 
         /** Kept away from the codes the Flutter plugins use. */
         const val DELETE_REQUEST_CODE = 41103
+        const val FOLDER_PICK_REQUEST_CODE = 41104
+
+        /** Where the picked downloads folder URI is remembered. */
+        const val FOLDER_PREFS = "download_folder"
+        const val FOLDER_KEY = "tree_uri"
 
         /** Android 16 rejects prompts with more than 2000 items. */
         const val MAX_DELETE_REQUEST = 2000

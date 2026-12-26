@@ -18,6 +18,7 @@ import 'package:alloy/core/platform/audio_permission.dart';
 import 'package:alloy/core/platform/audio_route_channel.dart';
 import 'package:alloy/core/platform/dart_io_artwork_file_exporter.dart';
 import 'package:alloy/core/platform/dart_io_artwork_store.dart';
+import 'package:alloy/core/platform/dart_io_download_folder_store.dart';
 import 'package:alloy/core/platform/dart_io_file_downloader.dart';
 import 'package:alloy/core/platform/dart_io_folder_store.dart';
 import 'package:alloy/core/platform/dart_io_local_audio_files.dart';
@@ -35,6 +36,7 @@ import 'package:alloy/core/platform/home_widget_bridge.dart';
 import 'package:alloy/core/platform/media_store_audio_files.dart';
 import 'package:alloy/core/platform/media_store_file_deleter.dart';
 import 'package:alloy/core/platform/method_channel_disk_space.dart';
+import 'package:alloy/core/platform/method_channel_download_folder_store.dart';
 import 'package:alloy/core/platform/method_channel_ringtone_setter.dart';
 import 'package:alloy/core/platform/native_audio_channel.dart';
 import 'package:alloy/core/platform/native_video_encoder.dart';
@@ -212,6 +214,14 @@ Future<void> bootstrap() async {
       : platform.isLinux
       ? ProcessYoutubeAudioDownloader()
       : const UnsupportedYoutubeAudioDownloader();
+  // Android writes into the folder picked through the storage access framework
+  // (the system grants access to SD card folders too); desktop hosts use the
+  // plain directory picker.
+  final downloadFolderStore = platform.isAndroid
+      ? const MethodChannelDownloadFolderStore()
+      : platform.isLinux
+      ? const DartIoDownloadFolderStore()
+      : null;
   final libraryRepository = LibraryRepositoryImpl(
     database: database,
     source: source,
@@ -423,6 +433,8 @@ Future<void> bootstrap() async {
         losslessFileStoreProvider.overrideWithValue(
           const DartIoLosslessFileStore(),
         ),
+        if (downloadFolderStore != null)
+          downloadFolderStoreProvider.overrideWithValue(downloadFolderStore),
         youtubeAudioDownloaderProvider.overrideWith((ref) {
           final downloader = youtubeAudioDownloader;
           if (downloader is MethodChannelYoutubeAudioDownloader) {

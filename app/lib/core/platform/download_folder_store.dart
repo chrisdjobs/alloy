@@ -1,3 +1,15 @@
+/// The host could not open the folder picker or write into the folder.
+final class DownloadFolderException implements Exception {
+  /// Creates a failure with a [message] the UI can show.
+  const new(this.message);
+
+  /// Human readable reason of the failure.
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// Picks and writes into the folder audio downloads are saved in.
 ///
 /// Desktop hosts write straight to a path; Android writes through the storage
