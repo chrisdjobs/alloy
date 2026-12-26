@@ -30,6 +30,7 @@ import 'package:alloy/core/platform/dart_io_temp_file_writer.dart';
 import 'package:alloy/core/platform/dart_io_text_file_store.dart';
 import 'package:alloy/core/platform/dart_io_user_file_saver.dart';
 import 'package:alloy/core/platform/disk_space.dart';
+import 'package:alloy/core/platform/download_folder_store.dart';
 import 'package:alloy/core/platform/file_picker_cover_picker.dart';
 import 'package:alloy/core/platform/folder_picker.dart';
 import 'package:alloy/core/platform/home_widget_bridge.dart';
@@ -435,6 +436,11 @@ Future<void> bootstrap() async {
         ),
         if (downloadFolderStore != null)
           downloadFolderStoreProvider.overrideWithValue(downloadFolderStore),
+        downloadFolderProvider.overrideWith((ref) {
+          return ref.watch(
+            settingsProvider.select((settings) => settings.downloadFolder),
+          );
+        }),
         youtubeAudioDownloaderProvider.overrideWith((ref) {
           final downloader = youtubeAudioDownloader;
           if (downloader is MethodChannelYoutubeAudioDownloader) {

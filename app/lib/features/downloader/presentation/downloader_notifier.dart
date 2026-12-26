@@ -1,5 +1,4 @@
 import 'package:alloy/core/logger.dart';
-import 'package:alloy/core/platform/download_folder_store.dart';
 import 'package:alloy/core/platform/lossless_file_store.dart';
 import 'package:alloy/core/platform/youtube_audio_downloader.dart';
 import 'package:alloy/features/downloader/domain/download_catalog.dart';
@@ -23,12 +22,10 @@ final losslessFileStoreProvider = Provider<LosslessFileStore>((ref) {
   );
 });
 
-/// Picks and writes into the folder the listener chose for downloads;
-/// bootstrap overrides it with the platform backend (SAF on Android,
-/// `dart:io` on desktop hosts).
-final downloadFolderStoreProvider = Provider<DownloadFolderStore>((ref) {
-  return const UnsupportedDownloadFolderStore();
-});
+/// Folder the listener chose for audio downloads, as a path or a storage
+/// access framework URI; null keeps the default Downloads/Alloy. Bootstrap
+/// connects it to the stored setting.
+final downloadFolderProvider = Provider<String?>((ref) => null);
 
 /// Runs yt-dlp for YouTube Music links; bootstrap overrides it with the
 /// platform backend (Android channel or the Linux `yt-dlp` binary).

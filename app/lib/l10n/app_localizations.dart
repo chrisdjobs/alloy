@@ -765,6 +765,30 @@ abstract class AppLocalizations {
   /// **'Look for new files in the same folder'**
   String get rescanLibraryHint;
 
+  /// Section of the storage settings that holds the audio downloads folder
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloadFolderSection;
+
+  /// Row that picks where downloaded audio is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Download folder'**
+  String get downloadFolderTitle;
+
+  /// Subtitle of the download folder row while the default folder is used
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads/Alloy'**
+  String get downloadFolderDefault;
+
+  /// Toast shown when the folder picker fails
+  ///
+  /// In en, this message translates to:
+  /// **'The download folder could not be chosen.'**
+  String get downloadFolderPickFailed;
+
   /// Number of tracks in the library
   ///
   /// In en, this message translates to:

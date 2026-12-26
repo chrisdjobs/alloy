@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 /// The host could not open the folder picker or write into the folder.
 final class DownloadFolderException implements Exception {
   /// Creates a failure with a [message] the UI can show.
@@ -62,3 +64,10 @@ final class UnsupportedDownloadFolderStore implements DownloadFolderStore {
   @override
   Future<void> persistFolder(String folder) async {}
 }
+
+/// Picks and writes into the folder the listener chose for downloads;
+/// bootstrap overrides it with the platform backend (SAF on Android,
+/// `dart:io` on desktop hosts).
+final downloadFolderStoreProvider = Provider<DownloadFolderStore>((ref) {
+  return const UnsupportedDownloadFolderStore();
+});

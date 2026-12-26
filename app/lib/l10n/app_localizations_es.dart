@@ -359,6 +359,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rescanLibraryHint => 'Busca archivos nuevos en la misma carpeta';
 
   @override
+  String get downloadFolderSection => 'Descargas';
+
+  @override
+  String get downloadFolderTitle => 'Carpeta de descargas';
+
+  @override
+  String get downloadFolderDefault => 'Descargas/Alloy';
+
+  @override
+  String get downloadFolderPickFailed =>
+      'No se pudo elegir la carpeta de descargas.';
+
+  @override
   String trackCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

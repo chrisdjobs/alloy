@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:alloy/core/failure.dart';
+import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/audio_permission.dart';
+import 'package:alloy/core/platform/download_folder_store.dart';
 import 'package:alloy/core/utils/byte_format.dart';
+import 'package:alloy/features/downloader/domain/downloader_config.dart';
 import 'package:alloy/features/library/domain/duplicate_tracks.dart';
 import 'package:alloy/features/library/domain/music_source.dart';
 import 'package:alloy/features/library/domain/track.dart';
@@ -14,6 +17,7 @@ import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,6 +66,7 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
   AudioPermissionStatus? _access;
   var _requesting = false;
   var _scanningDevice = false;
+  var _pickingFolder = false;
 
   @override
   void initState() {
@@ -111,6 +116,30 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
       await widget.onScanDevice(ref.read(settingsProvider).excludedFolders);
     } finally {
       if (mounted) setState(() => _scanningDevice = false);
+    }
+  }
+
+  Future<void> _pickDownloadFolder() async {
+    if (_pickingFolder) return;
+    final l10n = AppLocalizations.of(context);
+    final toast = AppToast.of(context, ref);
+    final store = ref.read(downloadFolderStoreProvider);
+    setState(() => _pickingFolder = true);
+    try {
+      final folder = await store.pickFolder();
+      if (!mounted || folder == null) return;
+      await store.persistFolder(folder);
+      if (!mounted) return;
+      await ref.read(settingsProvider.notifier).setDownloadFolder(folder);
+    } on Object catch (error, stackTrace) {
+      Logger.error(
+        'Could not pick the downloads folder',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      await toast.show(l10n.downloadFolderPickFailed);
+    } finally {
+      if (mounted) setState(() => _pickingFolder = false);
     }
   }
 
@@ -222,6 +251,24 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
           subtitle: l10n.rescanLibraryHint,
           onTap: widget.onRescan,
         ),
+        if (losslessDownloaderEnabled) ...[
+          SettingsSection(title: l10n.downloadFolderSection, accent: true),
+          SettingsRow(
+            icon: context.icons.downloader,
+            title: l10n.downloadFolderTitle,
+            subtitle: _downloadFolderLabel(settings.downloadFolder, l10n),
+            trailing: _pickingFolder
+                ? SizedBox.square(
+                    dimension: AppSizing.inlineProgress,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: accent,
+                    ),
+                  )
+                : null,
+            onTap: () => unawaited(_pickDownloadFolder()),
+          ),
+        ],
         SettingsSection(title: l10n.storageCleanupSection, accent: true),
         SettingsRow(
           icon: context.icons.duplicates,
@@ -264,6 +311,25 @@ class _MusicStorageScreenState extends ConsumerState<MusicStorageScreen>
 
 int _albums(List<Track> tracks) {
   return tracks.map((track) => track.album).whereType<String>().toSet().length;
+}
+
+/// Where the downloads land, ending in the Alloy folder that holds them.
+String _downloadFolderLabel(String? folder, AppLocalizations l10n) {
+  if (folder == null || folder.isEmpty) return l10n.downloadFolderDefault;
+  return '${_folderLocation(folder)}/Alloy';
+}
+
+/// Readable folder shown to the listener; content URIs only expose a document
+/// id, so the volume prefix and the tree wrapper are dropped.
+String _folderLocation(String folder) {
+  if (!folder.startsWith('content://')) return folder;
+  final uri = Uri.parse(folder);
+  if (uri.pathSegments.isEmpty) return folder;
+  final documentId = uri.pathSegments.last;
+  final separator = documentId.indexOf(':');
+  if (separator < 0) return documentId;
+  final path = documentId.substring(separator + 1);
+  return path.isEmpty ? documentId.substring(0, separator) : path;
 }
 
 /// Surface card with the size of the local library and the free space.

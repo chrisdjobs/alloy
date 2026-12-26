@@ -358,6 +358,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rescanLibraryHint => 'Look for new files in the same folder';
 
   @override
+  String get downloadFolderSection => 'Downloads';
+
+  @override
+  String get downloadFolderTitle => 'Download folder';
+
+  @override
+  String get downloadFolderDefault => 'Downloads/Alloy';
+
+  @override
+  String get downloadFolderPickFailed =>
+      'The download folder could not be chosen.';
+
+  @override
   String trackCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -465,6 +465,22 @@
   "@rescanLibraryHint": {
     "description": "Subtitle of the rescan row in the storage settings"
   },
+  "downloadFolderSection": "Downloads",
+  "@downloadFolderSection": {
+    "description": "Section of the storage settings that holds the audio downloads folder"
+  },
+  "downloadFolderTitle": "Download folder",
+  "@downloadFolderTitle": {
+    "description": "Row that picks where downloaded audio is saved"
+  },
+  "downloadFolderDefault": "Downloads/Alloy",
+  "@downloadFolderDefault": {
+    "description": "Subtitle of the download folder row while the default folder is used"
+  },
+  "downloadFolderPickFailed": "The download folder could not be chosen.",
+  "@downloadFolderPickFailed": {
+    "description": "Toast shown when the folder picker fails"
+  },
   "trackCount": "{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}",
   "@trackCount": {
     "description": "Number of tracks in the library",
