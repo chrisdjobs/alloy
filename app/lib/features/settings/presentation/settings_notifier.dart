@@ -238,6 +238,11 @@ class SettingsNotifier extends _$SettingsNotifier {
     return replace(state.copyWith(localeCode: code));
   }
 
+  /// Sets the folder audio downloads are saved in; null restores the default.
+  Future<void> setDownloadFolder(String? folder) {
+    return replace(state.copyWith(downloadFolder: folder));
+  }
+
   /// Whether Discover starts previewing as soon as it opens.
   Future<void> setDiscoverPlayOnOpening(bool enabled) {
     return replace(state.copyWith(discoverPlayOnOpening: enabled));

@@ -89,6 +89,9 @@ abstract final class SettingsCodec {
   /// Row holding the language override.
   static const localeKey = 'locale';
 
+  /// Row holding the folder audio downloads are saved in.
+  static const downloadFolderKey = 'download_folder';
+
   /// Row holding whether Discover auto-plays when it opens.
   static const discoverPlayOnOpeningKey = 'discover_play_on_opening';
 
@@ -225,6 +228,8 @@ abstract final class SettingsCodec {
           _decodeEnum(entries[libraryTabSizeKey], LibraryTabSize.values) ??
           defaults.libraryTabSize,
       localeCode: _decodeText(entries[localeKey]) ?? defaults.localeCode,
+      downloadFolder:
+          _decodeText(entries[downloadFolderKey]) ?? defaults.downloadFolder,
       discoverPlayOnOpening:
           _decodeBool(entries[discoverPlayOnOpeningKey]) ??
           defaults.discoverPlayOnOpening,
@@ -288,6 +293,7 @@ abstract final class SettingsCodec {
   static Map<String, String> encode(AppSettings settings) {
     final accent = settings.accentArgb;
     final locale = settings.localeCode?.trim();
+    final downloadFolder = settings.downloadFolder?.trim();
     final translationLanguage = settings.translationLanguage.trim();
 
     return {
@@ -327,6 +333,8 @@ abstract final class SettingsCodec {
             .join(','),
       libraryTabSizeKey: settings.libraryTabSize.name,
       if (locale != null && locale.isNotEmpty) localeKey: locale,
+      if (downloadFolder != null && downloadFolder.isNotEmpty)
+        downloadFolderKey: downloadFolder,
       discoverPlayOnOpeningKey: settings.discoverPlayOnOpening
           ? 'true'
           : 'false',

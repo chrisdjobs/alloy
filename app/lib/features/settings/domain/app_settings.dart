@@ -249,6 +249,10 @@ abstract class AppSettings with _$AppSettings {
     /// Language override; null follows the system locale.
     String? localeCode,
 
+    /// Folder audio downloads are saved in, as a path or a storage access
+    /// framework URI; null keeps the default Downloads/Alloy.
+    String? downloadFolder,
+
     /// Whether Discover starts previewing as soon as it opens.
     @Default(false) bool discoverPlayOnOpening,
 
