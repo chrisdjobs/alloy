@@ -8,13 +8,26 @@ part 'downloader_state.freezed.dart';
 /// Outcome of one track inside a download request.
 final class DownloadOutcome {
   /// Creates the outcome of downloading [title].
-  const new({required this.title, required this.result});
+  const new({
+    required this.title,
+    required this.result,
+    this.track,
+    this.subDirectory,
+  });
 
   /// Title of the track that was downloaded.
   final String title;
 
   /// What the downloader reported for it.
   final DownloadResult result;
+
+  /// Track that was downloaded; null when the outcome covers a request that
+  /// failed before reaching any track.
+  final DownloadTrack? track;
+
+  /// Folder inside Alloy the track was saved in, such as an album folder;
+  /// null for the root. A retry keeps the track in the same folder.
+  final String? subDirectory;
 }
 
 /// Search results, download progress and outcomes of the downloader screen.

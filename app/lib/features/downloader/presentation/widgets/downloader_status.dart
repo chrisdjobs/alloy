@@ -107,10 +107,13 @@ class DownloaderProgressPanel extends StatelessWidget {
 /// Outcome of the last download request: saved files, failures and warnings.
 class DownloaderResultCard extends StatelessWidget {
   /// Creates the card for [outcomes].
-  const new({required this.outcomes, super.key});
+  const new({required this.outcomes, this.onRetry, super.key});
 
   /// One entry per track of the request.
   final List<DownloadOutcome> outcomes;
+
+  /// Retries one failed track; null hides the retry buttons.
+  final ValueChanged<DownloadOutcome>? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -187,9 +190,9 @@ class DownloaderResultCard extends StatelessWidget {
                 ],
               ),
               if (single != null)
-                ..._singleContent(l10n, locale, single.result)
+                ..._singleContent(context, l10n, locale, single)
               else
-                ..._batchContent(l10n, locale, totalSize),
+                ..._batchContent(context, l10n, locale, totalSize),
             ],
           ),
         ),
@@ -198,10 +201,12 @@ class DownloaderResultCard extends StatelessWidget {
   }
 
   List<Widget> _singleContent(
+    BuildContext context,
     AppLocalizations l10n,
     String locale,
-    DownloadResult result,
+    DownloadOutcome outcome,
   ) {
+    final result = outcome.result;
     final path = result.filePath;
     final size = result.fileSizeBytes;
 
@@ -210,7 +215,7 @@ class DownloaderResultCard extends StatelessWidget {
     return [
       if (!result.success && !cancelled) ...[
         const SizedBox(height: AppSpacing.sm),
-        Text(_failureText(l10n, result.failureKind), style: AppTextStyles.body),
+        _failureRow(context, l10n, outcome),
       ],
       if (path != null) ...[
         const SizedBox(height: AppSpacing.sm),
@@ -237,6 +242,7 @@ class DownloaderResultCard extends StatelessWidget {
   }
 
   List<Widget> _batchContent(
+    BuildContext context,
     AppLocalizations l10n,
     String locale,
     int totalSize,
@@ -262,12 +268,39 @@ class DownloaderResultCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          _failureRow(context, l10n, outcome),
+        ],
+    ];
+  }
+
+  /// Failure reason of [outcome] with its retry action when it can be retried.
+  Widget _failureRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    DownloadOutcome outcome,
+  ) {
+    final onRetry = this.onRetry;
+    final retryable =
+        onRetry != null &&
+        !outcome.result.success &&
+        outcome.track != null &&
+        outcome.result.failureKind != DownloadFailureKind.cancelled;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
             _failureText(l10n, outcome.result.failureKind),
             style: AppTextStyles.body,
           ),
-        ],
-    ];
+        ),
+        if (retryable)
+          TextButton.icon(
+            onPressed: () => onRetry(outcome),
+            icon: Icon(context.icons.refresh, size: 18),
+            label: Text(l10n.retry),
+          ),
+      ],
+    );
   }
 }
 

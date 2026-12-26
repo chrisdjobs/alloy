@@ -789,6 +789,12 @@ abstract class AppLocalizations {
   /// **'The download folder could not be chosen.'**
   String get downloadFolderPickFailed;
 
+  /// Subtitle of the download folder action in the downloader menu sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where downloaded music is saved'**
+  String get downloadFolderSheetHint;
+
   /// Number of tracks in the library
   ///
   /// In en, this message translates to:

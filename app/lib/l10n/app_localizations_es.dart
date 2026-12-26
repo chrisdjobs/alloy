@@ -372,6 +372,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo elegir la carpeta de descargas.';
 
   @override
+  String get downloadFolderSheetHint =>
+      'Elige dónde se guarda la música descargada';
+
+  @override
   String trackCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

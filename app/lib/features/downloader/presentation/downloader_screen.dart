@@ -4,6 +4,7 @@ import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/features/downloader/presentation/downloader_notifier.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_album_sheet.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_menu_sheet.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_result_rows.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_status.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:alloy/shared/toast/app_toast.dart';
 import 'package:alloy/shared/widgets/alloy_page_header.dart';
 import 'package:alloy/shared/widgets/retry_message.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Search-based downloader: find a song or album and save it as FLAC or a
@@ -94,6 +96,24 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     ref.read(downloaderProvider.notifier).cancelDownload();
   }
 
+  void _retryOutcome(DownloadOutcome outcome) {
+    unawaited(ref.read(downloaderProvider.notifier).retryTrack(outcome));
+  }
+
+  void _openMenu() {
+    unawaited(
+      showDownloaderMenuSheet(
+        context,
+        onDownloadFolder: () {
+          if (!mounted) return;
+          // `go` builds the settings branch stack, so Back walks back to the
+          // settings root instead of landing on the downloader.
+          context.go('/settings/storage');
+        },
+      ),
+    );
+  }
+
   void _openAlbum(DownloadAlbum album, {required bool enabled}) {
     unawaited(
       showDownloaderAlbumSheet(
@@ -116,8 +136,15 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
       next,
     ) {
       if (next.isEmpty || identical(previous, next)) return;
-      final allSucceeded = next.every((outcome) => outcome.result.success);
-      final anyCancelled = next.any(
+      // Retrying a track replaces one outcome of the batch; the message follows
+      // the retried track, not the rest of the batch.
+      final previousResults = previous ?? const <DownloadOutcome>[];
+      final replaced = previousResults.length == next.length
+          ? next.where((outcome) => !previousResults.contains(outcome)).toList()
+          : const <DownloadOutcome>[];
+      final outcomes = replaced.length == 1 ? replaced : next;
+      final allSucceeded = outcomes.every((outcome) => outcome.result.success);
+      final anyCancelled = outcomes.any(
         (outcome) =>
             outcome.result.failureKind == DownloadFailureKind.cancelled,
       );
@@ -134,7 +161,16 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AlloyPageHeader(title: l10n.downloaderTitle),
+          AlloyPageHeader(
+            title: l10n.downloaderTitle,
+            actions: [
+              IconButton(
+                onPressed: _openMenu,
+                tooltip: l10n.moreOptions,
+                icon: Icon(context.icons.more),
+              ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             child: TextField(
@@ -201,7 +237,10 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
         if (state.downloading)
           DownloaderProgressPanel(state: state, onCancel: _cancelDownload),
         if (!state.downloading && state.results.isNotEmpty)
-          DownloaderResultCard(outcomes: state.results),
+          DownloaderResultCard(
+            outcomes: state.results,
+            onRetry: enabled ? _retryOutcome : null,
+          ),
         ...state.search.when<List<Widget>>(
           loading: () => const [
             Padding(

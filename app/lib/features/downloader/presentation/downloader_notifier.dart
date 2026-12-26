@@ -122,16 +122,34 @@ class DownloaderNotifier extends _$DownloaderNotifier {
     return _downloadTracks([track]);
   }
 
-  /// Downloads every track of [album] in order.
+  /// Downloads every track of [album] in order into its `Artist - Album`
+  /// folder.
   Future<void> downloadAlbum(DownloadAlbum album) {
-    return _downloadTracks(album.tracks);
+    return _downloadTracks(album.tracks, subDirectory: _albumFolder(album));
   }
 
-  Future<void> _downloadTracks(List<DownloadTrack> tracks) async {
+  /// Downloads again the track of a failed [outcome] and replaces its result,
+  /// keeping the rest of the batch.
+  Future<void> retryTrack(DownloadOutcome outcome) {
+    final track = outcome.track;
+    if (track == null) return Future<void>.value();
+    return _downloadTracks(
+      [track],
+      subDirectory: outcome.subDirectory,
+      replacing: outcome,
+    );
+  }
+
+  Future<void> _downloadTracks(
+    List<DownloadTrack> tracks, {
+    String? subDirectory,
+    DownloadOutcome? replacing,
+  }) async {
     if (state.downloading || tracks.isEmpty) return;
     final cancelToken = CancelToken();
     _cancelToken = cancelToken;
     _cancelRequested = false;
+    final downloadFolder = ref.read(downloadFolderProvider);
     state = state.copyWith(
       downloading: true,
       received: 0,
@@ -139,7 +157,7 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       batchCompleted: 0,
       batchTotal: tracks.length,
       currentTitle: tracks.first.title,
-      results: const <DownloadOutcome>[],
+      results: replacing == null ? const <DownloadOutcome>[] : state.results,
     );
 
     final String stagingDirectory;
@@ -155,19 +173,20 @@ class DownloaderNotifier extends _$DownloaderNotifier {
         error: error,
         stackTrace: stackTrace,
       );
+      final failure = DownloadOutcome(
+        title: tracks.length == 1 ? tracks.first.title : '',
+        result: DownloadResult(
+          success: false,
+          errorMessage: 'Could not prepare the downloads folder: $error',
+          failureKind: DownloadFailureKind.fileSystem,
+        ),
+        track: tracks.length == 1 ? tracks.first : null,
+        subDirectory: subDirectory,
+      );
       state = state.copyWith(
         downloading: false,
         currentTitle: null,
-        results: [
-          DownloadOutcome(
-            title: tracks.length == 1 ? tracks.first.title : '',
-            result: DownloadResult(
-              success: false,
-              errorMessage: 'Could not prepare the downloads folder: $error',
-              failureKind: DownloadFailureKind.fileSystem,
-            ),
-          ),
-        ],
+        results: _resultsAfter([failure], replacing),
       );
       return;
     }
@@ -179,7 +198,12 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       final track = tracks[index];
       if (_cancelRequested || cancelToken.isCancelled) {
         outcomes.add(
-          DownloadOutcome(title: track.title, result: _cancelledResult),
+          DownloadOutcome(
+            title: track.title,
+            result: _cancelledResult,
+            track: track,
+            subDirectory: subDirectory,
+          ),
         );
         break;
       }
@@ -187,7 +211,12 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       final lyrics = await _lyricsFor(lyricsLookup, track);
       if (_cancelRequested || cancelToken.isCancelled) {
         outcomes.add(
-          DownloadOutcome(title: track.title, result: _cancelledResult),
+          DownloadOutcome(
+            title: track.title,
+            result: _cancelledResult,
+            track: track,
+            subDirectory: subDirectory,
+          ),
         );
         break;
       }
@@ -199,6 +228,8 @@ class DownloaderNotifier extends _$DownloaderNotifier {
         lrcContent: lyrics,
         tags: track.toTags(),
         stagingDirectory: stagingDirectory,
+        downloadFolder: downloadFolder,
+        publishSubDirectory: subDirectory,
         cancelToken: cancelToken,
         onProgress: (received, total) {
           // One rebuild per percent keeps a long download from flooding the
@@ -209,7 +240,14 @@ class DownloaderNotifier extends _$DownloaderNotifier {
           state = state.copyWith(received: received, total: total);
         },
       );
-      outcomes.add(DownloadOutcome(title: track.title, result: result));
+      outcomes.add(
+        DownloadOutcome(
+          title: track.title,
+          result: result,
+          track: track,
+          subDirectory: subDirectory,
+        ),
+      );
       if (result.failureKind == DownloadFailureKind.cancelled) break;
       state = state.copyWith(batchCompleted: index + 1);
     }
@@ -220,8 +258,24 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       currentTitle: null,
       received: 0,
       total: 0,
-      results: List.unmodifiable(outcomes),
+      results: _resultsAfter(outcomes, replacing),
     );
+  }
+
+  /// Results after a request: a retry swaps its outcome in place and keeps
+  /// the rest of the batch.
+  List<DownloadOutcome> _resultsAfter(
+    List<DownloadOutcome> outcomes,
+    DownloadOutcome? replacing,
+  ) {
+    if (replacing == null) return List.unmodifiable(outcomes);
+    final current = state.results;
+    final index = current.indexOf(replacing);
+    if (index < 0) return List.unmodifiable([...current, ...outcomes]);
+    return List.unmodifiable([
+      for (var i = 0; i < current.length; i++)
+        if (i == index) outcomes.first else current[i],
+    ]);
   }
 
   Future<String> _lyricsFor(
@@ -242,4 +296,21 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       return '';
     }
   }
+}
+
+/// Folder inside Alloy for [album], in the form `Artist - Album`.
+String _albumFolder(DownloadAlbum album) {
+  final artist = _folderName(album.artist) ?? 'Unknown Artist';
+  final title = _folderName(album.title) ?? 'Unknown Album';
+  final folder = '$artist - $title';
+  return folder.length > 120 ? folder.substring(0, 120).trim() : folder;
+}
+
+/// [value] made safe as a folder name on every host; null when empty.
+String? _folderName(String? value) {
+  final cleaned = (value ?? '')
+      .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return cleaned.isEmpty ? null : cleaned;
 }

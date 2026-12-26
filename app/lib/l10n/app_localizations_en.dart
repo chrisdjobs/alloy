@@ -371,6 +371,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The download folder could not be chosen.';
 
   @override
+  String get downloadFolderSheetHint =>
+      'Choose where downloaded music is saved';
+
+  @override
   String trackCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
