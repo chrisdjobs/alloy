@@ -121,7 +121,8 @@ characters. Update this table whenever a feature is added or changed.
 - A three-dot menu at the top right of the lyrics view opens the lyrics
   options: search synced lyrics by default and translate lyrics automatically.
 - LRCLIB as an optional online fallback when the listener allows online
-  lyrics; hits are cached in the database.
+  lyrics; hits are cached in the database, survive library rescans of files
+  without embedded lyrics and show up right away.
 - Optional lyrics translation with Google Translate (off by default), cached
   in the database.
 

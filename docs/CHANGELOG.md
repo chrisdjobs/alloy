@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.7.1 - 2026-12-26
 
 - Album downloads in Fetch now save every track inside an `Artist - Album`
   folder (`Unknown Artist` when the album has no artist) in the downloads
@@ -18,6 +18,8 @@ file.
 - Failed tracks in the Fetch result card now have a Retry button that
   downloads only that track and replaces its result without clearing the rest
   of the batch.
+- Online lyrics fetched from LRCLIB now stay saved across library rescans and
+  show up right away in the lyrics view and Home lyric statistics.
 
 ## 0.7.0 - 2026-12-25
 
