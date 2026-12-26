@@ -7,6 +7,7 @@ import 'package:alloy/features/library/data/database/app_database.dart';
 import 'package:alloy/features/library/domain/lyrics_parser.dart';
 import 'package:alloy/features/library/domain/lyrics_provider.dart';
 import 'package:alloy/features/library/domain/track.dart';
+import 'package:drift/drift.dart';
 
 /// Resolves the lyrics of a track in a fixed order.
 ///
@@ -109,10 +110,9 @@ final class LyricsRepository implements LyricsProvider {
   /// Persists [lyrics] in the same column the scan fills.
   Future<void> _store(Track track, Lyrics lyrics) async {
     try {
-      await database.customStatement(
-        'UPDATE tracks SET lyrics = ? WHERE id = ?',
-        [encodeLyrics(lyrics), track.id],
-      );
+      await (database.update(database.tracks)
+            ..where((row) => row.id.equals(track.id)))
+          .write(TracksCompanion(lyrics: Value(encodeLyrics(lyrics))));
     } on Exception catch (error, stackTrace) {
       Logger.error(
         'Could not store the lyrics of ${track.id}',

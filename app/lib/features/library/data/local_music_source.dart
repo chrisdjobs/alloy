@@ -143,7 +143,9 @@ final class LocalMusicSource implements MusicSource {
       format: Value(tags.format),
       fileSize: Value(tags.fileSize),
       artworkRef: Value(tags.artworkRef),
-      lyrics: Value(tags.lyrics),
+      // Lyrics read from a file with none stay absent, so a rescan keeps the
+      // online lyrics already stored for the track.
+      lyrics: tags.lyrics == null ? const Value.absent() : Value(tags.lyrics),
       // dateAdded is absent so a rescan keeps the original value.
     );
   }
