@@ -43,7 +43,7 @@ characters. Update this table whenever a feature is added or changed.
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
 | home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos, título con desplazamiento y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes, a scrolling title and a live preview. | released | false |
-| downloader | Traer | Fetch | Busca una canción o un álbum en varios catálogos, incluido YouTube Music, y descárgalo con etiquetas, carátula y letra sincronizada; muestra formato y tamaño, se puede cancelar y guarda en Descargas/Alloy; solo en la versión web. | Search a song or album across several catalogs, including YouTube Music, and download it with tags, cover and synced lyrics; shows format and size, can be cancelled and saves to Downloads/Alloy; web version only. | released | false |
+| downloader | Traer | Fetch | Busca una canción o un álbum en varios catálogos, incluido YouTube Music, y descárgalo con etiquetas, carátula y letra sincronizada; muestra formato y tamaño, se puede cancelar, guarda cada álbum en su carpeta Artista - Álbum dentro de Descargas/Alloy o de la carpeta que elijas, y permite reintentar cada pista fallada; solo en la versión web. | Search a song or album across several catalogs, including YouTube Music, and download it with tags, cover and synced lyrics; shows format and size, can be cancelled, saves each album in an Artist - Album folder inside Downloads/Alloy or the folder you pick, and retries each failed track; web version only. | released | false |
 
 ## Library
 
@@ -182,6 +182,18 @@ characters. Update this table whenever a feature is added or changed.
   in the batch and bytes received, followed by a summary of successes and
   failures. A failed download shows only the short plain reason in the result
   card; the technical output from yt-dlp or the server is written to the log.
+  Each failed track has a Retry action that downloads only that track and
+  replaces its result without clearing the rest of the batch.
+- Album downloads save the tracks inside an `Artist - Album` folder
+  (`Unknown Artist` when the album has no artist) under `Alloy`, while single
+  tracks land directly in `Alloy`.
+- The downloads folder can be chosen from Settings > Music and storage
+  (Downloads section) or from the Fetch three-dot menu, which opens a sheet
+  with a Download folder shortcut to that setting. Files still go into an
+  `Alloy` subfolder inside the chosen folder; Android 10+ picks it through the
+  system folder picker with a persisted storage access framework grant, so a
+  removable SD card works without storage permissions, and Linux uses the
+  plain directory picker. Releases without Fetch hide the setting.
 - Downloads the audio to a temporary `.part` file with a progress bar, retries
   network timeouts twice with exponential backoff and checks the container
   header of the chosen format, so an HTML error page fails clearly instead of
@@ -191,10 +203,12 @@ characters. Update this table whenever a feature is added or changed.
   timestamps. A failed cover or missing synced lyrics only add a warning; a
   failed metadata write keeps the audio and reports the partial success.
 - Stages and tags the file in the app's temporary folder, then publishes it
-  into the public `Downloads/Alloy` folder — the same place shared videos land
-  — through MediaStore on Android 10+ and the user's Downloads folder on
-  Linux. No transcoding; YouTube Music tracks are fetched with yt-dlp (bundled
-  on Android, system binary on Linux) and keep its native M4A stream.
+  into the chosen downloads folder's `Alloy` subfolder (with the album folder
+  when downloading an album), or the public `Downloads/Alloy` folder when no
+  folder is chosen — the same place shared videos land — through MediaStore on
+  Android 10+ and the user's Downloads folder on Linux. No transcoding;
+  YouTube Music tracks are fetched with yt-dlp (bundled on Android, system
+  binary on Linux) and keep its native M4A stream.
 
 ## Personalization and settings
 
@@ -235,7 +249,8 @@ characters. Update this table whenever a feature is added or changed.
   Android closes the app.
 - Language: English and Spanish.
 - Music and storage: scan/rescan, device scan, excluded folders, duplicates and
-  not-listened cleanup.
+  not-listened cleanup; the web build also has a Downloads section to pick the
+  audio downloads folder.
 - Profile backup: export settings, excluded folders, playlists, favorites,
   listening history and the saved lyrics (with their cached translations) to a
   JSON file; import them on another device choosing the categories, with tracks

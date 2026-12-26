@@ -4,6 +4,21 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- Album downloads in Fetch now save every track inside an `Artist - Album`
+  folder (`Unknown Artist` when the album has no artist) in the downloads
+  folder, while single tracks stay directly in `Alloy`.
+- Fetch downloads can now be saved where you choose: Settings > Music and
+  storage gains a Download folder row (web build only) that changes the folder
+  the files go into. A chosen folder gets an `Alloy` subfolder, and on Android
+  10+ the folder is picked with the system folder picker so folders on an SD
+  card work without storage permissions. The Fetch screen also gains a
+  three-dot menu with a Download folder shortcut to that setting.
+- Failed tracks in the Fetch result card now have a Retry button that
+  downloads only that track and replaces its result without clearing the rest
+  of the batch.
+
 ## 0.7.0 - 2026-12-25
 
 - Library options sheets now cover every section of the design: Albums
