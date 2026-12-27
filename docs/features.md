@@ -43,7 +43,7 @@ characters. Update this table whenever a feature is added or changed.
 | session-restore | Retomar la sesión | Session restore | Recuerda la cola y la pista al abrir la app y al despertarla desde la notificación. | Restores the queue and track when the app opens or wakes from the notification. | released | false |
 | profile-backup | Copia del perfil | Profile backup | Lleva ajustes, listas, letras guardadas y estadísticas a otro dispositivo con un archivo JSON. | Moves settings, lists, saved lyrics and statistics to another device with a JSON file. | released | false |
 | home-widget | Widget de inicio | Home-screen widget | Pista actual, portada y controles de reproducción en el inicio de Android, con forma, fondo y color configurables, tamaños adaptativos, título con desplazamiento y vista previa en vivo. | Current track, cover and playback controls on the Android home screen, with configurable shape, background and color, responsive sizes, a scrolling title and a live preview. | released | false |
-| downloader | Traer | Fetch | Busca una canción o un álbum en varios catálogos, incluido YouTube Music, y descárgalo con etiquetas, carátula y letra sincronizada; muestra formato y tamaño, se puede cancelar, guarda cada álbum en su carpeta Artista - Álbum dentro de Descargas/Alloy o de la carpeta que elijas, y permite reintentar cada pista fallada; solo en la versión web. | Search a song or album across several catalogs, including YouTube Music, and download it with tags, cover and synced lyrics; shows format and size, can be cancelled, saves each album in an Artist - Album folder inside Downloads/Alloy or the folder you pick, and retries each failed track; web version only. | released | false |
+| downloader | Traer | Fetch | Busca una canción o un álbum en varios catálogos, incluido YouTube Music, y descárgalo con etiquetas, carátula y letra sincronizada; cola de descargas con progreso y estado por pista, reintentar y cancelar, se puede seguir añadiendo mientras descarga, guarda cada álbum en su carpeta Artista - Álbum dentro de Descargas/Alloy o de la carpeta que elijas; solo en la versión web. | Search a song or album across several catalogs, including YouTube Music, and download it with tags, cover and synced lyrics; a download queue with per-track progress and status, retry and cancel, keeps accepting new downloads while it runs, and saves each album in an Artist - Album folder inside Downloads/Alloy or the folder you pick; web version only. | released | false |
 
 ## Library
 
@@ -166,7 +166,8 @@ characters. Update this table whenever a feature is added or changed.
   bare track name to its album; results are grouped into albums and tracks per
   source and merged, keeping the best format for the same title and artist. An
   album opens a sheet with its track list, a download action per track and a
-  download-all action. Items without real artwork keep the placeholder cover
+  download-all action; several of its tracks can be queued in a row without
+  closing the sheet. Items without real artwork keep the placeholder cover
   instead of Internet Archive's waveform thumbnail, and a cover that is still
   downloading shows a small spinner. YouTube Music results are
   individual tracks offered as M4A with cover, artists, album and duration;
@@ -179,12 +180,24 @@ characters. Update this table whenever a feature is added or changed.
   tracks have no size until downloaded.
 - Every file embeds its title, artist, album, album artist, genre, year, track
   number and track total, the front cover and synced LRCLIB lyrics when
-  available. Album downloads run in order and show the current track, position
-  in the batch and bytes received, followed by a summary of successes and
-  failures. A failed download shows only the short plain reason in the result
-  card; the technical output from yt-dlp or the server is written to the log.
-  Each failed track has a Retry action that downloads only that track and
-  replaces its result without clearing the rest of the batch.
+  available. Downloads run one at a time from a queue kept for the session: an
+  album adds one item per track in order, and a running download never blocks
+  the search or the download buttons, so more tracks and albums can be added
+  while the queue works. A track that is already queued or downloading shows a
+  small spinner in place of its download button; tapping a track that already
+  finished queues it again.
+- While the queue has items, a summary row under the search field shows the
+  current position or the finished count and the number of failures, and opens
+  the download queue sheet. Each row shows the cover, title, artist and album
+  and its state: queued, downloading with a progress bar and bytes received,
+  succeeded with its size, path and any warnings, failed with only the short
+  plain reason, or cancelled. The technical output from yt-dlp or the server
+  is written to the log.
+- Failed and cancelled items have a Retry button; several can be retried one
+  after another and join the queue in order. A queued item can be cancelled to
+  remove it, and cancelling the downloading one deletes its partial file and
+  moves on to the next item. When the queue becomes idle a single toast
+  summarizes the outcome: downloaded, failed or cancelled.
 - Album downloads save the tracks inside an `Artist - Album` folder
   (`Unknown Artist` when the album has no artist) under `Alloy`, while single
   tracks land directly in `Alloy`.
@@ -198,10 +211,9 @@ characters. Update this table whenever a feature is added or changed.
 - Downloads the audio to a temporary `.part` file with a progress bar, retries
   network timeouts twice with exponential backoff and checks the container
   header of the chosen format, so an HTML error page fails clearly instead of
-  saving a broken file. A running download can be cancelled from the progress
-  panel; the partial file is deleted and the rest of the album batch stops.
-  Then it embeds the tags, the front cover and the original LRC with its
-  timestamps. A failed cover or missing synced lyrics only add a warning; a
+  saving a broken file. Cancelling the downloading item deletes its partial
+  file and the queue continues with the next one. Then it embeds the tags, the
+  front cover and the original LRC with its timestamps. A failed cover or missing synced lyrics only add a warning; a
   failed metadata write keeps the audio and reports the partial success.
 - Stages and tags the file in the app's temporary folder, then publishes it
   into the chosen downloads folder's `Alloy` subfolder (with the album folder

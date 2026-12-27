@@ -4,6 +4,16 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- Fetch downloads now run from a visible queue: a summary row under the search
+  field opens a download queue sheet with live progress and status per track
+  (queued, downloading, succeeded, failed or cancelled). Failed or cancelled
+  tracks can be retried, several at once, and queued or downloading items can
+  be cancelled; download buttons stay usable while the queue runs so more
+  tracks and albums can be added. The queue lives for the session, and a
+  single toast reports the outcome when it becomes idle.
+
 ## 0.7.1 - 2026-12-26
 
 - Album downloads in Fetch now save every track inside an `Artist - Album`
