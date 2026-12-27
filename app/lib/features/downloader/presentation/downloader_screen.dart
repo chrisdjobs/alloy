@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:alloy/features/downloader/domain/download_models.dart';
 import 'package:alloy/features/downloader/presentation/downloader_notifier.dart';
+import 'package:alloy/features/downloader/presentation/downloader_queue_item.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_album_sheet.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_menu_sheet.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_queue_sheet.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_queue_summary.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_result_rows.dart';
-import 'package:alloy/features/downloader/presentation/widgets/downloader_status.dart';
 import 'package:alloy/l10n/app_localizations.dart';
-import 'package:alloy/models/download_result.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
@@ -84,20 +85,23 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     );
   }
 
-  void _downloadTrack(DownloadTrack track) {
-    unawaited(ref.read(downloaderProvider.notifier).downloadTrack(track));
+  void _enqueueTrack(DownloadTrack track) {
+    ref.read(downloaderProvider.notifier).enqueueTrack(track);
   }
 
-  void _downloadAlbum(DownloadAlbum album) {
-    unawaited(ref.read(downloaderProvider.notifier).downloadAlbum(album));
+  void _enqueueAlbum(DownloadAlbum album) {
+    ref.read(downloaderProvider.notifier).enqueueAlbum(album);
   }
 
-  void _cancelDownload() {
-    ref.read(downloaderProvider.notifier).cancelDownload();
-  }
-
-  void _retryOutcome(DownloadOutcome outcome) {
-    unawaited(ref.read(downloaderProvider.notifier).retryTrack(outcome));
+  void _openQueue() {
+    final notifier = ref.read(downloaderProvider.notifier);
+    unawaited(
+      showDownloaderQueueSheet(
+        context,
+        onRetry: notifier.retryJob,
+        onCancel: notifier.cancelJob,
+      ),
+    );
   }
 
   void _openMenu() {
@@ -120,8 +124,8 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
         context,
         album: album,
         enabled: enabled,
-        onDownloadTrack: _downloadTrack,
-        onDownloadAlbum: _downloadAlbum,
+        onDownloadTrack: _enqueueTrack,
+        onDownloadAlbum: _enqueueAlbum,
       ),
     );
   }
@@ -131,28 +135,35 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(downloaderProvider);
 
-    ref.listen(downloaderProvider.select((value) => value.results), (
+    ref.listen(downloaderProvider.select((value) => value.queue), (
       previous,
       next,
     ) {
-      if (next.isEmpty || identical(previous, next)) return;
-      // Retrying a track replaces one outcome of the batch; the message follows
-      // the retried track, not the rest of the batch.
-      final previousResults = previous ?? const <DownloadOutcome>[];
-      final replaced = previousResults.length == next.length
-          ? next.where((outcome) => !previousResults.contains(outcome)).toList()
-          : const <DownloadOutcome>[];
-      final outcomes = replaced.length == 1 ? replaced : next;
-      final allSucceeded = outcomes.every((outcome) => outcome.result.success);
-      final anyCancelled = outcomes.any(
-        (outcome) =>
-            outcome.result.failureKind == DownloadFailureKind.cancelled,
+      final before = previous ?? const <DownloadQueueItem>[];
+      if (!before.any(_isActive)) return;
+      if (next.any(_isActive)) return;
+      // Items that reached a terminal state in this drain decide the toast.
+      final finished = [
+        for (final item in next)
+          if (!_isActive(item) &&
+              before.any((old) => old.id == item.id && _isActive(old)))
+            item,
+      ];
+      if (finished.isEmpty) return;
+      final anyFailed = finished.any(
+        (item) => item.status == DownloadQueueStatus.failed,
       );
-      final message = allSucceeded
-          ? l10n.downloaderSuccess
-          : anyCancelled
+      final anyCancelled = finished.any(
+        (item) => item.status == DownloadQueueStatus.cancelled,
+      );
+      final anySucceeded = finished.any(
+        (item) => item.status == DownloadQueueStatus.succeeded,
+      );
+      final message = anyFailed
+          ? l10n.downloaderFailed
+          : anyCancelled && !anySucceeded
           ? l10n.downloaderCancelled
-          : l10n.downloaderFailed;
+          : l10n.downloaderSuccess;
       unawaited(AppToast.of(context, ref).show(message));
     });
 
@@ -229,18 +240,12 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
 
   Widget _body(BuildContext context, DownloaderState state) {
     final l10n = AppLocalizations.of(context);
-    final enabled = !state.downloading;
+    final enabled = !state.queue.any(_isActive);
 
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        if (state.downloading)
-          DownloaderProgressPanel(state: state, onCancel: _cancelDownload),
-        if (!state.downloading && state.results.isNotEmpty)
-          DownloaderResultCard(
-            outcomes: state.results,
-            onRetry: enabled ? _retryOutcome : null,
-          ),
+        if (state.queue.isNotEmpty) DownloaderQueueSummary(onTap: _openQueue),
         ...state.search.when<List<Widget>>(
           loading: () => const [
             Padding(
@@ -317,9 +322,14 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
           DownloaderTrackRow(
             track: track,
             enabled: enabled,
-            onDownload: () => _downloadTrack(track),
+            onDownload: () => _enqueueTrack(track),
           ),
       ],
     ];
   }
+}
+
+bool _isActive(DownloadQueueItem item) {
+  return item.status == DownloadQueueStatus.queued ||
+      item.status == DownloadQueueStatus.downloading;
 }

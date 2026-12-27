@@ -1978,11 +1978,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String downloaderBatchCounter(int current, int total) {
-    return '$current of $total';
-  }
-
-  @override
   String downloaderBatchResult(int success, int total) {
     return '$success of $total downloaded';
   }

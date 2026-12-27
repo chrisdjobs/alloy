@@ -3333,12 +3333,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 failed} other{{count} failed}}'**
   String downloaderQueueFailedCount(int count);
 
-  /// Track position while an album download runs
-  ///
-  /// In en, this message translates to:
-  /// **'{current} of {total}'**
-  String downloaderBatchCounter(int current, int total);
-
   /// Summary of an album download result
   ///
   /// In en, this message translates to:

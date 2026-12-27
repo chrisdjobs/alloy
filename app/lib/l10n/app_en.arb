@@ -2514,18 +2514,6 @@
       }
     }
   },
-  "downloaderBatchCounter": "{current} of {total}",
-  "@downloaderBatchCounter": {
-    "description": "Track position while an album download runs",
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "downloaderBatchResult": "{success} of {total} downloaded",
   "@downloaderBatchResult": {
     "description": "Summary of an album download result",

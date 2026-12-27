@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/lossless_file_store.dart';
 import 'package:alloy/core/platform/youtube_audio_downloader.dart';
 import 'package:alloy/features/downloader/domain/download_catalog.dart';
 import 'package:alloy/features/downloader/domain/download_lyrics_lookup.dart';
 import 'package:alloy/features/downloader/domain/download_models.dart';
+import 'package:alloy/features/downloader/presentation/downloader_queue_item.dart';
 import 'package:alloy/features/downloader/presentation/downloader_result_merger.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
 import 'package:alloy/lossless_downloader.dart';
@@ -60,13 +63,16 @@ const _cancelledResult = DownloadResult(
   failureKind: DownloadFailureKind.cancelled,
 );
 
-/// Searches the catalog and runs track and album downloads from the downloader
+/// Searches the catalog and runs the download queue from the downloader
 /// screen.
 @Riverpod(keepAlive: true)
 class DownloaderNotifier extends _$DownloaderNotifier {
   var _searchGeneration = 0;
-  CancelToken? _cancelToken;
-  bool _cancelRequested = false;
+  var _nextJobId = 0;
+  bool _pumping = false;
+  int? _activeJobId;
+  CancelToken? _activeCancelToken;
+  bool _cancelActive = false;
 
   @override
   DownloaderState build() => const DownloaderState();
@@ -107,129 +113,177 @@ class DownloaderNotifier extends _$DownloaderNotifier {
     );
   }
 
-  /// Cancels the running download and stops the rest of the batch.
-  void cancelDownload() {
-    if (!state.downloading) return;
-    _cancelRequested = true;
-    final token = _cancelToken;
-    if (token != null && !token.isCancelled) {
-      token.cancel('Cancelled by the listener');
-    }
+  /// Queues [track] and starts the queue when it is idle.
+  void enqueueTrack(DownloadTrack track) {
+    _enqueue([_queueItem(track)]);
   }
 
-  /// Downloads [track] with its tags, cover and synced lyrics.
-  Future<void> downloadTrack(DownloadTrack track) {
-    return _downloadTracks([track]);
+  /// Queues every track of [album] in order into its `Artist - Album` folder.
+  void enqueueAlbum(DownloadAlbum album) {
+    final subDirectory = _albumFolder(album);
+    _enqueue([
+      for (final track in album.tracks)
+        _queueItem(track, subDirectory: subDirectory),
+    ]);
   }
 
-  /// Downloads every track of [album] in order into its `Artist - Album`
-  /// folder.
-  Future<void> downloadAlbum(DownloadAlbum album) {
-    return _downloadTracks(album.tracks, subDirectory: _albumFolder(album));
-  }
-
-  /// Downloads again the track of a failed [outcome] and replaces its result,
-  /// keeping the rest of the batch.
-  Future<void> retryTrack(DownloadOutcome outcome) {
-    final track = outcome.track;
-    if (track == null) return Future<void>.value();
-    return _downloadTracks(
-      [track],
-      subDirectory: outcome.subDirectory,
-      replacing: outcome,
-    );
-  }
-
-  Future<void> _downloadTracks(
-    List<DownloadTrack> tracks, {
-    String? subDirectory,
-    DownloadOutcome? replacing,
-  }) async {
-    if (state.downloading || tracks.isEmpty) return;
-    final cancelToken = CancelToken();
-    _cancelToken = cancelToken;
-    _cancelRequested = false;
-    final downloadFolder = ref.read(downloadFolderProvider);
-    state = state.copyWith(
-      downloading: true,
-      received: 0,
-      total: 0,
-      batchCompleted: 0,
-      batchTotal: tracks.length,
-      currentTitle: tracks.first.title,
-      results: replacing == null ? const <DownloadOutcome>[] : state.results,
-    );
-
-    final String stagingDirectory;
-    try {
-      stagingDirectory = await ref
-          .read(losslessFileStoreProvider)
-          .stagingDirectory();
-    } on Exception catch (error, stackTrace) {
-      _cancelToken = null;
-      _cancelRequested = false;
-      Logger.error(
-        'Could not prepare the downloads folder',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      final failure = DownloadOutcome(
-        title: tracks.length == 1 ? tracks.first.title : '',
-        result: DownloadResult(
-          success: false,
-          errorMessage: 'Could not prepare the downloads folder: $error',
-          failureKind: DownloadFailureKind.fileSystem,
-        ),
-        track: tracks.length == 1 ? tracks.first : null,
-        subDirectory: subDirectory,
-      );
-      state = state.copyWith(
-        downloading: false,
-        currentTitle: null,
-        results: _resultsAfter([failure], replacing),
-      );
+  /// Queues a failed or cancelled [id] again, keeping its place and folder.
+  void retryJob(int id) {
+    final item = _itemById(id);
+    if (item == null) return;
+    if (item.status != DownloadQueueStatus.failed &&
+        item.status != DownloadQueueStatus.cancelled) {
       return;
     }
+    _setItem(
+      id,
+      (current) => current.copyWith(
+        status: DownloadQueueStatus.queued,
+        received: 0,
+        total: 0,
+        result: null,
+      ),
+    );
+    unawaited(_pump());
+  }
 
+  /// Cancels [id]: a queued item leaves the queue, a downloading one stops and
+  /// stays cancelled so it can be retried.
+  void cancelJob(int id) {
+    final item = _itemById(id);
+    if (item == null) return;
+    switch (item.status) {
+      case DownloadQueueStatus.queued:
+        state = state.copyWith(
+          queue: List.unmodifiable([
+            for (final queued in state.queue)
+              if (queued.id != id) queued,
+          ]),
+        );
+      case DownloadQueueStatus.downloading:
+        if (_activeJobId != id) return;
+        _cancelActive = true;
+        final token = _activeCancelToken;
+        if (token != null && !token.isCancelled) {
+          token.cancel('Cancelled by the listener');
+        }
+      case DownloadQueueStatus.succeeded ||
+          DownloadQueueStatus.failed ||
+          DownloadQueueStatus.cancelled:
+        return;
+    }
+  }
+
+  /// Adds the tracks that are not already active to the queue.
+  ///
+  /// A track that already finished is queued again in its existing row, so
+  /// repeating a download does not list the same song twice.
+  void _enqueue(List<DownloadQueueItem> items) {
+    if (items.isEmpty) return;
+    final queue = List<DownloadQueueItem>.of(state.queue);
+    var changed = false;
+    for (final candidate in items) {
+      final index = queue.indexWhere(
+        (item) => item.track.id == candidate.track.id,
+      );
+      if (index < 0) {
+        queue.add(candidate);
+        changed = true;
+        continue;
+      }
+      final existing = queue[index];
+      if (_isActive(existing)) continue;
+      queue[index] = existing.copyWith(
+        track: candidate.track,
+        subDirectory: candidate.subDirectory,
+        status: DownloadQueueStatus.queued,
+        received: 0,
+        total: 0,
+        result: null,
+      );
+      changed = true;
+    }
+    if (!changed) return;
+    state = state.copyWith(queue: List.unmodifiable(queue));
+    unawaited(_pump());
+  }
+
+  /// Downloads queued tracks one at a time until the queue runs dry.
+  Future<void> _pump() async {
+    if (_pumping) return;
+    _pumping = true;
+    try {
+      while (true) {
+        final index = state.queue.indexWhere(
+          (item) => item.status == DownloadQueueStatus.queued,
+        );
+        if (index < 0) return;
+        await _runJob(state.queue[index]);
+      }
+    } finally {
+      _pumping = false;
+    }
+  }
+
+  Future<void> _runJob(DownloadQueueItem item) async {
+    final cancelToken = CancelToken();
+    _activeJobId = item.id;
+    _activeCancelToken = cancelToken;
+    _cancelActive = false;
+    _setItem(
+      item.id,
+      (current) => current.copyWith(
+        status: DownloadQueueStatus.downloading,
+        received: 0,
+        total: 0,
+        result: null,
+      ),
+    );
     final downloader = ref.read(losslessDownloaderProvider);
     final lyricsLookup = ref.read(downloadLyricsLookupProvider);
-    final outcomes = <DownloadOutcome>[];
-    for (var index = 0; index < tracks.length; index++) {
-      final track = tracks[index];
-      if (_cancelRequested || cancelToken.isCancelled) {
-        outcomes.add(
-          DownloadOutcome(
-            title: track.title,
-            result: _cancelledResult,
-            track: track,
-            subDirectory: subDirectory,
+    final downloadFolder = ref.read(downloadFolderProvider);
+
+    try {
+      final String stagingDirectory;
+      try {
+        stagingDirectory = await ref
+            .read(losslessFileStoreProvider)
+            .stagingDirectory();
+      } on Exception catch (error, stackTrace) {
+        Logger.error(
+          'Could not prepare the downloads folder',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        _finish(
+          item.id,
+          DownloadResult(
+            success: false,
+            errorMessage: 'Could not prepare the downloads folder: $error',
+            failureKind: DownloadFailureKind.fileSystem,
           ),
         );
-        break;
+        return;
       }
-      state = state.copyWith(currentTitle: track.title, received: 0, total: 0);
-      final lyrics = await _lyricsFor(lyricsLookup, track);
-      if (_cancelRequested || cancelToken.isCancelled) {
-        outcomes.add(
-          DownloadOutcome(
-            title: track.title,
-            result: _cancelledResult,
-            track: track,
-            subDirectory: subDirectory,
-          ),
-        );
-        break;
+      if (_isCancelled(cancelToken)) {
+        _finish(item.id, _cancelledResult);
+        return;
+      }
+      final lyrics = await _lyricsFor(lyricsLookup, item.track);
+      if (_isCancelled(cancelToken)) {
+        _finish(item.id, _cancelledResult);
+        return;
       }
       var lastReported = 0;
       final result = await downloader.downloadAndTag(
-        audioUrl: track.audioUrl,
-        format: track.format,
-        coverUrl: track.coverUrl ?? '',
+        audioUrl: item.track.audioUrl,
+        format: item.track.format,
+        coverUrl: item.track.coverUrl ?? '',
         lrcContent: lyrics,
-        tags: track.toTags(),
+        tags: item.track.toTags(),
         stagingDirectory: stagingDirectory,
         downloadFolder: downloadFolder,
-        publishSubDirectory: subDirectory,
+        publishSubDirectory: item.subDirectory,
         cancelToken: cancelToken,
         onProgress: (received, total) {
           // One rebuild per percent keeps a long download from flooding the
@@ -237,45 +291,57 @@ class DownloaderNotifier extends _$DownloaderNotifier {
           final step = total > 0 ? total ~/ 100 : 1 << 16;
           if (received < total && received - lastReported < step) return;
           lastReported = received;
-          state = state.copyWith(received: received, total: total);
+          _setItem(
+            item.id,
+            (current) => current.copyWith(received: received, total: total),
+          );
         },
       );
-      outcomes.add(
-        DownloadOutcome(
-          title: track.title,
-          result: result,
-          track: track,
-          subDirectory: subDirectory,
-        ),
-      );
-      if (result.failureKind == DownloadFailureKind.cancelled) break;
-      state = state.copyWith(batchCompleted: index + 1);
+      _finish(item.id, result);
+    } finally {
+      if (_activeJobId == item.id) {
+        _activeJobId = null;
+        _activeCancelToken = null;
+        _cancelActive = false;
+      }
     }
-    _cancelToken = null;
-    _cancelRequested = false;
-    state = state.copyWith(
-      downloading: false,
-      currentTitle: null,
-      received: 0,
-      total: 0,
-      results: _resultsAfter(outcomes, replacing),
+  }
+
+  bool _isCancelled(CancelToken token) => _cancelActive || token.isCancelled;
+
+  DownloadQueueItem? _itemById(int id) {
+    for (final item in state.queue) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  DownloadQueueItem _queueItem(DownloadTrack track, {String? subDirectory}) {
+    return DownloadQueueItem(
+      id: _nextJobId++,
+      track: track,
+      subDirectory: subDirectory,
     );
   }
 
-  /// Results after a request: a retry swaps its outcome in place and keeps
-  /// the rest of the batch.
-  List<DownloadOutcome> _resultsAfter(
-    List<DownloadOutcome> outcomes,
-    DownloadOutcome? replacing,
+  void _setItem(
+    int id,
+    DownloadQueueItem Function(DownloadQueueItem current) change,
   ) {
-    if (replacing == null) return List.unmodifiable(outcomes);
-    final current = state.results;
-    final index = current.indexOf(replacing);
-    if (index < 0) return List.unmodifiable([...current, ...outcomes]);
-    return List.unmodifiable([
-      for (var i = 0; i < current.length; i++)
-        if (i == index) outcomes.first else current[i],
-    ]);
+    final index = state.queue.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final queue = List<DownloadQueueItem>.of(state.queue);
+    queue[index] = change(queue[index]);
+    state = state.copyWith(queue: List.unmodifiable(queue));
+  }
+
+  void _finish(int id, DownloadResult result) {
+    final status = result.success
+        ? DownloadQueueStatus.succeeded
+        : result.failureKind == DownloadFailureKind.cancelled
+        ? DownloadQueueStatus.cancelled
+        : DownloadQueueStatus.failed;
+    _setItem(id, (current) => current.copyWith(status: status, result: result));
   }
 
   Future<String> _lyricsFor(
@@ -296,6 +362,11 @@ class DownloaderNotifier extends _$DownloaderNotifier {
       return '';
     }
   }
+}
+
+bool _isActive(DownloadQueueItem item) {
+  return item.status == DownloadQueueStatus.queued ||
+      item.status == DownloadQueueStatus.downloading;
 }
 
 /// Folder inside Alloy for [album], in the form `Artist - Album`.

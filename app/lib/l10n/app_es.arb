@@ -539,7 +539,6 @@
   "downloaderQueueEmpty": "No hay nada en cola",
   "downloaderQueueSummaryActive": "Descargando {current} de {total}",
   "downloaderQueueFailedCount": "{count, plural, =1{1 fallida} other{{count} fallidas}}",
-  "downloaderBatchCounter": "{current} de {total}",
   "downloaderBatchResult": "{success} de {total} descargadas",
   "downloaderSuccess": "Descarga completada",
   "downloaderFailed": "La descarga falló",
