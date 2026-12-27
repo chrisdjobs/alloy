@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.8.0 - 2026-12-27
 
 - Fetch downloads now run from a visible queue: a summary row under the search
   field opens a download queue sheet with live progress and status per track
