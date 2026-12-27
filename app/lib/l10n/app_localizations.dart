@@ -3297,6 +3297,42 @@ abstract class AppLocalizations {
   /// **'Download album'**
   String get downloaderDownloadAlbum;
 
+  /// Title of the sheet that lists the download queue
+  ///
+  /// In en, this message translates to:
+  /// **'Download queue'**
+  String get downloaderQueueTitle;
+
+  /// Label of a download waiting for its turn in the queue
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get downloaderQueueQueued;
+
+  /// Label of a download the listener cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get downloaderQueueCancelled;
+
+  /// Empty state of the download queue sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is queued'**
+  String get downloaderQueueEmpty;
+
+  /// Summary bar while the queue downloads a track
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {current} of {total}'**
+  String downloaderQueueSummaryActive(int current, int total);
+
+  /// Failure count appended to the download queue summary
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed} other{{count} failed}}'**
+  String downloaderQueueFailedCount(int count);
+
   /// Track position while an album download runs
   ///
   /// In en, this message translates to:

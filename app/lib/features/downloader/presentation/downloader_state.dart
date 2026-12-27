@@ -1,4 +1,5 @@
 import 'package:alloy/features/downloader/domain/download_models.dart';
+import 'package:alloy/features/downloader/presentation/downloader_queue_item.dart';
 import 'package:alloy/models/download_result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -47,5 +48,6 @@ abstract class DownloaderState with _$DownloaderState {
     @Default(0) int batchTotal,
     String? currentTitle,
     @Default(<DownloadOutcome>[]) List<DownloadOutcome> results,
+    @Default(<DownloadQueueItem>[]) List<DownloadQueueItem> queue,
   }) = _DownloaderState;
 }

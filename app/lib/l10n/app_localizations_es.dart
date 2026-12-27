@@ -1958,6 +1958,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get downloaderDownloadAlbum => 'Descargar álbum';
 
   @override
+  String get downloaderQueueTitle => 'Cola de descargas';
+
+  @override
+  String get downloaderQueueQueued => 'En cola';
+
+  @override
+  String get downloaderQueueCancelled => 'Cancelada';
+
+  @override
+  String get downloaderQueueEmpty => 'No hay nada en cola';
+
+  @override
+  String downloaderQueueSummaryActive(int current, int total) {
+    return 'Descargando $current de $total';
+  }
+
+  @override
+  String downloaderQueueFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fallidas',
+      one: '1 fallida',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String downloaderBatchCounter(int current, int total) {
     return '$current de $total';
   }

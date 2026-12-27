@@ -2477,6 +2477,43 @@
   "@downloaderDownloadAlbum": {
     "description": "Action that downloads every track of an album"
   },
+  "downloaderQueueTitle": "Download queue",
+  "@downloaderQueueTitle": {
+    "description": "Title of the sheet that lists the download queue"
+  },
+  "downloaderQueueQueued": "Queued",
+  "@downloaderQueueQueued": {
+    "description": "Label of a download waiting for its turn in the queue"
+  },
+  "downloaderQueueCancelled": "Cancelled",
+  "@downloaderQueueCancelled": {
+    "description": "Label of a download the listener cancelled"
+  },
+  "downloaderQueueEmpty": "Nothing is queued",
+  "@downloaderQueueEmpty": {
+    "description": "Empty state of the download queue sheet"
+  },
+  "downloaderQueueSummaryActive": "Downloading {current} of {total}",
+  "@downloaderQueueSummaryActive": {
+    "description": "Summary bar while the queue downloads a track",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloaderQueueFailedCount": "{count, plural, =1{1 failed} other{{count} failed}}",
+  "@downloaderQueueFailedCount": {
+    "description": "Failure count appended to the download queue summary",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "downloaderBatchCounter": "{current} of {total}",
   "@downloaderBatchCounter": {
     "description": "Track position while an album download runs",

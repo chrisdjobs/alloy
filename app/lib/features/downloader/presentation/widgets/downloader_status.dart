@@ -1,5 +1,6 @@
 import 'package:alloy/core/utils/byte_format.dart';
 import 'package:alloy/features/downloader/presentation/downloader_state.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_status_text.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/models/download_result.dart';
 import 'package:alloy/shared/design/text_styles.dart';
@@ -234,7 +235,7 @@ class DownloaderResultCard extends StatelessWidget {
       for (final warning in result.warnings) ...[
         const SizedBox(height: AppSpacing.sm),
         Text(
-          _warningText(l10n, warning),
+          downloaderWarningText(l10n, warning),
           style: AppTextStyles.body.copyWith(color: AppColors.accent),
         ),
       ],
@@ -289,7 +290,7 @@ class DownloaderResultCard extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            _failureText(l10n, outcome.result.failureKind),
+            downloaderFailureText(l10n, outcome.result.failureKind),
             style: AppTextStyles.body,
           ),
         ),
@@ -302,23 +303,4 @@ class DownloaderResultCard extends StatelessWidget {
       ],
     );
   }
-}
-
-String _failureText(AppLocalizations l10n, DownloadFailureKind? kind) {
-  return switch (kind) {
-    DownloadFailureKind.network => l10n.downloaderErrorNetwork,
-    DownloadFailureKind.notAudio => l10n.downloaderErrorNotAudio,
-    DownloadFailureKind.fileSystem => l10n.downloaderErrorFileSystem,
-    DownloadFailureKind.invalidInput => l10n.downloaderErrorInvalidInput,
-    DownloadFailureKind.cancelled => l10n.downloaderErrorCancelled,
-    DownloadFailureKind.unknown || null => l10n.downloaderErrorUnknown,
-  };
-}
-
-String _warningText(AppLocalizations l10n, DownloadWarning warning) {
-  return switch (warning) {
-    DownloadWarning.coverSkipped => l10n.downloaderWarningCover,
-    DownloadWarning.lyricsSkipped => l10n.downloaderWarningLyrics,
-    DownloadWarning.metadataFailed => l10n.downloaderWarningMetadata,
-  };
 }
