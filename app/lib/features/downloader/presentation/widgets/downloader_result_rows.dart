@@ -114,28 +114,67 @@ class DownloaderAlbumRow extends StatelessWidget {
   }
 }
 
+/// Download control of a track row.
+///
+/// Shows a small spinner while the track is queued or downloading, so the
+/// row stays still and the action cannot queue the same track twice.
+class DownloaderTrackAction extends StatelessWidget {
+  /// Creates the action.
+  const new({required this.busy, required this.onDownload, super.key});
+
+  /// Whether the track is already queued or downloading.
+  final bool busy;
+
+  /// Adds the track to the download queue.
+  final VoidCallback onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    if (busy) {
+      return SizedBox(
+        width: AppSizing.iconButton,
+        height: AppSizing.iconButton,
+        child: Center(
+          child: SizedBox.square(
+            dimension: AppSizing.inlineProgress,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      );
+    }
+    final l10n = AppLocalizations.of(context);
+    return IconButton(
+      onPressed: onDownload,
+      tooltip: l10n.downloaderDownloadTrack,
+      icon: Icon(context.icons.downloader, color: AppColors.accent),
+    );
+  }
+}
+
 /// Row of a track match with its download action.
 class DownloaderTrackRow extends StatelessWidget {
   /// Creates the row for [track].
   const new({
     required this.track,
+    required this.busy,
     required this.onDownload,
-    this.enabled = true,
     super.key,
   });
 
   /// Track to draw.
   final DownloadTrack track;
 
-  /// Starts the download of this track.
-  final VoidCallback onDownload;
+  /// Whether the track is already queued or downloading.
+  final bool busy;
 
-  /// Whether the download action is available.
-  final bool enabled;
+  /// Adds the track to the download queue.
+  final VoidCallback onDownload;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final subtitle = [
       if (track.artist?.trim().isNotEmpty ?? false) track.artist!,
@@ -197,14 +236,7 @@ class DownloaderTrackRow extends StatelessWidget {
                 ),
               ),
             ],
-            IconButton(
-              onPressed: enabled ? onDownload : null,
-              tooltip: l10n.downloaderDownloadTrack,
-              icon: Icon(
-                context.icons.downloader,
-                color: enabled ? AppColors.accent : AppColors.textMuted,
-              ),
-            ),
+            DownloaderTrackAction(busy: busy, onDownload: onDownload),
           ],
         ),
       ),

@@ -1,11 +1,15 @@
 import 'package:alloy/core/utils/byte_format.dart';
 import 'package:alloy/core/utils/duration_format.dart';
 import 'package:alloy/features/downloader/domain/download_models.dart';
+import 'package:alloy/features/downloader/presentation/downloader_notifier.dart';
+import 'package:alloy/features/downloader/presentation/downloader_queue_item.dart';
 import 'package:alloy/features/downloader/presentation/widgets/downloader_cover.dart';
+import 'package:alloy/features/downloader/presentation/widgets/downloader_result_rows.dart';
 import 'package:alloy/l10n/app_localizations.dart';
 import 'package:alloy/shared/design/text_styles.dart';
 import 'package:alloy/shared/design/tokens.dart';
 import 'package:alloy/shared/design/visual_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Share of the screen height the album sheet may cover.
@@ -15,7 +19,6 @@ const double _sheetHeightFactor = 0.85;
 Future<void> showDownloaderAlbumSheet(
   BuildContext context, {
   required DownloadAlbum album,
-  required bool enabled,
   required ValueChanged<DownloadTrack> onDownloadTrack,
   required ValueChanged<DownloadAlbum> onDownloadAlbum,
 }) {
@@ -32,7 +35,6 @@ Future<void> showDownloaderAlbumSheet(
       ),
       child: DownloaderAlbumSheet(
         album: album,
-        enabled: enabled,
         onDownloadTrack: onDownloadTrack,
         onDownloadAlbum: onDownloadAlbum,
       ),
@@ -41,11 +43,14 @@ Future<void> showDownloaderAlbumSheet(
 }
 
 /// Sheet with the tracks of a catalog album and its download actions.
-class DownloaderAlbumSheet extends StatelessWidget {
+///
+/// Tracks stay usable while the queue runs: tapping one adds it to the queue
+/// without closing the sheet, and tracks already queued or downloading show a
+/// spinner instead of the download button.
+class DownloaderAlbumSheet extends ConsumerWidget {
   /// Creates the sheet for [album].
   const new({
     required this.album,
-    required this.enabled,
     required this.onDownloadTrack,
     required this.onDownloadAlbum,
     super.key,
@@ -54,17 +59,25 @@ class DownloaderAlbumSheet extends StatelessWidget {
   /// Album whose tracks are listed.
   final DownloadAlbum album;
 
-  /// Whether downloads can start; false while another download runs.
-  final bool enabled;
-
-  /// Downloads one track of the album.
+  /// Adds one track of the album to the download queue.
   final ValueChanged<DownloadTrack> onDownloadTrack;
 
-  /// Downloads every track of the album.
+  /// Adds every track of the album to the download queue.
   final ValueChanged<DownloadAlbum> onDownloadAlbum;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final allBusy = ref.watch(
+      downloaderProvider.select(
+        (state) =>
+            album.tracks.isNotEmpty &&
+            album.tracks.every(
+              (track) => state.queue.any(
+                (item) => item.isActive && item.track.id == track.id,
+              ),
+            ),
+      ),
+    );
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final subtitle = [
@@ -150,12 +163,12 @@ class DownloaderAlbumSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
               child: FilledButton.icon(
-                onPressed: enabled
-                    ? () {
+                onPressed: allBusy
+                    ? null
+                    : () {
                         Navigator.of(context).pop();
                         onDownloadAlbum(album);
-                      }
-                    : null,
+                      },
                 icon: Icon(context.icons.downloader),
                 label: Text(l10n.downloaderDownloadAlbum),
               ),
@@ -170,11 +183,7 @@ class DownloaderAlbumSheet extends StatelessWidget {
                   final track = album.tracks[index];
                   return _AlbumTrackRow(
                     track: track,
-                    enabled: enabled,
-                    onDownload: () {
-                      Navigator.of(context).pop();
-                      onDownloadTrack(track);
-                    },
+                    onDownload: () => onDownloadTrack(track),
                   );
                 },
               ),
@@ -187,20 +196,21 @@ class DownloaderAlbumSheet extends StatelessWidget {
 }
 
 /// Row of one track inside the album sheet.
-class _AlbumTrackRow extends StatelessWidget {
-  const new({
-    required this.track,
-    required this.enabled,
-    required this.onDownload,
-  });
+class _AlbumTrackRow extends ConsumerWidget {
+  const new({required this.track, required this.onDownload});
 
   final DownloadTrack track;
-  final bool enabled;
   final VoidCallback onDownload;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final busy = ref.watch(
+      downloaderProvider.select(
+        (state) => state.queue.any(
+          (item) => item.isActive && item.track.id == track.id,
+        ),
+      ),
+    );
     final locale = Localizations.localeOf(context).toLanguageTag();
     final duration = track.durationMs;
     final number = track.trackNumber;
@@ -257,14 +267,7 @@ class _AlbumTrackRow extends StatelessWidget {
               ),
             ),
           ],
-          IconButton(
-            onPressed: enabled ? onDownload : null,
-            tooltip: l10n.downloaderDownloadTrack,
-            icon: Icon(
-              context.icons.downloader,
-              color: enabled ? AppColors.accent : AppColors.textMuted,
-            ),
-          ),
+          DownloaderTrackAction(busy: busy, onDownload: onDownload),
         ],
       ),
     );

@@ -118,12 +118,11 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     );
   }
 
-  void _openAlbum(DownloadAlbum album, {required bool enabled}) {
+  void _openAlbum(DownloadAlbum album) {
     unawaited(
       showDownloaderAlbumSheet(
         context,
         album: album,
-        enabled: enabled,
         onDownloadTrack: _enqueueTrack,
         onDownloadAlbum: _enqueueAlbum,
       ),
@@ -140,13 +139,13 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
       next,
     ) {
       final before = previous ?? const <DownloadQueueItem>[];
-      if (!before.any(_isActive)) return;
-      if (next.any(_isActive)) return;
+      if (!before.any((item) => item.isActive)) return;
+      if (next.any((item) => item.isActive)) return;
       // Items that reached a terminal state in this drain decide the toast.
       final finished = [
         for (final item in next)
-          if (!_isActive(item) &&
-              before.any((old) => old.id == item.id && _isActive(old)))
+          if (!item.isActive &&
+              before.any((old) => old.id == item.id && old.isActive))
             item,
       ];
       if (finished.isEmpty) return;
@@ -240,7 +239,6 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
 
   Widget _body(BuildContext context, DownloaderState state) {
     final l10n = AppLocalizations.of(context);
-    final enabled = !state.queue.any(_isActive);
 
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
@@ -260,7 +258,7 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
               onAction: _retry,
             ),
           ],
-          data: (results) => _results(context, state, results, enabled),
+          data: (results) => _results(context, state, results),
         ),
       ],
     );
@@ -270,9 +268,12 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     BuildContext context,
     DownloaderState state,
     DownloadSearchResults results,
-    bool enabled,
   ) {
     final l10n = AppLocalizations.of(context);
+    final busyTracks = {
+      for (final item in state.queue)
+        if (item.isActive) item.track.id,
+    };
     if (state.query.isEmpty) {
       return [
         Padding(
@@ -311,25 +312,17 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
       if (results.albums.isNotEmpty) ...[
         DownloaderSectionTitle(title: l10n.downloaderAlbumsSection),
         for (final album in results.albums)
-          DownloaderAlbumRow(
-            album: album,
-            onTap: () => _openAlbum(album, enabled: enabled),
-          ),
+          DownloaderAlbumRow(album: album, onTap: () => _openAlbum(album)),
       ],
       if (results.tracks.isNotEmpty) ...[
         DownloaderSectionTitle(title: l10n.downloaderTracksSection),
         for (final track in results.tracks)
           DownloaderTrackRow(
             track: track,
-            enabled: enabled,
+            busy: busyTracks.contains(track.id),
             onDownload: () => _enqueueTrack(track),
           ),
       ],
     ];
   }
-}
-
-bool _isActive(DownloadQueueItem item) {
-  return item.status == DownloadQueueStatus.queued ||
-      item.status == DownloadQueueStatus.downloading;
 }

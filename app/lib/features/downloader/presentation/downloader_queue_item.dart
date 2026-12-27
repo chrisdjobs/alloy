@@ -52,3 +52,11 @@ abstract class DownloadQueueItem with _$DownloadQueueItem {
     DownloadResult? result,
   }) = _DownloadQueueItem;
 }
+
+/// Status queries shared by the queue widgets.
+extension DownloadQueueItemStatus on DownloadQueueItem {
+  /// Whether the item is waiting for its turn or downloading.
+  bool get isActive =>
+      status == DownloadQueueStatus.queued ||
+      status == DownloadQueueStatus.downloading;
+}
