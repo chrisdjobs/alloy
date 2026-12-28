@@ -4,7 +4,7 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
-## Unreleased
+## 0.9.0 - 2026-12-28
 
 - The now-playing overflow menu now offers Details for the track being played,
   showing its file, format, size, length and play count.
