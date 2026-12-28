@@ -120,7 +120,11 @@ final class FakeLibraryRepository implements LibraryRepository {
     emitTracks([
       for (final existing in tracks)
         if (existing.album != null &&
-            albumKey(artist: existing.artist, title: existing.album!) ==
+            albumKey(
+                  albumArtist: existing.albumArtist,
+                  artist: existing.artist,
+                  title: existing.album!,
+                ) ==
                 album.id)
           existing.copyWith(
             album: title,

@@ -1,3 +1,4 @@
+import 'package:alloy/features/library/domain/opened_track.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/grouped_options_menu.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -93,8 +94,10 @@ class TrackOptionsMenu extends StatelessWidget {
     final icons = context.icons;
     final favorite = track.isFavorite;
     final accent = Theme.of(context).colorScheme.primary;
+    // Opened files have no library row to store these changes in.
+    final opened = isOpenedTrack(track);
 
-    return [
+    final groups = [
       [
         OptionsMenuEntry(
           action: TrackMenuAction.play,
@@ -114,17 +117,19 @@ class TrackOptionsMenu extends StatelessWidget {
         ),
       ],
       [
-        OptionsMenuEntry(
-          action: TrackMenuAction.addToPlaylist,
-          icon: icons.playlistAdd,
-          label: l10n.addToPlaylist,
-        ),
-        OptionsMenuEntry(
-          action: TrackMenuAction.toggleFavorite,
-          icon: favorite ? icons.favoriteFilled : icons.favorite,
-          label: favorite ? l10n.unfavorite : l10n.favorite,
-          iconColor: favorite ? accent : null,
-        ),
+        if (!opened)
+          OptionsMenuEntry(
+            action: TrackMenuAction.addToPlaylist,
+            icon: icons.playlistAdd,
+            label: l10n.addToPlaylist,
+          ),
+        if (!opened)
+          OptionsMenuEntry(
+            action: TrackMenuAction.toggleFavorite,
+            icon: favorite ? icons.favoriteFilled : icons.favorite,
+            label: favorite ? l10n.unfavorite : l10n.favorite,
+            iconColor: favorite ? accent : null,
+          ),
         OptionsMenuEntry(
           action: TrackMenuAction.viewAlbum,
           icon: icons.album,
@@ -144,11 +149,12 @@ class TrackOptionsMenu extends StatelessWidget {
           icon: icons.share,
           label: l10n.shareSong,
         ),
-        OptionsMenuEntry(
-          action: TrackMenuAction.edit,
-          icon: icons.edit,
-          label: l10n.editTrack,
-        ),
+        if (!opened)
+          OptionsMenuEntry(
+            action: TrackMenuAction.edit,
+            icon: icons.edit,
+            label: l10n.editTrack,
+          ),
         OptionsMenuEntry(
           action: TrackMenuAction.details,
           icon: icons.details,
@@ -167,21 +173,23 @@ class TrackOptionsMenu extends StatelessWidget {
           icon: icons.ringtone,
           label: l10n.useAsRingtone,
         ),
-        OptionsMenuEntry(
-          action: TrackMenuAction.hideFromLibrary,
-          icon: icons.hide,
-          label: l10n.hideFromLibrary,
-        ),
-        OptionsMenuEntry(
-          action: TrackMenuAction.hideFromStatistics,
-          icon: icons.hide,
-          label: l10n.hideFromStatistics,
-        ),
-        OptionsMenuEntry(
-          action: TrackMenuAction.pinOnTop,
-          icon: icons.pin,
-          label: l10n.pinOnTop,
-        ),
+        if (!opened) ...[
+          OptionsMenuEntry(
+            action: TrackMenuAction.hideFromLibrary,
+            icon: icons.hide,
+            label: l10n.hideFromLibrary,
+          ),
+          OptionsMenuEntry(
+            action: TrackMenuAction.hideFromStatistics,
+            icon: icons.hide,
+            label: l10n.hideFromStatistics,
+          ),
+          OptionsMenuEntry(
+            action: TrackMenuAction.pinOnTop,
+            icon: icons.pin,
+            label: l10n.pinOnTop,
+          ),
+        ],
       ],
       [
         OptionsMenuEntry(
@@ -191,6 +199,10 @@ class TrackOptionsMenu extends StatelessWidget {
           iconColor: AppColors.error,
         ),
       ],
+    ];
+    return [
+      for (final group in groups)
+        if (group.isNotEmpty) group,
     ];
   }
 }

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/features/library/domain/album.dart';
+import 'package:alloy/features/library/domain/opened_track.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/library/presentation/add_to_playlist_sheet.dart';
 import 'package:alloy/features/library/presentation/library_notifier.dart';
 import 'package:alloy/features/library/presentation/library_view_options.dart';
 import 'package:alloy/features/library/presentation/playlists_notifier.dart';
+import 'package:alloy/features/library/presentation/track_details_sheet.dart';
 import 'package:alloy/features/player/presentation/mini_player.dart';
 import 'package:alloy/features/player/presentation/now_playing_screen.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
@@ -201,6 +203,8 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
       case NowPlayingMenuAction.editTrack:
         _panelActions.collapse();
         unawaited(context.push('/track-edit', extra: track));
+      case NowPlayingMenuAction.details:
+        unawaited(showTrackDetailsSheet(context, track));
       case NowPlayingMenuAction.equalizer:
         _panelActions.collapse();
         // `go` (not `push`) so the router builds the settings branch stack:
@@ -260,7 +264,11 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
   void _openAlbum(Track track) {
     final title = track.album?.trim();
     if (title == null || title.isEmpty) return;
-    final id = albumKey(artist: track.artist, title: title);
+    final id = albumKey(
+      albumArtist: track.albumArtist,
+      artist: track.artist,
+      title: title,
+    );
     final tracks = ref.read(libraryProvider).value ?? const <Track>[];
     Album? album;
     for (final candidate in albumsFromTracks(tracks)) {
@@ -367,6 +375,14 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     final trackId = ref.watch(
       playerProvider.select((state) => state.value?.track?.id),
     );
+    // Opened files have no library row, so the favorite and playlist actions
+    // are hidden instead of writing to a track that does not exist.
+    final openedTrack = ref.watch(
+      playerProvider.select((state) {
+        final track = state.value?.track;
+        return track != null && isOpenedTrack(track);
+      }),
+    );
     // "At the end of this track" pauses when the armed track is replaced.
     ref.listen(
       playerProvider.select((state) => state.value?.track?.id),
@@ -406,6 +422,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
               coverAccentArgb: coverAccentArgb,
               searchInBar: searchInBar,
               trackId: trackId,
+              openedTrack: openedTrack,
               isFavorite: trackId != null && favoriteIds.contains(trackId),
             ),
           ],
@@ -442,13 +459,18 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
                           onDragEnd: _onPanelDragEnd,
                           onDragCancel: _onPanelDragCancel,
                           favoriteTrackIds: favoriteIds,
-                          onToggleFavorite: (track) => unawaited(
-                            ref
-                                .read(playlistsProvider.notifier)
-                                .toggleFavorite(track.id),
-                          ),
-                          onAddToPlaylist: (track) =>
-                              unawaited(showAddToPlaylistSheet(context, track)),
+                          onToggleFavorite: openedTrack
+                              ? null
+                              : (track) => unawaited(
+                                  ref
+                                      .read(playlistsProvider.notifier)
+                                      .toggleFavorite(track.id),
+                                ),
+                          onAddToPlaylist: openedTrack
+                              ? null
+                              : (track) => unawaited(
+                                  showAddToPlaylistSheet(context, track),
+                                ),
                           onAction: _onMenuAction,
                         ),
                       ),
@@ -525,6 +547,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
     required int? coverAccentArgb,
     required bool searchInBar,
     required String? trackId,
+    required bool openedTrack,
     required bool isFavorite,
   }) {
     return Column(
@@ -548,14 +571,16 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell>
           child: MiniPlayer(
             onOpen: _panelActions.expand,
             isFavorite: isFavorite,
-            onToggleFavorite: trackId == null
+            onToggleFavorite: trackId == null || openedTrack
                 ? null
                 : () => unawaited(
                     ref
                         .read(playlistsProvider.notifier)
                         .toggleFavorite(trackId),
                   ),
-            onAddToPlaylist: trackId == null ? null : _openAddToPlaylist,
+            onAddToPlaylist: trackId == null || openedTrack
+                ? null
+                : _openAddToPlaylist,
           ),
         ),
         if (!wide)

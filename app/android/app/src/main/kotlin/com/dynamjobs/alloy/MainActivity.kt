@@ -39,6 +39,9 @@ class MainActivity : AudioServiceActivity() {
     /** Folder pick waiting for the system picker to come back. */
     private var pendingFolderPick: MethodChannel.Result? = null
 
+    /** Receives audio files other apps open with Alloy. */
+    private var externalAudio: ExternalAudioChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MEDIA_STORE_CHANNEL)
@@ -134,6 +137,11 @@ class MainActivity : AudioServiceActivity() {
             }
         registerHomeWidgetChannel(flutterEngine, applicationContext)
         registerYoutubeAudioChannel(flutterEngine, applicationContext)
+        externalAudio = registerExternalAudioChannel(flutterEngine, applicationContext).also {
+            // A file in the launch intent waits for Dart; clearing it keeps a
+            // later activity recreation from opening the same file again.
+            if (it.open(intent)) intent.data = null
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_ROUTE_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -1074,6 +1082,12 @@ class MainActivity : AudioServiceActivity() {
             }
         }
         return paths.distinct()
+    }
+
+    /** Receives a file another app opens with Alloy while the task is alive. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (externalAudio?.open(intent) == true) intent.data = null
     }
 
     /** One delete request waiting for the system prompt to come back. */

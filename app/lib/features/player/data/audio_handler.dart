@@ -5,6 +5,7 @@ import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/platform/artwork_file_exporter.dart';
+import 'package:alloy/features/library/domain/opened_track.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/data/queue_shuffle_order.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
@@ -290,7 +291,7 @@ final class AlloyAudioHandler extends BaseAudioHandler
       return await super.customAction(name, extras);
     }
     final trackId = _currentTrackId;
-    if (trackId != null) {
+    if (trackId != null && !isOpenedTrackId(trackId)) {
       await controls.toggleFavorite(trackId);
     }
     return true;
@@ -457,15 +458,16 @@ final class AlloyAudioHandler extends BaseAudioHandler
   }
 
   void _broadcastState(PlayerState state, {Duration? position}) {
+    // Opened files have no library row to store a favorite in, so they keep
+    // the stop button instead of the heart.
+    final showsFavorite =
+        _favoriteControls != null && !isOpenedTrackId(_currentTrackId ?? '');
     playbackState.add(
       PlaybackState(
         controls: [
           MediaControl.skipToPrevious,
           if (state.playing) MediaControl.pause else MediaControl.play,
-          if (_favoriteControls == null)
-            MediaControl.stop
-          else
-            _favoriteControl(),
+          if (showsFavorite) _favoriteControl() else MediaControl.stop,
           MediaControl.skipToNext,
         ],
         systemActions: const {MediaAction.seek},
@@ -473,9 +475,9 @@ final class AlloyAudioHandler extends BaseAudioHandler
         // action, so the notification only has three buttons when it is
         // present. Android < 13 builds the compact view from these indices and
         // kills the app when one points past the notification's actions.
-        androidCompactActionIndices: _favoriteControls == null
-            ? const [0, 1, 3]
-            : const [0, 1, 2],
+        androidCompactActionIndices: showsFavorite
+            ? const [0, 1, 2]
+            : const [0, 1, 3],
         processingState: _audioProcessingState(state.processingState),
         playing: state.playing,
         updatePosition: position ?? player.position,

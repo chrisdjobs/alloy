@@ -126,7 +126,11 @@ Map<String, _AlbumStats> _albumStats(
   for (final track in tracks) {
     final title = track.album?.trim();
     if (title == null || title.isEmpty) continue;
-    final id = albumKey(artist: track.artist, title: title);
+    final id = albumKey(
+      albumArtist: track.albumArtist,
+      artist: track.artist,
+      title: title,
+    );
     final year = track.year;
     if (year != null) {
       years.update(

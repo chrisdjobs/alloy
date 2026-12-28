@@ -115,7 +115,11 @@ Map<String, _ArtistStats> _artistStats(
     for (final id in ids) {
       if (albumTitle != null) {
         (albums[id] ??= <String>{}).add(
-          albumKey(artist: track.artist, title: albumTitle),
+          albumKey(
+            albumArtist: track.albumArtist,
+            artist: track.artist,
+            title: albumTitle,
+          ),
         );
       }
       if (count > 0) plays[id] = (plays[id] ?? 0) + count;

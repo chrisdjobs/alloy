@@ -554,5 +554,6 @@
   "downloaderErrorFileSystem": "No se pudo guardar el archivo.",
   "downloaderErrorInvalidInput": "La pista no tiene una URL de audio válida.",
   "downloaderErrorCancelled": "La descarga se canceló.",
-  "downloaderErrorUnknown": "Algo salió mal."
+  "downloaderErrorUnknown": "Algo salió mal.",
+  "openAudioFailed": "No se pudo abrir este archivo de audio"
 }

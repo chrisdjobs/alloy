@@ -4,6 +4,7 @@ import 'package:alloy/core/artwork/artwork_providers.dart';
 import 'package:alloy/core/artwork/artwork_ref.dart';
 import 'package:alloy/core/artwork/artwork_visual.dart';
 import 'package:alloy/core/utils/duration_format.dart';
+import 'package:alloy/features/library/domain/opened_track.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/audio_output.dart';
 import 'package:alloy/features/player/domain/playback_state.dart';
@@ -348,9 +349,13 @@ class _PanelContentState extends ConsumerState<_PanelContent>
     with ArtworkVisualTransition<_PanelContent> {
   /// Entries the overflow menu offers for [track].
   List<NowPlayingMenuAction> _menuActions(Track track) {
+    // Opened files have no library row to store favorites, playlists or edits.
+    final opened = isOpenedTrack(track);
     return [
-      NowPlayingMenuAction.toggleFavorite,
-      NowPlayingMenuAction.addToPlaylist,
+      if (!opened) ...[
+        NowPlayingMenuAction.toggleFavorite,
+        NowPlayingMenuAction.addToPlaylist,
+      ],
       NowPlayingMenuAction.addToQueue,
       NowPlayingMenuAction.sleepTimer,
       NowPlayingMenuAction.playbackRate,
@@ -358,7 +363,8 @@ class _PanelContentState extends ConsumerState<_PanelContent>
         NowPlayingMenuAction.viewAlbum,
       if (track.artist?.trim().isNotEmpty ?? false)
         NowPlayingMenuAction.viewArtist,
-      NowPlayingMenuAction.editTrack,
+      if (!opened) NowPlayingMenuAction.editTrack,
+      NowPlayingMenuAction.details,
       NowPlayingMenuAction.equalizer,
       NowPlayingMenuAction.stop,
       NowPlayingMenuAction.deleteFromPhone,
@@ -370,6 +376,7 @@ class _PanelContentState extends ConsumerState<_PanelContent>
     final l10n = AppLocalizations.of(context);
     final loadedState = widget.state;
     final loadedTrack = widget.track;
+    final opened = loadedTrack != null && isOpenedTrack(loadedTrack);
     final reference = loadedTrack?.artworkRef;
     final visual = reference == null
         ? null
@@ -436,13 +443,17 @@ class _PanelContentState extends ConsumerState<_PanelContent>
                               track: loadedTrack,
                               accent: accent,
                               isPlaying: loadedState.playing,
-                              isFavorite: widget.favoriteTrackIds.contains(
-                                loadedTrack.id,
-                              ),
-                              onToggleFavorite: widget.onToggleFavorite == null
+                              isFavorite:
+                                  !opened &&
+                                  widget.favoriteTrackIds.contains(
+                                    loadedTrack.id,
+                                  ),
+                              onToggleFavorite:
+                                  opened || widget.onToggleFavorite == null
                                   ? null
                                   : () => widget.onToggleFavorite!(loadedTrack),
-                              onAddToPlaylist: widget.onAddToPlaylist == null
+                              onAddToPlaylist:
+                                  opened || widget.onAddToPlaylist == null
                                   ? null
                                   : () => widget.onAddToPlaylist!(loadedTrack),
                             ),
@@ -460,7 +471,9 @@ class _PanelContentState extends ConsumerState<_PanelContent>
                 const SizedBox(height: AppSpacing.sm),
                 NowPlayingActions(
                   actions: _menuActions(loadedTrack),
-                  isFavorite: widget.favoriteTrackIds.contains(loadedTrack.id),
+                  isFavorite:
+                      !opened &&
+                      widget.favoriteTrackIds.contains(loadedTrack.id),
                   onAction: widget.onAction,
                   onShare: () => context.push('/share', extra: loadedTrack),
                   lyricsSelected: widget.showLyrics,
@@ -532,21 +545,25 @@ class _TrackInfo extends StatelessWidget {
             ],
           ),
         ),
-        IconButton(
-          onPressed: onAddToPlaylist,
-          tooltip: l10n.addToPlaylist,
-          visualDensity: VisualDensity.compact,
-          icon: Icon(context.icons.playlistAdd),
-        ),
-        IconButton(
-          onPressed: onToggleFavorite,
-          tooltip: isFavorite ? l10n.unfavorite : l10n.favorite,
-          visualDensity: VisualDensity.compact,
-          icon: Icon(
-            isFavorite ? context.icons.favoriteFilled : context.icons.favorite,
-            color: isFavorite ? accent : AppColors.textPrimary,
+        if (onAddToPlaylist != null)
+          IconButton(
+            onPressed: onAddToPlaylist,
+            tooltip: l10n.addToPlaylist,
+            visualDensity: VisualDensity.compact,
+            icon: Icon(context.icons.playlistAdd),
           ),
-        ),
+        if (onToggleFavorite != null)
+          IconButton(
+            onPressed: onToggleFavorite,
+            tooltip: isFavorite ? l10n.unfavorite : l10n.favorite,
+            visualDensity: VisualDensity.compact,
+            icon: Icon(
+              isFavorite
+                  ? context.icons.favoriteFilled
+                  : context.icons.favorite,
+              color: isFavorite ? accent : AppColors.textPrimary,
+            ),
+          ),
       ],
     );
   }

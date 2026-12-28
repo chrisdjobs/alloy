@@ -678,7 +678,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final title = track?.album?.trim();
     if (title == null || title.isEmpty) return;
 
-    final id = albumKey(artist: track!.artist, title: title);
+    final id = albumKey(
+      albumArtist: track!.albumArtist,
+      artist: track.artist,
+      title: title,
+    );
     for (final album in albumsFromTracks(library)) {
       if (album.id == id) {
         _openAlbum(album);

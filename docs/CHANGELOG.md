@@ -4,6 +4,20 @@ All notable changes to Alloy are documented here. The Flutter app version lives
 in [`app/pubspec.yaml`](../app/pubspec.yaml); the future web app will read this
 file.
 
+## Unreleased
+
+- The now-playing overflow menu now offers Details for the track being played,
+  showing its file, format, size, length and play count.
+- Android now lists Alloy in the system "Open with" chooser for audio files.
+  The opened file plays right away and replaces the current queue; a file that
+  is already in the library plays as its stored track, and any other file stays
+  out of the library and the statistics, with favorite, add to playlist, edit,
+  pin and hide actions hidden for it.
+- Albums are now grouped by album title and album artist (falling back to the
+  track artist when the album has no album artist), so soundtracks and
+  compilations whose tracks credit different artists show as one album instead
+  of one card per artist.
+
 ## 0.8.0 - 2026-12-27
 
 - Fetch downloads now run from a visible queue: a summary row under the search

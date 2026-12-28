@@ -270,7 +270,12 @@ final class LibraryRepositoryImpl implements LibraryRepository {
         for (final row in rows) {
           final rowTitle = row.album;
           if (rowTitle == null ||
-              albumKey(artist: row.artist, title: rowTitle) != album.id) {
+              albumKey(
+                    albumArtist: row.albumArtist,
+                    artist: row.artist,
+                    title: rowTitle,
+                  ) !=
+                  album.id) {
             continue;
           }
           await (database.update(

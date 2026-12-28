@@ -18,6 +18,10 @@ final class AppToast {
     ScaffoldMessenger.maybeOf(context),
   );
 
+  /// Message sent from code with no widget tree, such as a native entry point.
+  factory fromPresenter(ToastPresenter presenter) =>
+      AppToast._(presenter, null);
+
   new _(this._presenter, this._messenger);
 
   final ToastPresenter _presenter;

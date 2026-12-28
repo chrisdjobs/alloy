@@ -3428,6 +3428,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong.'**
   String get downloaderErrorUnknown;
+
+  /// Toast shown when a file opened from another app cannot be played
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this audio file'**
+  String get openAudioFailed;
 }
 
 class _AppLocalizationsDelegate

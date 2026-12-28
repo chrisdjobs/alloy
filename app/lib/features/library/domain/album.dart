@@ -16,13 +16,13 @@ final class Album {
     this.artworkRef,
   });
 
-  /// Stable key of the album: normalized artist and title.
+  /// Stable key of the album: normalized album artist and title.
   final String id;
 
   /// Album title as the first track of the group spelled it.
   final String title;
 
-  /// Artist shared by the album's tracks, when known.
+  /// Album artist of the group, falling back to its track artist.
   final String? artist;
 
   /// Number of tracks of the album.
@@ -33,8 +33,13 @@ final class Album {
 }
 
 /// Normalized key that groups tracks of the same album.
-String albumKey({required String? artist, required String title}) {
-  return '${artistKey(artist ?? '')}\u0000${title.trim().toLowerCase()}';
+///
+/// An album is identified by its album artist and title. Tracks with different
+/// song artists still share the album when they agree on the album artist;
+/// without an album artist the track artist stands in for it.
+String albumKey({required String title, String? albumArtist, String? artist}) {
+  final credit = _nonEmpty(albumArtist) ?? _nonEmpty(artist);
+  return '${artistKey(credit ?? '')}\u0000${title.trim().toLowerCase()}';
 }
 
 /// Groups [tracks] by album title and artist.
@@ -46,7 +51,11 @@ List<Album> albumsFromTracks(List<Track> tracks) {
   for (final track in tracks) {
     final title = track.album?.trim();
     if (title == null || title.isEmpty) continue;
-    final key = albumKey(artist: track.artist, title: title);
+    final key = albumKey(
+      albumArtist: track.albumArtist,
+      artist: track.artist,
+      title: title,
+    );
     (grouped[key] ??= []).add(track);
   }
 
@@ -56,7 +65,7 @@ List<Album> albumsFromTracks(List<Track> tracks) {
           Album(
             id: entry.key,
             title: entry.value.first.album!.trim(),
-            artist: entry.value.first.artist,
+            artist: _albumArtist(entry.value.first),
             trackCount: entry.value.length,
             artworkRef: _firstArtwork(entry.value),
           ),
@@ -72,9 +81,22 @@ List<Track> albumTracks(List<Track> tracks, Album album) {
   return [
     for (final track in tracks)
       if (track.album != null &&
-          albumKey(artist: track.artist, title: track.album!) == album.id)
+          albumKey(
+                albumArtist: track.albumArtist,
+                artist: track.artist,
+                title: track.album!,
+              ) ==
+              album.id)
         track,
   ];
+}
+
+String? _albumArtist(Track track) =>
+    _nonEmpty(track.albumArtist) ?? _nonEmpty(track.artist);
+
+String? _nonEmpty(String? value) {
+  final trimmed = value?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
 ArtworkRef? _firstArtwork(List<Track> tracks) {

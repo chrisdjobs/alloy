@@ -2045,4 +2045,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get downloaderErrorUnknown => 'Algo salió mal.';
+
+  @override
+  String get openAudioFailed => 'No se pudo abrir este archivo de audio';
 }

@@ -283,27 +283,29 @@ class _PlayerBarState extends ConsumerState<_PlayerBar>
                                 ),
                               ),
                             ),
-                            IconButton(
-                              onPressed: widget.onToggleFavorite,
-                              tooltip: widget.isFavorite
-                                  ? l10n.unfavorite
-                                  : l10n.favorite,
-                              visualDensity: VisualDensity.compact,
-                              iconSize: 20,
-                              icon: Icon(
-                                widget.isFavorite
-                                    ? context.icons.favoriteFilled
-                                    : context.icons.favorite,
-                                color: widget.isFavorite ? accent : null,
+                            if (widget.onToggleFavorite != null)
+                              IconButton(
+                                onPressed: widget.onToggleFavorite,
+                                tooltip: widget.isFavorite
+                                    ? l10n.unfavorite
+                                    : l10n.favorite,
+                                visualDensity: VisualDensity.compact,
+                                iconSize: 20,
+                                icon: Icon(
+                                  widget.isFavorite
+                                      ? context.icons.favoriteFilled
+                                      : context.icons.favorite,
+                                  color: widget.isFavorite ? accent : null,
+                                ),
                               ),
-                            ),
-                            IconButton(
-                              onPressed: widget.onAddToPlaylist,
-                              tooltip: l10n.addToPlaylist,
-                              visualDensity: VisualDensity.compact,
-                              iconSize: 20,
-                              icon: Icon(context.icons.playlistAdd),
-                            ),
+                            if (widget.onAddToPlaylist != null)
+                              IconButton(
+                                onPressed: widget.onAddToPlaylist,
+                                tooltip: l10n.addToPlaylist,
+                                visualDensity: VisualDensity.compact,
+                                iconSize: 20,
+                                icon: Icon(context.icons.playlistAdd),
+                              ),
                             IconButton(
                               onPressed: () async {
                                 await notifier.togglePlayPause();

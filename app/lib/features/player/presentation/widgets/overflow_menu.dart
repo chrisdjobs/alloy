@@ -32,6 +32,9 @@ enum NowPlayingMenuAction {
   /// Edits the metadata of the loaded track.
   editTrack,
 
+  /// Shows the technical details of the loaded track.
+  details,
+
   /// Opens the equalizer.
   equalizer,
 
@@ -144,6 +147,7 @@ class NowPlayingOverflowMenu extends StatelessWidget {
       NowPlayingMenuAction.viewAlbum => (icons.album, l10n.viewAlbum, muted),
       NowPlayingMenuAction.viewArtist => (icons.artist, l10n.viewArtist, muted),
       NowPlayingMenuAction.editTrack => (icons.edit, l10n.editTrack, muted),
+      NowPlayingMenuAction.details => (icons.details, l10n.details, muted),
       NowPlayingMenuAction.equalizer => (
         icons.equalizer,
         l10n.equalizerSection,
@@ -185,7 +189,8 @@ class NowPlayingOverflowMenu extends StatelessWidget {
       NowPlayingMenuAction.sleepTimer || NowPlayingMenuAction.playbackRate => 1,
       NowPlayingMenuAction.viewAlbum ||
       NowPlayingMenuAction.viewArtist ||
-      NowPlayingMenuAction.editTrack => 2,
+      NowPlayingMenuAction.editTrack ||
+      NowPlayingMenuAction.details => 2,
       NowPlayingMenuAction.equalizer || NowPlayingMenuAction.stop => 3,
       NowPlayingMenuAction.deleteFromPhone => 4,
     };

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:alloy/core/utils/duration_format.dart';
+import 'package:alloy/features/library/domain/opened_track.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/presentation/player_notifier.dart';
 import 'package:alloy/l10n/app_localizations.dart';
@@ -161,16 +162,17 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                           ),
                         ),
                       ),
-                      IconButton(
-                        onPressed:
-                            currentTrack == null ||
-                                widget.onAddToPlaylist == null
-                            ? null
-                            : () => widget.onAddToPlaylist!(currentTrack),
-                        tooltip: l10n.addToPlaylist,
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(context.icons.playlistAdd),
-                      ),
+                      if (currentTrack == null || !isOpenedTrack(currentTrack))
+                        IconButton(
+                          onPressed:
+                              currentTrack == null ||
+                                  widget.onAddToPlaylist == null
+                              ? null
+                              : () => widget.onAddToPlaylist!(currentTrack),
+                          tooltip: l10n.addToPlaylist,
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(context.icons.playlistAdd),
+                        ),
                     ],
                   ),
                 ],
@@ -348,6 +350,8 @@ class _QueueListState extends ConsumerState<_QueueList> {
       itemBuilder: (context, position) {
         final track = widget.queue[position];
         final current = position == widget.index;
+        // Opened files have no library row to store a favorite in.
+        final opened = isOpenedTrack(track);
         return _QueueRow(
           key: rowKeys[position],
           scrollKey: current ? _currentRowKey : null,
@@ -355,8 +359,8 @@ class _QueueListState extends ConsumerState<_QueueList> {
           track: track,
           current: current,
           playing: current && widget.playing,
-          favorite: widget.favoriteTrackIds.contains(track.id),
-          onToggleFavorite: widget.onToggleFavorite == null
+          favorite: !opened && widget.favoriteTrackIds.contains(track.id),
+          onToggleFavorite: widget.onToggleFavorite == null || opened
               ? null
               : () => widget.onToggleFavorite!(track),
           onTap: () =>

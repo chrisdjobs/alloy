@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:alloy/core/logger.dart';
 import 'package:alloy/core/result.dart';
 import 'package:alloy/features/library/domain/library_repository.dart';
+import 'package:alloy/features/library/domain/opened_track.dart';
 import 'package:alloy/features/library/domain/play_recorder.dart';
 import 'package:alloy/features/library/domain/track.dart';
 import 'package:alloy/features/player/domain/playback_engine.dart';
@@ -180,7 +181,10 @@ class PlayerNotifier extends _$PlayerNotifier {
         final track = next.track;
         if (track != null && track.id != _startedTrackId) {
           _startedTrackId = track.id;
-          unawaited(recorder.recordStart(track.id));
+          // Opened tracks are outside the library, so they leave no history.
+          if (!isOpenedTrack(track)) {
+            unawaited(recorder.recordStart(track.id));
+          }
         }
         if (!_listening.isRunning) _listening.start();
       } else {
@@ -196,7 +200,9 @@ class PlayerNotifier extends _$PlayerNotifier {
           completedTrack != null &&
           completedTrack.id != _completedTrackId) {
         _completedTrackId = completedTrack.id;
-        unawaited(recorder.recordComplete(completedTrack.id));
+        if (!isOpenedTrack(completedTrack)) {
+          unawaited(recorder.recordComplete(completedTrack.id));
+        }
       }
     }
 
@@ -236,12 +242,16 @@ class PlayerNotifier extends _$PlayerNotifier {
           track != null &&
           track.id != _completedTrackId) {
         _completedTrackId = track.id;
-        unawaited(recorder.recordComplete(track.id));
+        if (!isOpenedTrack(track)) {
+          unawaited(recorder.recordComplete(track.id));
+        }
       }
       if (_playRecorded || _countedTrackId == null) return;
       if (_listening.elapsed < playCountThreshold) return;
       _playRecorded = true;
-      unawaited(recorder.recordPlay(_countedTrackId!));
+      if (track != null && !isOpenedTrack(track)) {
+        unawaited(recorder.recordPlay(_countedTrackId!));
+      }
     }
 
     final subscriptions = <StreamSubscription<Object?>>[

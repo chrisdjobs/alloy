@@ -163,7 +163,15 @@ int _albumCount(List<Track> tracks) {
   final albums = <String>{};
   for (final track in tracks) {
     final title = _nonEmpty(track.album);
-    if (title != null) albums.add(albumKey(artist: track.artist, title: title));
+    if (title != null) {
+      albums.add(
+        albumKey(
+          albumArtist: track.albumArtist,
+          artist: track.artist,
+          title: title,
+        ),
+      );
+    }
   }
   return albums.length;
 }

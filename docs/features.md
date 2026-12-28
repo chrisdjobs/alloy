@@ -23,6 +23,7 @@ characters. Update this table whenever a feature is added or changed.
 | offline | Sin conexión | Offline first | Sin cuentas, sin anuncios ni tracking. Tu biblioteca se queda en tu dispositivo. | No accounts, no ads or tracking. Your library stays on your device. | released | true |
 | theming | Personalización | Personalization | Color de acento y degradados que pueden salir del icono de la app o de la portada, pack de iconos y tema oscuro. | Accent color and gradients that can follow the app icon or the playing cover, icon pack and a dark theme. | released | true |
 | local-library | Biblioteca local | Local library | Escanea el dispositivo (o tus carpetas en escritorio) y guarda el catálogo en SQLite, con carátulas y progreso en vivo. | Scans the device (or your folders on desktop) and stores the catalog in SQLite, with covers and live progress. | released | false |
+| open-with | Abrir desde Archivos | Open from Files | Reproduce un audio elegido en el selector de Archivos de Android: reemplaza la cola al momento y, si no está en la biblioteca, no entra en ella ni en las estadísticas. | Plays an audio file picked in Android's Files chooser: replaces the queue right away and, when it is not in the library, never joins the library or the statistics. | released | false |
 | playback | Reproducción | Playback | Cola con play, pausa, búsqueda, anterior y siguiente, aleatorio y tres modos de repetición. | Queue with play, pause, seek, previous and next, shuffle and three repeat modes. | released | false |
 | now-playing | Pantalla de reproducción | Now playing | Carátula, forma de onda real del audio, letras, cola y degradado y color de acento que salen de la portada. | Cover, real audio waveform, lyrics, queue, and gradient and accent derived from the artwork. | released | false |
 | mini-player | Mini-reproductor | Mini-player | Controla la música desde cualquier pantalla sin abrir el reproductor. | Control playback from any screen without opening the player. | released | false |
@@ -55,6 +56,13 @@ characters. Update this table whenever a feature is added or changed.
 - Device scan exclusions: WhatsApp, notifications, alarms, ringtones, podcasts,
   audiobooks, downloads and voice recordings are skipped by default, and custom
   folders can be added.
+- "Open with" on Android: Alloy appears in the system chooser for audio files.
+  The chosen file replaces the current queue and plays immediately; a file
+  outside the library stays out of the library and the statistics, and its
+  menus hide favorite, add to playlist, edit, pin and hide actions.
+- Albums are grouped by album title and album artist (falling back to the track
+  artist when the album has no album artist), so soundtracks and compilations
+  with different track artists stay one album.
 - Tracks, playlists, albums and artists tabs; search across all three. Each
   tab opens its own options sheet from its header icon and remembers its
   options in settings and profile backups: Tracks sorts ten ways and shows or
@@ -96,7 +104,7 @@ characters. Update this table whenever a feature is added or changed.
 - Mini-player over the shell and a full now-playing screen with cover, a seek
   bar drawn from the real audio waveform (a plain progress line while it loads
   or cannot be analysed; skipping tracks cancels the previous decode), queue
-  controls and track details.
+  controls and the track's technical details from the overflow menu.
 - Playback speed and a sleep timer (end of track or custom time).
 - Playback session restore on startup and when Android wakes the app from a
   media button after closing it in the background: the notification's play,

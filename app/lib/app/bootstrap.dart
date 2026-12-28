@@ -5,6 +5,7 @@ import 'package:alloy/app/equalizer_bridge.dart';
 import 'package:alloy/app/home_widget_bridge.dart';
 import 'package:alloy/app/library_tab_bridge.dart';
 import 'package:alloy/app/library_view_options_bridge.dart';
+import 'package:alloy/app/open_audio_bridge.dart';
 import 'package:alloy/app/router.dart';
 import 'package:alloy/app/theme.dart';
 import 'package:alloy/app/translation_bridge.dart';
@@ -42,6 +43,7 @@ import 'package:alloy/core/platform/method_channel_ringtone_setter.dart';
 import 'package:alloy/core/platform/native_audio_channel.dart';
 import 'package:alloy/core/platform/native_video_encoder.dart';
 import 'package:alloy/core/platform/notification_permission.dart';
+import 'package:alloy/core/platform/open_audio_channel.dart';
 import 'package:alloy/core/platform/permission_handler_audio_permission.dart';
 import 'package:alloy/core/platform/permission_handler_notification_permission.dart';
 import 'package:alloy/core/platform/platform_info.dart';
@@ -195,6 +197,10 @@ Future<void> bootstrap() async {
   final homeWidgetBridge = platform.isAndroid
       ? const MethodChannelHomeWidgetBridge()
       : const UnsupportedHomeWidgetBridge();
+  // Android hands Alloy the audio files other apps open with it.
+  final openAudioChannel = platform.isAndroid
+      ? const MethodChannelOpenAudioChannel()
+      : const UnsupportedOpenAudioChannel();
   // Android decodes with MediaCodec through the app's own channel; Linux uses
   // the system ffmpeg when it exists and otherwise keeps the plain seek bar.
   final nativeAudioChannel = platform.isAndroid
@@ -555,6 +561,8 @@ Future<void> bootstrap() async {
         ringtoneSetterProvider.overrideWithValue(ringtoneSetter),
         toastPresenterProvider.overrideWithValue(toastPresenter),
         homeWidgetBridgeProvider.overrideWithValue(homeWidgetBridge),
+        openAudioChannelProvider.overrideWithValue(openAudioChannel),
+        localAudioFilesProvider.overrideWithValue(audioFiles),
         nativeAudioChannelProvider.overrideWithValue(nativeAudioChannel),
         audioRouteChannelProvider.overrideWithValue(audioRouteChannel),
         notificationPermissionProvider.overrideWithValue(
@@ -760,7 +768,8 @@ class AlloyApp extends ConsumerWidget {
       ..watch(translationBridgeProvider)
       ..watch(libraryTabBridgeProvider)
       ..watch(libraryViewOptionsBridgeProvider)
-      ..watch(homeWidgetBridgeSyncProvider);
+      ..watch(homeWidgetBridgeSyncProvider)
+      ..watch(openAudioBridgeProvider);
     final preset = ref.watch(activeGradientPresetProvider);
     final localeCode = settings.localeCode;
     final accent = Color(ref.watch(_themeAccentArgbProvider));

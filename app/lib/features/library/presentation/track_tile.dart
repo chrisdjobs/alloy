@@ -284,7 +284,11 @@ class TrackTile extends ConsumerWidget {
   void _openAlbum(BuildContext context, WidgetRef ref) {
     final title = track.album?.trim();
     if (title == null || title.isEmpty) return;
-    final id = albumKey(artist: track.artist, title: title);
+    final id = albumKey(
+      albumArtist: track.albumArtist,
+      artist: track.artist,
+      title: title,
+    );
     final tracks = ref.read(libraryProvider).value ?? const <Track>[];
     Album? album;
     for (final candidate in albumsFromTracks(tracks)) {

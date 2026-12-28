@@ -2603,5 +2603,9 @@
   "downloaderErrorUnknown": "Something went wrong.",
   "@downloaderErrorUnknown": {
     "description": "Failure message for an unknown error"
+  },
+  "openAudioFailed": "Could not open this audio file",
+  "@openAudioFailed": {
+    "description": "Toast shown when a file opened from another app cannot be played"
   }
 }
